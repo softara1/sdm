@@ -44,12 +44,16 @@ jobs:
           $env:LOCALAPPDATA=$appdata
           $env:TEMP=$temp
           $env:TMP=$temp
-          Add-Type -AssemblyName System.Drawing
-          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class InputCheckWindow{[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);public struct RECT{public int Left,Top,Right,Bottom;}}'
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class InputCheckWindow{[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport("user32.dll")]public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int hh,bool repaint);public struct RECT{public int Left,Top,Right,Bottom;}}'
           $p=Start-Process -FilePath $exe -PassThru
           $deadline=(Get-Date).AddSeconds(20)
           do { Start-Sleep -Milliseconds 200; $p.Refresh() } until ($p.HasExited -or $p.MainWindowHandle -ne 0 -or (Get-Date) -gt $deadline)
           if ($p.HasExited -or $p.MainWindowHandle -eq 0) { throw 'Diagnostic window did not open' }
+          $area=[System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+          $width=[Math]::Min(800,$area.Width-40)
+          $height=[Math]::Min(540,$area.Height-40)
+          [void][InputCheckWindow]::MoveWindow($p.MainWindowHandle,$area.Left+20,$area.Top+20,$width,$height,$true)
           [void][InputCheckWindow]::SetForegroundWindow($p.MainWindowHandle)
           Start-Sleep -Milliseconds 1200
           $r=New-Object InputCheckWindow+RECT
