@@ -52,6 +52,16 @@ jobs:
           $null = $wshell.AppActivate($p.Id)
           Start-Sleep -Seconds 2
           $b=New-Object System.Drawing.Bitmap($sw,$sh);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save("$PWD\.build\idm-3.png");$g.Dispose();$b.Dispose()
+          # Close only routine startup notification via its default button.
+          # Do not enable browser extensions, register, buy, or enter credentials.
+          for($i=4;$i -le 4;$i++) {
+            $wshell.SendKeys("{ENTER}")
+            Start-Sleep -Seconds 2
+            $b=New-Object System.Drawing.Bitmap($sw,$sh);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save("$PWD\.build\idm-$i.png");$g.Dispose();$b.Dispose()
+          }
+          $wshell.SendKeys("%t")
+          Start-Sleep -Seconds 1
+          $b=New-Object System.Drawing.Bitmap($sw,$sh);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save("$PWD\.build\idm-tasks.png");$g.Dispose();$b.Dispose()
           "LAUNCHED=True PID=$($p.Id)" | Out-File .build\launch.txt
       - name: Cleanup and summary
         if: always()
@@ -69,6 +79,12 @@ jobs:
             .build/idm-1.png
             .build/idm-2.png
             .build/idm-3.png
+            .build/idm-4.png
+            .build/idm-5.png
+            .build/idm-6.png
+            .build/idm-7.png
+            .build/idm-8.png
+            .build/idm-tasks.png
             .build/summary.md
             .build/download.txt
             .build/install.txt
