@@ -126,14 +126,16 @@ jobs:
           # Hover-only evidence, with no title clicks.
           foreach($item in @(@('tasks',25),@('downloads',95),@('view',150),@('help',205))) {
             [Inp]::SetCursorPos($ox+[int]$item[1],$oy+52) | Out-Null
-            [Inp]::mouse_event(1,0,0,0,[IntPtr]::Zero)
+            [Inp]::mouse_event(1,1,0,0,[IntPtr]::Zero)
             Start-Sleep -Milliseconds 700
             Shot "hover-$($item[0]).png"
           }
           function MenuCmd($titleX,$item,$name) {
             [Inp]::SetCursorPos($ox+$titleX,$oy+52) | Out-Null
-            [Inp]::mouse_event(1,0,0,0,[IntPtr]::Zero)
-            Start-Sleep -Milliseconds 600
+            [Inp]::mouse_event(1,1,0,0,[IntPtr]::Zero)
+            Start-Sleep -Milliseconds 300
+            [Inp]::Click($ox+$titleX,$oy+52)
+            Start-Sleep -Milliseconds 500
             $x=$ox+45
             if($titleX -gt 190){$x=$ox+100}
             [Inp]::Click($x,$oy+95+39*$item)
