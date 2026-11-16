@@ -75,6 +75,7 @@ func run(w *app.Window, u *ui.UI, mgr *engine.Manager) error {
 		}
 	}()
 	var ops op.Ops
+	firstFrameLogged := false
 	prev := map[string]int64{}
 	speeds := map[string]int64{}
 	prevT := time.Now()
@@ -84,7 +85,10 @@ func run(w *app.Window, u *ui.UI, mgr *engine.Manager) error {
 			mgr.Close() // pause everything and flush state before exit
 			return e.Err
 		case app.FrameEvent:
-			startlogStep("first-frame")
+			if !firstFrameLogged {
+				firstFrameLogged = true
+				startlogStep("first-frame")
+			}
 			gtx := app.NewContext(&ops, e)
 			snap := mgr.Snapshot()
 			now := time.Now()

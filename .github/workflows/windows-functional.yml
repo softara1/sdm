@@ -61,25 +61,27 @@ jobs:
           Shot 'dialog-open.png'
 
           [Inp]::RClick(580, 431)
-          Start-Sleep -Seconds 2
+          Start-Sleep -Milliseconds 700
           Shot 'rightclick-menu.png'
           [Inp]::Key(0x1B)
+          Start-Sleep -Seconds 1
+
+          [Inp]::Click(580, 431)
+          Start-Sleep -Seconds 1
+          foreach ($k in 0x48,0x45,0x4C,0x4C,0x4F) { [Inp]::Key([byte]$k); Start-Sleep -Milliseconds 150 }
+          Start-Sleep -Seconds 1
+          Shot 'typed.png'
+          [Inp]::Ctrl(0x41)
+          Start-Sleep -Milliseconds 300
+          [Inp]::Key(0x2E)
           Start-Sleep -Seconds 1
 
           Set-Clipboard -Value 'https://proof.ovh.net/files/10Mb.dat'
           [Inp]::Click(580, 431)
           Start-Sleep -Seconds 1
           [Inp]::Ctrl(0x56)
-          Start-Sleep -Seconds 1
-          [Inp]::Ctrl(0x41)
-          Start-Sleep -Seconds 1
-          [Inp]::Ctrl(0x43)
-          Start-Sleep -Seconds 1
+          Start-Sleep -Seconds 2
           Shot 'pasted.png'
-          $clip = Get-Clipboard
-          "FIELD_CONTENT=$clip" | Out-File "$out\verdict.txt" -Append
-          $fieldOk = $clip -match 'proof\.ovh\.net'
-          "PASTE_OK=$fieldOk" | Out-File "$out\verdict.txt" -Append
 
           [Inp]::Click(578, 523)
           Start-Sleep -Seconds 8
