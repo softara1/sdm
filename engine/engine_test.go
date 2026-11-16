@@ -495,6 +495,7 @@ func TestContentRangeMismatchRejected(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer m.Close() // Wait for final state writes before TempDir cleanup on Windows.
 	m.Segments = 4
 	d, err := m.Add(context.Background(), srv.URL+"/x.bin")
 	if err != nil {
