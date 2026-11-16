@@ -29,6 +29,10 @@ type Queue struct {
 	MaxRetries    int                  `json:"max_retries"`           // 0 = retry without limit
 	RetryAfter    map[string]time.Time `json:"retry_after,omitempty"` // per-item cooldown, survives restarts
 
+	RepeatDaily    bool     `json:"repeat_daily,omitempty"`
+	RepeatTimezone string   `json:"repeat_timezone,omitempty"`
+	ResumeAtNext   []string `json:"resume_at_next,omitempty"`
+
 	retries map[string]int `json:"-"`
 	stopCh  chan struct{}  `json:"-"`
 	wakeCh  chan struct{}  `json:"-"`
@@ -36,14 +40,16 @@ type Queue struct {
 
 // QueueInfo is a display snapshot of a queue.
 type QueueInfo struct {
-	ID            string
-	Name          string
-	Count         int
-	Running       bool
-	StartAt       *time.Time
-	StopAt        *time.Time
-	MaxConcurrent int
-	MaxRetries    int
+	ID             string
+	Name           string
+	Count          int
+	Running        bool
+	StartAt        *time.Time
+	StopAt         *time.Time
+	MaxConcurrent  int
+	MaxRetries     int
+	RepeatDaily    bool
+	RepeatTimezone string
 }
 
 func (m *Manager) queuesFile() string { return filepath.Join(m.cfgDir, "queues.json") }
@@ -80,7 +86,13 @@ func (m *Manager) loadQueues() {
 		// Drop IDs that no longer exist.
 		kept := q.IDs[:0]
 		for _, id := range q.IDs {
-			if m.byID[id] != nil {
+			if d := m.byID[id]; d != nil {
+				// Queue membership owns its start policy. Crash recovery
+				// must not bypass a stopped/future queue via ResumeInterrupted.
+				if d.autoResume {
+					d.autoResume = false
+					d.Status = StatusQueued
+				}
 				kept = append(kept, id)
 			}
 		}
@@ -109,8 +121,9 @@ func (m *Manager) Queues() []QueueInfo {
 	for _, q := range m.queues {
 		out = append(out, QueueInfo{
 			ID: q.ID, Name: q.Name, Count: len(q.IDs), Running: q.Running,
-			StartAt: q.StartAt, StopAt: q.StopAt,
+			StartAt: cloneQueueTime(q.StartAt), StopAt: cloneQueueTime(q.StopAt),
 			MaxConcurrent: max(q.MaxConcurrent, 1), MaxRetries: q.MaxRetries,
+			RepeatDaily: q.RepeatDaily, RepeatTimezone: q.RepeatTimezone,
 		})
 	}
 	return out
@@ -184,6 +197,15 @@ func (m *Manager) ScheduleQueue(id string, startAt, stopAt *time.Time, maxConcur
 	}
 	if q == nil {
 		return errors.New("queue not found")
+	}
+	if q.RepeatDaily && startAt != nil {
+		if err := validateDailyWindow(startAt, stopAt, q.RepeatTimezone); err != nil {
+			return err
+		}
+	}
+	if startAt == nil {
+		q.RepeatDaily = false
+		q.ResumeAtNext = nil
 	}
 	q.StartAt, q.StopAt = cloneQueueTime(startAt), cloneQueueTime(stopAt)
 	q.MaxConcurrent, q.MaxRetries = maxConcurrent, maxRetries
@@ -291,11 +313,36 @@ func (m *Manager) StartQueue(id string) error {
 
 	go func() {
 		defer m.wg.Done()
-		if !m.waitQueueStart(q, stopCh) {
-			m.finishQueue(q, false)
-			return
+		defer m.finishQueue(q, false)
+		for {
+			// A closed/expired window never catches up old runs in a burst.
+			m.mu.Lock()
+			if q.RepeatDaily && q.StopAt != nil && !time.Now().Before(*q.StopAt) {
+				advanceDailyQueue(q, time.Now())
+				m.saveQueuesLocked()
+			}
+			m.mu.Unlock()
+			if !m.waitQueueStart(q, stopCh) {
+				return
+			}
+			m.resumeScheduledQueue(q)
+			m.runQueue(q, stopCh)
+			select {
+			case <-stopCh:
+				return
+			default:
+			}
+			m.mu.Lock()
+			repeat := q.RepeatDaily
+			if repeat {
+				advanceDailyQueue(q, time.Now())
+				m.saveQueuesLocked()
+			}
+			m.mu.Unlock()
+			if !repeat {
+				return
+			}
 		}
-		m.runQueue(q, stopCh)
 	}()
 	return nil
 }
@@ -367,7 +414,6 @@ func (m *Manager) finishQueue(q *Queue, _ bool) {
 // runQueue processes items in order with bounded concurrency until the
 // queue drains, its stop time arrives, or it is stopped.
 func (m *Manager) runQueue(q *Queue, stopCh chan struct{}) {
-	defer m.finishQueue(q, false)
 	doneCh := make(chan string, 64)
 	inflight := map[string]bool{}
 
@@ -396,7 +442,7 @@ func (m *Manager) runQueue(q *Queue, stopCh chan struct{}) {
 			m.mu.Unlock()
 			// Scheduled stop halts in-flight items too, like the
 			// documented reference behavior; progress stays on disk.
-			m.pauseIDs(inflight)
+			m.pauseScheduledQueue(q, inflight)
 			return
 		}
 		maxC := max(q.MaxConcurrent, 1)
@@ -461,7 +507,7 @@ func (m *Manager) runQueue(q *Queue, stopCh chan struct{}) {
 				m.pauseIDs(inflight)
 				return
 			case <-stopTimer:
-				m.pauseIDs(inflight)
+				m.pauseScheduledQueue(q, inflight)
 				return
 			}
 			continue
@@ -476,7 +522,7 @@ func (m *Manager) runQueue(q *Queue, stopCh chan struct{}) {
 				m.pauseIDs(inflight)
 				return
 			case <-stopTimer:
-				m.pauseIDs(inflight)
+				m.pauseScheduledQueue(q, inflight)
 				return
 			}
 			continue
