@@ -50,11 +50,11 @@ jobs:
           $g0.CopyFromScreen($vs.Left, $vs.Top, 0, 0, $bmp0.Size)
           $bmp0.Save("$out\natural-window.png", [Drawing.Imaging.ImageFormat]::Png)
           $g0.Dispose(); $bmp0.Dispose()
-          # Pin geometry: offsets below were measured on a 940x640 window.
-          # fitWindowSize may open smaller on this runner; force the measured
-          # rect so every click offset stays valid (940x640 fits 1024x768).
-          [void][WPos]::SetWindowPos($proc.MainWindowHandle, [IntPtr]::Zero, 0, 0, 940, 640, 0x0004)
-          Start-Sleep -Seconds 2
+          # No pinning: click offsets below are relative to the live window
+          # origin (GetWindowRect) and are the exact offsets the green
+          # windows-functional workflow proved against the natural auto-sized
+          # window. Dialogs are center-anchored, so pinning a different size
+          # shifts every dialog element and invalidates the offsets.
           [Inp]::Key(0x12)
           Start-Sleep -Milliseconds 200
           [void][Inp]::SetForegroundWindow($proc.MainWindowHandle)
@@ -81,7 +81,7 @@ jobs:
           $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
           $bmp.Save("$out\dialog.png", [Drawing.Imaging.ImageFormat]::Png)
           $g.Dispose(); $bmp.Dispose()
-      - name: Click browse, pick zzzPick via tree keyboard search, confirm
+      - name: Quick dialog تنزيل, probe, info dialog, browse and pick zzzPick
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
@@ -99,6 +99,12 @@ jobs:
           }
           $r = New-Object Inp+RECT
           [void][Inp]::GetWindowRect((Get-Process -Id (Get-Content "$out\app.pid")).MainWindowHandle, [ref]$r)
+          # Quick add dialog: click تنزيل to run the probe and open the
+          # infoDialog (destination row + native picker button live there).
+          [Inp]::Click($r.Left + 284, $r.Top + 417)
+          Start-Sleep -Seconds 6
+          Shot 'info-dialog.png'
+          # infoDialog: click the "…" button to open the native folder picker.
           [Inp]::Click($r.Left + 754, $r.Top + 431)
           Start-Sleep -Seconds 3
           Shot 'folder-picker.png'
@@ -113,7 +119,7 @@ jobs:
           Start-Sleep -Seconds 2
           Shot 'folder-selected.png'
           "PICK_TARGET=$env:USERPROFILE\Desktop\zzzPick" | Out-File "$out\picktarget.txt"
-      - name: Click start download, run to >=30 percent (part.json done-sum, not file size - .part is preallocated)
+      - name: Click infoDialog start download, run to >=30 percent (part.json done-sum, not file size - .part is preallocated)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'

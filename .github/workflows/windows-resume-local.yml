@@ -128,8 +128,10 @@ jobs:
           $g0.CopyFromScreen($vs.Left, $vs.Top, 0, 0, $bmp0.Size)
           $bmp0.Save("$out\natural-window.png", [Drawing.Imaging.ImageFormat]::Png)
           $g0.Dispose(); $bmp0.Dispose()
-          [void][WPos]::SetWindowPos($proc.MainWindowHandle, [IntPtr]::Zero, 0, 0, 940, 640, 0x0004)
-          Start-Sleep -Seconds 2
+          # No pinning: offsets are relative to the live window origin and
+          # were proven by the green windows-functional workflow against the
+          # natural auto-sized window (center-anchored dialogs shift under
+          # any forced size).
           [Inp]::Key(0x12)
           Start-Sleep -Milliseconds 200
           [void][Inp]::SetForegroundWindow($proc.MainWindowHandle)
@@ -159,6 +161,11 @@ jobs:
           [Inp]::Click($r.Left + 680, $r.Top + 91)
           Start-Sleep -Seconds 2
           Shot 'dialog.png'
+          # Quick add dialog: تنزيل runs the probe and opens the infoDialog.
+          [Inp]::Click($r.Left + 284, $r.Top + 417)
+          Start-Sleep -Seconds 6
+          Shot 'info-dialog.png'
+          # infoDialog: بدء التحميل.
           [Inp]::Click($r.Left + 383, $r.Top + 479)
           Start-Sleep -Seconds 2
           $pj = Join-Path $env:USERPROFILE 'Downloads\file.bin.mnz.part.json'
