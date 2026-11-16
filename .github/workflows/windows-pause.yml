@@ -106,15 +106,19 @@ jobs:
           # Quick add dialog: click تنزيل to run the probe and open the
           # infoDialog (destination row + native picker button live there).
           # Dialog clicks anchor to the client-area center (dialogs are
-          # center-anchored) so they hold at any fitWindowSize geometry;
-          # the constants reproduce the functional-proven offsets at 835x653.
+          # center-anchored) so they hold at any fitWindowSize geometry.
+          # Constants measured by pixel on the panel-hidden dialog: with
+          # fitWindowSize the client is 819dp < 820dp, so the categories
+          # sidebar auto-hides and dialogs center in the full window; the
+          # old functional offsets were measured with the sidebar open
+          # (dialog shifted right ~40px) and miss here.
           $cx = $r.Left + [int](($r.Right - $r.Left) / 2)
           $cy = $r.Top + 31 + [int](($r.Bottom - $r.Top - 39) / 2)
-          [Inp]::Click($cx - 134, $cy + 79)
+          [Inp]::Click($cx - 194, $cy + 66)
           Start-Sleep -Seconds 6
           Shot 'info-dialog.png'
           # infoDialog: click the "…" button to open the native folder picker.
-          [Inp]::Click($cx + 336, $cy + 93)
+          [Inp]::Click($cx + 154, $cy - 42)
           Start-Sleep -Seconds 3
           Shot 'folder-picker.png'
           $wshell = New-Object -ComObject WScript.Shell
@@ -139,7 +143,7 @@ jobs:
           [void][Inp]::GetWindowRect((Get-Process -Id (Get-Content "$out\app.pid")).MainWindowHandle, [ref]$r)
           $cx = $r.Left + [int](($r.Right - $r.Left) / 2)
           $cy = $r.Top + 31 + [int](($r.Bottom - $r.Top - 39) / 2)
-          [Inp]::Click($cx - 34, $cy + 141)
+          [Inp]::Click($cx - 133, $cy + 2)
           Start-Sleep -Seconds 3
           $pj = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.dat.mnz.part.json'
           function PartDone([string]$j){

@@ -167,15 +167,19 @@ jobs:
           Shot 'dialog.png'
           # Quick add dialog: تنزيل runs the probe and opens the infoDialog.
           # Dialog clicks anchor to the client-area center (dialogs are
-          # center-anchored) so they hold at any fitWindowSize geometry;
-          # the constants reproduce the functional-proven offsets at 835x653.
+          # center-anchored) so they hold at any fitWindowSize geometry.
+          # Constants measured by pixel on the panel-hidden dialog: with
+          # fitWindowSize the client is 819dp < 820dp, so the categories
+          # sidebar auto-hides and dialogs center in the full window; the
+          # old functional offsets were measured with the sidebar open
+          # (dialog shifted right ~40px) and miss here.
           $cx = $r.Left + [int](($r.Right - $r.Left) / 2)
           $cy = $r.Top + 31 + [int](($r.Bottom - $r.Top - 39) / 2)
-          [Inp]::Click($cx - 134, $cy + 79)
+          [Inp]::Click($cx - 194, $cy + 66)
           Start-Sleep -Seconds 6
           Shot 'info-dialog.png'
           # infoDialog: بدء التحميل.
-          [Inp]::Click($cx - 34, $cy + 141)
+          [Inp]::Click($cx - 133, $cy + 2)
           Start-Sleep -Seconds 2
           $pj = Join-Path $env:USERPROFILE 'Downloads\file.bin.mnz.part.json'
           function PartDone([string]$j){
