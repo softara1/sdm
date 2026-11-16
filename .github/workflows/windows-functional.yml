@@ -179,10 +179,21 @@ jobs:
           [void][Inp]::GetWindowRect($p.MainWindowHandle,[ref]$rc)
           $ox=$rc.Left;$oy=$rc.Top
           MenuCmd 95 4 'action-limits-show'
+          # Menus can restore the normal window after startup placement.
+          # Read the settled rectangle after opening the row, not before it.
+          Start-Sleep -Seconds 2
+          $p.Refresh()
+          [void][Inp]::GetWindowRect($p.MainWindowHandle,[ref]$rc)
+          $ox=$rc.Left;$oy=$rc.Top
+          "LIMITS_ORIGIN=$ox,$oy" | Out-File "$out\verdict.txt" -Append
           [Inp]::Click($ox+273,$oy+168)
           [Inp]::Ctrl(0x41); [Inp]::Key(0x33)
+          Start-Sleep -Milliseconds 400
+          Shot 'queue-limits-field3.png'
           [Inp]::Click($ox+138,$oy+168)
           [Inp]::Ctrl(0x41); [Inp]::Key(0x32)
+          Start-Sleep -Milliseconds 400
+          Shot 'queue-limits-field2.png'
           [Inp]::Click($ox+63,$oy+168)
           Start-Sleep -Seconds 1
           Shot 'queue-limits-saved.png'
