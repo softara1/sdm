@@ -1,0 +1,213 @@
+name: windows-linklist-acceptance
+on:
+  workflow_dispatch:
+jobs:
+  production-candidate:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - name: Verify isolation and production validation
+        run: go test -race ./engine ./ui -count=1
+      - name: Build production EXE with mandatory GUI gate
+        shell: bash
+        run: ./build-windows.sh
+      - name: Stage production candidate
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture | Out-Null
+          Copy-Item dist/munazzil.exe capture/munazzil-candidate.exe
+      - name: Validate native text-list Open, Save, Copy and queued-only import
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=(Resolve-Path capture/munazzil-candidate.exe).Path
+          Get-FileHash $exe -Algorithm SHA256 | Format-List | Out-File capture/sha256.txt
+          Get-AuthenticodeSignature $exe | Select-Object Status,StatusMessage | Format-List | Out-File capture/signature.txt
+          try {
+            Start-MpScan -ScanType CustomScan -ScanPath $exe
+            Get-MpComputerStatus | Select-Object AMServiceEnabled,AntivirusEnabled,AntivirusSignatureVersion,AntivirusSignatureLastUpdated | Format-List | Out-File capture/defender-status.txt
+            Get-MpThreatDetection | Where-Object { ($_.Resources -join ' ') -like '*munazzil-candidate.exe*' } | Format-List | Out-File capture/defender-matching-detections.txt
+          } catch { $_ | Out-String | Out-File capture/defender-unverified.txt }
+          $sandbox=Join-Path $env:RUNNER_TEMP ('input-check-'+[guid]::NewGuid())
+          $appdata=Join-Path $sandbox 'original-profile'
+          $original=Join-Path $appdata 'Munazzil'
+          $temp=Join-Path $sandbox 'temporary'
+          New-Item -ItemType Directory -Force $original,$temp | Out-Null
+          '{"sentinel":"do-not-change"}' | Set-Content (Join-Path $original 'settings.json')
+          '[{"id":"main","running":true,"max_concurrent":7,"max_retries":8}]' | Set-Content (Join-Path $original 'queues.json')
+          '[{"id":"existing","status":"running","url":"https://must-not-request.invalid/secret"}]' | Set-Content (Join-Path $original 'queue.json')
+          $before=@{}
+          Get-ChildItem $original -File | ForEach-Object { $before[$_.Name]=(Get-FileHash $_.FullName).Hash }
+          $env:APPDATA=Join-Path $sandbox 'candidate-profile'
+          New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
+          $env:LOCALAPPDATA=$env:APPDATA
+          $env:TEMP=$temp
+          $env:TMP=$temp
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class InputCheckWindow{[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport("user32.dll")]public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int hh,bool repaint);public struct RECT{public int Left,Top,Right,Bottom;}}'
+          Add-Type -TypeDefinition @'
+          using System;using System.Runtime.InteropServices;using System.Threading;
+          public class InputBarrier {
+            [DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);
+            [DllImport("user32.dll")]public static extern void mouse_event(uint f,uint x,uint y,uint d,IntPtr e);
+            [DllImport("user32.dll")]public static extern void keybd_event(byte k,byte s,uint f,IntPtr e);
+            [DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();
+            public static void Click(int x,int y){SetCursorPos(x,y);Thread.Sleep(150);mouse_event(2,0,0,0,IntPtr.Zero);Thread.Sleep(80);mouse_event(4,0,0,0,IntPtr.Zero);}
+            public static void CtrlV(){keybd_event(17,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(86,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(86,0,2,IntPtr.Zero);Thread.Sleep(80);keybd_event(17,0,2,IntPtr.Zero);Thread.Sleep(150);}
+            public static void CtrlC(){keybd_event(17,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(67,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(67,0,2,IntPtr.Zero);Thread.Sleep(80);keybd_event(17,0,2,IntPtr.Zero);Thread.Sleep(150);}
+            public static void CtrlA(){keybd_event(17,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(65,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(65,0,2,IntPtr.Zero);Thread.Sleep(80);keybd_event(17,0,2,IntPtr.Zero);Thread.Sleep(150);}
+            public static void Digit(byte d){keybd_event(d,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(d,0,2,IntPtr.Zero);}
+          }
+          '@
+          $fixtureDir=Join-Path $sandbox 'fixture'
+          $cfgDir=Join-Path $env:APPDATA 'Munazzil'
+          New-Item -ItemType Directory -Force $fixtureDir,$cfgDir | Out-Null
+          [System.IO.File]::WriteAllText((Join-Path $fixtureDir 'import.bin'),'abc')
+          $records=@(
+            @{id='public-fixture';url='https://example.test/public.zip';filename='public.zip';dir=$fixtureDir;size=3;status='done';created='2026-11-16T00:00:00Z'},
+            @{id='private-fixture';url='https://example.test/private.zip?token=do-not-export';filename='private.zip';dir=$fixtureDir;size=3;status='done';created='2026-11-16T00:00:00Z'}
+          )
+          ConvertTo-Json -InputObject $records | Set-Content (Join-Path $cfgDir 'queue.json')
+          $localURL='http://127.0.0.1:38419/import.bin'
+          $importPath=Join-Path $fixtureDir 'import-links.txt'
+          [System.IO.File]::WriteAllText($importPath,"# native import fixture`n$localURL`n$localURL`n",[Text.UTF8Encoding]::new($false))
+          $server=Start-Process python -ArgumentList @('-u','-m','http.server','38419','--bind','127.0.0.1','--directory',$fixtureDir) -PassThru -RedirectStandardOutput (Join-Path $pwd 'capture/server-output.txt') -RedirectStandardError (Join-Path $pwd 'capture/server-requests.txt')
+          Start-Sleep -Milliseconds 1000
+          if($server.HasExited){throw 'Local test server did not start'}
+          $p=Start-Process -FilePath $exe -PassThru
+          $deadline=(Get-Date).AddSeconds(20)
+          do { Start-Sleep -Milliseconds 200; $p.Refresh() } until ($p.HasExited -or $p.MainWindowHandle -ne 0 -or (Get-Date) -gt $deadline)
+          if ($p.HasExited -or $p.MainWindowHandle -eq 0) { throw 'Production window did not open' }
+          $area=[System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+          $width=[Math]::Min(800,$area.Width-40);$height=[Math]::Min(540,$area.Height-40)
+          [void][InputCheckWindow]::MoveWindow($p.MainWindowHandle,$area.Left+20,$area.Top+20,$width,$height,$true)
+          [void][InputCheckWindow]::SetForegroundWindow($p.MainWindowHandle)
+          Start-Sleep -Milliseconds 1200
+          $r=New-Object InputCheckWindow+RECT
+          [void][InputCheckWindow]::GetWindowRect($p.MainWindowHandle,[ref]$r)
+          function Shot($name) {
+            $bounds=New-Object InputCheckWindow+RECT
+            [void][InputCheckWindow]::GetWindowRect($p.MainWindowHandle,[ref]$bounds)
+            $im=New-Object System.Drawing.Bitmap(($bounds.Right-$bounds.Left-16),($bounds.Bottom-$bounds.Top-8))
+            $gr=[System.Drawing.Graphics]::FromImage($im)
+            $gr.CopyFromScreen($bounds.Left+8,$bounds.Top,0,0,$im.Size)
+            $im.Save((Join-Path $pwd "capture/$name.png"),[System.Drawing.Imaging.ImageFormat]::Png)
+            $gr.Dispose();$im.Dispose()
+          }
+          function Dialog-Buttons {
+            Shot 'dialog-latest'
+            $im=[System.Drawing.Bitmap]::FromFile((Join-Path $pwd 'capture/dialog-latest.png'))
+            $left=99999;$right=0;$top=99999;$bottom=0
+            for($y=110;$y -lt $im.Height-20;$y++){for($x=20;$x -lt $im.Width-20;$x++){
+              $c=$im.GetPixel($x,$y)
+              if($c.R -gt 200 -and $c.G -gt 130 -and $c.G -lt 200 -and $c.B -lt 100){$left=[Math]::Min($left,$x);$right=[Math]::Max($right,$x);$top=[Math]::Min($top,$y);$bottom=[Math]::Max($bottom,$y)}
+            }}
+            if($right -le $left -or $right-$left -gt 180){$im.Dispose();throw 'No unique gold action button'}
+            $centers=@();$begin=-1;$sampleY=$top+4
+            for($x=20;$x -lt $im.Width-20;$x++){
+              $c=$im.GetPixel($x,$sampleY);$hit=([Math]::Abs([int]$c.R-233)-le 2 -and [Math]::Abs([int]$c.G-237)-le 2 -and [Math]::Abs([int]$c.B-244)-le 2)
+              if($hit -and $begin -lt 0){$begin=$x}
+              if(-not $hit -and $begin -ge 0){if($x-$begin -gt 20){$centers+=($r.Left+8+[int](($begin+$x)/2))};$begin=-1}
+            }
+            $im.Dispose()
+            return @{X=$r.Left+8+[int](($left+$right)/2);Y=$r.Top+[int](($top+$bottom)/2);Gray=$centers}
+          }
+          function Choose-Path($path) {
+            $until=(Get-Date).AddSeconds(5)
+            do {Start-Sleep -Milliseconds 150;$fg=[InputBarrier]::GetForegroundWindow()}while($fg -eq $p.MainWindowHandle -and (Get-Date)-lt $until)
+            if($fg -eq $p.MainWindowHandle){throw 'Native file dialog did not open'}
+            [System.Windows.Forms.SendKeys]::SendWait('%n');Start-Sleep -Milliseconds 200
+            Set-Clipboard -Value $path
+            [InputBarrier]::CtrlA();[InputBarrier]::CtrlV()
+            [InputBarrier]::Digit(13)
+            Start-Sleep -Milliseconds 900
+          }
+          function Open-Transfer($export) {
+            [void][InputCheckWindow]::SetForegroundWindow($p.MainWindowHandle)
+            [InputBarrier]::Click($r.Left+35,$r.Top+52);Start-Sleep -Milliseconds 500
+            Shot 'transfer-menu'
+            $y=290;if($export){$y=330}
+            [InputBarrier]::Click($r.Left+65,$r.Top+$y);Start-Sleep -Milliseconds 600
+          }
+          try {
+            Open-Transfer $true
+            Shot 'export-open'
+            $b=Dialog-Buttons
+            Set-Clipboard -Value 'not-copied';[InputBarrier]::Click($b.X,$b.Y)
+            Start-Sleep -Milliseconds 400
+            $copied=Get-Clipboard -Raw
+            if(-not $copied.Contains('https://example.test/public.zip') -or $copied.Contains('token') -or $copied.Contains('private.zip')){throw 'Export clipboard wrong or private query leaked'}
+            [System.IO.File]::WriteAllText((Join-Path $pwd 'capture/copied-links.txt'),$copied)
+            Shot 'export-copied'
+            $b=Dialog-Buttons
+            if($b.Gray.Count -ne 2){throw "Expected two secondary dialog buttons, got $($b.Gray.Count)"}
+            [InputBarrier]::Click($b.Gray[1],$b.Y)
+            $exportPath=Join-Path $pwd 'capture/exported-links.txt'
+            Choose-Path $exportPath
+            $until=(Get-Date).AddSeconds(5)
+            do {if(Test-Path $exportPath){break};Start-Sleep -Milliseconds 100}while((Get-Date)-lt $until)
+            if(-not(Test-Path $exportPath)){throw 'Native Save did not create text file'}
+            if([System.IO.File]::ReadAllText($exportPath) -ne $copied){throw 'Saved export differs from clipboard export'}
+            Shot 'export-saved'
+            $b=Dialog-Buttons;[InputBarrier]::Click($b.Gray[0],$b.Y);Start-Sleep -Milliseconds 500
+            Open-Transfer $false
+            Shot 'import-open'
+            $b=Dialog-Buttons
+            if($b.Gray.Count -ne 2){throw 'Import secondary buttons not found'}
+            [InputBarrier]::Click($b.Gray[1],$b.Y)
+            Choose-Path $importPath
+            Shot 'import-loaded'
+            $b=Dialog-Buttons
+            [InputBarrier]::Click($r.Left+400,$b.Y-120)
+            Set-Clipboard -Value 'not-copied';[InputBarrier]::CtrlA();[InputBarrier]::CtrlC();Start-Sleep -Milliseconds 300
+            if((Get-Clipboard -Raw).Trim() -ne $localURL){throw 'Native Open did not load/deduplicate expected URL into editor'}
+            $state=@(Get-Content (Join-Path $cfgDir 'queue.json') -Raw|ConvertFrom-Json)
+            if($state.Count -ne 2){throw 'Import preview registered a download'}
+            $requests=Get-Content capture/server-requests.txt -Raw -ErrorAction SilentlyContinue
+            if($requests -match '(GET|HEAD) /import.bin'){throw 'Import preview contacted server'}
+            [InputBarrier]::Click($b.X,$b.Y);Start-Sleep -Milliseconds 500
+            Shot 'import-review'
+            $b=Dialog-Buttons
+            [InputBarrier]::Click($b.X,$b.Y)
+            $until=(Get-Date).AddSeconds(8)
+            do {
+              Start-Sleep -Milliseconds 200
+              $state=@(Get-Content (Join-Path $cfgDir 'queue.json') -Raw|ConvertFrom-Json)
+              $added=@($state|Where-Object url -eq $localURL)
+              if($added.Count -eq 1){break}
+            }while((Get-Date)-lt $until)
+            if($added.Count -ne 1 -or $added[0].status -ne 'queued'){throw 'Imported list did not create exactly one queued item'}
+            Start-Sleep -Milliseconds 900
+            if(Test-Path (Join-Path $added[0].dir $added[0].filename)){throw 'Import silently downloaded final file'}
+            if(Test-Path ((Join-Path $added[0].dir $added[0].filename)+'.mnz.part')){throw 'Import silently started a partial file'}
+            $requests=Get-Content capture/server-requests.txt -Raw
+            if($requests -notmatch 'HEAD /import.bin' -or $requests -match 'GET /import.bin'){throw 'Expected metadata HEAD only after explicit Add all'}
+            Shot 'import-queued'
+            [void]$p.CloseMainWindow();if(-not $p.WaitForExit(10000)){throw 'Normal close failed'}
+            $p=Start-Process -FilePath $exe -PassThru
+            $until=(Get-Date).AddSeconds(15)
+            do{Start-Sleep -Milliseconds 200;$p.Refresh()}until($p.MainWindowHandle -ne 0 -or $p.HasExited -or (Get-Date)-gt $until)
+            if($p.MainWindowHandle -eq 0){throw 'Reopen failed'}
+            [void][InputCheckWindow]::MoveWindow($p.MainWindowHandle,$area.Left+20,$area.Top+20,$width,$height,$true)
+            Start-Sleep -Milliseconds 900
+            Shot 'import-reopened'
+            $state=@(Get-Content (Join-Path $cfgDir 'queue.json') -Raw|ConvertFrom-Json)
+            $added=@($state|Where-Object url -eq $localURL)
+            if($added.Count -ne 1 -or $added[0].status -ne 'queued'){throw 'Imported item changed status on reopen'}
+            'PASS: ordinary EXE exported only safe URL via Copy and native Save; native Open imported/deduplicated text with no preview network; explicit review/Add all fetched HEAD only and persisted one queued item across restart. Images need visual inspection.' | Out-File capture/linklist-verdict.txt
+          } catch {Shot 'input-failure';throw} finally {
+            if(-not $p.HasExited){[void]$p.CloseMainWindow();if(-not $p.WaitForExit(10000)){$p.Kill()}}
+            if(-not $server.HasExited){$server.Kill()}
+          }
+          foreach ($name in $before.Keys) { if ((Get-FileHash (Join-Path $original $name)).Hash -ne $before[$name]) { throw ('Existing data changed: '+$name) } }
+          'PASS: original profile unchanged; fresh isolated candidate profile used.' | Out-File capture/isolation-verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Munazzil-linklist-candidate-private
+          path: capture/
+          retention-days: 30
