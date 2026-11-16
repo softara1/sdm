@@ -18,10 +18,10 @@ jobs:
         run: ./build-windows.sh
 
       - name: Menu pointer routing and action regression tests
-        run: go test ./ui -run "TestTopMenuPointerRouting|TestMenuActionsAreReal" -v
+        run: go test ./ui -run "TestTopMenuPointerRouting|TestMenuActionsAreReal|TestQueueLimits|TestQueueNumber" -v
 
       - name: Queue retry safety focused regression
-        run: go test ./engine -run "TestQueueFailedGoesToEndThenGivesUp|TestQueueRetryCooldown|TestQueueScheduledStart|TestQueueStopAtPausesInflight" -count=1 -v
+        run: go test ./engine -run "TestQueueFailedGoesToEndThenGivesUp|TestQueueRetryCooldown|TestQueueScheduledStart|TestQueueStopAtPausesInflight|TestQueueLimits|TestSegmentedDownload|TestNonResumableSingleStream|TestSaveStateConcurrentNeverTorn" -count=1 -v
 
       - name: Native Windows popup and top-menu regression checks
         shell: pwsh
@@ -178,6 +178,28 @@ jobs:
           [void][Inp]::SetForegroundWindow($p.MainWindowHandle)
           [void][Inp]::GetWindowRect($p.MainWindowHandle,[ref]$rc)
           $ox=$rc.Left;$oy=$rc.Top
+          MenuCmd 95 4 'action-limits-show'
+          [Inp]::Click($ox+260,$oy+200)
+          [Inp]::Ctrl(0x41); [Inp]::Key(0x33)
+          [Inp]::Click($ox+125,$oy+200)
+          [Inp]::Ctrl(0x41); [Inp]::Key(0x32)
+          [Inp]::Click($ox+48,$oy+200)
+          Start-Sleep -Seconds 1
+          Shot 'queue-limits-saved.png'
+          $qs=Get-Content "$cfg\queues.json" -Raw | ConvertFrom-Json
+          $main=$qs | Where-Object id -eq 'main'
+          "QUEUE_UI_SAVED=$($main.max_concurrent -eq 3 -and $main.max_retries -eq 2)" | Out-File "$out\verdict.txt" -Append
+          Copy-Item "$cfg\queues.json" "$out\queues-after-ui.json"
+          if($main.max_concurrent -ne 3 -or $main.max_retries -ne 2){throw 'Queue limits UI did not save requested values'}
+          [Inp]::Click($ox+260,$oy+200)
+          [Inp]::Ctrl(0x41); [Inp]::Key(0x39)
+          [Inp]::Click($ox+48,$oy+200)
+          Start-Sleep -Milliseconds 600
+          Shot 'queue-limits-invalid.png'
+          $qs=Get-Content "$cfg\queues.json" -Raw | ConvertFrom-Json
+          $main=$qs | Where-Object id -eq 'main'
+          "QUEUE_UI_INVALID_UNCHANGED=$($main.max_concurrent -eq 3 -and $main.max_retries -eq 2)" | Out-File "$out\verdict.txt" -Append
+          if($main.max_concurrent -ne 3 -or $main.max_retries -ne 2){throw 'Invalid queue limits mutated saved values'}
           MenuCmd 25 4 'action-exit'
           Start-Sleep -Seconds 1
           $p.Refresh()
