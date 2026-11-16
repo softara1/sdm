@@ -161,7 +161,7 @@ jobs:
             $got.Trim() | Out-File capture/copied-checksum.txt
             Shot 'checksum-copied'
             # Compare through the actual expected-checksum editor.
-            [InputBarrier]::Click($r.Left+400,$buttonY-120)
+            [InputBarrier]::Click($r.Left+400,$buttonY-98)
             Set-Clipboard -Value $expected
             [InputBarrier]::CtrlA();[InputBarrier]::CtrlV();Start-Sleep -Milliseconds 500
             Verify-Editor $expected
