@@ -17,7 +17,10 @@ jobs:
         shell: bash
         run: ./build-windows.sh
 
-      - name: Isolated clean-build mouse paste, read-back assertion
+      - name: Menu pointer routing and action regression tests
+        run: go test ./ui -run "TestTopMenuPointerRouting|TestMenuActionsAreReal" -v
+
+      - name: Native Windows popup and top-menu regression checks
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
@@ -69,41 +72,51 @@ jobs:
           $brwX = $ox + 754; $brwY = $oy + 431
           $startX = $ox + 383; $startY = $oy + 479
 
-          [Inp]::Click($btnX, $btnY)
-          Start-Sleep -Seconds 3
-          Shot 'dialog-open.png'
-
-          [Inp]::Click($fldX, $fldY)
+          # Current title positions at 100% DPI (origin-relative).
+          # Test hover switching without clicking the old menu closed.
+          foreach($item in @(@('tasks',25),@('downloads',95),@('view',150),@('help',205))) {
+            [Inp]::SetCursorPos($ox+[int]$item[1], $oy+52) | Out-Null
+            Start-Sleep -Milliseconds 800
+            Shot "menu-$($item[0]).png"
+          }
+          # Help -> About must open the actual settings/about panel.
+          [Inp]::Click($ox+235,$oy+92)
           Start-Sleep -Seconds 1
-          foreach ($k in 0x48,0x45,0x4C,0x4C,0x4F) { [Inp]::Key([byte]$k); Start-Sleep -Milliseconds 150 }
+          Shot 'about-action.png'
+          # Close settings via toolbar, then open Tasks->Add link by menu.
+          [Inp]::Click($ox+47,$oy+92)
+          [Inp]::SetCursorPos($ox+25,$oy+52) | Out-Null
+          Start-Sleep -Milliseconds 500
+          [Inp]::Click($ox+130,$oy+92)
           Start-Sleep -Seconds 1
-          Shot 'typed.png'
+          Shot 'menu-add-action.png'
+          # The quick dialog remains centered and has no URL prefill.
+          $fldX = [int](($rc.Left+$rc.Right)/2)
+          $fldY = [int](($rc.Top+$rc.Bottom)/2)-11
+          Set-Clipboard -Value 'https://example.org/native-menu-test.bin'
+          [Inp]::Click($fldX,$fldY)
           [Inp]::Ctrl(0x41)
-          Start-Sleep -Milliseconds 300
           [Inp]::Key(0x2E)
+          [Inp]::RClick($fldX,$fldY)
           Start-Sleep -Seconds 1
-
-          Set-Clipboard -Value 'https://proof.ovh.net/files/10Mb.dat'
-          [Inp]::RClick($fldX, $fldY)
+          Shot 'native-menu.png'
+          # Native HMENU: HOME selects Undo, DOWN skips the separator and
+          # disabled Cut/Copy to reach enabled Paste on an empty field.
+          [Inp]::Key(0x24)
+          [Inp]::Key(0x28)
+          [Inp]::Key(0x0D)
           Start-Sleep -Seconds 1
-          Shot 'rightclick-menu.png'
-          [Inp]::Click($mnuX, $mnuY)
-          Start-Sleep -Seconds 2
-          Shot 'pasted.png'
-
-          # Verify the editor contents without using Ctrl+V or typing the
-          # expected URL. Copy-back must replace a non-URL sentinel.
-          Set-Clipboard -Value 'PASTE_ASSERT_SENTINEL'
-          [Inp]::Click($fldX, $fldY)
+          Shot 'native-pasted.png'
+          Set-Clipboard -Value 'SENTINEL'
+          [Inp]::Click($fldX,$fldY)
           [Inp]::Ctrl(0x41)
           [Inp]::Ctrl(0x43)
           Start-Sleep -Seconds 1
-          $actual = Get-Clipboard -Raw
-          $pass = ($actual.Trim() -eq 'https://proof.ovh.net/files/10Mb.dat')
-          "MOUSE_PASTE_MATCH=$pass" | Out-File "$out\verdict.txt" -Append
-          "EDITOR_TEXT=$actual" | Out-File "$out\verdict.txt" -Append
+          $actual=Get-Clipboard -Raw
+          $pass=($actual.Trim() -eq 'https://example.org/native-menu-test.bin')
+          "NATIVE_PASTE_MATCH=$pass`nEDITOR_TEXT=$actual" | Out-File "$out\verdict.txt" -Append
           if (-not $p.HasExited) { $p.Kill() }
-          if (-not $pass) { throw 'Mouse paste did not insert the exact URL' }
+          if (-not $pass) { throw 'Native popup paste did not insert exact URL' }
 
       - uses: actions/upload-artifact@v4
         if: always()
