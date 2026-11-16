@@ -298,20 +298,29 @@ jobs:
             $cy = $r.Top + 31 + [int](($r.Bottom - $r.Top - 39) / 2)
             [Inp]::Click($cx + 154, $cy - 42)
           }
-          Start-Sleep -Seconds 3
-          Shot 'folder-picker.png'
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class FW{[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern System.IntPtr FindWindowW(string c,string w);}'
           $wshell = New-Object -ComObject WScript.Shell
           $title = [string]::Concat([char]0x0627,[char]0x062E,[char]0x062A,[char]0x0631,[char]0x0020,[char]0x0645,[char]0x062C,[char]0x0644,[char]0x062F,[char]0x0020,[char]0x0627,[char]0x0644,[char]0x062D,[char]0x0641,[char]0x0638)
+          # The picker can take seconds to materialize and can open behind
+          # the app: poll for its window, then raise it by title.
+          $hw = [System.IntPtr]::Zero
+          for ($i = 0; $i -lt 24 -and $hw -eq [System.IntPtr]::Zero; $i++) {
+            Start-Sleep -Milliseconds 500
+            $hw = [FW]::FindWindowW($null, $title)
+          }
+          "PICKER_HWND=$($hw.ToInt64())" | Out-File "$out\pickerhwnd.txt"
           $null = $wshell.AppActivate($title)
           Start-Sleep -Milliseconds 800
-          # zzzPick sits under the NESTED file-system Desktop node (the
-          # virtual Desktop root lists shell folders only); tree type-ahead
-          # cannot see collapsed nodes. Walk: root -> 2nd child (nested
-          # Desktop) -> expand -> type-ahead reaches zzzPick -> ENTER = OK.
-          $wshell.SendKeys("{HOME}")
-          Start-Sleep -Milliseconds 300
-          $wshell.SendKeys("{DOWN}{DOWN}")
-          Start-Sleep -Milliseconds 300
+          Shot 'folder-picker.png'
+          # Click the nested file-system Desktop row (2nd child, fixed
+          # picker-relative spot on this image): focuses the tree AND
+          # selects it - keyboard focus was the missing piece (focus rect
+          # sat on OK, nav keys did nothing and ENTER confirmed the
+          # pre-selected runneradmin node).
+          $pr = New-Object Inp+RECT
+          [void][Inp]::GetWindowRect($hw, [ref]$pr)
+          [Inp]::Click($pr.Left + 48, $pr.Top + 138)
+          Start-Sleep -Milliseconds 500
           $wshell.SendKeys("{RIGHT}")
           Start-Sleep -Seconds 1
           $wshell.SendKeys("zzz")
@@ -353,6 +362,11 @@ jobs:
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $r = New-Object Inp+RECT
           [void][Inp]::GetWindowRect((Get-Process -Id (Get-Content "$out\app.pid")).MainWindowHandle, [ref]$r)
+          # Toolbar pause/resume act on the SELECTED row; a fresh add is not
+          # selected (pixel evidence: click landed on إيقاف, bytes kept
+          # flowing). Select the first row before the toolbar action.
+          [Inp]::Click($r.Left + 500, $r.Top + 166)
+          Start-Sleep -Milliseconds 700
           [Inp]::Click($r.Left + 518, $r.Top + 93)
           Start-Sleep -Seconds 3
           $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
@@ -409,12 +423,16 @@ jobs:
           $r = New-Object Inp+RECT
           [void][Inp]::GetWindowRect((Get-Process -Id (Get-Content "$out\app.pid")).MainWindowHandle, [ref]$r)
           $final = Join-Path $env:USERPROFILE 'Desktop\zzzPick\file.bin'
+          [Inp]::Click($r.Left + 500, $r.Top + 166)
+          Start-Sleep -Milliseconds 700
           [Inp]::Click($r.Left + 579, $r.Top + 93)
           Start-Sleep -Seconds 20
           Shot 'resumed.png'
           if(-not (Test-Path $final)){
             Start-Sleep -Seconds 10
-            [Inp]::Click($r.Left + 579, $r.Top + 93)
+            [Inp]::Click($r.Left + 500, $r.Top + 166)
+          Start-Sleep -Milliseconds 700
+          [Inp]::Click($r.Left + 579, $r.Top + 93)
             Start-Sleep -Seconds 25
             Shot 'resumed2.png'
           }

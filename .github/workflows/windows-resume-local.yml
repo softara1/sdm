@@ -257,6 +257,11 @@ jobs:
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $r = New-Object Inp+RECT
           [void][Inp]::GetWindowRect((Get-Process -Id (Get-Content "$out\app.pid")).MainWindowHandle, [ref]$r)
+          # Toolbar pause/resume act on the SELECTED row; a fresh add is not
+          # selected (pixel evidence: click landed on إيقاف, bytes kept
+          # flowing). Select the first row before the toolbar action.
+          [Inp]::Click($r.Left + 500, $r.Top + 166)
+          Start-Sleep -Milliseconds 700
           [Inp]::Click($r.Left + 518, $r.Top + 93)
           Start-Sleep -Seconds 3
           $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
@@ -299,12 +304,16 @@ jobs:
           $r = New-Object Inp+RECT
           [void][Inp]::GetWindowRect((Get-Process -Id (Get-Content "$out\app.pid")).MainWindowHandle, [ref]$r)
           $final = Join-Path $env:USERPROFILE 'Downloads\file.bin'
+          [Inp]::Click($r.Left + 500, $r.Top + 166)
+          Start-Sleep -Milliseconds 700
           [Inp]::Click($r.Left + 579, $r.Top + 93)
           Start-Sleep -Seconds 15
           Shot 'resumed.png'
           if(-not (Test-Path $final)){
             Start-Sleep -Seconds 10
-            [Inp]::Click($r.Left + 579, $r.Top + 93)
+            [Inp]::Click($r.Left + 500, $r.Top + 166)
+          Start-Sleep -Milliseconds 700
+          [Inp]::Click($r.Left + 579, $r.Top + 93)
             Start-Sleep -Seconds 20
             Shot 'resumed2.png'
           }
