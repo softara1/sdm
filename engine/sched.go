@@ -183,6 +183,16 @@ func (m *Manager) CreateQueue(name string) (QueueInfo, error) {
 
 // ScheduleQueue sets (or clears) the queue's start/stop times.
 func (m *Manager) ScheduleQueue(id string, startAt, stopAt *time.Time, maxConcurrent, maxRetries int) error {
+	return m.scheduleQueueRule(id, startAt, stopAt, maxConcurrent, maxRetries, nil, "")
+}
+
+// ScheduleQueueDaily updates times and recurrence atomically. Invalid input
+// leaves the prior rule untouched, including when its runner is armed.
+func (m *Manager) ScheduleQueueDaily(id string, startAt, stopAt *time.Time, maxConcurrent, maxRetries int, daily bool, timezone string) error {
+	return m.scheduleQueueRule(id, startAt, stopAt, maxConcurrent, maxRetries, &daily, timezone)
+}
+
+func (m *Manager) scheduleQueueRule(id string, startAt, stopAt *time.Time, maxConcurrent, maxRetries int, daily *bool, timezone string) error {
 	if err := validateQueueOptions(max(maxConcurrent, 1), maxRetries); err != nil {
 		return err
 	}
@@ -198,13 +208,20 @@ func (m *Manager) ScheduleQueue(id string, startAt, stopAt *time.Time, maxConcur
 	if q == nil {
 		return errors.New("queue not found")
 	}
-	if q.RepeatDaily && startAt != nil {
-		if err := validateDailyWindow(startAt, stopAt, q.RepeatTimezone); err != nil {
+	repeat, zone := q.RepeatDaily, q.RepeatTimezone
+	if daily != nil {
+		repeat, zone = *daily, timezone
+	}
+	if daily == nil && startAt == nil {
+		repeat = false
+	}
+	if repeat {
+		if err := validateDailyWindow(startAt, stopAt, zone); err != nil {
 			return err
 		}
 	}
-	if startAt == nil {
-		q.RepeatDaily = false
+	q.RepeatDaily, q.RepeatTimezone = repeat, zone
+	if !repeat {
 		q.ResumeAtNext = nil
 	}
 	q.StartAt, q.StopAt = cloneQueueTime(startAt), cloneQueueTime(stopAt)
