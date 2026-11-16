@@ -42,11 +42,22 @@ func nativeTextMenu(ar, selection, content bool) (int, bool) {
 	if !ok {
 		return textCancel, true
 	}
-	owner := ownWindow()
-	textUser32.NewProc("SetForegroundWindow").Call(uintptr(owner))
-	cmd, _, _ := textUser32.NewProc("TrackPopupMenuEx").Call(menu, 0x100|0x80|0x2, uintptr(x), uintptr(y), uintptr(owner), 0)
+	// Gio's rendering goroutine does not own the main HWND's message
+	// thread. TrackPopupMenu must run with an owner created on this locked
+	// thread, otherwise Windows returns 0 without displaying a menu.
+	appOwner := ownWindow()
+	class, _ := syscall.UTF16PtrFromString("STATIC")
+	owner, _, _ := textUser32.NewProc("CreateWindowExW").Call(0, uintptr(unsafe.Pointer(class)), 0, 0x80000000, uintptr(x), uintptr(y), 1, 1, 0, 0, 0, 0)
+	if owner == 0 {
+		return textCancel, true
+	}
+	defer textUser32.NewProc("DestroyWindow").Call(owner)
+	textUser32.NewProc("ShowWindow").Call(owner, 5)
+	textUser32.NewProc("SetForegroundWindow").Call(owner)
+	cmd, _, _ := textUser32.NewProc("TrackPopupMenuEx").Call(menu, 0x100|0x80|0x2, uintptr(x), uintptr(y), owner, 0)
 	// As documented by Windows, a benign posted message completes dismissal.
-	textUser32.NewProc("PostMessageW").Call(uintptr(owner), 0, 0, 0)
+	textUser32.NewProc("PostMessageW").Call(owner, 0, 0, 0)
+	textUser32.NewProc("SetForegroundWindow").Call(uintptr(appOwner))
 	return int(cmd), true
 }
 
