@@ -333,12 +333,13 @@ jobs:
             $wshell.SendKeys("{ENTER}")
             Start-Sleep -Seconds 2
             Shot 'folder-selected.png'
-            "PICK_TARGET=$env:USERPROFILE\Desktop\zzzPick" | Out-File "$out\picktarget.txt"
+            "PICK_TARGET=$env:USERPROFILE\Desktop\zzzPick`nPICK_SCENARIO=True" | Out-File "$out\picktarget.txt"
           } else {
             # No picker: do NOT fire stray clicks/keys (they land on the
-            # desktop/console and steal the foreground). The start click
-            # below still exercises the download with the default folder.
-            "PICK_TARGET=NOT_FOUND" | Out-File "$out\picktarget.txt"
+            # desktop/console and steal the foreground). The zzzPick
+            # assertion FAILS explicitly here - a default-folder download
+            # below is extra evidence, never picker success.
+            "PICK_TARGET=NOT_FOUND`nPICK_SCENARIO=False" | Out-File "$out\picktarget.txt"
           }
           # Re-raise the app before the start click so nothing that happened
           # above can leave another window in front.
