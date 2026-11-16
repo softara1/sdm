@@ -205,6 +205,7 @@ func (u *UI) linkListDialog() layout.Widget {
 								layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 									return fillRounded(gtx, 6, u.pal.bg, func(gtx layout.Context) layout.Dimensions {
 										return layout.UniformInset(unit.Dp(8)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+											gtx.Constraints.Min.X = gtx.Constraints.Max.X
 											h := min(gtx.Dp(170), gtx.Constraints.Max.Y)
 											gtx.Constraints.Min.Y = h
 											gtx.Constraints.Max.Y = h
