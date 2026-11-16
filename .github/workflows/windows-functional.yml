@@ -28,8 +28,7 @@ jobs:
           New-Item -ItemType Directory -Force $dl | Out-Null
           $cfg = "$env:APPDATA\Munazzil"
           New-Item -ItemType Directory -Force $cfg | Out-Null
-          $dlJson = $dl -replace '\\', '\\'
-          "{`"dark`":false,`"limit_kbs`":0,`"dir`":`"$dlJson`"}" | Out-File "$cfg\settings.json" -Encoding utf8
+          $dl = "$env:USERPROFILE\Downloads"
 
           $b64 = 'dXNpbmcgU3lzdGVtO3VzaW5nIFN5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlczsKcHVibGljIGNsYXNzIElucHtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gYm9vbCBTZXRGb3JlZ3JvdW5kV2luZG93KEludFB0ciBoKTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBtb3VzZV9ldmVudCh1aW50IGYsdWludCBkeCx1aW50IGR5LHVpbnQgZCxJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgU2V0Q3Vyc29yUG9zKGludCB4LGludCB5KTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBrZXliZF9ldmVudChieXRlIGssYnl0ZSBzLHVpbnQgZixJbnRQdHIgZSk7cHVibGljIHN0YXRpYyB2b2lkIENsaWNrKGludCB4LGludCB5KXtTZXRDdXJzb3JQb3MoeCx5KTttb3VzZV9ldmVudCgyLDAsMCwwLEludFB0ci5aZXJvKTttb3VzZV9ldmVudCg0LDAsMCwwLEludFB0ci5aZXJvKTt9cHVibGljIHN0YXRpYyB2b2lkIFJDbGljayhpbnQgeCxpbnQgeSl7U2V0Q3Vyc29yUG9zKHgseSk7bW91c2VfZXZlbnQoOCwwLDAsMCxJbnRQdHIuWmVybyk7bW91c2VfZXZlbnQoMTYsMCwwLDAsSW50UHRyLlplcm8pO31wdWJsaWMgc3RhdGljIHZvaWQgS2V5KGJ5dGUgayl7a2V5YmRfZXZlbnQoaywwLDAsSW50UHRyLlplcm8pO2tleWJkX2V2ZW50KGssMCwyLEludFB0ci5aZXJvKTt9cHVibGljIHN0YXRpYyB2b2lkIEN0cmwoYnl0ZSBrKXtrZXliZF9ldmVudCgweDExLDAsMCxJbnRQdHIuWmVybyk7a2V5YmRfZXZlbnQoaywwLDAsSW50UHRyLlplcm8pO2tleWJkX2V2ZW50KGssMCwyLEludFB0ci5aZXJvKTtrZXliZF9ldmVudCgweDExLDAsMixJbnRQdHIuWmVybyk7fX0K'
           Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64)))
@@ -88,15 +87,15 @@ jobs:
           $done = $false
           for ($i = 0; $i -lt 48 -and -not $done; $i++) {
             Start-Sleep -Seconds 5
-            $files = Get-ChildItem $dl -File -ErrorAction SilentlyContinue
-            if ($files | Where-Object { $_.Length -ge 10485760 }) { $done = $true }
+            $files = Get-ChildItem $dl -File -Recurse -ErrorAction SilentlyContinue
+            if ($files | Where-Object { $_.Length -ge 10485760 -and $_.Name -notmatch '\.part' }) { $done = $true }
           }
           Shot 'final.png'
           Get-ChildItem $dl -Recurse | Select-Object FullName, Length | Format-List | Out-String | Out-File "$out\files.txt"
           "DOWNLOAD_DONE=$done" | Out-File "$out\verdict.txt" -Append
 
           if ($done) {
-            $f = (Get-ChildItem $dl -File | Where-Object { $_.Length -ge 10485760 } | Select-Object -First 1).FullName
+            $f = (Get-ChildItem $dl -File -Recurse | Where-Object { $_.Length -ge 10485760 -and $_.Name -notmatch '\.part' } | Select-Object -First 1).FullName
             $appHash = (Get-FileHash $f -Algorithm SHA256).Hash
             Invoke-WebRequest -Uri 'https://proof.ovh.net/files/10Mb.dat' -OutFile "$out\ref.dat"
             $refHash = (Get-FileHash "$out\ref.dat" -Algorithm SHA256).Hash
