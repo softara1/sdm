@@ -112,12 +112,13 @@ jobs:
           [Inp]::Click($pauseX, $pauseY)
           Start-Sleep -Seconds 2
           Shot 'paused.png'
-          $p1 = (Get-ChildItem $dl -Filter *.part -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).Length
+          $js = Get-ChildItem $dl -Filter *.part.json -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
+          $b1 = 0; if ($js) { $b1 = ((Get-Content $js.FullName | ConvertFrom-Json).segments | Measure-Object -Property done -Sum).Sum }
           Start-Sleep -Seconds 5
-          $p2 = (Get-ChildItem $dl -Filter *.part -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).Length
-          "PART_SIZE1=$p1" | Out-File "$out\verdict.txt" -Append
-          "PART_SIZE2=$p2" | Out-File "$out\verdict.txt" -Append
-          "PAUSE_STABLE=$($p1 -gt 0 -and $p1 -eq $p2)" | Out-File "$out\verdict.txt" -Append
+          $b2 = 0; if ($js) { $b2 = ((Get-Content $js.FullName | ConvertFrom-Json).segments | Measure-Object -Property done -Sum).Sum }
+          "PAUSED_BYTES1=$b1" | Out-File "$out\verdict.txt" -Append
+          "PAUSED_BYTES2=$b2" | Out-File "$out\verdict.txt" -Append
+          "PAUSE_STABLE=$($b1 -gt 0 -and $b1 -eq $b2)" | Out-File "$out\verdict.txt" -Append
           [Inp]::Click($resX, $resY)
           Start-Sleep -Seconds 3
           Shot 'resumed.png'
@@ -125,6 +126,14 @@ jobs:
           [Inp]::Click($resX, $resY)
           Start-Sleep -Seconds 3
           Shot 'resumed2.png'
+          try {
+            $req = [System.Net.HttpWebRequest]::Create('https://proof.ovh.net/files/100Mb.dat')
+            $req.AddRange(38000000, 39000000)
+            $req.Timeout = 20000
+            $resp = $req.GetResponse()
+            "NET_RANGE_OK=$($resp.StatusCode -eq [System.Net.HttpStatusCode]::PartialContent)" | Out-File "$out\verdict.txt" -Append
+            $resp.Close()
+          } catch { "NET_RANGE_OK=Err" | Out-File "$out\verdict.txt" -Append }
 
           $done = $false
           for ($i = 0; $i -lt 90 -and -not $done; $i++) {
