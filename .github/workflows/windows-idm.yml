@@ -8,6 +8,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.26'
+          cache: false
       - name: Download official IDM trial installer
         run: |
           New-Item -ItemType Directory -Force -Path .build | Out-Null
@@ -16,7 +17,7 @@ jobs:
           "INSTALLER_BYTES=$size EXPECTED=12164608 SIZE_OK=$($size -eq 12164608)" | Out-File .build\download.txt
       - name: Silent install and verify
         run: |
-          $p = Start-Process -FilePath ".build\idm-setup.exe" -ArgumentList "/S" -PassThru
+          $p = Start-Process -FilePath ".build\idm-setup.exe" -ArgumentList "/skipdlgs" -PassThru
           $p.WaitForExit(180000) | Out-Null
           $paths = @("${env:ProgramFiles(x86)}\Internet Download Manager\IDMan.exe", "$env:ProgramFiles\Internet Download Manager\IDMan.exe")
           # The setup stub can exit 0 while its installer child is still
@@ -34,7 +35,7 @@ jobs:
         run: |
           Add-Type -AssemblyName System.Drawing
           Add-Type -AssemblyName System.Windows.Forms
-          $m = Get-Content .build\install.txt -ErrorAction SilentlyContinue | Select-String 'IDMAN_PATH=(\S+)'
+          $m = Get-Content .build\install.txt -ErrorAction SilentlyContinue | Select-String 'IDMAN_PATH=(.+)$'
           $exe = if ($m) { $m.Matches.Groups[1].Value } else { $null }
           if(-not $exe -or -not (Test-Path $exe)){ "NO_IDM" | Out-File .build\launch.txt; Write-Error "IDMan.exe not found after silent install"; exit 1 }
           $p = Start-Process -FilePath $exe -PassThru
