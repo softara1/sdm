@@ -104,7 +104,7 @@ jobs:
             $left=99999;$right=0;$top=99999;$bottom=0
             for($y=110;$y -lt $im.Height-20;$y++){for($x=20;$x -lt $im.Width-20;$x++){
               $c=$im.GetPixel($x,$y)
-              if($c.R -gt 200 -and $c.G -gt 130 -and $c.G -lt 200 -and $c.B -lt 100){$left=[Math]::Min($left,$x);$right=[Math]::Max($right,$x);$top=[Math]::Min($top,$y);$bottom=[Math]::Max($bottom,$y)}
+              if(($c.R -gt 200 -and $c.G -gt 130 -and $c.G -lt 200 -and $c.B -lt 100) -or ($c.R -lt 80 -and $c.G -gt 90 -and $c.G -lt 200 -and $c.B -gt 140)){$left=[Math]::Min($left,$x);$right=[Math]::Max($right,$x);$top=[Math]::Min($top,$y);$bottom=[Math]::Max($bottom,$y)}
             }}
             if($right -le $left -or $right-$left -gt 180){$im.Dispose();throw 'No unique gold action button'}
             $centers=@();$begin=-1;$sampleY=$top+4
