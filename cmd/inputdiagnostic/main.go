@@ -24,7 +24,7 @@ func main() {
 	go func() {
 		defer func() { s.Close(); os.Exit(0) }()
 		w := new(app.Window)
-		w.Option(app.Title("Munazzil - Input check only"), app.Size(unit.Dp(940), unit.Dp(540)), app.MinSize(unit.Dp(900), unit.Dp(520)))
+		w.Option(app.Title("Munazzil - Input check only"), app.Size(unit.Dp(780), unit.Dp(500)), app.MinSize(unit.Dp(740), unit.Dp(460)))
 		var ops op.Ops
 		for {
 			switch e := w.Event().(type) {
