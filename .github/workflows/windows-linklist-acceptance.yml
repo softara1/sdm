@@ -162,7 +162,7 @@ jobs:
             Choose-Path $importPath
             Shot 'import-loaded'
             $b=Dialog-Buttons
-            [InputBarrier]::Click($r.Left+200,$b.Y-214)
+            [InputBarrier]::Click($r.Left+400,$b.Y-120)
             Set-Clipboard -Value 'not-copied';[InputBarrier]::CtrlA();[InputBarrier]::CtrlC();Start-Sleep -Milliseconds 300
             if((Get-Clipboard -Raw).Trim() -ne $localURL){throw 'Native Open did not load/deduplicate expected URL into editor'}
             $state=@(Get-Content (Join-Path $cfgDir 'queue.json') -Raw|ConvertFrom-Json)
