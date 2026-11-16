@@ -12,6 +12,88 @@ jobs:
       - name: Build Windows exe (pinned -H windowsgui + mandatory PE gate)
         shell: bash
         run: ./build-windows.sh
+      - name: Create deterministic 96MB source + throttled Range server (loopback)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          New-Item -ItemType Directory -Force -Path C:\localtest | Out-Null
+          $block = New-Object byte[] 65536
+          for($i=0;$i -lt 65536;$i++){ $block[$i] = [byte](($i*31 + 7) -band 0xFF) }
+          $fs = [IO.File]::Create("C:\localtest\src.bin")
+          for($i=0;$i -lt 1536;$i++){ $fs.Write($block,0,65536) }
+          $fs.Close()
+          $ref = (Get-FileHash C:\localtest\src.bin -Algorithm SHA256).Hash
+          "REF_HASH=$ref" | Out-File C:\localtest\refhash.txt
+          @'
+          package main
+
+          import (
+            "fmt"
+            "io"
+            "net/http"
+            "os"
+            "strconv"
+            "strings"
+            "time"
+          )
+
+          func main() {
+            path := os.Args[1]
+            logf, _ := os.Create(os.Args[2])
+            defer logf.Close()
+            http.HandleFunc("/file.bin", func(w http.ResponseWriter, r *http.Request) {
+              fmt.Fprintf(logf, "REQ %s method=%s range=%q\n", time.Now().Format("15:04:05.000"), r.Method, r.Header.Get("Range"))
+              logf.Sync()
+              f, err := os.Open(path)
+              if err != nil { http.Error(w, "open", 500); return }
+              defer f.Close()
+              st, _ := f.Stat()
+              size := st.Size()
+              if r.Method == http.MethodHead {
+                // HEAD answers headers only, instantly: Go's server
+                // buffers headers until the handler returns, and the
+                // throttled body loop below would hold them past the
+                // client's probe deadline.
+                w.Header().Set("Accept-Ranges", "bytes")
+                w.Header().Set("Content-Length", strconv.FormatInt(size, 10))
+                w.WriteHeader(200)
+                return
+              }
+              start, end := int64(0), size-1
+              code := 200
+              if rh := r.Header.Get("Range"); rh != "" {
+                rh = strings.TrimPrefix(rh, "bytes=")
+                parts := strings.SplitN(rh, "-", 2)
+                if len(parts) == 2 {
+                  if v, e := strconv.ParseInt(parts[0], 10, 64); e == nil { start = v }
+                  if parts[1] != "" { if v, e := strconv.ParseInt(parts[1], 10, 64); e == nil && v < end { end = v } }
+                }
+                code = 206
+                w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end, size))
+              }
+              w.Header().Set("Accept-Ranges", "bytes")
+              w.Header().Set("Content-Length", strconv.FormatInt(end-start+1, 10))
+              w.WriteHeader(code)
+              f.Seek(start, io.SeekStart)
+              buf := make([]byte, 32*1024)
+              remain := end - start + 1
+              for remain > 0 {
+                n := int64(len(buf))
+                if n > remain { n = remain }
+                m, rerr := f.Read(buf[:n])
+                if m > 0 {
+                  if _, werr := w.Write(buf[:m]); werr != nil { return }
+                  remain -= int64(m)
+                }
+                if rerr != nil { return }
+                time.Sleep(20 * time.Millisecond) // ~1.6MB/s per connection: window to pause mid-flight
+              }
+            })
+            _ = http.ListenAndServe("127.0.0.1:8137", nil)
+          }
+          '@ | Out-File C:\localtest\server.go -Encoding utf8
+          go build -o C:\localtest\server.exe C:\localtest\server.go
+          if ($LASTEXITCODE -ne 0) { throw "server build failed" }
       - name: Start app, pin window geometry, seed URL
         shell: pwsh
         run: |
@@ -20,8 +102,17 @@ jobs:
           New-Item -ItemType Directory -Force $out | Out-Null
           New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\Desktop\zzzPick" | Out-Null
           Get-ChildItem -Force "$env:USERPROFILE\Desktop\zzzPick" | Remove-Item -Recurse -Force
+          $srv = Start-Process -FilePath "C:\localtest\server.exe" -ArgumentList 'C:\localtest\src.bin','C:\localtest\server.log' -PassThru
+          $srv.Id | Out-File "$out\server.pid"
+          Start-Sleep -Seconds 2
+          try {
+            $req = [System.Net.HttpWebRequest]::Create("http://127.0.0.1:8137/file.bin")
+            $req.AddRange(0, 99); $req.Timeout = 8000
+            $resp = $req.GetResponse(); $code = [int]$resp.StatusCode; $resp.Close()
+            "SERVER_SANITY_CODE=$code" | Out-File "$out\sanity.txt"
+          } catch { "SERVER_SANITY_ERR=$($_.Exception.Message)" | Out-File "$out\sanity.txt" }
           $dest = Join-Path $env:USERPROFILE 'Downloads'
-          Remove-Item -Force "$dest\100Mb.dat","$dest\100Mb.dat.mnz.part","$dest\100Mb.dat.mnz.part.json" -ErrorAction SilentlyContinue
+          Remove-Item -Force "$dest\file.bin","$dest\file.bin.mnz.part","$dest\file.bin.mnz.part.json" -ErrorAction SilentlyContinue
           $b64 = 'dXNpbmcgU3lzdGVtO3VzaW5nIFN5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlczsKcHVibGljIGNsYXNzIElucHtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gYm9vbCBTZXRGb3JlZ3JvdW5kV2luZG93KEludFB0ciBoKTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBtb3VzZV9ldmVudCh1aW50IGYsdWludCBkeCx1aW50IGR5LHVpbnQgZCxJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgU2V0Q3Vyc29yUG9zKGludCB4LGludCB5KTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBrZXliZF9ldmVudChieXRlIGssYnl0ZSBzLHVpbnQgZixJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgR2V0V2luZG93UmVjdChJbnRQdHIgaCxvdXQgUkVDVCByKTtwdWJsaWMgc3RydWN0IFJFQ1R7cHVibGljIGludCBMZWZ0LFRvcCxSaWdodCxCb3R0b207fXB1YmxpYyBzdGF0aWMgdm9pZCBDbGljayhpbnQgeCxpbnQgeSl7U2V0Q3Vyc29yUG9zKHgseSk7bW91c2VfZXZlbnQoMiwwLDAsMCxJbnRQdHIuWmVybyk7bW91c2VfZXZlbnQoNCwwLDAsMCxJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBSQ2xpY2soaW50IHgsaW50IHkpe1NldEN1cnNvclBvcyh4LHkpO21vdXNlX2V2ZW50KDgsMCwwLDAsSW50UHRyLlplcm8pO21vdXNlX2V2ZW50KDE2LDAsMCwwLEludFB0ci5aZXJvKTt9cHVibGljIHN0YXRpYyB2b2lkIEtleShieXRlIGspe2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBDdHJsKGJ5dGUgayl7a2V5YmRfZXZlbnQoMHgxMSwwLDAsSW50UHRyLlplcm8pO2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7a2V5YmRfZXZlbnQoMHgxMSwwLDIsSW50UHRyLlplcm8pO319Cg=='
           Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64)))
           Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class WPos{[DllImport("user32.dll")]public static extern bool SetWindowPos(System.IntPtr h,System.IntPtr a,int x,int y,int cx,int cy,uint f);}'
@@ -63,7 +154,7 @@ jobs:
           Start-Sleep -Milliseconds 200
           [void][Inp]::SetForegroundWindow($proc.MainWindowHandle)
           Start-Sleep -Seconds 2
-          Set-Clipboard -Value "https://proof.ovh.net/files/100Mb.dat"
+          Set-Clipboard -Value "http://127.0.0.1:8137/file.bin"
           [Inp]::Ctrl(0x56)
           Start-Sleep -Seconds 1
       - name: Click add button (pixel-located gold), open quick dialog
@@ -229,7 +320,7 @@ jobs:
           $out = "$PWD\capture"
           $b64 = 'dXNpbmcgU3lzdGVtO3VzaW5nIFN5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlczsKcHVibGljIGNsYXNzIElucHtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gYm9vbCBTZXRGb3JlZ3JvdW5kV2luZG93KEludFB0ciBoKTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBtb3VzZV9ldmVudCh1aW50IGYsdWludCBkeCx1aW50IGR5LHVpbnQgZCxJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgU2V0Q3Vyc29yUG9zKGludCB4LGludCB5KTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBrZXliZF9ldmVudChieXRlIGssYnl0ZSBzLHVpbnQgZixJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgR2V0V2luZG93UmVjdChJbnRQdHIgaCxvdXQgUkVDVCByKTtwdWJsaWMgc3RydWN0IFJFQ1R7cHVibGljIGludCBMZWZ0LFRvcCxSaWdodCxCb3R0b207fXB1YmxpYyBzdGF0aWMgdm9pZCBDbGljayhpbnQgeCxpbnQgeSl7U2V0Q3Vyc29yUG9zKHgseSk7bW91c2VfZXZlbnQoMiwwLDAsMCxJbnRQdHIuWmVybyk7bW91c2VfZXZlbnQoNCwwLDAsMCxJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBSQ2xpY2soaW50IHgsaW50IHkpe1NldEN1cnNvclBvcyh4LHkpO21vdXNlX2V2ZW50KDgsMCwwLDAsSW50UHRyLlplcm8pO21vdXNlX2V2ZW50KDE2LDAsMCwwLEludFB0ci5aZXJvKTt9cHVibGljIHN0YXRpYyB2b2lkIEtleShieXRlIGspe2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBDdHJsKGJ5dGUgayl7a2V5YmRfZXZlbnQoMHgxMSwwLDAsSW50UHRyLlplcm8pO2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7a2V5YmRfZXZlbnQoMHgxMSwwLDIsSW50UHRyLlplcm8pO319Cg=='
           Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64)))
-          $pj = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.dat.mnz.part.json'
+          $pj = Join-Path $env:USERPROFILE 'Desktop\zzzPick\file.bin.mnz.part.json'
           function PartDone([string]$j){
             if(-not (Test-Path $j)){ return -1 }
             try { $o = Get-Content $j -Raw | ConvertFrom-Json; return [int64]($o.segments | ForEach-Object { $_.done } | Measure-Object -Sum).Sum } catch { return -2 }
@@ -260,7 +351,7 @@ jobs:
           $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
           $bmp.Save("$out\paused.png", [Drawing.Imaging.ImageFormat]::Png)
           $g.Dispose(); $bmp.Dispose()
-          $pj = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.dat.mnz.part.json'
+          $pj = Join-Path $env:USERPROFILE 'Desktop\zzzPick\file.bin.mnz.part.json'
           function PartDone([string]$j){
             if(-not (Test-Path $j)){ return -1 }
             try { $o = Get-Content $j -Raw | ConvertFrom-Json; return [int64]($o.segments | ForEach-Object { $_.done } | Measure-Object -Sum).Sum } catch { return -2 }
@@ -269,13 +360,13 @@ jobs:
           Start-Sleep -Seconds 6
           $b2 = PartDone $pj
           "PART_BYTES1=$b1 PART_BYTES2=$b2 PART_STABLE=$($b1 -eq $b2 -and $b1 -gt 0)" | Out-File "$out\pausecheck.txt"
-      - name: Independent raw range GET (network vs engine separation)
+      - name: Independent raw range GET (loopback, harness vs engine separation)
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
           $out = "$PWD\capture"
           try {
-            $req = [System.Net.HttpWebRequest]::Create("https://proof.ovh.net/files/100Mb.dat")
+            $req = [System.Net.HttpWebRequest]::Create("http://127.0.0.1:8137/file.bin")
             $req.Method = "GET"
             $req.AddRange(38000000, 39000000)
             $req.Timeout = 15000
@@ -307,7 +398,7 @@ jobs:
           }
           $r = New-Object Inp+RECT
           [void][Inp]::GetWindowRect((Get-Process -Id (Get-Content "$out\app.pid")).MainWindowHandle, [ref]$r)
-          $final = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.dat'
+          $final = Join-Path $env:USERPROFILE 'Desktop\zzzPick\file.bin'
           [Inp]::Click($r.Left + 579, $r.Top + 93)
           Start-Sleep -Seconds 20
           Shot 'resumed.png'
@@ -320,9 +411,9 @@ jobs:
           $tries = 0
           while($tries -lt 120){ $tries++; if(Test-Path $final){ break }; Start-Sleep -Seconds 1 }
           Shot 'final.png'
-          $ref = "20492A4D0D84F8BEB1767F6616229F85D44C2827B64BDBFB260EE12FA1109E0E"
+          $ref = (Get-Content C:\localtest\refhash.txt) -replace 'REF_HASH=',''
           $hash = if(Test-Path $final){ (Get-FileHash $final -Algorithm SHA256).Hash } else { "MISSING" }
-          "FINAL_EXISTS=$((Test-Path $final)) HASH=$hash HASH_MATCH=$($hash -eq $ref)" | Out-File "$out\resumecheck.txt"
+          "FINAL_EXISTS=$((Test-Path $final)) HASH=$hash REF=$ref HASH_MATCH=$($hash -eq $ref)" | Out-File "$out\resumecheck.txt"
       - name: Summary and kill app
         if: always()
         shell: pwsh
@@ -332,8 +423,14 @@ jobs:
           New-Item -ItemType Directory -Force $out | Out-Null
           $appPid = Get-Content "$out\app.pid" -ErrorAction SilentlyContinue
           if ($appPid) { Stop-Process -Id $appPid -Force -ErrorAction SilentlyContinue }
-          "## Munazzil pause/resume (Windows, proof.ovh.net 100Mb, zzzPick picker scenario)" | Out-File "$out\summary.md"
-          Get-Content "$out\verdict.txt","$out\winrect.txt","$out\picktarget.txt","$out\progress.txt","$out\pausecheck.txt","$out\netrange.txt","$out\resumecheck.txt" -ErrorAction SilentlyContinue | ForEach-Object { "- $_" | Out-File "$out\summary.md" -Append }
+          $srvPid = Get-Content "$out\server.pid" -ErrorAction SilentlyContinue
+          if ($srvPid) { Stop-Process -Id $srvPid -Force -ErrorAction SilentlyContinue }
+          Copy-Item C:\localtest\server.log "$out\server.log" -ErrorAction SilentlyContinue
+          "## Munazzil pause/resume (Windows, LOCAL loopback 96MiB throttled Range server, zzzPick picker scenario)" | Out-File "$out\summary.md"
+          Get-Content "$out\sanity.txt","$out\verdict.txt","$out\winrect.txt","$out\picktarget.txt","$out\progress.txt","$out\pausecheck.txt","$out\netrange.txt","$out\resumecheck.txt" -ErrorAction SilentlyContinue | ForEach-Object { "- $_" | Out-File "$out\summary.md" -Append }
+          "" | Out-File "$out\summary.md" -Append
+          "### server.log (engine Range requests evidence)" | Out-File "$out\summary.md" -Append
+          Get-Content C:\localtest\server.log -ErrorAction SilentlyContinue | Select-Object -Last 40 | Out-File "$out\summary.md" -Append
       - uses: actions/upload-artifact@v4
         if: always()
         with:

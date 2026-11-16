@@ -42,13 +42,23 @@ jobs:
             logf, _ := os.Create(os.Args[2])
             defer logf.Close()
             http.HandleFunc("/file.bin", func(w http.ResponseWriter, r *http.Request) {
-              fmt.Fprintf(logf, "REQ %s range=%q\n", time.Now().Format("15:04:05.000"), r.Header.Get("Range"))
+              fmt.Fprintf(logf, "REQ %s method=%s range=%q\n", time.Now().Format("15:04:05.000"), r.Method, r.Header.Get("Range"))
               logf.Sync()
               f, err := os.Open(path)
               if err != nil { http.Error(w, "open", 500); return }
               defer f.Close()
               st, _ := f.Stat()
               size := st.Size()
+              if r.Method == http.MethodHead {
+                // HEAD answers headers only, instantly: Go's server
+                // buffers headers until the handler returns, and the
+                // throttled body loop below would hold them past the
+                // client's probe deadline.
+                w.Header().Set("Accept-Ranges", "bytes")
+                w.Header().Set("Content-Length", strconv.FormatInt(size, 10))
+                w.WriteHeader(200)
+                return
+              }
               start, end := int64(0), size-1
               code := 200
               if rh := r.Header.Get("Range"); rh != "" {

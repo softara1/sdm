@@ -456,11 +456,18 @@ func (m *Manager) ReDownload(ctx context.Context, id string) (*Download, error) 
 
 func (m *Manager) probe(ctx context.Context, rawurl string) (size int64, filename, etag, lastmod string, resumable bool, err error) {
 	size = -1
-	req, err := http.NewRequestWithContext(ctx, http.MethodHead, rawurl, nil)
+	// A hung HEAD must not eat the whole probe budget: some servers
+	// drip-feed even HEAD responses, delaying response headers past
+	// the probe deadline. Give HEAD its own short context so the
+	// one-byte ranged GET fallback keeps the remaining time.
+	hctx, hcancel := context.WithTimeout(ctx, 8*time.Second)
+	req, err := http.NewRequestWithContext(hctx, http.MethodHead, rawurl, nil)
 	if err != nil {
+		hcancel()
 		return
 	}
 	resp, herr := m.client.Do(req)
+	hcancel()
 	if herr == nil {
 		defer resp.Body.Close()
 		if resp.StatusCode < 400 {
