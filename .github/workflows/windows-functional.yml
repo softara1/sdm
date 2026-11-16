@@ -30,7 +30,7 @@ jobs:
           New-Item -ItemType Directory -Force $cfg | Out-Null
           $dl = "$env:USERPROFILE\Downloads"
 
-          $b64 = 'dXNpbmcgU3lzdGVtO3VzaW5nIFN5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlczsKcHVibGljIGNsYXNzIElucHtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gYm9vbCBTZXRGb3JlZ3JvdW5kV2luZG93KEludFB0ciBoKTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBtb3VzZV9ldmVudCh1aW50IGYsdWludCBkeCx1aW50IGR5LHVpbnQgZCxJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgU2V0Q3Vyc29yUG9zKGludCB4LGludCB5KTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBrZXliZF9ldmVudChieXRlIGssYnl0ZSBzLHVpbnQgZixJbnRQdHIgZSk7cHVibGljIHN0YXRpYyB2b2lkIENsaWNrKGludCB4LGludCB5KXtTZXRDdXJzb3JQb3MoeCx5KTttb3VzZV9ldmVudCgyLDAsMCwwLEludFB0ci5aZXJvKTttb3VzZV9ldmVudCg0LDAsMCwwLEludFB0ci5aZXJvKTt9cHVibGljIHN0YXRpYyB2b2lkIFJDbGljayhpbnQgeCxpbnQgeSl7U2V0Q3Vyc29yUG9zKHgseSk7bW91c2VfZXZlbnQoOCwwLDAsMCxJbnRQdHIuWmVybyk7bW91c2VfZXZlbnQoMTYsMCwwLDAsSW50UHRyLlplcm8pO31wdWJsaWMgc3RhdGljIHZvaWQgS2V5KGJ5dGUgayl7a2V5YmRfZXZlbnQoaywwLDAsSW50UHRyLlplcm8pO2tleWJkX2V2ZW50KGssMCwyLEludFB0ci5aZXJvKTt9cHVibGljIHN0YXRpYyB2b2lkIEN0cmwoYnl0ZSBrKXtrZXliZF9ldmVudCgweDExLDAsMCxJbnRQdHIuWmVybyk7a2V5YmRfZXZlbnQoaywwLDAsSW50UHRyLlplcm8pO2tleWJkX2V2ZW50KGssMCwyLEludFB0ci5aZXJvKTtrZXliZF9ldmVudCgweDExLDAsMixJbnRQdHIuWmVybyk7fX0K'
+          $b64 = 'dXNpbmcgU3lzdGVtO3VzaW5nIFN5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlczsKcHVibGljIGNsYXNzIElucHtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gYm9vbCBTZXRGb3JlZ3JvdW5kV2luZG93KEludFB0ciBoKTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBtb3VzZV9ldmVudCh1aW50IGYsdWludCBkeCx1aW50IGR5LHVpbnQgZCxJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgU2V0Q3Vyc29yUG9zKGludCB4LGludCB5KTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBrZXliZF9ldmVudChieXRlIGssYnl0ZSBzLHVpbnQgZixJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgR2V0V2luZG93UmVjdChJbnRQdHIgaCxvdXQgUkVDVCByKTtwdWJsaWMgc3RydWN0IFJFQ1R7cHVibGljIGludCBMZWZ0LFRvcCxSaWdodCxCb3R0b207fXB1YmxpYyBzdGF0aWMgdm9pZCBDbGljayhpbnQgeCxpbnQgeSl7U2V0Q3Vyc29yUG9zKHgseSk7bW91c2VfZXZlbnQoMiwwLDAsMCxJbnRQdHIuWmVybyk7bW91c2VfZXZlbnQoNCwwLDAsMCxJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBSQ2xpY2soaW50IHgsaW50IHkpe1NldEN1cnNvclBvcyh4LHkpO21vdXNlX2V2ZW50KDgsMCwwLDAsSW50UHRyLlplcm8pO21vdXNlX2V2ZW50KDE2LDAsMCwwLEludFB0ci5aZXJvKTt9cHVibGljIHN0YXRpYyB2b2lkIEtleShieXRlIGspe2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBDdHJsKGJ5dGUgayl7a2V5YmRfZXZlbnQoMHgxMSwwLDAsSW50UHRyLlplcm8pO2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7a2V5YmRfZXZlbnQoMHgxMSwwLDIsSW50UHRyLlplcm8pO319Cg=='
           Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64)))
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           function Shot($name) {
@@ -58,11 +58,20 @@ jobs:
           [void][Inp]::SetForegroundWindow($proc.MainWindowHandle)
           Start-Sleep -Seconds 2
 
-          [Inp]::Click(775, 197)
+          $rc = New-Object Inp+RECT
+          [void][Inp]::GetWindowRect($proc.MainWindowHandle, [ref]$rc)
+          $ox = $rc.Left; $oy = $rc.Top
+          "WIN_ORIGIN=$ox,$oy" | Out-File "$out\verdict.txt" -Append
+          $btnX = $ox + 680; $btnY = $oy + 91
+          $fldX = $ox + 485; $fldY = $oy + 325
+          $mnuX = $ox + 545; $mnuY = $oy + 345
+          $goX = $ox + 483; $goY = $oy + 417
+
+          [Inp]::Click($btnX, $btnY)
           Start-Sleep -Seconds 3
           Shot 'dialog-open.png'
 
-          [Inp]::Click(580, 431)
+          [Inp]::Click($fldX, $fldY)
           Start-Sleep -Seconds 1
           foreach ($k in 0x48,0x45,0x4C,0x4C,0x4F) { [Inp]::Key([byte]$k); Start-Sleep -Milliseconds 150 }
           Start-Sleep -Seconds 1
@@ -73,17 +82,17 @@ jobs:
           Start-Sleep -Seconds 1
 
           Set-Clipboard -Value 'https://proof.ovh.net/files/10Mb.dat'
-          [Inp]::RClick(580, 431)
+          [Inp]::RClick($fldX, $fldY)
           Start-Sleep -Seconds 1
           Shot 'rightclick-menu.png'
-          [Inp]::Click(640, 451)
+          [Inp]::Click($mnuX, $mnuY)
           Start-Sleep -Seconds 2
           Shot 'pasted.png'
           [Inp]::Ctrl(0x56)
           Start-Sleep -Seconds 1
           Shot 'pasted-ctrlv.png'
 
-          [Inp]::Click(578, 523)
+          [Inp]::Click($goX, $goY)
           Start-Sleep -Seconds 8
           Shot 'during-download.png'
 
