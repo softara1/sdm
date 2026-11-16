@@ -64,8 +64,8 @@ jobs:
           "WIN_ORIGIN=$ox,$oy" | Out-File "$out\verdict.txt" -Append
           $btnX = $ox + 680; $btnY = $oy + 91
           $fldX = $ox + 485; $fldY = $oy + 325
-          $mnuX = $ox + 515; $mnuY = $oy + 347
-          $goX = $ox + 483; $goY = $oy + 417
+          $mnuX = $ox + 322; $mnuY = $oy + 327
+          $goX = $ox + 284; $goY = $oy + 417
 
           [Inp]::Click($btnX, $btnY)
           Start-Sleep -Seconds 3
