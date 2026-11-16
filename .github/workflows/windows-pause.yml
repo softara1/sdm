@@ -9,97 +9,153 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version: '1.26'
-      - name: Build Munazzil
+      - name: Build Windows exe (pinned -H windowsgui + mandatory PE gate)
+        shell: bash
+        run: ./build-windows.sh
+      - name: Start app, pin window geometry, seed URL
+        shell: pwsh
         run: |
-          New-Item -ItemType Directory -Force -Path .build | Out-Null
-          $env:GOOS='windows'; $env:GOARCH='amd64'; $env:CGO_ENABLED='0'
-          go build -tags nowayland,nox11 -ldflags "-H windowsgui -s -w" -trimpath -o .build\munazzil.exe .
-          if ($LASTEXITCODE -ne 0) { throw "build failed" }
-      - name: Start app, seed URL, prepare picker target
-        run: |
-          $dest = Join-Path $env:USERPROFILE 'Downloads'
-          Remove-Item -Recurse -Force "$dest\munazzil" -ErrorAction SilentlyContinue
-          Remove-Item -Force "$dest\100Mb.zip" -ErrorAction SilentlyContinue
+          $ErrorActionPreference = 'Continue'
+          $out = "$PWD\capture"
+          New-Item -ItemType Directory -Force $out | Out-Null
           New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\Desktop\zzzPick" | Out-Null
           Get-ChildItem -Force "$env:USERPROFILE\Desktop\zzzPick" | Remove-Item -Recurse -Force
-          $p = Start-Process -FilePath ".build\munazzil.exe" -WorkingDirectory (Get-Location) -PassThru
-          $p.Id | Out-File .build\app.pid
-          Start-Sleep -Seconds 6
-          Set-Clipboard -Value "https://proof.ovh.net/files/100Mb.dat"
-          $wshell = New-Object -ComObject WScript.Shell
-          $null = $wshell.AppActivate($p.Id)
-          Start-Sleep -Milliseconds 500
-          $wshell.SendKeys("^v")
-          Start-Sleep -Seconds 1
-      - name: Click add button (680,91)
-        run: |
-          Add-Type -AssemblyName System.Drawing
-          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class U5{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e);[DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]public static extern int GetWindowText(IntPtr h,System.Text.StringBuilder t,int n);[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);public struct RECT{public int Left;public int Top;public int Right;public int Bottom;}}'
-          $wshell = New-Object -ComObject WScript.Shell
-          $wshell.SendKeys("%"); Start-Sleep -Milliseconds 500
-          $fg=[U5]::GetForegroundWindow();$sb=New-Object System.Text.StringBuilder 256;[void][U5]::GetWindowText($fg,$sb,256);$r=New-Object U5+RECT;[void][U5]::GetWindowRect($fg,[ref]$r)
-          "WINRECT=$($r.Left),$($r.Top)" | Out-File .build\winrect.txt
-          $bx=$r.Left+680;$by=$r.Top+91;[U5]::SetCursorPos($bx,$by)|Out-Null;[U5]::mouse_event(2,0,0,0,[UIntPtr]::Zero);[U5]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+          $dest = Join-Path $env:USERPROFILE 'Downloads'
+          Remove-Item -Force "$dest\100Mb.dat","$dest\100Mb.dat.mnz.part","$dest\100Mb.dat.mnz.part.json" -ErrorAction SilentlyContinue
+          $b64 = 'dXNpbmcgU3lzdGVtO3VzaW5nIFN5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlczsKcHVibGljIGNsYXNzIElucHtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gYm9vbCBTZXRGb3JlZ3JvdW5kV2luZG93KEludFB0ciBoKTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBtb3VzZV9ldmVudCh1aW50IGYsdWludCBkeCx1aW50IGR5LHVpbnQgZCxJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgU2V0Q3Vyc29yUG9zKGludCB4LGludCB5KTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBrZXliZF9ldmVudChieXRlIGssYnl0ZSBzLHVpbnQgZixJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgR2V0V2luZG93UmVjdChJbnRQdHIgaCxvdXQgUkVDVCByKTtwdWJsaWMgc3RydWN0IFJFQ1R7cHVibGljIGludCBMZWZ0LFRvcCxSaWdodCxCb3R0b207fXB1YmxpYyBzdGF0aWMgdm9pZCBDbGljayhpbnQgeCxpbnQgeSl7U2V0Q3Vyc29yUG9zKHgseSk7bW91c2VfZXZlbnQoMiwwLDAsMCxJbnRQdHIuWmVybyk7bW91c2VfZXZlbnQoNCwwLDAsMCxJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBSQ2xpY2soaW50IHgsaW50IHkpe1NldEN1cnNvclBvcyh4LHkpO21vdXNlX2V2ZW50KDgsMCwwLDAsSW50UHRyLlplcm8pO21vdXNlX2V2ZW50KDE2LDAsMCwwLEludFB0ci5aZXJvKTt9cHVibGljIHN0YXRpYyB2b2lkIEtleShieXRlIGspe2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBDdHJsKGJ5dGUgayl7a2V5YmRfZXZlbnQoMHgxMSwwLDAsSW50UHRyLlplcm8pO2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7a2V5YmRfZXZlbnQoMHgxMSwwLDIsSW50UHRyLlplcm8pO319Cg=='
+          Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64)))
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class WPos{[DllImport("user32.dll")]public static extern bool SetWindowPos(System.IntPtr h,System.IntPtr a,int x,int y,int cx,int cy,uint f);}'
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $p = Start-Process -FilePath "$PWD\dist\munazzil.exe" -PassThru
+          $p.Id | Out-File "$out\app.pid"
+          $ok = $false
+          for ($i = 0; $i -lt 18 -and -not $ok; $i++) {
+            Start-Sleep -Seconds 5
+            $proc = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+            if ($proc) { $proc.Refresh(); if ($proc.MainWindowTitle -match 'Munazzil') { $ok = $true } } else { break }
+          }
+          "WINDOW_OK=$ok" | Out-File "$out\verdict.txt"
+          if (-not $ok) { exit 1 }
+          $proc = Get-Process -Id $p.Id
+          # Pin geometry: offsets below were measured on a 940x640 window.
+          # fitWindowSize may open smaller on this runner; force the measured
+          # rect so every click offset stays valid (940x640 fits 1024x768).
+          [void][WPos]::SetWindowPos($proc.MainWindowHandle, [IntPtr]::Zero, 0, 0, 940, 640, 0x0004)
           Start-Sleep -Seconds 2
-          Add-Type -AssemblyName System.Windows.Forms
-          $b=New-Object System.Drawing.Bitmap(1024,768);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save("$PWD\.build\dialog.png");$g.Dispose();$b.Dispose()
-      - name: Click browse, pick zzzPick via keyboard, confirm
+          [Inp]::Key(0x12)
+          Start-Sleep -Milliseconds 200
+          [void][Inp]::SetForegroundWindow($proc.MainWindowHandle)
+          Start-Sleep -Seconds 2
+          Set-Clipboard -Value "https://proof.ovh.net/files/100Mb.dat"
+          [Inp]::Ctrl(0x56)
+          Start-Sleep -Seconds 1
+      - name: Click add button (offset 680,91), open info dialog
+        shell: pwsh
         run: |
-          Add-Type -AssemblyName System.Drawing
-          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class U6{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e);[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);[DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]public static extern int GetWindowText(IntPtr h,System.Text.StringBuilder t,int n);public struct RECT{public int Left;public int Top;public int Right;public int Bottom;}}'
-          $fg=[U6]::GetForegroundWindow();$r=New-Object U6+RECT;[void][U6]::GetWindowRect($fg,[ref]$r)
-          $bx=$r.Left+754;$by=$r.Top+431;[U6]::SetCursorPos($bx,$by)|Out-Null;[U6]::mouse_event(2,0,0,0,[UIntPtr]::Zero);[U6]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+          $ErrorActionPreference = 'Continue'
+          $out = "$PWD\capture"
+          $b64 = 'dXNpbmcgU3lzdGVtO3VzaW5nIFN5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlczsKcHVibGljIGNsYXNzIElucHtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gYm9vbCBTZXRGb3JlZ3JvdW5kV2luZG93KEludFB0ciBoKTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBtb3VzZV9ldmVudCh1aW50IGYsdWludCBkeSx1aW50IGR5LHVpbnQgZCxJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgU2V0Q3Vyc29yUG9zKGludCB4LGludCB5KTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBrZXliZF9ldmVudChieXRlIGssYnl0ZSBzLHVpbnQgZixJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgR2V0V2luZG93UmVjdChJbnRQdHIgaCxvdXQgUkVDVCByKTtwdWJsaWMgc3RydWN0IFJFQ1R7cHVibGljIGludCBMZWZ0LFRvcCxSaWdodCxCb3R0b207fXB1YmxpYyBzdGF0aWMgdm9pZCBDbGljayhpbnQgeCxpbnQgeSl7U2V0Q3Vyc29yUG9zKHgseSk7bW91c2VfZXZlbnQoMiwwLDAsMCxJbnRQdHIuWmVybyk7bW91c2VfZXZlbnQoNCwwLDAsMCxJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBSQ2xpY2soaW50IHgsaW50IHkpe1NldEN1cnNvclBvcyh4LHkpO21vdXNlX2V2ZW50KDgsMCwwLDAsSW50UHRyLlplcm8pO21vdXNlX2V2ZW50KDE2LDAsMCwwLEludFB0ci5aZXJvKTt9cHVibGljIHN0YXRpYyB2b2lkIEtleShieXRlIGspe2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBDdHJsKGJ5dGUgayl7a2V5YmRfZXZlbnQoMHgxMSwwLDAsSW50UHRyLlplcm8pO2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7a2V5YmRfZXZlbnQoMHgxMSwwLDIsSW50UHRyLlplcm8pO319Cg=='
+          Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64)))
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $r = New-Object Inp+RECT
+          [void][Inp]::GetWindowRect((Get-Process -Id (Get-Content "$out\app.pid")).MainWindowHandle, [ref]$r)
+          "WINRECT=$($r.Left),$($r.Top),$($r.Right),$($r.Bottom)" | Out-File "$out\winrect.txt"
+          [Inp]::Click($r.Left + 680, $r.Top + 91)
+          Start-Sleep -Seconds 2
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
+          $g = [Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+          $bmp.Save("$out\dialog.png", [Drawing.Imaging.ImageFormat]::Png)
+          $g.Dispose(); $bmp.Dispose()
+      - name: Click browse, pick zzzPick via tree keyboard search, confirm
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $out = "$PWD\capture"
+          $b64 = 'dXNpbmcgU3lzdGVtO3VzaW5nIFN5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlczsKcHVibGljIGNsYXNzIElucHtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gYm9vbCBTZXRGb3JlZ3JvdW5kV2luZG93KEludFB0ciBoKTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBtb3VzZV9ldmVudCh1aW50IGYsdWludCBkeSx1aW50IGR5LHVpbnQgZCxJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgU2V0Q3Vyc29yUG9zKGludCB4LGludCB5KTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBrZXliZF9ldmVudChieXRlIGssYnl0ZSBzLHVpbnQgZixJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgR2V0V2luZG93UmVjdChJbnRQdHIgaCxvdXQgUkVDVCByKTtwdWJsaWMgc3RydWN0IFJFQ1R7cHVibGljIGludCBMZWZ0LFRvcCxSaWdodCxCb3R0b207fXB1YmxpYyBzdGF0aWMgdm9pZCBDbGljayhpbnQgeCxpbnQgeSl7U2V0Q3Vyc29yUG9zKHgseSk7bW91c2VfZXZlbnQoMiwwLDAsMCxJbnRQdHIuWmVybyk7bW91c2VfZXZlbnQoNCwwLDAsMCxJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBSQ2xpY2soaW50IHgsaW50IHkpe1NldEN1cnNvclBvcyh4LHkpO21vdXNlX2V2ZW50KDgsMCwwLDAsSW50UHRyLlplcm8pO21vdXNlX2V2ZW50KDE2LDAsMCwwLEludFB0ci5aZXJvKTt9cHVibGljIHN0YXRpYyB2b2lkIEtleShieXRlIGspe2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBDdHJsKGJ5dGUgayl7a2V5YmRfZXZlbnQoMHgxMSwwLDAsSW50UHRyLlplcm8pO2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7a2V5YmRfZXZlbnQoMHgxMSwwLDIsSW50UHRyLlplcm8pO319Cg=='
+          Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64)))
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Shot($name) {
+            $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
+            $g = [Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+            $bmp.Save("$out\$name", [Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+          }
+          $r = New-Object Inp+RECT
+          [void][Inp]::GetWindowRect((Get-Process -Id (Get-Content "$out\app.pid")).MainWindowHandle, [ref]$r)
+          [Inp]::Click($r.Left + 754, $r.Top + 431)
           Start-Sleep -Seconds 3
-          Add-Type -AssemblyName System.Windows.Forms
-          $b=New-Object System.Drawing.Bitmap(1024,768);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save("$PWD\.build\folder-picker.png");$g.Dispose();$b.Dispose()
+          Shot 'folder-picker.png'
           $wshell = New-Object -ComObject WScript.Shell
-          $null = $wshell.AppActivate([string]::Concat([char]0x0627,[char]0x062E,[char]0x062A,[char]0x0631,[char]0x0020,[char]0x0645,[char]0x062C,[char]0x0644,[char]0x062F,[char]0x0020,[char]0x0627,[char]0x0644,[char]0x062D,[char]0x0641,[char]0x0638))
+          $title = [string]::Concat([char]0x0627,[char]0x062E,[char]0x062A,[char]0x0631,[char]0x0020,[char]0x0645,[char]0x062C,[char]0x0644,[char]0x062F,[char]0x0020,[char]0x0627,[char]0x0644,[char]0x062D,[char]0x0641,[char]0x0638)
+          $null = $wshell.AppActivate($title)
           Start-Sleep -Milliseconds 800
           $wshell.SendKeys("zzz")
           Start-Sleep -Seconds 1
-          $b=New-Object System.Drawing.Bitmap(1024,768);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save("$PWD\.build\picker-typed.png");$g.Dispose();$b.Dispose()
+          Shot 'picker-typed.png'
           $wshell.SendKeys("{ENTER}")
           Start-Sleep -Seconds 2
-          $b=New-Object System.Drawing.Bitmap(1024,768);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save("$PWD\.build\folder-selected.png");$g.Dispose();$b.Dispose()
-          "PICK_TARGET=$env:USERPROFILE\Desktop\zzzPick" | Out-File .build\picktarget.txt
-      - name: Start download, run to >=30%
+          Shot 'folder-selected.png'
+          "PICK_TARGET=$env:USERPROFILE\Desktop\zzzPick" | Out-File "$out\picktarget.txt"
+      - name: Click start download, run to >=30 percent (part.json done-sum, not file size - .part is preallocated)
+        shell: pwsh
         run: |
-          Add-Type -AssemblyName System.Drawing
-          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class U7{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e);[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);[DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();[DllImport("user32.dll")]public static extern int GetWindowText(IntPtr h,System.Text.StringBuilder t,int n);public struct RECT{public int Left;public int Top;public int Right;public int Bottom;}}'
-          $fg=[U7]::GetForegroundWindow();$r=New-Object U7+RECT;[void][U7]::GetWindowRect($fg,[ref]$r)
-          $bx=$r.Left+383;$by=$r.Top+479;[U7]::SetCursorPos($bx,$by)|Out-Null;[U7]::mouse_event(2,0,0,0,[UIntPtr]::Zero);[U7]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+          $ErrorActionPreference = 'Continue'
+          $out = "$PWD\capture"
+          $b64 = 'dXNpbmcgU3lzdGVtO3VzaW5nIFN5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlczsKcHVibGljIGNsYXNzIElucHtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gYm9vbCBTZXRGb3JlZ3JvdW5kV2luZG93KEludFB0ciBoKTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBtb3VzZV9ldmVudCh1aW50IGYsdWludCBkeSx1aW50IGR5LHVpbnQgZCxJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgU2V0Q3Vyc29yUG9zKGludCB4LGludCB5KTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBrZXliZF9ldmVudChieXRlIGssYnl0ZSBzLHVpbnQgZixJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgR2V0V2luZG93UmVjdChJbnRQdHIgaCxvdXQgUkVDVCByKTtwdWJsaWMgc3RydWN0IFJFQ1R7cHVibGljIGludCBMZWZ0LFRvcCxSaWdodCxCb3R0b207fXB1YmxpYyBzdGF0aWMgdm9pZCBDbGljayhpbnQgeCxpbnQgeSl7U2V0Q3Vyc29yUG9zKHgseSk7bW91c2VfZXZlbnQoMiwwLDAsMCxJbnRQdHIuWmVybyk7bW91c2VfZXZlbnQoNCwwLDAsMCxJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBSQ2xpY2soaW50IHgsaW50IHkpe1NldEN1cnNvclBvcyh4LHkpO21vdXNlX2V2ZW50KDgsMCwwLDAsSW50UHRyLlplcm8pO21vdXNlX2V2ZW50KDE2LDAsMCwwLEludFB0ci5aZXJvKTt9cHVibGljIHN0YXRpYyB2b2lkIEtleShieXRlIGspe2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBDdHJsKGJ5dGUgayl7a2V5YmRfZXZlbnQoMHgxMSwwLDAsSW50UHRyLlplcm8pO2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7a2V5YmRfZXZlbnQoMHgxMSwwLDIsSW50UHRyLlplcm8pO319Cg=='
+          Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64)))
+          $r = New-Object Inp+RECT
+          [void][Inp]::GetWindowRect((Get-Process -Id (Get-Content "$out\app.pid")).MainWindowHandle, [ref]$r)
+          [Inp]::Click($r.Left + 383, $r.Top + 479)
           Start-Sleep -Seconds 3
-          $part = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.dat.mnz.part'
-          $tries=0
+          $pj = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.dat.mnz.part.json'
+          function PartDone([string]$j){
+            if(-not (Test-Path $j)){ return -1 }
+            try { $o = Get-Content $j -Raw | ConvertFrom-Json; return [int64]($o.segments | ForEach-Object { $_.done } | Measure-Object -Sum).Sum } catch { return -2 }
+          }
+          $tries = 0; $done = -1
           while($tries -lt 90){
             $tries++
-            if((Test-Path $part) -and ((Get-Item $part).Length -ge 31000000)){ break }
+            $done = PartDone $pj
+            if($done -ge 31000000){ break }
             Start-Sleep -Seconds 1
           }
-          "PROG=$tries PART=$((Test-Path $part))" | Out-File .build\progress.txt
-      - name: Click pause, verify byte counters freeze
+          "PROG_TRIES=$tries DONE_BYTES=$done" | Out-File "$out\progress.txt"
+      - name: Click pause, verify done-sum freezes (real byte-transfer stop)
+        shell: pwsh
         run: |
-          Add-Type -AssemblyName System.Drawing
-          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class U8{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e);[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);[DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();public struct RECT{public int Left;public int Top;public int Right;public int Bottom;}}'
-          $fg=[U8]::GetForegroundWindow();$r=New-Object U8+RECT;[void][U8]::GetWindowRect($fg,[ref]$r)
-          $bx=$r.Left+518;$by=$r.Top+93;[U8]::SetCursorPos($bx,$by)|Out-Null;[U8]::mouse_event(2,0,0,0,[UIntPtr]::Zero);[U8]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+          $ErrorActionPreference = 'Continue'
+          $out = "$PWD\capture"
+          $b64 = 'dXNpbmcgU3lzdGVtO3VzaW5nIFN5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlczsKcHVibGljIGNsYXNzIElucHtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gYm9vbCBTZXRGb3JlZ3JvdW5kV2luZG93KEludFB0ciBoKTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBtb3VzZV9ldmVudCh1aW50IGYsdWludCBkeSx1aW50IGR5LHVpbnQgZCxJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgU2V0Q3Vyc29yUG9zKGludCB4LGludCB5KTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBrZXliZF9ldmVudChieXRlIGssYnl0ZSBzLHVpbnQgZixJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgR2V0V2luZG93UmVjdChJbnRQdHIgaCxvdXQgUkVDVCByKTtwdWJsaWMgc3RydWN0IFJFQ1R7cHVibGljIGludCBMZWZ0LFRvcCxSaWdodCxCb3R0b207fXB1YmxpYyBzdGF0aWMgdm9pZCBDbGljayhpbnQgeCxpbnQgeSl7U2V0Q3Vyc29yUG9zKHgseSk7bW91c2VfZXZlbnQoMiwwLDAsMCxJbnRQdHIuWmVybyk7bW91c2VfZXZlbnQoNCwwLDAsMCxJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBSQ2xpY2soaW50IHgsaW50IHkpe1NldEN1cnNvclBvcyh4LHkpO21vdXNlX2V2ZW50KDgsMCwwLDAsSW50UHRyLlplcm8pO21vdXNlX2V2ZW50KDE2LDAsMCwwLEludFB0ci5aZXJvKTt9cHVibGljIHN0YXRpYyB2b2lkIEtleShieXRlIGspe2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBDdHJsKGJ5dGUgayl7a2V5YmRfZXZlbnQoMHgxMSwwLDAsSW50UHRyLlplcm8pO2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7a2V5YmRfZXZlbnQoMHgxMSwwLDIsSW50UHRyLlplcm8pO319Cg=='
+          Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64)))
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $r = New-Object Inp+RECT
+          [void][Inp]::GetWindowRect((Get-Process -Id (Get-Content "$out\app.pid")).MainWindowHandle, [ref]$r)
+          [Inp]::Click($r.Left + 518, $r.Top + 93)
           Start-Sleep -Seconds 3
-          Add-Type -AssemblyName System.Windows.Forms
-          $b=New-Object System.Drawing.Bitmap(1024,768);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save("$PWD\.build\paused.png");$g.Dispose();$b.Dispose()
-          $part = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.dat.mnz.part'
-          function PartDone([string]$pj){
-            if(-not (Test-Path $pj)){ return -1 }
-            try { $j = Get-Content $pj -Raw | ConvertFrom-Json; return ($j.segments | ForEach-Object { $_.done } | Measure-Object -Sum).Sum } catch { return -2 }
+          $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
+          $g = [Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+          $bmp.Save("$out\paused.png", [Drawing.Imaging.ImageFormat]::Png)
+          $g.Dispose(); $bmp.Dispose()
+          $pj = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.dat.mnz.part.json'
+          function PartDone([string]$j){
+            if(-not (Test-Path $j)){ return -1 }
+            try { $o = Get-Content $j -Raw | ConvertFrom-Json; return [int64]($o.segments | ForEach-Object { $_.done } | Measure-Object -Sum).Sum } catch { return -2 }
           }
-          $pj = "$part.json"
           $b1 = PartDone $pj
           Start-Sleep -Seconds 6
           $b2 = PartDone $pj
-          $s1 = if(Test-Path $part){(Get-Item $part).Length}else{-1}
-          $s2 = if(Test-Path $part){(Get-Item $part).Length}else{-1}
-          "PART_BYTES1=$b1 PART_BYTES2=$b2 PART_SIZE1=$s1 PART_SIZE2=$s2 PART_STABLE=$($b1 -eq $b2 -and $b1 -gt 0)" | Out-File .build\pausecheck.txt
+          "PART_BYTES1=$b1 PART_BYTES2=$b2 PART_STABLE=$($b1 -eq $b2 -and $b1 -gt 0)" | Out-File "$out\pausecheck.txt"
       - name: Independent raw range GET (network vs engine separation)
+        shell: pwsh
         run: |
+          $ErrorActionPreference = 'Continue'
+          $out = "$PWD\capture"
           try {
             $req = [System.Net.HttpWebRequest]::Create("https://proof.ovh.net/files/100Mb.dat")
             $req.Method = "GET"
@@ -107,79 +163,62 @@ jobs:
             $req.Timeout = 15000
             $resp = $req.GetResponse()
             $code = [int]$resp.StatusCode
-            $buf = New-Object byte[] 1048576
+            $buf = New-Object byte[] 4096
             $stream = $resp.GetResponseStream()
             $n = $stream.Read($buf, 0, $buf.Length)
             $stream.Close(); $resp.Close()
-            "NET_RANGE_OK=True CODE=$code READ=$n" | Out-File .build\netrange.txt
+            "NET_RANGE_OK=True CODE=$code READ=$n" | Out-File "$out\netrange.txt"
           } catch {
-            "NET_RANGE_OK=False ERR=$($_.Exception.Message)" | Out-File .build\netrange.txt
+            "NET_RANGE_OK=False ERR=$($_.Exception.Message)" | Out-File "$out\netrange.txt"
           }
       - name: Click resume, retry once after 10s, verify completion + hash
+        shell: pwsh
         run: |
-          Add-Type -AssemblyName System.Drawing
-          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class U9{[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e);[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);[DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();public struct RECT{public int Left;public int Top;public int Right;public int Bottom;}}'
-          function ClickAt($x,$y){[U9]::SetCursorPos($x,$y)|Out-Null;[U9]::mouse_event(2,0,0,0,[UIntPtr]::Zero);[U9]::mouse_event(4,0,0,0,[UIntPtr]::Zero)}
-          Add-Type -AssemblyName System.Windows.Forms
-          function Shot($name){$b=New-Object System.Drawing.Bitmap(1024,768);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save("$PWD\.build\$name");$g.Dispose();$b.Dispose()}
-          $fg=[U9]::GetForegroundWindow();$r=New-Object U9+RECT;[void][U9]::GetWindowRect($fg,[ref]$r)
-          $rx=$r.Left+579;$ry=$r.Top+93
-          ClickAt $rx $ry
-          Start-Sleep -Seconds 20
-          Shot "resumed.png"
+          $ErrorActionPreference = 'Continue'
+          $out = "$PWD\capture"
+          $b64 = 'dXNpbmcgU3lzdGVtO3VzaW5nIFN5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlczsKcHVibGljIGNsYXNzIElucHtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gYm9vbCBTZXRGb3JlZ3JvdW5kV2luZG93KEludFB0ciBoKTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBtb3VzZV9ldmVudCh1aW50IGYsdWludCBkeSx1aW50IGR5LHVpbnQgZCxJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgU2V0Q3Vyc29yUG9zKGludCB4LGludCB5KTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBrZXliZF9ldmVudChieXRlIGssYnl0ZSBzLHVpbnQgZixJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgR2V0V2luZG93UmVjdChJbnRQdHIgaCxvdXQgUkVDVCByKTtwdWJsaWMgc3RydWN0IFJFQ1R7cHVibGljIGludCBMZWZ0LFRvcCxSaWdodCxCb3R0b207fXB1YmxpYyBzdGF0aWMgdm9pZCBDbGljayhpbnQgeCxpbnQgeSl7U2V0Q3Vyc29yUG9zKHgseSk7bW91c2VfZXZlbnQoMiwwLDAsMCxJbnRQdHIuWmVybyk7bW91c2VfZXZlbnQoNCwwLDAsMCxJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBSQ2xpY2soaW50IHgsaW50IHkpe1NldEN1cnNvclBvcyh4LHkpO21vdXNlX2V2ZW50KDgsMCwwLDAsSW50UHRyLlplcm8pO21vdXNlX2V2ZW50KDE2LDAsMCwwLEludFB0ci5aZXJvKTt9cHVibGljIHN0YXRpYyB2b2lkIEtleShieXRlIGspe2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBDdHJsKGJ5dGUgayl7a2V5YmRfZXZlbnQoMHgxMSwwLDAsSW50UHRyLlplcm8pO2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7a2V5YmRfZXZlbnQoMHgxMSwwLDIsSW50UHRyLlplcm8pO319Cg=='
+          Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64)))
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Shot($name) {
+            $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
+            $g = [Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+            $bmp.Save("$out\$name", [Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+          }
+          $r = New-Object Inp+RECT
+          [void][Inp]::GetWindowRect((Get-Process -Id (Get-Content "$out\app.pid")).MainWindowHandle, [ref]$r)
           $final = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.dat'
+          [Inp]::Click($r.Left + 579, $r.Top + 93)
+          Start-Sleep -Seconds 20
+          Shot 'resumed.png'
           if(-not (Test-Path $final)){
             Start-Sleep -Seconds 10
-            ClickAt $rx $ry
+            [Inp]::Click($r.Left + 579, $r.Top + 93)
             Start-Sleep -Seconds 25
-            Shot "resumed2.png"
+            Shot 'resumed2.png'
           }
-          $tries=0
-          while($tries -lt 120){
-            $tries++
-            if(Test-Path $final){ break }
-            Start-Sleep -Seconds 1
-          }
-          Shot "final.png"
-          $hash = if(Test-Path $final){ (Get-FileHash $final -Algorithm SHA256).Hash } else { "MISSING" }
+          $tries = 0
+          while($tries -lt 120){ $tries++; if(Test-Path $final){ break }; Start-Sleep -Seconds 1 }
+          Shot 'final.png'
           $ref = "20492A4D0D84F8BEB1767F6616229F85D44C2827B64BDBFB260EE12FA1109E0E"
-          "FINAL_EXISTS=$((Test-Path $final)) HASH=$hash HASH_MATCH=$($hash -eq $ref)" | Out-File .build\resumecheck.txt
-      - name: Kill app and upload evidence
+          $hash = if(Test-Path $final){ (Get-FileHash $final -Algorithm SHA256).Hash } else { "MISSING" }
+          "FINAL_EXISTS=$((Test-Path $final)) HASH=$hash HASH_MATCH=$($hash -eq $ref)" | Out-File "$out\resumecheck.txt"
+      - name: Summary and kill app
         if: always()
+        shell: pwsh
         run: |
-          $pid = Get-Content .build\app.pid
-          Stop-Process -Id $pid -Force -ErrorAction SilentlyContinue
-          $final = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.dat'
-          $part = "$final.part"
-          $ref = "20492A4D0D84F8BEB1767F6616229F85D44C2827B64BDBFB260EE12FA1109E0E"
-          $hash = if(Test-Path $final){ (Get-FileHash $final -Algorithm SHA256).Hash } else { "MISSING" }
-          $pause = Get-Content .build\pausecheck.txt -ErrorAction SilentlyContinue
-          $prog  = Get-Content .build\progress.txt -ErrorAction SilentlyContinue
-          $netr  = Get-Content .build\netrange.txt -ErrorAction SilentlyContinue
-          "## Munazzil pause/resume (Windows, proof.ovh.net 100Mb)" | Out-File .build\summary.md
-          "- $prog" | Out-File .build\summary.md -Append
-          "- $pause" | Out-File .build\summary.md -Append
-          "- $netr" | Out-File .build\summary.md -Append
-          "- FINAL_EXISTS=$((Test-Path $final)) HASH=$hash HASH_MATCH=$($hash -eq $ref)" | Out-File .build\summary.md -Append
-          $bytes = if(Test-Path $final){ (Get-Item $final).Length } else { 0 }
-          "- FINAL_BYTES=$bytes" | Out-File .build\summary.md -Append
+          $ErrorActionPreference = 'Continue'
+          $out = "$PWD\capture"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $appPid = Get-Content "$out\app.pid" -ErrorAction SilentlyContinue
+          if ($appPid) { Stop-Process -Id $appPid -Force -ErrorAction SilentlyContinue }
+          "## Munazzil pause/resume (Windows, proof.ovh.net 100Mb, zzzPick picker scenario)" | Out-File "$out\summary.md"
+          Get-Content "$out\verdict.txt","$out\winrect.txt","$out\picktarget.txt","$out\progress.txt","$out\pausecheck.txt","$out\netrange.txt","$out\resumecheck.txt" -ErrorAction SilentlyContinue | ForEach-Object { "- $_" | Out-File "$out\summary.md" -Append }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: pause-evidence
-          path: |
-            .build/dialog.png
-            .build/folder-picker.png
-            .build/picker-typed.png
-            .build/folder-selected.png
-            .build/paused.png
-            .build/resumed.png
-            .build/resumed2.png
-            .build/final.png
-            .build/summary.md
-            .build/pausecheck.txt
-            .build/progress.txt
-            .build/netrange.txt
-            .build/picktarget.txt
-            .build/winrect.txt
+          path: capture/
           if-no-files-found: ignore
