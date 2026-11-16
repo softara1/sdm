@@ -46,6 +46,7 @@ jobs:
           $env:TMP=$temp
           Add-Type -AssemblyName System.Drawing, System.Windows.Forms
           Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class InputCheckWindow{[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport("user32.dll")]public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int hh,bool repaint);public struct RECT{public int Left,Top,Right,Bottom;}}'
+          $env:MUNAZZIL_INPUTCHECK_LAYOUT='full'
           $env:MUNAZZIL_INPUTCHECK_STATE=Join-Path $pwd 'capture/input-state.json'
           Add-Type -TypeDefinition @'
           using System;using System.Runtime.InteropServices;using System.Threading;
@@ -92,18 +93,47 @@ jobs:
             $gr.Dispose();$im.Dispose()
           }
           try {
+            $fieldImage=[System.Drawing.Bitmap]::FromFile((Join-Path $pwd 'capture/input-check-window.png'))
+            $centers=New-Object System.Collections.Generic.List[object]
+            $seen=New-Object 'bool[]' ($fieldImage.Width*$fieldImage.Height)
+            for($yy=32;$yy -lt $fieldImage.Height-8;$yy++) {for($xx=8;$xx -lt $fieldImage.Width-8;$xx++) {
+              $idx=$yy*$fieldImage.Width+$xx
+              $c=$fieldImage.GetPixel($xx,$yy)
+              if($seen[$idx] -or $c.R -lt 250 -or $c.G -lt 250 -or $c.B -lt 250) {continue}
+              $todo=New-Object 'System.Collections.Generic.Queue[System.Drawing.Point]'
+              $todo.Enqueue([System.Drawing.Point]::new($xx,$yy));$seen[$idx]=$true
+              $left=$xx;$right=$xx;$top=$yy;$bottom=$yy
+              while($todo.Count -gt 0) {
+                $v=$todo.Dequeue();$left=[Math]::Min($left,$v.X);$right=[Math]::Max($right,$v.X);$top=[Math]::Min($top,$v.Y);$bottom=[Math]::Max($bottom,$v.Y)
+                foreach($delta in @(@(1,0),@(-1,0),@(0,1),@(0,-1))) {
+                  $nx=$v.X+$delta[0];$ny=$v.Y+$delta[1]
+                  if($nx -lt 0 -or $ny -lt 0 -or $nx -ge $fieldImage.Width -or $ny -ge $fieldImage.Height) {continue}
+                  $ni=$ny*$fieldImage.Width+$nx
+                  if($seen[$ni]) {continue};$seen[$ni]=$true;$nc=$fieldImage.GetPixel($nx,$ny)
+                  if($nc.R -ge 250 -and $nc.G -ge 250 -and $nc.B -ge 250) {$todo.Enqueue([System.Drawing.Point]::new($nx,$ny))}
+                }
+              }
+              $ww=$right-$left+1;$hh=$bottom-$top+1
+              if($ww -ge 25 -and $ww -le 70 -and $hh -ge 15 -and $hh -le 60) {$centers.Add([pscustomobject]@{X=[int](($left+$right)/2);Y=[int](($top+$bottom)/2);W=$ww;H=$hh})}
+            }}
+            $fieldImage.Dispose()
+            $centers | ConvertTo-Json | Out-File capture/detected-white-fields.json
+            $lower=($centers | Measure-Object Y -Maximum).Maximum
+            $pair=@($centers | Where-Object { [Math]::Abs($_.Y-$lower) -lt 12 } | Sort-Object X)
+            if($pair.Count -ne 2) {throw 'Could not identify exactly two lower numeric fields'}
+            $retryX=$r.Left+$pair[0].X;$concurrentX=$r.Left+$pair[1].X;$fieldY=$r.Top+$pair[0].Y
             Wait-State 'initial' {param($s) $s.concurrent -eq '1' -and $s.retries -eq '0'}
             if ([InputBarrier]::GetForegroundWindow() -ne $p.MainWindowHandle) {throw 'Diagnostic is not foreground'}
-            [InputBarrier]::Click($r.Left+350,$r.Top+211)
+            [InputBarrier]::Click($concurrentX,$fieldY)
             Wait-State 'concurrent-focused' {param($s) $s.concurrent_focused}
             [InputBarrier]::CtrlA();[InputBarrier]::Digit(0x33)
             Wait-State 'concurrent-3' {param($s) $s.concurrent -eq '3'}
             Shot 'concurrent-3'
-            [InputBarrier]::Click($r.Left+170,$r.Top+211)
+            [InputBarrier]::Click($retryX,$fieldY)
             Wait-State 'retries-focused' {param($s) $s.retries_focused}
             [InputBarrier]::CtrlA();[InputBarrier]::Digit(0x32)
             Wait-State 'both-3-2' {param($s) $s.concurrent -eq '3' -and $s.retries -eq '2'}
-            [InputBarrier]::Click($r.Left+63,$r.Top+211)
+            [InputBarrier]::Click($r.Left+58,$fieldY)
             Wait-State 'saved-3-2' {param($s) $s.saved_concurrent -eq 3 -and $s.saved_retries -eq 2 -and -not $s.invalid}
             Shot 'saved-3-2'
             $qpath=Get-ChildItem $temp -Recurse -Filter queues.json | Select-Object -First 1
@@ -111,11 +141,11 @@ jobs:
             Copy-Item $qpath.FullName capture/queues-saved-3-2.json
             $q=Get-Content $qpath.FullName -Raw | ConvertFrom-Json
             if ($q[0].max_concurrent -ne 3 -or $q[0].max_retries -ne 2) {throw 'Disk queue disagrees with observed 3/2'}
-            [InputBarrier]::Click($r.Left+350,$r.Top+211)
+            [InputBarrier]::Click($concurrentX,$fieldY)
             Wait-State 'invalid-focused' {param($s) $s.concurrent_focused}
             [InputBarrier]::CtrlA();[InputBarrier]::Digit(0x39)
             Wait-State 'typed-9' {param($s) $s.concurrent -eq '9'}
-            [InputBarrier]::Click($r.Left+63,$r.Top+211)
+            [InputBarrier]::Click($r.Left+58,$fieldY)
             Wait-State 'rejected-9' {param($s) $s.invalid -and $s.concurrent -eq '9' -and $s.saved_concurrent -eq 3 -and $s.saved_retries -eq 2}
             Shot 'rejected-9'
             Copy-Item $qpath.FullName capture/queues-after-rejected-9.json
