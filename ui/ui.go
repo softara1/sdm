@@ -157,6 +157,11 @@ var tr = map[string]map[string]string{
 		"stPaused":        "متوقف مؤقتاً",
 		"stDone":          "مكتمل",
 		"stError":         "خطأ",
+		"errNetwork":      "تعذّر الاتصال بالخادم. تحقّق من الشبكة وحاول مرة ثانية.",
+		"errNotFound":     "الملف غير موجود على الخادم (404). تحقّق من الرابط.",
+		"errForbidden":    "الخادم رفض الوصول إلى الملف (403).",
+		"errDisk":         "لا توجد مساحة كافية على القرص.",
+		"errGeneric":      "حدث خطأ أثناء التنزيل. حاول مرة ثانية.",
 		"stQueued":        "في الانتظار",
 		"remaining":       "متبقٍ",
 		"unknown":         "حجم غير معروف",
@@ -261,6 +266,11 @@ var tr = map[string]map[string]string{
 		"stPaused":        "Paused",
 		"stDone":          "Done",
 		"stError":         "Error",
+		"errNetwork":      "Could not reach the server. Check your connection and try again.",
+		"errNotFound":     "File not found on the server (404). Check the link.",
+		"errForbidden":    "The server refused access to the file (403).",
+		"errDisk":         "Not enough disk space.",
+		"errGeneric":      "Something went wrong while downloading. Try again.",
 		"stQueued":        "Queued",
 		"remaining":       "left",
 		"unknown":         "unknown size",
@@ -2400,6 +2410,28 @@ func (u *UI) tableHeader(rtl bool) layout.Widget {
 	}
 }
 
+// friendlyErr maps raw engine errors (Go network strings, in English) to a
+// short contained message in the UI language. The raw text overflowed the
+// row and told the user nothing; the full error stays in the engine state.
+func (u *UI) friendlyErr(raw string) string {
+	l := strings.ToLower(raw)
+	switch {
+	case strings.Contains(l, "404"), strings.Contains(l, "not found"):
+		return u.t("errNotFound")
+	case strings.Contains(l, "403"), strings.Contains(l, "forbidden"):
+		return u.t("errForbidden")
+	case strings.Contains(l, "no space"), strings.Contains(l, "disk full"):
+		return u.t("errDisk")
+	case strings.Contains(l, "dial tcp"), strings.Contains(l, "connectex"),
+		strings.Contains(l, "connection refused"), strings.Contains(l, "no such host"),
+		strings.Contains(l, "timeout"), strings.Contains(l, "timed out"),
+		strings.Contains(l, "connection reset"), strings.Contains(l, "eof"):
+		return u.t("errNetwork")
+	default:
+		return u.t("errGeneric")
+	}
+}
+
 // tableRow renders one download as a dense selectable line.
 func (u *UI) downloadRow(gtx layout.Context, rtl bool, in engine.Info, speeds map[string]int64) layout.Dimensions {
 	b := u.btns(in.ID)
@@ -2480,7 +2512,23 @@ func (u *UI) downloadRow(gtx layout.Context, rtl bool, in engine.Info, speeds ma
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions { return row }),
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			return layout.Inset{Left: unit.Dp(12), Right: unit.Dp(12), Bottom: unit.Dp(3)}.Layout(gtx,
-				u.lbl(10, u.pal.red, in.Err, u.align(), 1))
+				func(gtx layout.Context) layout.Dimensions {
+					// Record then clip to the cell: a long message must never
+					// paint outside the row the way raw network errors did.
+					m := op.Record(gtx.Ops)
+					dims := u.lbl(10, u.pal.red, u.friendlyErr(in.Err), u.align(), 1)(gtx)
+					c := m.Stop()
+					max := dims.Size
+					if max.X > gtx.Constraints.Max.X {
+						max.X = gtx.Constraints.Max.X
+					}
+					if max.Y > gtx.Constraints.Max.Y {
+						max.Y = gtx.Constraints.Max.Y
+					}
+					defer clip.Rect(image.Rectangle{Max: max}).Push(gtx.Ops).Pop()
+					c.Add(gtx.Ops)
+					return dims
+				})
 		}),
 		rule,
 	)

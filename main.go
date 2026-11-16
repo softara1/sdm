@@ -51,10 +51,11 @@ func main() {
 			}
 		}()
 		w := new(app.Window)
+		ws, hs, mw, mh := fitWindowSize()
 		w.Option(
 			app.Title(ui.AppTitle),
-			app.Size(unit.Dp(940), unit.Dp(640)),
-			app.MinSize(unit.Dp(720), unit.Dp(480)),
+			app.Size(unit.Dp(ws), unit.Dp(hs)),
+			app.MinSize(unit.Dp(mw), unit.Dp(mh)),
 		)
 		startlogStep("window-created")
 		if err := run(w, u, mgr); err != nil {

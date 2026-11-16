@@ -65,7 +65,7 @@ jobs:
           $fg=[U7]::GetForegroundWindow();$r=New-Object U7+RECT;[void][U7]::GetWindowRect($fg,[ref]$r)
           $bx=$r.Left+383;$by=$r.Top+479;[U7]::SetCursorPos($bx,$by)|Out-Null;[U7]::mouse_event(2,0,0,0,[UIntPtr]::Zero);[U7]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
           Start-Sleep -Seconds 3
-          $part = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.zip.part'
+          $part = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.dat.mnz.part'
           $tries=0
           while($tries -lt 90){
             $tries++
@@ -82,7 +82,7 @@ jobs:
           Start-Sleep -Seconds 3
           Add-Type -AssemblyName System.Windows.Forms
           $b=New-Object System.Drawing.Bitmap(1024,768);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save("$PWD\.build\paused.png");$g.Dispose();$b.Dispose()
-          $part = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.zip.part'
+          $part = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.dat.mnz.part'
           function PartDone([string]$pj){
             if(-not (Test-Path $pj)){ return -1 }
             try { $j = Get-Content $pj -Raw | ConvertFrom-Json; return ($j.segments | ForEach-Object { $_.done } | Measure-Object -Sum).Sum } catch { return -2 }
@@ -123,7 +123,7 @@ jobs:
           ClickAt $rx $ry
           Start-Sleep -Seconds 20
           Shot "resumed.png"
-          $final = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.zip'
+          $final = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.dat'
           if(-not (Test-Path $final)){
             Start-Sleep -Seconds 10
             ClickAt $rx $ry
@@ -138,16 +138,16 @@ jobs:
           }
           Shot "final.png"
           $hash = if(Test-Path $final){ (Get-FileHash $final -Algorithm SHA256).Hash } else { "MISSING" }
-          $ref = "E5B844CC57F57094EA4585E235F36C78C1CD222262BB89D53C94DCB4D6B3E55D"
+          $ref = "20492A4D0D84F8BEB1767F6616229F85D44C2827B64BDBFB260EE12FA1109E0E"
           "FINAL_EXISTS=$((Test-Path $final)) HASH=$hash HASH_MATCH=$($hash -eq $ref)" | Out-File .build\resumecheck.txt
       - name: Kill app and upload evidence
         if: always()
         run: |
           $pid = Get-Content .build\app.pid
           Stop-Process -Id $pid -Force -ErrorAction SilentlyContinue
-          $final = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.zip'
+          $final = Join-Path $env:USERPROFILE 'Desktop\zzzPick\100Mb.dat'
           $part = "$final.part"
-          $ref = "E5B844CC57F57094EA4585E235F36C78C1CD222262BB89D53C94DCB4D6B3E55D"
+          $ref = "20492A4D0D84F8BEB1767F6616229F85D44C2827B64BDBFB260EE12FA1109E0E"
           $hash = if(Test-Path $final){ (Get-FileHash $final -Algorithm SHA256).Hash } else { "MISSING" }
           $pause = Get-Content .build\pausecheck.txt -ErrorAction SilentlyContinue
           $prog  = Get-Content .build\progress.txt -ErrorAction SilentlyContinue
