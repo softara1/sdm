@@ -716,9 +716,9 @@ func (u *UI) handleClip(s string) {
 		}
 	case clipPaste:
 		if s == "" {
-			u.clipMsg = "DBG:clip-empty"
+			u.clipMsg = u.t("pasteEmpty")
 		} else {
-			u.clipMsg = "DBG:clip-got:" + s[:min(len(s), 30)]
+			u.clipMsg = ""
 			u.urlEd.Insert(s)
 		}
 	case clipAddFromClip:
@@ -1037,7 +1037,6 @@ func (u *UI) addDialog(rtl bool) layout.Widget {
 			gtx.Execute(key.FocusCmd{Tag: &u.urlEd})
 		}
 		if u.ctxPaste.Clicked(gtx) {
-			u.clipMsg = "DBG:ctxPaste-clicked"
 			gtx.Execute(key.FocusCmd{Tag: &u.urlEd})
 			u.clipAction = clipPaste
 			gtx.Execute(clipboard.ReadCmd{Tag: &u.dlgTag})

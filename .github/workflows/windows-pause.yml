@@ -1,0 +1,155 @@
+name: windows-pause
+on:
+  workflow_dispatch:
+
+jobs:
+  download-test:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+
+      - name: Build Windows exe (pinned -H windowsgui + mandatory PE gate)
+        shell: bash
+        run: ./build-windows.sh
+
+      - name: Real download via UI paste, verified on disk by hash
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $out = "$PWD\capture"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $exe = "$PWD\dist\munazzil.exe"
+          $dl = "$PWD\dl"
+          New-Item -ItemType Directory -Force $dl | Out-Null
+          $cfg = "$env:APPDATA\Munazzil"
+          New-Item -ItemType Directory -Force $cfg | Out-Null
+          $dl = "$env:USERPROFILE\Downloads"
+
+          $b64 = 'dXNpbmcgU3lzdGVtO3VzaW5nIFN5c3RlbS5SdW50aW1lLkludGVyb3BTZXJ2aWNlczsKcHVibGljIGNsYXNzIElucHtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gYm9vbCBTZXRGb3JlZ3JvdW5kV2luZG93KEludFB0ciBoKTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBtb3VzZV9ldmVudCh1aW50IGYsdWludCBkeCx1aW50IGR5LHVpbnQgZCxJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgU2V0Q3Vyc29yUG9zKGludCB4LGludCB5KTtbRGxsSW1wb3J0KCJ1c2VyMzIuZGxsIildcHVibGljIHN0YXRpYyBleHRlcm4gdm9pZCBrZXliZF9ldmVudChieXRlIGssYnl0ZSBzLHVpbnQgZixJbnRQdHIgZSk7W0RsbEltcG9ydCgidXNlcjMyLmRsbCIpXXB1YmxpYyBzdGF0aWMgZXh0ZXJuIGJvb2wgR2V0V2luZG93UmVjdChJbnRQdHIgaCxvdXQgUkVDVCByKTtwdWJsaWMgc3RydWN0IFJFQ1R7cHVibGljIGludCBMZWZ0LFRvcCxSaWdodCxCb3R0b207fXB1YmxpYyBzdGF0aWMgdm9pZCBDbGljayhpbnQgeCxpbnQgeSl7U2V0Q3Vyc29yUG9zKHgseSk7bW91c2VfZXZlbnQoMiwwLDAsMCxJbnRQdHIuWmVybyk7bW91c2VfZXZlbnQoNCwwLDAsMCxJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBSQ2xpY2soaW50IHgsaW50IHkpe1NldEN1cnNvclBvcyh4LHkpO21vdXNlX2V2ZW50KDgsMCwwLDAsSW50UHRyLlplcm8pO21vdXNlX2V2ZW50KDE2LDAsMCwwLEludFB0ci5aZXJvKTt9cHVibGljIHN0YXRpYyB2b2lkIEtleShieXRlIGspe2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7fXB1YmxpYyBzdGF0aWMgdm9pZCBDdHJsKGJ5dGUgayl7a2V5YmRfZXZlbnQoMHgxMSwwLDAsSW50UHRyLlplcm8pO2tleWJkX2V2ZW50KGssMCwwLEludFB0ci5aZXJvKTtrZXliZF9ldmVudChrLDAsMixJbnRQdHIuWmVybyk7a2V5YmRfZXZlbnQoMHgxMSwwLDIsSW50UHRyLlplcm8pO319Cg=='
+          Add-Type -TypeDefinition ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b64)))
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          function Shot($name) {
+            $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
+            $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
+            $g = [Drawing.Graphics]::FromImage($bmp)
+            $g.CopyFromScreen($b.Left, $b.Top, 0, 0, $bmp.Size)
+            $bmp.Save("$out\$name", [Drawing.Imaging.ImageFormat]::Png)
+            $g.Dispose(); $bmp.Dispose()
+          }
+
+          $p = Start-Process -FilePath $exe -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 18 -and -not $ok; $i++) {
+            Start-Sleep -Seconds 5
+            $proc = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+            if ($proc) { $proc.Refresh(); if ($proc.MainWindowTitle -match 'Munazzil') { $ok = $true } } else { break }
+          }
+          "WINDOW_OK=$ok" | Out-File "$out\verdict.txt"
+          if (-not $ok) { Shot 'no-window.png'; exit 1 }
+
+          $proc = Get-Process -Id $p.Id
+          [Inp]::Key(0x12)
+          Start-Sleep -Milliseconds 200
+          [void][Inp]::SetForegroundWindow($proc.MainWindowHandle)
+          Start-Sleep -Seconds 2
+
+          $rc = New-Object Inp+RECT
+          [void][Inp]::GetWindowRect($proc.MainWindowHandle, [ref]$rc)
+          $ox = $rc.Left; $oy = $rc.Top
+          "WIN_ORIGIN=$ox,$oy" | Out-File "$out\verdict.txt" -Append
+          $btnX = $ox + 680; $btnY = $oy + 91
+          $fldX = $ox + 485; $fldY = $oy + 325
+          $mnuX = $ox + 242; $mnuY = $oy + 327
+          $goX = $ox + 284; $goY = $oy + 417
+          $brwX = $ox + 754; $brwY = $oy + 431
+          $startX = $ox + 383; $startY = $oy + 479
+
+          [Inp]::Click($btnX, $btnY)
+          Start-Sleep -Seconds 3
+          Shot 'dialog-open.png'
+
+          [Inp]::Click($fldX, $fldY)
+          Start-Sleep -Seconds 1
+          foreach ($k in 0x48,0x45,0x4C,0x4C,0x4F) { [Inp]::Key([byte]$k); Start-Sleep -Milliseconds 150 }
+          Start-Sleep -Seconds 1
+          Shot 'typed.png'
+          [Inp]::Ctrl(0x41)
+          Start-Sleep -Milliseconds 300
+          [Inp]::Key(0x2E)
+          Start-Sleep -Seconds 1
+
+          Set-Clipboard -Value 'https://proof.ovh.net/files/100Mb.dat'
+          [Inp]::RClick($fldX, $fldY)
+          Start-Sleep -Seconds 1
+          Shot 'rightclick-menu.png'
+          [Inp]::Click($mnuX, $mnuY)
+          Start-Sleep -Seconds 2
+          Shot 'pasted.png'
+
+          [Inp]::Click($goX, $goY)
+          Start-Sleep -Seconds 6
+          Shot 'info-dialog.png'
+          [Inp]::Click($brwX, $brwY)
+          Start-Sleep -Seconds 5
+          Shot 'folder-picker.png'
+          [Inp]::Key(0x1B)
+          Start-Sleep -Seconds 2
+          Shot 'after-picker.png'
+          [Inp]::Click($startX, $startY)
+          Start-Sleep -Seconds 3
+          Shot 'during-download.png'
+
+          $rowX = $ox + 400; $rowY = $oy + 165
+          $pauseX = $ox + 518; $pauseY = $oy + 93
+          $resX = $ox + 579; $resY = $oy + 93
+          [Inp]::Click($rowX, $rowY)
+          Start-Sleep -Seconds 1
+          [Inp]::Click($pauseX, $pauseY)
+          Start-Sleep -Seconds 2
+          Shot 'paused.png'
+          $p1 = (Get-ChildItem $dl -Filter *.part -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).Length
+          Start-Sleep -Seconds 5
+          $p2 = (Get-ChildItem $dl -Filter *.part -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).Length
+          "PART_SIZE1=$p1" | Out-File "$out\verdict.txt" -Append
+          "PART_SIZE2=$p2" | Out-File "$out\verdict.txt" -Append
+          "PAUSE_STABLE=$($p1 -gt 0 -and $p1 -eq $p2)" | Out-File "$out\verdict.txt" -Append
+          [Inp]::Click($resX, $resY)
+          Start-Sleep -Seconds 3
+          Shot 'resumed.png'
+
+          $done = $false
+          for ($i = 0; $i -lt 90 -and -not $done; $i++) {
+            Start-Sleep -Seconds 5
+            $files = Get-ChildItem $dl -File -Recurse -ErrorAction SilentlyContinue
+            if ($files | Where-Object { $_.Length -ge 104857600 -and $_.Name -notmatch '\.part' }) { $done = $true }
+          }
+          Shot 'final.png'
+          Get-ChildItem $dl -Recurse | Select-Object FullName, Length | Format-List | Out-String | Out-File "$out\files.txt"
+          "DOWNLOAD_DONE=$done" | Out-File "$out\verdict.txt" -Append
+
+          if ($done) {
+            $f = (Get-ChildItem $dl -File -Recurse | Where-Object { $_.Length -ge 104857600 -and $_.Name -notmatch '\.part' } | Select-Object -First 1).FullName
+            $appHash = (Get-FileHash $f -Algorithm SHA256).Hash
+            Invoke-WebRequest -Uri 'https://proof.ovh.net/files/100Mb.dat' -OutFile "$out\ref.dat"
+            $refHash = (Get-FileHash "$out\ref.dat" -Algorithm SHA256).Hash
+            "APP_HASH=$appHash" | Out-File "$out\verdict.txt" -Append
+            "REF_HASH=$refHash" | Out-File "$out\verdict.txt" -Append
+            "HASH_MATCH=$($appHash -eq $refHash)" | Out-File "$out\verdict.txt" -Append
+            Remove-Item "$out\ref.dat"
+          }
+
+          if (Test-Path $cfg) { Copy-Item "$cfg\*.log" $out -Force -ErrorAction SilentlyContinue }
+          if (-not $p.HasExited) { $p.Kill() }
+          Get-Content "$out\verdict.txt"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: functional-capture
+          path: capture/
+          retention-days: 5
