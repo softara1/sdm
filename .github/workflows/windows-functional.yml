@@ -85,6 +85,7 @@ jobs:
           # Isolate popup verification from menu commands: don't continue
           # clicking menu entries if the preceding state is unverified.
           [Inp]::Click($ox+500,$oy+280)
+          Start-Sleep -Seconds 1
           [Inp]::Click($ox+667,$oy+92)
           Start-Sleep -Seconds 1
           Shot 'toolbar-add-dialog.png'
