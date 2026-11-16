@@ -300,37 +300,51 @@ jobs:
           }
           Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class FW{[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern System.IntPtr FindWindowW(string c,string w);}'
           $wshell = New-Object -ComObject WScript.Shell
-          $title = [string]::Concat([char]0x0627,[char]0x062E,[char]0x062A,[char]0x0631,[char]0x0020,[char]0x0645,[char]0x062C,[char]0x0644,[char]0x062F,[char]0x0020,[char]0x0627,[char]0x0644,[char]0x062D,[char]0x0641,[char]0x0638)
-          # The picker can take seconds to materialize and can open behind
-          # the app: poll for its window, then raise it by title.
+          # The SHBrowseForFolder WINDOW title is the system default "Browse
+          # For Folder"; the app's Arabic string is the in-dialog prompt
+          # label (BROWSEINFO title), not the window title - polling for the
+          # Arabic text never matches (p7 evidence: PICKER_HWND=0).
+          $title = "Browse For Folder"
           $hw = [System.IntPtr]::Zero
           for ($i = 0; $i -lt 24 -and $hw -eq [System.IntPtr]::Zero; $i++) {
             Start-Sleep -Milliseconds 500
             $hw = [FW]::FindWindowW($null, $title)
           }
           "PICKER_HWND=$($hw.ToInt64())" | Out-File "$out\pickerhwnd.txt"
-          $null = $wshell.AppActivate($title)
-          Start-Sleep -Milliseconds 800
-          Shot 'folder-picker.png'
-          # Click the nested file-system Desktop row (2nd child, fixed
-          # picker-relative spot on this image): focuses the tree AND
-          # selects it - keyboard focus was the missing piece (focus rect
-          # sat on OK, nav keys did nothing and ENTER confirmed the
-          # pre-selected runneradmin node).
-          $pr = New-Object Inp+RECT
-          [void][Inp]::GetWindowRect($hw, [ref]$pr)
-          [Inp]::Click($pr.Left + 48, $pr.Top + 138)
-          Start-Sleep -Milliseconds 500
-          $wshell.SendKeys("{RIGHT}")
+          if ($hw -ne [System.IntPtr]::Zero) {
+            # The picker can open behind the app: raise it by title.
+            $null = $wshell.AppActivate($title)
+            Start-Sleep -Milliseconds 800
+            Shot 'folder-picker.png'
+            # Click the nested file-system Desktop row (2nd child, fixed
+            # picker-relative spot on this image): focuses the tree AND
+            # selects it - keyboard focus was the missing piece (focus rect
+            # sat on OK, nav keys did nothing and ENTER confirmed the
+            # pre-selected runneradmin node).
+            $pr = New-Object Inp+RECT
+            [void][Inp]::GetWindowRect($hw, [ref]$pr)
+            [Inp]::Click($pr.Left + 48, $pr.Top + 138)
+            Start-Sleep -Milliseconds 500
+            $wshell.SendKeys("{RIGHT}")
+            Start-Sleep -Seconds 1
+            $wshell.SendKeys("zzz")
+            Start-Sleep -Seconds 1
+            Shot 'picker-typed.png'
+            $wshell.SendKeys("{ENTER}")
+            Start-Sleep -Seconds 2
+            Shot 'folder-selected.png'
+            "PICK_TARGET=$env:USERPROFILE\Desktop\zzzPick" | Out-File "$out\picktarget.txt"
+          } else {
+            # No picker: do NOT fire stray clicks/keys (they land on the
+            # desktop/console and steal the foreground). The start click
+            # below still exercises the download with the default folder.
+            "PICK_TARGET=NOT_FOUND" | Out-File "$out\picktarget.txt"
+          }
+          # Re-raise the app before the start click so nothing that happened
+          # above can leave another window in front.
+          $proc = Get-Process -Id (Get-Content "$out\app.pid")
+          [void][Inp]::SetForegroundWindow($proc.MainWindowHandle)
           Start-Sleep -Seconds 1
-          $wshell.SendKeys("zzz")
-          Start-Sleep -Seconds 1
-          Shot 'picker-typed.png'
-          $wshell.SendKeys("{ENTER}")
-          Start-Sleep -Seconds 2
-          Shot 'folder-selected.png'
-          "PICK_TARGET=$env:USERPROFILE\Desktop\zzzPick" | Out-File "$out\picktarget.txt"
-          # Start the download from the located gold button (dialog unchanged).
           if ($st) { [Inp]::Click($st[0], $st[1]) }
       - name: Run to >=30 percent (part.json done-sum, not file size - .part is preallocated)
         shell: pwsh
