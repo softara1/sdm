@@ -20,6 +20,9 @@ jobs:
       - name: Menu pointer routing and action regression tests
         run: go test ./ui -run "TestTopMenuPointerRouting|TestMenuActionsAreReal" -v
 
+      - name: Queue retry safety focused regression
+        run: go test ./engine -run "TestQueueFailedGoesToEndThenGivesUp|TestQueueRetryCooldown|TestQueueScheduledStart|TestQueueStopAtPausesInflight" -count=1 -v
+
       - name: Native Windows popup and top-menu regression checks
         shell: pwsh
         run: |
@@ -144,8 +147,16 @@ jobs:
           }
           MenuCmd 25 3 'action-settings-open'
           MenuCmd 25 3 'action-settings-close'
+          [Inp]::Click($ox+205,$oy+52)
+          Start-Sleep -Milliseconds 500
+          [Inp]::SetCursorPos($ox+110,$oy+95) | Out-Null
+          [Inp]::mouse_event(1,1,0,0,[IntPtr]::Zero)
+          Start-Sleep -Milliseconds 700
+          Shot 'hover-help-item.png'
           MenuCmd 205 0 'action-about'
-          MenuCmd 25 3 'action-about-close'
+          [Inp]::Key(0x1B)
+          Start-Sleep -Milliseconds 700
+          Shot 'action-about-close.png'
           MenuCmd 150 0 'action-categories-hide'
           MenuCmd 150 0 'action-categories-show'
           MenuCmd 150 1 'action-dark'
