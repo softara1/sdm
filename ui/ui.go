@@ -355,7 +355,7 @@ type UI struct {
 	titleClicks [4]widget.Clickable
 	titleTags   [4]struct{ identity byte }
 	scrimTag    struct{ identity byte }
-	menuBtns    [4][5]widget.Clickable
+	menuBtns    [4][6]widget.Clickable
 
 	// Toolbar: the first button adds a link; the rest act on the
 	// selected table row (selection model like the reference UI).
@@ -365,6 +365,7 @@ type UI struct {
 	tbRemove   widget.Clickable
 	tbRedl     widget.Clickable
 	tbFolder   widget.Clickable
+	checksum   checksumUI
 	selectedID string
 	lastSnap   []engine.Info
 
@@ -726,6 +727,9 @@ func (u *UI) Layout(gtx layout.Context, snap []engine.Info, speeds map[string]in
 	}
 	if u.infoOpen {
 		layers = append(layers, layout.Expanded(u.infoDialog(rtl)))
+	}
+	if u.checksum.open {
+		layers = append(layers, layout.Expanded(u.checksumDialog()))
 	}
 	if u.aboutOpen {
 		layers = append(layers, layout.Stacked(u.aboutDialog()))
@@ -2049,6 +2053,7 @@ func (u *UI) menuDefs() [4]struct {
 				return l
 			}},
 			{label: func(u *UI) string { return u.t("mSchedRow") }, checked: func(u *UI) bool { return u.schedVisible }},
+			{label: func(u *UI) string { return u.checkText("التحقق من SHA-256", "Verify SHA-256") }},
 		}},
 		{"menuView", []menuItemDef{
 			{label: func(u *UI) string {
@@ -2107,6 +2112,8 @@ func (u *UI) runMenuItem(gtx layout.Context, i, j int) {
 			}
 		case 4:
 			u.schedVisible = !u.schedVisible
+		case 5:
+			u.openChecksum()
 		}
 	case 2: // عرض
 		switch j {
