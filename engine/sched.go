@@ -1,0 +1,417 @@
+package engine
+
+// Download queues with optional scheduled start/stop, modeled on the
+// documented behavior of established download managers
+// (internetdownloadmanager.com/support/idm-scheduler/idm_scheduler.html):
+// a queue processes its items in order with a configurable concurrency,
+// a failed item moves to the end of the queue and is retried (optionally
+// capped), and finished items leave the queue.
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"os"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+// Queue is an ordered list of downloads processed as a unit.
+type Queue struct {
+	ID            string     `json:"id"`
+	Name          string     `json:"name"`
+	IDs           []string   `json:"ids"` // download IDs in processing order
+	Running       bool       `json:"running"`
+	StartAt       *time.Time `json:"start_at,omitempty"` // nil = manual start only
+	StopAt        *time.Time `json:"stop_at,omitempty"`  // nil = no scheduled stop
+	MaxConcurrent int        `json:"max_concurrent"`     // 0 or 1 = one file at a time
+	MaxRetries    int        `json:"max_retries"`        // 0 = retry without limit
+
+	retries map[string]int `json:"-"`
+	stopCh  chan struct{}  `json:"-"`
+}
+
+// QueueInfo is a display snapshot of a queue.
+type QueueInfo struct {
+	ID            string
+	Name          string
+	Count         int
+	Running       bool
+	StartAt       *time.Time
+	StopAt        *time.Time
+	MaxConcurrent int
+	MaxRetries    int
+}
+
+func (m *Manager) queuesFile() string { return filepath.Join(m.cfgDir, "queues.json") }
+
+func (m *Manager) saveQueuesLocked() {
+	data, err := json.Marshal(m.queues)
+	if err != nil {
+		return
+	}
+	tmp := m.queuesFile() + ".tmp"
+	if err := os.WriteFile(tmp, data, 0o644); err != nil {
+		return
+	}
+	_ = os.Rename(tmp, m.queuesFile())
+}
+
+func (m *Manager) loadQueues() {
+	data, err := os.ReadFile(m.queuesFile())
+	if err != nil {
+		return
+	}
+	var saved []*Queue
+	if err := json.Unmarshal(data, &saved); err != nil {
+		_ = os.Rename(m.queuesFile(), m.queuesFile()+".corrupt")
+		return
+	}
+	for _, q := range saved {
+		// A queue never survives a restart as running: it comes back
+		// stopped, and its unfinished items wait queued for a manual or
+		// scheduled start. StatusQueued items are picked up by StartAll.
+		q.Running = false
+		q.stopCh = nil
+		q.retries = map[string]int{}
+		// Drop IDs that no longer exist.
+		kept := q.IDs[:0]
+		for _, id := range q.IDs {
+			if m.byID[id] != nil {
+				kept = append(kept, id)
+			}
+		}
+		q.IDs = kept
+		m.queues = append(m.queues, q)
+	}
+}
+
+// defaultQueueLocked returns (creating) the single main queue.
+func (m *Manager) defaultQueueLocked() *Queue {
+	for _, q := range m.queues {
+		if q.ID == "main" {
+			return q
+		}
+	}
+	q := &Queue{ID: "main", Name: "الطابور الرئيسي", MaxConcurrent: 1, retries: map[string]int{}}
+	m.queues = append(m.queues, q)
+	return q
+}
+
+// Queues returns a snapshot of all queues.
+func (m *Manager) Queues() []QueueInfo {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var out []QueueInfo
+	for _, q := range m.queues {
+		out = append(out, QueueInfo{
+			ID: q.ID, Name: q.Name, Count: len(q.IDs), Running: q.Running,
+			StartAt: q.StartAt, StopAt: q.StopAt,
+			MaxConcurrent: max(q.MaxConcurrent, 1), MaxRetries: q.MaxRetries,
+		})
+	}
+	return out
+}
+
+// AddToQueue probes and registers a download without starting it; it sits
+// queued at the end of the main queue until the queue runs.
+func (m *Manager) AddToQueue(ctx context.Context, rawurl string) (*Download, error) {
+	return m.AddToQueueID(ctx, rawurl, "main")
+}
+
+// AddToQueueID is AddToQueue into a specific queue. The download is
+// registered first, so a wrong queue id leaves an ordinary paused row.
+func (m *Manager) AddToQueueID(ctx context.Context, rawurl, qid string) (*Download, error) {
+	d, err := m.add(ctx, rawurl, false)
+	if err != nil {
+		return nil, err
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	var q *Queue
+	if qid == "main" {
+		q = m.defaultQueueLocked()
+	} else {
+		q = m.queueByIDLocked(qid)
+	}
+	if q == nil {
+		return d, errors.New("queue not found")
+	}
+	q.IDs = append(q.IDs, d.ID)
+	m.saveQueuesLocked()
+	return d, nil
+}
+
+// CreateQueue adds a named queue alongside the main one.
+func (m *Manager) CreateQueue(name string) (QueueInfo, error) {
+	name = strings.TrimSpace(name)
+	if name == "" {
+		return QueueInfo{}, errors.New("queue name is empty")
+	}
+	if len([]rune(name)) > 60 {
+		return QueueInfo{}, errors.New("queue name too long")
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	q := &Queue{ID: "q-" + newID(), Name: name, MaxConcurrent: 1, retries: map[string]int{}}
+	m.queues = append(m.queues, q)
+	m.saveQueuesLocked()
+	return QueueInfo{ID: q.ID, Name: q.Name, MaxConcurrent: 1}, nil
+}
+
+// ScheduleQueue sets (or clears) the queue's start/stop times.
+func (m *Manager) ScheduleQueue(id string, startAt, stopAt *time.Time, maxConcurrent, maxRetries int) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	q := m.queueByIDLocked(id)
+	if q == nil {
+		return errors.New("queue not found")
+	}
+	q.StartAt, q.StopAt = startAt, stopAt
+	q.MaxConcurrent, q.MaxRetries = maxConcurrent, maxRetries
+	m.saveQueuesLocked()
+	return nil
+}
+
+// dstatus reads a download's status under its own lock.
+func dstatus(d *Download) Status {
+	d.mu.Lock()
+	defer d.mu.Unlock()
+	return d.Status
+}
+
+func (m *Manager) queueByIDLocked(id string) *Queue {
+	for _, q := range m.queues {
+		if q.ID == id {
+			return q
+		}
+	}
+	return nil
+}
+
+// StartQueue starts processing now, or arms the scheduled start. A queue
+// with only a future StartAt reports Running and waits for its time.
+func (m *Manager) StartQueue(id string) error {
+	m.mu.Lock()
+	q := m.queueByIDLocked(id)
+	if q == nil {
+		m.mu.Unlock()
+		return errors.New("queue not found")
+	}
+	if q.Running {
+		m.mu.Unlock()
+		return nil
+	}
+	q.Running = true
+	q.stopCh = make(chan struct{})
+	stopCh := q.stopCh
+	m.saveQueuesLocked()
+	m.mu.Unlock()
+
+	m.wg.Add(1)
+	go func() {
+		defer m.wg.Done()
+		// Scheduled start: wait for the time unless stopped first.
+		m.mu.Lock()
+		startAt := q.StartAt
+		m.mu.Unlock()
+		if startAt != nil && time.Until(*startAt) > 0 {
+			t := time.NewTimer(time.Until(*startAt))
+			select {
+			case <-t.C:
+			case <-stopCh:
+				t.Stop()
+				m.finishQueue(q, false)
+				return
+			}
+		}
+		m.runQueue(q, stopCh)
+	}()
+	return nil
+}
+
+// StopQueue halts a running or armed queue. In-flight downloads are
+// paused; their progress stays on disk.
+func (m *Manager) StopQueue(id string) {
+	m.mu.Lock()
+	q := m.queueByIDLocked(id)
+	if q == nil || !q.Running {
+		m.mu.Unlock()
+		return
+	}
+	ch := q.stopCh
+	m.mu.Unlock()
+	if ch != nil {
+		select {
+		case <-ch:
+		default:
+			close(ch)
+		}
+	}
+}
+
+// finishQueue marks the queue stopped and persists.
+func (m *Manager) finishQueue(q *Queue, _ bool) {
+	m.mu.Lock()
+	q.Running = false
+	q.stopCh = nil
+	m.saveQueuesLocked()
+	m.mu.Unlock()
+}
+
+// runQueue processes items in order with bounded concurrency until the
+// queue drains, its stop time arrives, or it is stopped.
+func (m *Manager) runQueue(q *Queue, stopCh chan struct{}) {
+	defer m.finishQueue(q, false)
+	doneCh := make(chan string, 64)
+	inflight := map[string]bool{}
+
+	// StopAt must fire even while every select below is parked on
+	// in-flight items, so it gets its own timer channel.
+	var stopTimer <-chan time.Time
+	m.mu.Lock()
+	if q.StopAt != nil {
+		d := time.Until(*q.StopAt)
+		if d < 0 {
+			d = 0
+		}
+		stopTimer = time.After(d)
+	}
+	m.mu.Unlock()
+
+	for {
+		m.mu.Lock()
+		if q.StopAt != nil && !time.Now().Before(*q.StopAt) {
+			m.mu.Unlock()
+			// Scheduled stop halts in-flight items too, like the
+			// documented reference behavior; progress stays on disk.
+			m.pauseIDs(inflight)
+			return
+		}
+		maxC := max(q.MaxConcurrent, 1)
+		// Next actionable item in queue order.
+		var next *Download
+		for _, id := range q.IDs {
+			if inflight[id] {
+				continue
+			}
+			if d := m.byID[id]; d != nil && dstatus(d) == StatusQueued {
+				next = d
+				break
+			}
+		}
+		// Drop done/removed IDs from the queue (one-time semantics).
+		kept := q.IDs[:0]
+		for _, id := range q.IDs {
+			d := m.byID[id]
+			if d != nil && (dstatus(d) == StatusQueued || inflight[id]) {
+				kept = append(kept, id)
+			}
+		}
+		q.IDs = kept
+		m.saveQueuesLocked()
+		m.mu.Unlock()
+
+		if next == nil {
+			if len(inflight) == 0 {
+				return // drained
+			}
+			// Wait for one in-flight item to settle.
+			select {
+			case id := <-doneCh:
+				m.settleQueueItem(q, id, inflight, doneCh)
+			case <-stopCh:
+				m.pauseIDs(inflight)
+				return
+			case <-stopTimer:
+				m.pauseIDs(inflight)
+				return
+			}
+			continue
+		}
+		if len(inflight) >= maxC {
+			select {
+			case id := <-doneCh:
+				m.settleQueueItem(q, id, inflight, doneCh)
+			case <-stopCh:
+				m.pauseIDs(inflight)
+				return
+			case <-stopTimer:
+				m.pauseIDs(inflight)
+				return
+			}
+			continue
+		}
+		inflight[next.ID] = true
+		go func(d *Download) {
+			_ = m.Start(d.ID) // Start returns when the runner is launched
+			// Wait for the download to leave StatusRunning.
+			for {
+				time.Sleep(100 * time.Millisecond)
+				if dstatus(d) != StatusRunning {
+					break
+				}
+				select {
+				case <-stopCh:
+					return // StopQueue pauses via pauseIDs
+				default:
+				}
+			}
+			doneCh <- d.ID
+		}(next)
+	}
+}
+
+// settleQueueItem handles a finished queue item: done items leave the
+// queue; errored items retry at the end of the queue within MaxRetries
+// (0 = unlimited, mirroring the documented reference behavior); items
+// the user paused stay out of the queue.
+func (m *Manager) settleQueueItem(q *Queue, id string, inflight map[string]bool, doneCh chan string) {
+	delete(inflight, id)
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	d := m.byID[id]
+	if d == nil {
+		return
+	}
+	switch dstatus(d) {
+	case StatusDone:
+		// leaves the queue on the next drain pass
+	case StatusError:
+		if q.retries == nil {
+			q.retries = map[string]int{}
+		}
+		q.retries[id]++
+		if q.MaxRetries > 0 && q.retries[id] > q.MaxRetries {
+			break // stays StatusError, out of rotation
+		}
+		d.mu.Lock()
+		d.Status = StatusQueued
+		d.mu.Unlock()
+		// move to the end
+		var rest []string
+		for _, x := range q.IDs {
+			if x != id {
+				rest = append(rest, x)
+			}
+		}
+		q.IDs = append(rest, id)
+	case StatusPaused:
+		// user paused it: remove from queue rotation
+		var rest []string
+		for _, x := range q.IDs {
+			if x != id {
+				rest = append(rest, x)
+			}
+		}
+		q.IDs = rest
+	}
+	m.saveQueuesLocked()
+}
+
+func (m *Manager) pauseIDs(inflight map[string]bool) {
+	for id := range inflight {
+		m.Pause(id)
+	}
+}

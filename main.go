@@ -1,0 +1,97 @@
+// Munazzil (منزّل) — a free, open-source download manager.
+// © Sudan Net Team (فريق سودان نت). Independent code, no ads, no tracking.
+package main
+
+import (
+	"os"
+	"path/filepath"
+	"time"
+
+	"gioui.org/app"
+	"gioui.org/io/system"
+	"gioui.org/op"
+	"gioui.org/unit"
+
+	"munazzil/engine"
+	"munazzil/ui"
+)
+
+func main() {
+	cfg, err := os.UserConfigDir()
+	if err != nil {
+		cfg = "."
+	}
+	cfgDir := filepath.Join(cfg, "Munazzil")
+	startlogInit(cfgDir)
+	defer func() {
+		if r := recover(); r != nil {
+			startlogCrash("main", r)
+		}
+	}()
+	ensureSingleInstance()
+	startlogStep("single-instance-ok")
+	home, _ := os.UserHomeDir()
+	mgr, err := engine.NewManager(cfgDir, filepath.Join(home, "Downloads"))
+	if err != nil {
+		startlogError("manager-init", err)
+	}
+	startlogStep("manager-ready")
+	mgr.ResumeInterrupted()
+	u, err := ui.New(mgr)
+	if err != nil {
+		startlogError("ui-init", err)
+	}
+	startlogStep("ui-ready")
+	u.LoadSettings(cfgDir)
+	u.ApplyRateLimit()
+	go func() {
+		defer func() {
+			if r := recover(); r != nil {
+				startlogCrash("window-loop", r)
+			}
+		}()
+		w := new(app.Window)
+		w.Option(
+			app.Title("منزّل Munazzil"),
+			app.Size(unit.Dp(940), unit.Dp(640)),
+			app.MinSize(unit.Dp(720), unit.Dp(480)),
+		)
+		startlogStep("window-created")
+		if err := run(w, u, mgr); err != nil {
+			startlogError("run", err)
+		}
+		startlogStep("exit-clean")
+		os.Exit(0)
+	}()
+	app.Main()
+}
+
+func run(w *app.Window, u *ui.UI, mgr *engine.Manager) error {
+	u.SetInvalidate(w.Invalidate)
+	u.OnExit = func() { w.Perform(system.ActionClose) }
+	go func() {
+		for range time.Tick(250 * time.Millisecond) {
+			w.Invalidate()
+		}
+	}()
+	var ops op.Ops
+	prev := map[string]int64{}
+	speeds := map[string]int64{}
+	prevT := time.Now()
+	for {
+		switch e := w.Event().(type) {
+		case app.DestroyEvent:
+			mgr.Close() // pause everything and flush state before exit
+			return e.Err
+		case app.FrameEvent:
+			startlogStep("first-frame")
+			gtx := app.NewContext(&ops, e)
+			snap := mgr.Snapshot()
+			now := time.Now()
+			ui.TrackSpeeds(prev, speeds, snap, now.Sub(prevT).Seconds())
+			prevT = now
+			u.Layout(gtx, snap, speeds)
+			e.Frame(gtx.Ops)
+		}
+	}
+}
