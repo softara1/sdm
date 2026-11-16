@@ -329,8 +329,8 @@ type UI struct {
 	// Top text menu bar (hover opens, like classic desktop managers).
 	openMenu    int // -1 = none open
 	titleClicks [4]widget.Clickable
-	titleTags   [4]struct{}
-	scrimTag    struct{}
+	titleTags   [4]struct{ identity byte }
+	scrimTag    struct{ identity byte }
 	menuBtns    [4][5]widget.Clickable
 
 	// Toolbar: the first button adds a link; the rest act on the
@@ -390,9 +390,10 @@ type UI struct {
 	infoAdded    bool
 
 	// Anchors recorded by menuBar for the menuOverlay layer.
-	menuXPos int
-	menuBarH int
-	menuDDW  int
+	menuXPos   int
+	menuBarH   int
+	menuDDW    int
+	menuWidths [4]int
 
 	// OnExit is wired by main to close the window (خروج menu item).
 	OnExit func()
@@ -677,13 +678,9 @@ func (u *UI) Layout(gtx layout.Context, snap []engine.Info, speeds map[string]in
 			layout.Rigid(u.footer),
 		)
 	}
-	if !u.batchOpen && !u.addDlgOpen && !u.infoOpen && u.openMenu < 0 {
-		return content(gtx)
-	}
-	layers := []layout.StackChild{layout.Stacked(content)}
-	if u.openMenu >= 0 {
-		layers = append(layers, layout.Expanded(u.menuOverlay(rtl)))
-	}
+	// Evaluate menu visibility after content processes this frame's input.
+	// An early return based on last frame's openMenu loses the first hover.
+	layers := []layout.StackChild{layout.Stacked(content), layout.Stacked(u.menuOverlay(rtl))}
 	if u.batchOpen {
 		layers = append(layers, layout.Expanded(u.batchOverlay(rtl)))
 	}
@@ -1040,34 +1037,29 @@ func (u *UI) addDialog(rtl bool) layout.Widget {
 				u.startProbe(u.urlEd.Text())
 			}
 		}
-		// Context menu: right-click focuses the field; each item acts and
-		// dismisses. Paste routes through our own tag so an empty or
-		// unreadable clipboard shows a message instead of failing silently.
+		// On Windows, use an actual OS popup, not the custom Gio menu.
+		u.fieldCtx.Update(gtx)
 		if u.fieldCtx.Activated() {
 			gtx.Execute(key.FocusCmd{Tag: &u.urlEd})
+			if cmd, native := nativeTextMenu(u.Lang == "ar", u.urlEd.SelectedText() != "", u.urlEd.Text() != ""); native {
+				u.fieldCtx.Dismiss()
+				u.runTextCommand(gtx, cmd)
+			}
 		}
 		if u.ctxPaste.Clicked(gtx) {
-			gtx.Execute(key.FocusCmd{Tag: &u.urlEd})
-			u.clipAction = clipPaste
-			gtx.Execute(clipboard.ReadCmd{Tag: &u.dlgTag})
-			u.fieldCtx.Dismiss()
+			u.runTextCommand(gtx, textPaste)
 		}
-		if u.ctxCut.Clicked(gtx) || u.ctxCopy.Clicked(gtx) {
-			if s := u.urlEd.SelectedText(); s != "" {
-				gtx.Execute(clipboard.WriteCmd{Type: "application/text", Data: io.NopCloser(strings.NewReader(s))})
-				if u.ctxCut.Clicked(gtx) {
-					u.urlEd.Delete(1)
-				}
-			}
-			u.fieldCtx.Dismiss()
+		if u.ctxCut.Clicked(gtx) {
+			u.runTextCommand(gtx, textCut)
+		}
+		if u.ctxCopy.Clicked(gtx) {
+			u.runTextCommand(gtx, textCopy)
 		}
 		if u.ctxAll.Clicked(gtx) {
-			u.urlEd.SetCaret(0, utf8.RuneCountInString(u.urlEd.Text()))
-			u.fieldCtx.Dismiss()
+			u.runTextCommand(gtx, textSelectAll)
 		}
 		if u.ctxDel.Clicked(gtx) {
-			u.urlEd.Delete(1)
-			u.fieldCtx.Dismiss()
+			u.runTextCommand(gtx, textDelete)
 		}
 
 		btnLabel := u.t("addBtn")
@@ -1386,6 +1378,39 @@ func (u *UI) infoDialog(rtl bool) layout.Widget {
 			}),
 		)
 	}
+}
+
+const (
+	textCancel = iota
+	textUndo
+	textCut
+	textCopy
+	textPaste
+	textDelete
+	textSelectAll
+)
+
+func (u *UI) runTextCommand(gtx layout.Context, cmd int) {
+	gtx.Execute(key.FocusCmd{Tag: &u.urlEd})
+	switch cmd {
+	case textUndo:
+		nativeUndo()
+	case textPaste:
+		u.clipAction = clipPaste
+		gtx.Execute(clipboard.ReadCmd{Tag: &u.dlgTag})
+	case textCut, textCopy:
+		if selected := u.urlEd.SelectedText(); selected != "" {
+			gtx.Execute(clipboard.WriteCmd{Type: "application/text", Data: io.NopCloser(strings.NewReader(selected))})
+			if cmd == textCut {
+				u.urlEd.Insert("")
+			}
+		}
+	case textSelectAll:
+		u.urlEd.SetCaret(0, utf8.RuneCountInString(u.urlEd.Text()))
+	case textDelete:
+		u.urlEd.Delete(1)
+	}
+	u.fieldCtx.Dismiss()
 }
 
 // ctxMenu is the field's right-click menu content, laid by the
@@ -1838,41 +1863,52 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 			u.activeQueue = "main"
 		}
 
-		defs := u.menuDefs()
-		// Hover on a title opens its menu / switches to it.
-		for i := range u.titleTags {
-			for {
-				ev, ok := gtx.Source.Event(pointer.Filter{Target: &u.titleTags[i], Kinds: pointer.Move | pointer.Enter})
-				if !ok {
-					break
-				}
-				if _, ok := ev.(pointer.Event); ok && u.openMenu != i {
-					u.openMenu = i
-				}
+		for {
+			ev, ok := gtx.Event(key.Filter{Name: key.NameEscape})
+			if !ok {
+				break
+			}
+			if e, ok := ev.(key.Event); ok && e.State == key.Press {
+				u.openMenu = -1
 			}
 		}
-		for i := range u.titleClicks {
-			if u.titleClicks[i].Clicked(gtx) {
-				if u.openMenu == i {
-					u.openMenu = -1
-				} else {
-					u.openMenu = i
+
+		defs := u.menuDefs()
+		// One passive hit region handles all titles, including switching
+		// between menus while a dropdown is already visible.
+		for {
+			ev, ok := gtx.Event(pointer.Filter{Target: &u.titleTags[0], Kinds: pointer.Move | pointer.Enter | pointer.Press})
+			if !ok {
+				break
+			}
+			if e, ok := ev.(pointer.Event); ok {
+				x := int(e.Position.X)
+				for i, w := range u.menuWidths {
+					if x >= 0 && x < w {
+						u.openMenu = i
+						gtx.Execute(op.InvalidateCmd{})
+						break
+					}
+					x -= w
 				}
 			}
 		}
 		// Press on the suppression scrim dismisses the open menu.
 		for {
-			_, ok := gtx.Source.Event(pointer.Filter{Target: &u.scrimTag, Kinds: pointer.Press})
+			ev, ok := gtx.Source.Event(pointer.Filter{Target: &u.scrimTag, Kinds: pointer.Press})
 			if !ok {
 				break
 			}
-			u.openMenu = -1
+			if _, ok := ev.(pointer.Event); ok {
+				u.openMenu = -1
+			}
 		}
 		for i := range defs {
 			for j := range defs[i].items {
 				if u.menuBtns[i][j].Clicked(gtx) {
 					u.runMenuItem(gtx, i, j)
 					u.openMenu = -1
+					gtx.Execute(op.InvalidateCmd{})
 				}
 			}
 		}
@@ -1884,8 +1920,9 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 			var fake op.Ops
 			real := gtx.Ops
 			gtx.Ops = &fake
+			gtx.Constraints.Min = image.Point{}
 			for i := range defs {
-				d := u.menuTitle(gtx, i, u.t(defs[i].titleKey), false)
+				d := u.menuTitleLabel(gtx, u.t(defs[i].titleKey), false)
 				widths[i] = d.Size.X
 				if d.Size.Y > barH {
 					barH = d.Size.Y
@@ -1902,9 +1939,8 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 		for _, i := range order {
 			i := i
 			kids = append(kids, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				dims := u.menuTitle(gtx, i, u.t(defs[i].titleKey), u.openMenu == i)
-				defer clip.Rect(image.Rectangle{Max: dims.Size}).Push(gtx.Ops).Pop()
-				event.Op(gtx.Ops, &u.titleTags[i])
+				dims := u.menuTitleLabel(gtx, u.t(defs[i].titleKey), u.openMenu == i)
+
 				return dims
 			}))
 		}
@@ -1922,6 +1958,12 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 			}),
 		)
 
+		u.menuWidths = widths
+		{
+			area := clip.Rect{Max: image.Pt(gtx.Constraints.Max.X, barH)}.Push(gtx.Ops)
+			event.Op(gtx.Ops, &u.titleTags[0])
+			area.Pop()
+		}
 		if u.openMenu >= 0 {
 			// Anchors for the dropdown; the overlay layer (menuOverlay) does
 			// the actual drawing on top of the whole window.
@@ -1943,10 +1985,16 @@ func (u *UI) menuOverlay(rtl bool) layout.Widget {
 			return layout.Dimensions{}
 		}
 		{
-			defer clip.Rect(image.Rectangle{Max: gtx.Constraints.Max}).Push(gtx.Ops).Pop()
+			// Leave menu titles interactive while a dropdown is open.
+			off := op.Offset(image.Pt(0, u.menuBarH)).Push(gtx.Ops)
+			area := clip.Rect{Max: image.Pt(gtx.Constraints.Max.X, gtx.Constraints.Max.Y-u.menuBarH)}.Push(gtx.Ops)
 			event.Op(gtx.Ops, &u.scrimTag)
+			area.Pop()
+			off.Pop()
 		}
-		op.Offset(image.Pt(u.menuXPos, u.menuBarH)).Add(gtx.Ops)
+		defer op.Offset(image.Pt(u.menuXPos, u.menuBarH)).Push(gtx.Ops).Pop()
+		gtx.Constraints.Min = image.Point{}
+		gtx.Constraints.Max.Y -= u.menuBarH
 		u.menuDropdown(gtx, defs[u.openMenu].items, u.openMenu, u.menuDDW)
 		return layout.Dimensions{Size: gtx.Constraints.Max}
 	}
@@ -1955,15 +2003,21 @@ func (u *UI) menuOverlay(rtl bool) layout.Widget {
 // menuTitle renders one menu bar title with hover/open highlighting.
 func (u *UI) menuTitle(gtx layout.Context, i int, label string, open bool) layout.Dimensions {
 	return material.Clickable(gtx, &u.titleClicks[i], func(gtx layout.Context) layout.Dimensions {
-		return layout.Inset{Top: unit.Dp(7), Bottom: unit.Dp(7), Left: unit.Dp(14), Right: unit.Dp(14)}.Layout(gtx,
-			func(gtx layout.Context) layout.Dimensions {
-				c := u.pal.text
-				if open {
-					c = u.pal.accent
-				}
-				return u.lbl(13, c, label, text.Middle, 1)(gtx)
-			})
+		return u.menuTitleLabel(gtx, label, open)
 	})
+}
+
+// Measurement must never lay out a live Clickable: doing so consumes
+// input and changes its geometry a second time in the same frame.
+func (u *UI) menuTitleLabel(gtx layout.Context, label string, open bool) layout.Dimensions {
+	return layout.Inset{Top: unit.Dp(7), Bottom: unit.Dp(7), Left: unit.Dp(14), Right: unit.Dp(14)}.Layout(gtx,
+		func(gtx layout.Context) layout.Dimensions {
+			c := u.pal.text
+			if open {
+				c = u.pal.accent
+			}
+			return u.lbl(13, c, label, text.Middle, 1)(gtx)
+		})
 }
 
 // measureMenu finds the dropdown width for a set of items (fake-ops pass).
