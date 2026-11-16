@@ -1,0 +1,51 @@
+name: windows-security-check
+on: [workflow_dispatch]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean-tested-exe
+          run-id: 43886549611
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: current
+      - uses: actions/download-artifact@v4
+        with:
+          name: clean-tested-exe
+          run-id: 43876689227
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: previous
+      - name: Exact hashes, Authenticode, local Defender status and scan
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Continue'
+          New-Item -ItemType Directory evidence | Out-Null
+          foreach($f in @('current/munazzil.exe','previous/munazzil.exe')) {
+            Get-Item $f | Select-Object FullName,Length | Format-List | Out-File evidence/hashes-signatures.txt -Append
+            Get-FileHash $f -Algorithm SHA256 | Format-List | Out-File evidence/hashes-signatures.txt -Append
+            Get-AuthenticodeSignature $f | Select-Object Path,Status,StatusMessage,SignerCertificate | Format-List | Out-File evidence/hashes-signatures.txt -Append
+          }
+          try {
+            Get-MpComputerStatus -ErrorAction Stop | Select-Object AMServiceEnabled,AntivirusEnabled,RealTimeProtectionEnabled,AntivirusSignatureVersion,AntivirusSignatureLastUpdated | Format-List | Out-File evidence/defender.txt
+            # No cloud sample upload: only an on-host scan, with file submission
+            # explicitly disabled for this disposable verification environment.
+            Set-MpPreference -SubmitSamplesConsent 2 -ErrorAction Stop
+            Get-MpPreference | Select-Object SubmitSamplesConsent | Format-List | Out-File evidence/defender.txt -Append
+            Start-MpScan -ScanType CustomScan -ScanPath "$PWD/current" -ErrorAction Stop
+            Start-MpScan -ScanType CustomScan -ScanPath "$PWD/previous" -ErrorAction Stop
+            Get-MpThreatDetection | Format-List | Out-File evidence/threats.txt
+            'SCAN_COMPLETED=True' | Out-File evidence/defender.txt -Append
+          } catch {
+            "SCAN_UNVERIFIED=$($_.Exception.Message)" | Out-File evidence/defender.txt -Append
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: security-evidence
+          path: evidence/
+          retention-days: 5
