@@ -120,8 +120,51 @@ jobs:
           $actual=Get-Clipboard -Raw
           $pass=($actual.Trim() -eq 'https://example.org/native-menu-test.bin')
           "NATIVE_PASTE_MATCH=$pass`nEDITOR_TEXT=$actual" | Out-File "$out\verdict.txt" -Append
-          if (-not $p.HasExited) { $p.Kill() }
           if (-not $pass) { throw 'Native popup paste did not insert exact URL' }
+          [Inp]::Click($ox+210,$oy+388)
+          Start-Sleep -Milliseconds 600
+          # Hover-only evidence, with no title clicks.
+          foreach($item in @(@('tasks',25),@('downloads',95),@('view',150),@('help',205))) {
+            [Inp]::SetCursorPos($ox+[int]$item[1],$oy+52) | Out-Null
+            Start-Sleep -Milliseconds 700
+            Shot "hover-$($item[0]).png"
+          }
+          function MenuCmd($titleX,$item,$name) {
+            [Inp]::SetCursorPos($ox+$titleX,$oy+52) | Out-Null
+            Start-Sleep -Milliseconds 600
+            $x=$ox+45
+            if($titleX -gt 190){$x=$ox+100}
+            [Inp]::Click($x,$oy+95+39*$item)
+            Start-Sleep -Milliseconds 700
+            Shot "$name.png"
+          }
+          MenuCmd 25 3 'action-settings-open'
+          MenuCmd 25 3 'action-settings-close'
+          MenuCmd 205 0 'action-about'
+          MenuCmd 25 3 'action-about-close'
+          MenuCmd 150 0 'action-categories-hide'
+          MenuCmd 150 0 'action-categories-show'
+          MenuCmd 150 1 'action-dark'
+          MenuCmd 150 1 'action-light'
+          MenuCmd 150 2 'action-English'
+          MenuCmd 180 2 'action-Arabic'
+          MenuCmd 95 4 'action-schedule-show'
+          MenuCmd 95 4 'action-schedule-hide'
+          MenuCmd 95 3 'action-empty-queue'
+          MenuCmd 25 1 'action-batch'
+          if (-not $p.HasExited) { $p.Kill() }
+          Start-Sleep -Milliseconds 500
+          $p=Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 3
+          $p.Refresh()
+          [void][Inp]::SetForegroundWindow($p.MainWindowHandle)
+          [void][Inp]::GetWindowRect($p.MainWindowHandle,[ref]$rc)
+          $ox=$rc.Left;$oy=$rc.Top
+          MenuCmd 25 4 'action-exit'
+          Start-Sleep -Seconds 1
+          $p.Refresh()
+          "EXIT_COMMAND_CLOSED=$($p.HasExited)" | Out-File "$out\verdict.txt" -Append
+          if(-not $p.HasExited){$p.Kill();throw 'Exit menu did not close app'}
 
       - uses: actions/upload-artifact@v4
         if: always()
