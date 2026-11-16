@@ -60,14 +60,14 @@ jobs:
           Start-Sleep -Seconds 3
           Shot 'dialog-open.png'
 
-          [Inp]::RClick(512, 350)
+          [Inp]::RClick(580, 431)
           Start-Sleep -Seconds 2
           Shot 'rightclick-menu.png'
           [Inp]::Key(0x1B)
           Start-Sleep -Seconds 1
 
           Set-Clipboard -Value 'https://proof.ovh.net/files/10Mb.dat'
-          [Inp]::Click(512, 350)
+          [Inp]::Click(580, 431)
           Start-Sleep -Seconds 1
           [Inp]::Ctrl(0x56)
           Start-Sleep -Seconds 1
@@ -75,12 +75,13 @@ jobs:
           Start-Sleep -Seconds 1
           [Inp]::Ctrl(0x43)
           Start-Sleep -Seconds 1
+          Shot 'pasted.png'
           $clip = Get-Clipboard
           "FIELD_CONTENT=$clip" | Out-File "$out\verdict.txt" -Append
           $fieldOk = $clip -match 'proof\.ovh\.net'
           "PASTE_OK=$fieldOk" | Out-File "$out\verdict.txt" -Append
 
-          [Inp]::Key(0x0D)
+          [Inp]::Click(578, 523)
           Start-Sleep -Seconds 8
           Shot 'during-download.png'
 
