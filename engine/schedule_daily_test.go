@@ -245,3 +245,28 @@ func TestDailyAtomicInvalidEditPreservesPriorRule(t *testing.T) {
 		t.Fatalf("invalid edit changed rule: %+v", q)
 	}
 }
+
+func TestDailyManualPauseCancelsScheduledResume(t *testing.T) {
+	m := newQueueTestManager(t)
+	d := &Download{ID: "schedule-paused", Status: StatusPaused}
+	m.mu.Lock()
+	m.byID[d.ID] = d
+	q := m.defaultQueueLocked()
+	q.RepeatDaily = true
+	q.RepeatTimezone = "UTC"
+	q.IDs = []string{d.ID}
+	q.ResumeAtNext = []string{d.ID}
+	m.mu.Unlock()
+	// The user presses Pause again while the scheduled window is closed.
+	// This is an explicit manual pause and must revoke the automatic resume.
+	m.Pause(d.ID)
+	m.resumeScheduledQueue(q)
+	if dstatus(d) != StatusPaused {
+		t.Fatal("explicit manual pause was overridden by next daily window")
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if len(q.ResumeAtNext) != 0 {
+		t.Fatal("manual pause left a stale resume claim")
+	}
+}
