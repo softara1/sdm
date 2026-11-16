@@ -179,21 +179,21 @@ jobs:
           [void][Inp]::GetWindowRect($p.MainWindowHandle,[ref]$rc)
           $ox=$rc.Left;$oy=$rc.Top
           MenuCmd 95 4 'action-limits-show'
-          [Inp]::Click($ox+260,$oy+200)
+          [Inp]::Click($ox+273,$oy+168)
           [Inp]::Ctrl(0x41); [Inp]::Key(0x33)
-          [Inp]::Click($ox+125,$oy+200)
+          [Inp]::Click($ox+138,$oy+168)
           [Inp]::Ctrl(0x41); [Inp]::Key(0x32)
-          [Inp]::Click($ox+48,$oy+200)
+          [Inp]::Click($ox+63,$oy+168)
           Start-Sleep -Seconds 1
           Shot 'queue-limits-saved.png'
           $qs=Get-Content "$cfg\queues.json" -Raw | ConvertFrom-Json
           $main=$qs | Where-Object id -eq 'main'
           "QUEUE_UI_SAVED=$($main.max_concurrent -eq 3 -and $main.max_retries -eq 2)" | Out-File "$out\verdict.txt" -Append
-          Copy-Item "$cfg\queues.json" "$out\queues-after-ui.json"
+          if(Test-Path "$cfg\queues.json"){Copy-Item "$cfg\queues.json" "$out\queues-after-ui.json"}
           if($main.max_concurrent -ne 3 -or $main.max_retries -ne 2){throw 'Queue limits UI did not save requested values'}
-          [Inp]::Click($ox+260,$oy+200)
+          [Inp]::Click($ox+273,$oy+168)
           [Inp]::Ctrl(0x41); [Inp]::Key(0x39)
-          [Inp]::Click($ox+48,$oy+200)
+          [Inp]::Click($ox+63,$oy+168)
           Start-Sleep -Milliseconds 600
           Shot 'queue-limits-invalid.png'
           $qs=Get-Content "$cfg\queues.json" -Raw | ConvertFrom-Json
