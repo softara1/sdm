@@ -138,3 +138,78 @@ func TestQueueLimitsKnownSizeNonRangeHash(t *testing.T) {
 		t.Fatal("known-size non-range content mismatch")
 	}
 }
+
+// Changing limits should not wait for a stalled file to finish. Reducing
+// the limit does not kill current downloads or start more above the limit.
+func TestQueueLimitsLiveIncreaseAndDecrease(t *testing.T) {
+	m := newQueueTestManager(t)
+	m.Segments = 1
+	started := make(chan string, 8)
+	gates := map[string]chan struct{}{}
+	for _, path := range []string{"/a", "/b", "/c", "/d"} {
+		gates[path] = make(chan struct{})
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Length", "1024")
+		if r.Method == http.MethodHead {
+			return
+		}
+		started <- r.URL.Path
+		select {
+		case <-gates[r.URL.Path]:
+		case <-r.Context().Done():
+			return
+		}
+		w.Write(make([]byte, 1024))
+	}))
+	defer srv.Close()
+	// Close the manager first on any failure so handlers cannot hang server.Close.
+	defer m.Close()
+	for _, path := range []string{"/a", "/b", "/c", "/d"} {
+		if _, err := m.AddToQueue(context.Background(), srv.URL+path); err != nil {
+			t.Fatal(err)
+		}
+	}
+	take := func() string {
+		t.Helper()
+		select {
+		case path := <-started:
+			return path
+		case <-time.After(2 * time.Second):
+			t.Fatal("download did not start promptly")
+			return ""
+		}
+	}
+	none := func() {
+		t.Helper()
+		select {
+		case path := <-started:
+			t.Fatalf("unexpected launch %s", path)
+		case <-time.After(160 * time.Millisecond):
+		}
+	}
+	if err := m.ConfigureQueue("main", 1, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.StartQueue("main"); err != nil {
+		t.Fatal(err)
+	}
+	a := take()
+	none()
+	if err := m.ConfigureQueue("main", 3, 1); err != nil {
+		t.Fatal(err)
+	}
+	b, c := take(), take()
+	none()
+	if err := m.ConfigureQueue("main", 1, 1); err != nil {
+		t.Fatal(err)
+	}
+	close(gates[a])
+	none()
+	close(gates[b])
+	none()
+	close(gates[c])
+	last := take()
+	close(gates[last])
+	waitQueueIdle(t, m, 3*time.Second)
+}
