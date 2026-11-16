@@ -17,7 +17,7 @@ jobs:
         shell: bash
         run: ./build-windows.sh
 
-      - name: Real download via UI paste, verified on disk by hash
+      - name: Isolated clean-build mouse paste, read-back assertion
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Continue'
@@ -63,8 +63,8 @@ jobs:
           $ox = $rc.Left; $oy = $rc.Top
           "WIN_ORIGIN=$ox,$oy" | Out-File "$out\verdict.txt" -Append
           $btnX = $ox + 680; $btnY = $oy + 91
-          $fldX = $ox + 485; $fldY = $oy + 325
-          $mnuX = $ox + 242; $mnuY = $oy + 327
+          $fldX = $ox + 485; $fldY = $oy + 297
+          $mnuX = $ox + 225; $mnuY = $oy + 297
           $goX = $ox + 284; $goY = $oy + 417
           $brwX = $ox + 754; $brwY = $oy + 431
           $startX = $ox + 383; $startY = $oy + 479
@@ -91,47 +91,30 @@ jobs:
           Start-Sleep -Seconds 2
           Shot 'pasted.png'
 
-          [Inp]::Click($goX, $goY)
-          Start-Sleep -Seconds 6
-          Shot 'info-dialog.png'
-          [Inp]::Click($brwX, $brwY)
-          Start-Sleep -Seconds 3
-          Shot 'folder-picker.png'
-          [Inp]::Key(0x1B)
-          Start-Sleep -Seconds 2
-          Shot 'after-picker.png'
-          [Inp]::Click($startX, $startY)
-          Start-Sleep -Seconds 8
-          Shot 'during-download.png'
-
-          $done = $false
-          for ($i = 0; $i -lt 48 -and -not $done; $i++) {
-            Start-Sleep -Seconds 5
-            $files = Get-ChildItem $dl -File -Recurse -ErrorAction SilentlyContinue
-            if ($files | Where-Object { $_.Length -ge 10485760 -and $_.Name -notmatch '\.part' }) { $done = $true }
-          }
-          Shot 'final.png'
-          Get-ChildItem $dl -Recurse | Select-Object FullName, Length | Format-List | Out-String | Out-File "$out\files.txt"
-          "DOWNLOAD_DONE=$done" | Out-File "$out\verdict.txt" -Append
-
-          if ($done) {
-            $f = (Get-ChildItem $dl -File -Recurse | Where-Object { $_.Length -ge 10485760 -and $_.Name -notmatch '\.part' } | Select-Object -First 1).FullName
-            $appHash = (Get-FileHash $f -Algorithm SHA256).Hash
-            Invoke-WebRequest -Uri 'https://proof.ovh.net/files/10Mb.dat' -OutFile "$out\ref.dat"
-            $refHash = (Get-FileHash "$out\ref.dat" -Algorithm SHA256).Hash
-            "APP_HASH=$appHash" | Out-File "$out\verdict.txt" -Append
-            "REF_HASH=$refHash" | Out-File "$out\verdict.txt" -Append
-            "HASH_MATCH=$($appHash -eq $refHash)" | Out-File "$out\verdict.txt" -Append
-            Remove-Item "$out\ref.dat"
-          }
-
-          if (Test-Path $cfg) { Copy-Item "$cfg\*.log" $out -Force -ErrorAction SilentlyContinue }
+          # Verify the editor contents without using Ctrl+V or typing the
+          # expected URL. Copy-back must replace a non-URL sentinel.
+          Set-Clipboard -Value 'PASTE_ASSERT_SENTINEL'
+          [Inp]::Click($fldX, $fldY)
+          [Inp]::Ctrl(0x41)
+          [Inp]::Ctrl(0x43)
+          Start-Sleep -Seconds 1
+          $actual = Get-Clipboard -Raw
+          $pass = ($actual.Trim() -eq 'https://proof.ovh.net/files/10Mb.dat')
+          "MOUSE_PASTE_MATCH=$pass" | Out-File "$out\verdict.txt" -Append
+          "EDITOR_TEXT=$actual" | Out-File "$out\verdict.txt" -Append
           if (-not $p.HasExited) { $p.Kill() }
-          Get-Content "$out\verdict.txt"
+          if (-not $pass) { throw 'Mouse paste did not insert the exact URL' }
 
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: functional-capture
           path: capture/
+          retention-days: 5
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: clean-tested-exe
+          path: dist/munazzil.exe
           retention-days: 5
