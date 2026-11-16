@@ -64,7 +64,7 @@ jobs:
           "WIN_ORIGIN=$ox,$oy" | Out-File "$out\verdict.txt" -Append
           $btnX = $ox + 680; $btnY = $oy + 91
           $fldX = $ox + 485; $fldY = $oy + 325
-          $mnuX = $ox + 545; $mnuY = $oy + 345
+          $mnuX = $ox + 515; $mnuY = $oy + 347
           $goX = $ox + 483; $goY = $oy + 417
 
           [Inp]::Click($btnX, $btnY)
@@ -88,6 +88,8 @@ jobs:
           [Inp]::Click($mnuX, $mnuY)
           Start-Sleep -Seconds 2
           Shot 'pasted.png'
+          [Inp]::Click($fldX, $fldY)
+          Start-Sleep -Seconds 1
           [Inp]::Ctrl(0x56)
           Start-Sleep -Seconds 1
           Shot 'pasted-ctrlv.png'

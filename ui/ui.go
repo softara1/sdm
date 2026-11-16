@@ -1079,9 +1079,10 @@ func (u *UI) addDialog(rtl bool) layout.Widget {
 						return layout.UniformInset(unit.Dp(14)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 							field := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 								gtx.Constraints.Min.X = gtx.Constraints.Max.X
+								var edDims layout.Dimensions
 								return layout.Stack{}.Layout(gtx,
 									layout.Stacked(func(gtx layout.Context) layout.Dimensions {
-										return fillRounded(gtx, 8, u.pal.bg, func(gtx layout.Context) layout.Dimensions {
+										edDims = fillRounded(gtx, 8, u.pal.bg, func(gtx layout.Context) layout.Dimensions {
 											return layout.UniformInset(unit.Dp(10)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 												e := material.Editor(u.Th, &u.urlEd, u.t("addHint"))
 												e.Color = u.pal.text
@@ -1090,14 +1091,18 @@ func (u *UI) addDialog(rtl bool) layout.Widget {
 												return e.Layout(gtx)
 											})
 										})
+										return edDims
 									}),
 									// ContextArea must be Stacked AFTER the
 									// editor: layout.Stack always puts Expanded
 									// children at the bottom, so as Expanded it
 									// sat under the editor and never received
 									// the right-click (real mouse-paste bug).
+									// Its area must equal the editor's real
+									// size, not Constraints.Max, or the stack
+									// inflates and the menu position shifts.
 									layout.Stacked(func(gtx layout.Context) layout.Dimensions {
-										gtx.Constraints.Min = gtx.Constraints.Max
+										gtx.Constraints.Min = edDims.Size
 										return u.fieldCtx.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 											return u.ctxMenu(gtx)
 										})
