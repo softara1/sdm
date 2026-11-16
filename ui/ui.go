@@ -1835,7 +1835,7 @@ func (u *UI) applySchedule() {
 		}
 		t := nextClock(now, hh, mm)
 		if startAt != nil && !t.After(*startAt) {
-			t = t.Add(24 * time.Hour)
+			t = t.AddDate(0, 0, 1)
 		}
 		stopAt = &t
 	}
@@ -1885,9 +1885,6 @@ func (u *UI) activeQueueName() string {
 // dates, so a past time rolling to tomorrow is visible, never silent.
 // Times are the local time of the machine running the program.
 func (u *UI) schedLine() string {
-	if u.mgr == nil {
-		return ""
-	}
 	var sAt, eAt *time.Time
 	for _, q := range u.allQueues() {
 		if q.ID != u.activeQueue {
@@ -1950,7 +1947,7 @@ func parseClock(s string) (hh, mm int, ok bool) {
 func nextClock(now time.Time, hh, mm int) time.Time {
 	t := time.Date(now.Year(), now.Month(), now.Day(), hh, mm, 0, 0, now.Location())
 	if !t.After(now) {
-		t = t.Add(24 * time.Hour)
+		t = t.AddDate(0, 0, 1)
 	}
 	return t
 }
