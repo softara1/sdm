@@ -86,7 +86,7 @@ jobs:
                   remain -= int64(m)
                 }
                 if rerr != nil { return }
-                time.Sleep(20 * time.Millisecond) // ~1.6MB/s per connection: window to pause mid-flight
+                time.Sleep(100 * time.Millisecond) // ~320KB/s per connection: wide window to pause mid-flight
               }
             })
             _ = http.ListenAndServe("127.0.0.1:8137", nil)

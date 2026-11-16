@@ -86,7 +86,7 @@ jobs:
                   remain -= int64(m)
                 }
                 if rerr != nil { return }
-                time.Sleep(20 * time.Millisecond) // ~1.6MB/s per connection: window to pause mid-flight
+                time.Sleep(100 * time.Millisecond) // ~320KB/s per connection: wide window to pause mid-flight
               }
             })
             _ = http.ListenAndServe("127.0.0.1:8137", nil)
@@ -304,6 +304,16 @@ jobs:
           $title = [string]::Concat([char]0x0627,[char]0x062E,[char]0x062A,[char]0x0631,[char]0x0020,[char]0x0645,[char]0x062C,[char]0x0644,[char]0x062F,[char]0x0020,[char]0x0627,[char]0x0644,[char]0x062D,[char]0x0641,[char]0x0638)
           $null = $wshell.AppActivate($title)
           Start-Sleep -Milliseconds 800
+          # zzzPick sits under the NESTED file-system Desktop node (the
+          # virtual Desktop root lists shell folders only); tree type-ahead
+          # cannot see collapsed nodes. Walk: root -> 2nd child (nested
+          # Desktop) -> expand -> type-ahead reaches zzzPick -> ENTER = OK.
+          $wshell.SendKeys("{HOME}")
+          Start-Sleep -Milliseconds 300
+          $wshell.SendKeys("{DOWN}{DOWN}")
+          Start-Sleep -Milliseconds 300
+          $wshell.SendKeys("{RIGHT}")
+          Start-Sleep -Seconds 1
           $wshell.SendKeys("zzz")
           Start-Sleep -Seconds 1
           Shot 'picker-typed.png'
