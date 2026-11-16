@@ -90,11 +90,6 @@ jobs:
           [Inp]::Click($mnuX, $mnuY)
           Start-Sleep -Seconds 2
           Shot 'pasted.png'
-          [Inp]::Click($fldX, $fldY)
-          Start-Sleep -Seconds 1
-          [Inp]::Ctrl(0x56)
-          Start-Sleep -Seconds 1
-          Shot 'pasted-ctrlv.png'
 
           [Inp]::Click($goX, $goY)
           Start-Sleep -Seconds 6
