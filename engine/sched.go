@@ -619,6 +619,6 @@ func (m *Manager) settleQueueItem(q *Queue, id string, inflight map[string]bool,
 
 func (m *Manager) pauseIDs(inflight map[string]bool) {
 	for id := range inflight {
-		m.Pause(id)
+		m.pauseDownload(id, false)
 	}
 }
