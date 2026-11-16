@@ -59,6 +59,10 @@ jobs:
             Start-Sleep -Seconds 2
             $b=New-Object System.Drawing.Bitmap($sw,$sh);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save("$PWD\.build\idm-$i.png");$g.Dispose();$b.Dispose()
           }
+          $live=Get-Process IDMan -ErrorAction SilentlyContinue | Where-Object MainWindowHandle -ne 0 | Select-Object -First 1
+          Get-Process IDMan -ErrorAction SilentlyContinue | Select-Object Id,MainWindowHandle,MainWindowTitle | Format-List | Out-File .build/windows.txt
+          if($live){$null=$wshell.AppActivate($live.Id)}
+          Start-Sleep -Seconds 2
           $wshell.SendKeys("%t")
           Start-Sleep -Seconds 1
           $b=New-Object System.Drawing.Bitmap($sw,$sh);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save("$PWD\.build\idm-tasks.png");$g.Dispose();$b.Dispose()
@@ -85,6 +89,7 @@ jobs:
             .build/idm-7.png
             .build/idm-8.png
             .build/idm-tasks.png
+            .build/windows.txt
             .build/summary.md
             .build/download.txt
             .build/install.txt
