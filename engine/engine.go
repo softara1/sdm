@@ -603,7 +603,7 @@ func (m *Manager) uniqueNameIn(dir, name string) string {
 		partPath := finalPath + ".mnz.part"
 		_, e1 := os.Stat(finalPath)
 		_, e2 := os.Stat(partPath)
-		if os.IsNotExist(e1) && os.IsNotExist(e2) {
+		if os.IsNotExist(e1) && os.IsNotExist(e2) && !m.reservedDestinationLocked(dir, candidate) {
 			return candidate
 		}
 		candidate = fmt.Sprintf("%s (%d)%s", base, i, ext)
