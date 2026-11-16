@@ -114,6 +114,10 @@ type Info struct {
 // part file would corrupt it, so the download restarts from scratch.
 var errResourceChanged = errors.New("resource changed on server")
 
+// A valid capped range made forward progress. Continue immediately without
+// charging the failure/retry budget used for broken or interrupted responses.
+var errPartialRange = errors.New("valid partial range completed")
+
 // adoptResource records the replacement resource's validators and size
 // so the fresh restart fetches the new content, not the old ghosts.
 func (d *Download) adoptResource(h http.Header, size int64) {
@@ -713,6 +717,10 @@ func (d *Download) runSegment(ctx context.Context, client *http.Client, f *os.Fi
 			return nil
 		}
 		err := d.fetchRange(ctx, client, f, seg)
+		if errors.Is(err, errPartialRange) {
+			attempt--
+			continue
+		}
 		if err == nil {
 			return nil
 		}
@@ -816,6 +824,9 @@ func (d *Download) fetchRange(ctx context.Context, client *http.Client, f *os.Fi
 		}
 		if rerr == io.EOF {
 			if !seg.complete() {
+				if off == rEnd+1 {
+					return errPartialRange
+				}
 				return io.ErrUnexpectedEOF
 			}
 			return nil
