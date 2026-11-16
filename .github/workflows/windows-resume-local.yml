@@ -5,11 +5,14 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 25
     steps:
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
       - name: Build Munazzil
         run: |
           New-Item -ItemType Directory -Force -Path .build | Out-Null
           $env:GOOS='windows'; $env:GOARCH='amd64'; $env:CGO_ENABLED='0'
-          & "C:\Program Files\Go\bin\go.exe" build -tags nowayland,nox11 -ldflags "-H windowsgui -s -w" -trimpath -o .build\munazzil.exe .
+          go build -tags nowayland,nox11 -ldflags "-H windowsgui -s -w" -trimpath -o .build\munazzil.exe .
           if ($LASTEXITCODE -ne 0) { throw "build failed" }
       - name: Create deterministic 96MB source + throttled Range server (loopback)
         run: |
@@ -79,7 +82,7 @@ jobs:
             _ = http.ListenAndServe("127.0.0.1:8137", nil)
           }
           '@ | Out-File C:\localtest\server.go -Encoding utf8
-          & "C:\Program Files\Go\bin\go.exe" build -o C:\localtest\server.exe C:\localtest\server.go
+          go build -o C:\localtest\server.exe C:\localtest\server.go
           if ($LASTEXITCODE -ne 0) { throw "server build failed" }
       - name: Start server, sanity Range probe, start app with seeded URL
         run: |

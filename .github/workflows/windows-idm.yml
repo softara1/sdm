@@ -5,6 +5,9 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
       - name: Download official IDM trial installer
         run: |
           New-Item -ItemType Directory -Force -Path .build | Out-Null
