@@ -1091,7 +1091,13 @@ func (u *UI) addDialog(rtl bool) layout.Widget {
 											})
 										})
 									}),
-									layout.Expanded(func(gtx layout.Context) layout.Dimensions {
+									// ContextArea must be Stacked AFTER the
+									// editor: layout.Stack always puts Expanded
+									// children at the bottom, so as Expanded it
+									// sat under the editor and never received
+									// the right-click (real mouse-paste bug).
+									layout.Stacked(func(gtx layout.Context) layout.Dimensions {
+										gtx.Constraints.Min = gtx.Constraints.Max
 										return u.fieldCtx.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 											return u.ctxMenu(gtx)
 										})

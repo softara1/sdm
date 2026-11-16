@@ -53,18 +53,14 @@ jobs:
           if (-not $ok) { Shot 'no-window.png'; exit 1 }
 
           $proc = Get-Process -Id $p.Id
+          [Inp]::Key(0x12)
+          Start-Sleep -Milliseconds 200
           [void][Inp]::SetForegroundWindow($proc.MainWindowHandle)
           Start-Sleep -Seconds 2
 
           [Inp]::Click(775, 197)
           Start-Sleep -Seconds 3
           Shot 'dialog-open.png'
-
-          [Inp]::RClick(580, 431)
-          Start-Sleep -Milliseconds 700
-          Shot 'rightclick-menu.png'
-          [Inp]::Key(0x1B)
-          Start-Sleep -Seconds 1
 
           [Inp]::Click(580, 431)
           Start-Sleep -Seconds 1
@@ -77,11 +73,15 @@ jobs:
           Start-Sleep -Seconds 1
 
           Set-Clipboard -Value 'https://proof.ovh.net/files/10Mb.dat'
-          [Inp]::Click(580, 431)
+          [Inp]::RClick(580, 431)
           Start-Sleep -Seconds 1
-          [Inp]::Ctrl(0x56)
+          Shot 'rightclick-menu.png'
+          [Inp]::Click(640, 451)
           Start-Sleep -Seconds 2
           Shot 'pasted.png'
+          [Inp]::Ctrl(0x56)
+          Start-Sleep -Seconds 1
+          Shot 'pasted-ctrlv.png'
 
           [Inp]::Click(578, 523)
           Start-Sleep -Seconds 8
