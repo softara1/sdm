@@ -122,7 +122,11 @@ jobs:
           $nw = $r0.Right - $r0.Left; $nh = $r0.Bottom - $r0.Top
           "WINRECT_NATURAL=$($r0.Left),$($r0.Top),$($r0.Right),$($r0.Bottom) W=$nw H=$nh" | Out-File "$out\winrect-natural.txt"
           $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
-          "SCREEN=$($vs.Width)x$($vs.Height) CONTAINED=$(($r0.Right -le $vs.Width) -and ($r0.Bottom -le $vs.Height))" | Out-File "$out\winrect-natural.txt" -Append
+          $wa = [System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+          # Containment means inside the WORK AREA (screen minus taskbar),
+          # not just inside the raw screen: a footer under the taskbar is
+          # not usable.
+          "SCREEN=$($vs.Width)x$($vs.Height) WORKAREA=$($wa.Left),$($wa.Top),$($wa.Right),$($wa.Bottom) CONTAINED=$(($r0.Left -ge $wa.Left) -and ($r0.Top -ge $wa.Top) -and ($r0.Right -le $wa.Right) -and ($r0.Bottom -le $wa.Bottom))" | Out-File "$out\winrect-natural.txt" -Append
           $bmp0 = New-Object Drawing.Bitmap $vs.Width, $vs.Height
           $g0 = [Drawing.Graphics]::FromImage($bmp0)
           $g0.CopyFromScreen($vs.Left, $vs.Top, 0, 0, $bmp0.Size)
@@ -158,15 +162,20 @@ jobs:
           $r = New-Object Inp+RECT
           [void][Inp]::GetWindowRect((Get-Process -Id (Get-Content "$out\app.pid")).MainWindowHandle, [ref]$r)
           "WINRECT=$($r.Left),$($r.Top),$($r.Right),$($r.Bottom)" | Out-File "$out\winrect.txt"
-          [Inp]::Click($r.Left + 680, $r.Top + 91)
+          [Inp]::Click($r.Right - 155, $r.Top + 91)
           Start-Sleep -Seconds 2
           Shot 'dialog.png'
           # Quick add dialog: تنزيل runs the probe and opens the infoDialog.
-          [Inp]::Click($r.Left + 284, $r.Top + 417)
+          # Dialog clicks anchor to the client-area center (dialogs are
+          # center-anchored) so they hold at any fitWindowSize geometry;
+          # the constants reproduce the functional-proven offsets at 835x653.
+          $cx = $r.Left + [int](($r.Right - $r.Left) / 2)
+          $cy = $r.Top + 31 + [int](($r.Bottom - $r.Top - 39) / 2)
+          [Inp]::Click($cx - 134, $cy + 79)
           Start-Sleep -Seconds 6
           Shot 'info-dialog.png'
           # infoDialog: بدء التحميل.
-          [Inp]::Click($r.Left + 383, $r.Top + 479)
+          [Inp]::Click($cx - 34, $cy + 141)
           Start-Sleep -Seconds 2
           $pj = Join-Path $env:USERPROFILE 'Downloads\file.bin.mnz.part.json'
           function PartDone([string]$j){
@@ -191,7 +200,7 @@ jobs:
           Add-Type -AssemblyName System.Windows.Forms, System.Drawing
           $r = New-Object Inp+RECT
           [void][Inp]::GetWindowRect((Get-Process -Id (Get-Content "$out\app.pid")).MainWindowHandle, [ref]$r)
-          [Inp]::Click($r.Left + 518, $r.Top + 93)
+          [Inp]::Click($r.Right - 317, $r.Top + 93)
           Start-Sleep -Seconds 3
           $b = [System.Windows.Forms.SystemInformation]::VirtualScreen
           $bmp = New-Object Drawing.Bitmap $b.Width, $b.Height
@@ -233,12 +242,12 @@ jobs:
           $r = New-Object Inp+RECT
           [void][Inp]::GetWindowRect((Get-Process -Id (Get-Content "$out\app.pid")).MainWindowHandle, [ref]$r)
           $final = Join-Path $env:USERPROFILE 'Downloads\file.bin'
-          [Inp]::Click($r.Left + 579, $r.Top + 93)
+          [Inp]::Click($r.Right - 256, $r.Top + 93)
           Start-Sleep -Seconds 15
           Shot 'resumed.png'
           if(-not (Test-Path $final)){
             Start-Sleep -Seconds 10
-            [Inp]::Click($r.Left + 579, $r.Top + 93)
+            [Inp]::Click($r.Right - 256, $r.Top + 93)
             Start-Sleep -Seconds 20
             Shot 'resumed2.png'
           }

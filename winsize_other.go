@@ -6,3 +6,6 @@ package main
 func fitWindowSize() (w, h, minW, minH float32) {
 	return 940, 640, 720, 480
 }
+
+// ensureWindowFitsWorkArea is a Windows-only correction; no-op elsewhere.
+func ensureWindowFitsWorkArea(title string) {}

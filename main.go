@@ -58,6 +58,7 @@ func main() {
 			app.MinSize(unit.Dp(mw), unit.Dp(mh)),
 		)
 		startlogStep("window-created")
+		go ensureWindowFitsWorkArea(ui.AppTitle)
 		if err := run(w, u, mgr); err != nil {
 			startlogError("run", err)
 		}
