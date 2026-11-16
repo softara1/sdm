@@ -782,8 +782,16 @@ func (d *Download) fetchRange(ctx context.Context, client *http.Client, f *os.Fi
 		}
 		return errResourceChanged
 	}
-	// Never write past the segment boundary, whatever the server sends.
-	body := io.LimitReader(resp.Body, seg.End-from+1)
+	// Reject impossible response boundaries before touching the part file.
+	// A server may return a smaller valid range; retry its remaining bytes.
+	if rEnd < rStart || rEnd > seg.End || rTotal <= rEnd {
+		return fmt.Errorf("invalid Content-Range end: %q", resp.Header.Get("Content-Range"))
+	}
+	length := rEnd - rStart + 1
+	if resp.ContentLength >= 0 && resp.ContentLength != length {
+		return fmt.Errorf("range body length %d does not match declared %d", resp.ContentLength, length)
+	}
+	body := io.LimitReader(resp.Body, length)
 	buf := make([]byte, 64*1024)
 	off := from
 	for {
@@ -807,6 +815,9 @@ func (d *Download) fetchRange(ctx context.Context, client *http.Client, f *os.Fi
 			d.maybeSaveState()
 		}
 		if rerr == io.EOF {
+			if !seg.complete() {
+				return io.ErrUnexpectedEOF
+			}
 			return nil
 		}
 		if rerr != nil {
