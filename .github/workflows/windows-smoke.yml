@@ -25,38 +25,24 @@ jobs:
           New-Item -ItemType Directory -Force $out | Out-Null
           $exe = "$PWD\dist\munazzil.exe"
 
-          Add-Type -TypeDefinition @"
-          using System; using System.Text; using System.Runtime.InteropServices;
-          public class W {
-            public delegate bool EnumProc(IntPtr h, IntPtr l);
-            [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr l);
-            [DllImport("user32.dll")] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
-            [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
-          }
-"@
-
           $p = Start-Process -FilePath $exe -PassThru
 
           $ok = $false
-          $titles = @()
+          $title = ''
           for ($i = 0; $i -lt 18 -and -not $ok; $i++) {
             Start-Sleep -Seconds 5
-            $titles = @()
-            $cb = [W+EnumProc]{
-              param($h, $l)
-              if ([W]::IsWindowVisible($h)) {
-                $sb = New-Object Text.StringBuilder 512
-                [void][W]::GetWindowText($h, $sb, 512)
-                if ($sb.Length -gt 0) { $script:titles += $sb.ToString() }
-              }
-              $true
+            $proc = Get-Process -Id $p.Id -ErrorAction SilentlyContinue
+            if ($proc) {
+              $proc.Refresh()
+              $title = $proc.MainWindowTitle
+              if ($title -match 'Munazzil') { $ok = $true }
+            } else {
+              break
             }
-            [void][W]::EnumWindows($cb, [IntPtr]::Zero)
-            if (($titles | Where-Object { $_ -match 'Munazzil' }).Count -gt 0) { $ok = $true }
           }
 
-          $titles | Out-File "$out\window-titles.txt" -Encoding utf8
           "MUNAZZIL_WINDOW_FOUND=$ok" | Out-File "$out\verdict.txt"
+          "WINDOW_TITLE=$title" | Out-File "$out\verdict.txt" -Append
           $alive = -not $p.HasExited
           "PROCESS_ALIVE=$alive" | Out-File "$out\verdict.txt" -Append
           if ($p.HasExited) { "EXIT_CODE=$($p.ExitCode)" | Out-File "$out\verdict.txt" -Append }
