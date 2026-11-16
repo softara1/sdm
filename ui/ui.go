@@ -442,26 +442,30 @@ type UI struct {
 	visitBtn widget.Clickable
 	rootTag  struct{}
 
-	queueMode    widget.Bool
-	startQueue   widget.Clickable
-	stopQueue    widget.Clickable
-	startEd      widget.Editor
-	stopEd       widget.Editor
-	schedBtn     widget.Clickable
-	schedErr     string
-	concurrentEd widget.Editor
-	retriesEd    widget.Editor
-	limitsSave   widget.Clickable
-	limitsQueue  string
-	limitsMsg    string
-	limitsBad    bool
-	activeQueue  string
-	newQueueEd   widget.Editor
-	newQueueBtn  widget.Clickable
-	queueClicks  map[string]*widget.Clickable
-	queuesFake   []engine.QueueInfo // screenshot harness only
-	queueRunning bool
-	queueCount   int
+	queueMode       widget.Bool
+	startQueue      widget.Clickable
+	stopQueue       widget.Clickable
+	startEd         widget.Editor
+	stopEd          widget.Editor
+	schedBtn        widget.Clickable
+	schedErr        string
+	concurrentEd    widget.Editor
+	retriesEd       widget.Editor
+	limitsSave      widget.Clickable
+	concurrentMinus widget.Clickable
+	concurrentPlus  widget.Clickable
+	retriesMinus    widget.Clickable
+	retriesPlus     widget.Clickable
+	limitsQueue     string
+	limitsMsg       string
+	limitsBad       bool
+	activeQueue     string
+	newQueueEd      widget.Editor
+	newQueueBtn     widget.Clickable
+	queueClicks     map[string]*widget.Clickable
+	queuesFake      []engine.QueueInfo // screenshot harness only
+	queueRunning    bool
+	queueCount      int
 
 	addMu  sync.Mutex
 	adding bool
@@ -1689,11 +1693,11 @@ func (u *UI) queueLimitsRow(rtl bool) layout.Widget {
 		kids := []layout.FlexChild{
 			layout.Rigid(u.lbl(12, u.pal.muted, u.t("queueConcurrent"), u.align(), 1)),
 			layout.Rigid(layout.Spacer{Width: unit.Dp(6)}.Layout),
-			layout.Rigid(u.numberField(&u.concurrentEd)),
+			layout.Rigid(u.queueStepper(&u.concurrentEd, &u.concurrentMinus, &u.concurrentPlus, 1, 8)),
 			layout.Rigid(layout.Spacer{Width: unit.Dp(12)}.Layout),
 			layout.Rigid(u.lbl(12, u.pal.muted, u.t("queueRetries"), u.align(), 1)),
 			layout.Rigid(layout.Spacer{Width: unit.Dp(6)}.Layout),
-			layout.Rigid(u.numberField(&u.retriesEd)),
+			layout.Rigid(u.queueStepper(&u.retriesEd, &u.retriesMinus, &u.retriesPlus, 0, 99)),
 			layout.Rigid(layout.Spacer{Width: unit.Dp(12)}.Layout),
 			layout.Rigid(u.smallBtn(&u.limitsSave, u.t("queueSave"), u.pal.cardHi, u.pal.text)),
 		}
@@ -1721,6 +1725,40 @@ func (u *UI) queueLimitsRow(rtl bool) layout.Widget {
 					return u.lbl(11, col, u.limitsMsg, u.align(), 1)(gtx)
 				}))
 		})
+	}
+}
+
+// adjustQueueNumber edits only the pending value. Saving remains explicit.
+// Invalid typed text stays visible so a click cannot silently replace it.
+func (u *UI) adjustQueueNumber(ed *widget.Editor, delta, lo, hi int) {
+	n, err := queueNumber(ed.Text())
+	if err != nil || n < lo || n > hi {
+		u.limitsMsg, u.limitsBad = u.t("queueLimitsBad"), true
+		return
+	}
+	n = max(lo, min(hi, n+delta))
+	ed.SetText(strconv.Itoa(n))
+	u.limitsMsg, u.limitsBad = "", false
+}
+
+func (u *UI) queueStepper(ed *widget.Editor, minus, plus *widget.Clickable, lo, hi int) layout.Widget {
+	return func(gtx layout.Context) layout.Dimensions {
+		for minus.Clicked(gtx) {
+			u.adjustQueueNumber(ed, -1, lo, hi)
+		}
+		for plus.Clicked(gtx) {
+			u.adjustQueueNumber(ed, 1, lo, hi)
+		}
+		button := func(c *widget.Clickable, label string) layout.Widget {
+			return func(gtx layout.Context) layout.Dimensions {
+				gtx.Constraints.Min.X, gtx.Constraints.Max.X = gtx.Dp(28), gtx.Dp(28)
+				return u.smallBtn(c, label, u.pal.cardHi, u.pal.text)(gtx)
+			}
+		}
+		return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
+			layout.Rigid(button(minus, "-")),
+			layout.Rigid(u.numberField(ed)),
+			layout.Rigid(button(plus, "+")))
 	}
 }
 
