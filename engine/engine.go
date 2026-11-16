@@ -630,9 +630,11 @@ func (d *Download) run(ctx context.Context, client *http.Client, segCount int) {
 }
 
 func (d *Download) runSegmented(ctx context.Context, client *http.Client, segCount int) {
+	d.mu.Lock()
 	if len(d.Segments) == 0 {
 		d.Segments = splitSegments(d.Size, segCount)
 	}
+	d.mu.Unlock()
 	f, err := os.OpenFile(d.partPath(), os.O_CREATE|os.O_WRONLY, 0o644)
 	if err != nil {
 		d.setError(err)
@@ -881,8 +883,14 @@ func (d *Download) finish(ctx context.Context) {
 	if d.Size > 0 {
 		var total int64
 		d.mu.Lock()
-		for i := range d.Segments {
-			total += d.Segments[i].Done
+		if len(d.Segments) == 0 {
+			// Non-range streams have no segment records. Their received
+			// byte count, not an empty segment sum, proves completeness.
+			total = atomic.LoadInt64(&d.done)
+		} else {
+			for i := range d.Segments {
+				total += d.Segments[i].Done
+			}
 		}
 		d.mu.Unlock()
 		if total < d.Size {
@@ -952,7 +960,21 @@ func (d *Download) saveState() {
 func (m *Manager) queueFile() string { return filepath.Join(m.cfgDir, "queue.json") }
 
 func (m *Manager) saveQueueLocked() {
-	data, err := json.Marshal(m.list)
+	// The manager lock protects membership, not each runner's mutable
+	// progress/status. Marshal independent snapshots under download locks.
+	saved := make([]*Download, 0, len(m.list))
+	for _, d := range m.list {
+		d.mu.Lock()
+		snap := &Download{
+			ID: d.ID, URL: d.URL, Filename: d.Filename, Dir: d.Dir,
+			Size: d.Size, ETag: d.ETag, LastMod: d.LastMod, Resumable: d.Resumable,
+			Segments: append([]Segment(nil), d.Segments...),
+			Status:   d.Status, Err: d.Err, Created: d.Created,
+		}
+		d.mu.Unlock()
+		saved = append(saved, snap)
+	}
+	data, err := json.Marshal(saved)
 	if err != nil {
 		return
 	}
