@@ -91,8 +91,8 @@ func TestMenuActionsAreReal(t *testing.T) {
 	}
 	u.settingsOpen = false
 	u.runMenuItem(g, 3, 0)
-	if !u.settingsOpen {
-		t.Fatal("about")
+	if !u.aboutOpen || u.settingsOpen {
+		t.Fatal("about must be a separate modal")
 	}
 	old := u.Dark
 	u.runMenuItem(g, 2, 1)
