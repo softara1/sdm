@@ -229,3 +229,19 @@ func TestDailyCrashRecoveryDoesNotBypassStoppedQueue(t *testing.T) {
 		t.Fatalf("queue bypassed by crash resume: %+v", m2.Snapshot())
 	}
 }
+
+func TestDailyAtomicInvalidEditPreservesPriorRule(t *testing.T) {
+	m := newQueueTestManager(t)
+	start := time.Now().Add(time.Hour)
+	stop := start.Add(time.Hour)
+	if e := m.ScheduleQueueDaily("main", &start, &stop, 3, 2, true, "UTC"); e != nil {
+		t.Fatal(e)
+	}
+	if m.ScheduleQueueDaily("main", nil, nil, 1, 0, true, "UTC") == nil {
+		t.Fatal("accepted daily without start")
+	}
+	q := m.Queues()[0]
+	if q.MaxConcurrent != 3 || q.MaxRetries != 2 || !q.RepeatDaily || q.StartAt == nil || !q.StartAt.Equal(start) || q.StopAt == nil || !q.StopAt.Equal(stop) {
+		t.Fatalf("invalid edit changed rule: %+v", q)
+	}
+}
