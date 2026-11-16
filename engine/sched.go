@@ -19,17 +19,19 @@ import (
 
 // Queue is an ordered list of downloads processed as a unit.
 type Queue struct {
-	ID            string     `json:"id"`
-	Name          string     `json:"name"`
-	IDs           []string   `json:"ids"` // download IDs in processing order
-	Running       bool       `json:"running"`
-	StartAt       *time.Time `json:"start_at,omitempty"` // nil = manual start only
-	StopAt        *time.Time `json:"stop_at,omitempty"`  // nil = no scheduled stop
-	MaxConcurrent int        `json:"max_concurrent"`     // 0 or 1 = one file at a time
-	MaxRetries    int        `json:"max_retries"`        // 0 = retry without limit
+	ID            string               `json:"id"`
+	Name          string               `json:"name"`
+	IDs           []string             `json:"ids"` // download IDs in processing order
+	Running       bool                 `json:"running"`
+	StartAt       *time.Time           `json:"start_at,omitempty"`    // nil = manual start only
+	StopAt        *time.Time           `json:"stop_at,omitempty"`     // nil = no scheduled stop
+	MaxConcurrent int                  `json:"max_concurrent"`        // 0 or 1 = one file at a time
+	MaxRetries    int                  `json:"max_retries"`           // 0 = retry without limit
+	RetryAfter    map[string]time.Time `json:"retry_after,omitempty"` // per-item cooldown, survives restarts
 
 	retries map[string]int `json:"-"`
 	stopCh  chan struct{}  `json:"-"`
+	wakeCh  chan struct{}  `json:"-"`
 }
 
 // QueueInfo is a display snapshot of a queue.
@@ -139,6 +141,12 @@ func (m *Manager) AddToQueueID(ctx context.Context, rawurl, qid string) (*Downlo
 		return d, errors.New("queue not found")
 	}
 	q.IDs = append(q.IDs, d.ID)
+	if q.wakeCh != nil {
+		select {
+		case q.wakeCh <- struct{}{}:
+		default:
+		}
+	}
 	m.saveQueuesLocked()
 	return d, nil
 }
@@ -205,6 +213,7 @@ func (m *Manager) StartQueue(id string) error {
 	}
 	q.Running = true
 	q.stopCh = make(chan struct{})
+	q.wakeCh = make(chan struct{}, 1)
 	stopCh := q.stopCh
 	m.saveQueuesLocked()
 	m.mu.Unlock()
@@ -292,11 +301,18 @@ func (m *Manager) runQueue(q *Queue, stopCh chan struct{}) {
 		maxC := max(q.MaxConcurrent, 1)
 		// Next actionable item in queue order.
 		var next *Download
+		var retryAt time.Time
 		for _, id := range q.IDs {
 			if inflight[id] {
 				continue
 			}
 			if d := m.byID[id]; d != nil && dstatus(d) == StatusQueued {
+				if at := q.RetryAfter[id]; time.Now().Before(at) {
+					if retryAt.IsZero() || at.Before(retryAt) {
+						retryAt = at
+					}
+					continue // a failed item must not block healthy queue items
+				}
 				next = d
 				break
 			}
@@ -315,7 +331,24 @@ func (m *Manager) runQueue(q *Queue, stopCh chan struct{}) {
 
 		if next == nil {
 			if len(inflight) == 0 {
-				return // drained
+				if retryAt.IsZero() {
+					return
+				} // drained
+				// Wait without holding the manager lock. Stop/close and the
+				// scheduled stop remain responsive during the cooldown.
+				t := time.NewTimer(time.Until(retryAt))
+				select {
+				case <-t.C:
+				case <-q.wakeCh:
+					t.Stop()
+				case <-stopCh:
+					t.Stop()
+					return
+				case <-stopTimer:
+					t.Stop()
+					return
+				}
+				continue
 			}
 			// Wait for one in-flight item to settle.
 			select {
@@ -377,6 +410,7 @@ func (m *Manager) settleQueueItem(q *Queue, id string, inflight map[string]bool,
 	}
 	switch dstatus(d) {
 	case StatusDone:
+		delete(q.RetryAfter, id)
 		// leaves the queue on the next drain pass
 	case StatusError:
 		if q.retries == nil {
@@ -384,11 +418,16 @@ func (m *Manager) settleQueueItem(q *Queue, id string, inflight map[string]bool,
 		}
 		q.retries[id]++
 		if q.MaxRetries > 0 && q.retries[id] > q.MaxRetries {
+			delete(q.RetryAfter, id)
 			break // stays StatusError, out of rotation
 		}
 		d.mu.Lock()
 		d.Status = StatusQueued
 		d.mu.Unlock()
+		if q.RetryAfter == nil {
+			q.RetryAfter = make(map[string]time.Time)
+		}
+		q.RetryAfter[id] = time.Now().Add(30 * time.Second)
 		// move to the end
 		var rest []string
 		for _, x := range q.IDs {
