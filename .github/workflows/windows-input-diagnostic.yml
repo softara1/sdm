@@ -1,0 +1,73 @@
+name: windows-input-diagnostic
+on:
+  workflow_dispatch:
+jobs:
+  isolated-input-check:
+    runs-on: windows-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - name: Verify isolation and production validation
+        run: go test -race -tags inputdiagnostic ./internal/inputdiagnostic ./ui -count=1
+      - name: Build diagnostic only
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture | Out-Null
+          go build -tags inputdiagnostic -trimpath '-ldflags=-s -w -H=windowsgui' -o capture/Munazzil-InputCheck.exe ./cmd/inputdiagnostic
+          if ($LASTEXITCODE) { throw 'Diagnostic build failed' }
+      - name: Inspect and open isolated window without input automation
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=(Resolve-Path capture/Munazzil-InputCheck.exe).Path
+          Get-FileHash $exe -Algorithm SHA256 | Format-List | Out-File capture/sha256.txt
+          Get-AuthenticodeSignature $exe | Select-Object Status,StatusMessage | Format-List | Out-File capture/signature.txt
+          try {
+            Start-MpScan -ScanType CustomScan -ScanPath $exe
+            Get-MpComputerStatus | Select-Object AMServiceEnabled,AntivirusEnabled,AntivirusSignatureVersion,AntivirusSignatureLastUpdated | Format-List | Out-File capture/defender-status.txt
+            Get-MpThreatDetection | Where-Object { ($_.Resources -join ' ') -like '*Munazzil-InputCheck.exe*' } | Format-List | Out-File capture/defender-matching-detections.txt
+          } catch { $_ | Out-String | Out-File capture/defender-unverified.txt }
+          $sandbox=Join-Path $env:RUNNER_TEMP ('input-check-'+[guid]::NewGuid())
+          $appdata=Join-Path $sandbox 'original-profile'
+          $original=Join-Path $appdata 'Munazzil'
+          $temp=Join-Path $sandbox 'temporary'
+          New-Item -ItemType Directory -Force $original,$temp | Out-Null
+          '{"sentinel":"do-not-change"}' | Set-Content (Join-Path $original 'settings.json')
+          '[{"id":"main","running":true,"max_concurrent":7,"max_retries":8}]' | Set-Content (Join-Path $original 'queues.json')
+          '[{"id":"existing","status":"running","url":"https://must-not-request.invalid/secret"}]' | Set-Content (Join-Path $original 'queue.json')
+          $before=@{}
+          Get-ChildItem $original -File | ForEach-Object { $before[$_.Name]=(Get-FileHash $_.FullName).Hash }
+          $env:APPDATA=$appdata
+          $env:LOCALAPPDATA=$appdata
+          $env:TEMP=$temp
+          $env:TMP=$temp
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class InputCheckWindow{[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);public struct RECT{public int Left,Top,Right,Bottom;}}'
+          $p=Start-Process -FilePath $exe -PassThru
+          $deadline=(Get-Date).AddSeconds(20)
+          do { Start-Sleep -Milliseconds 200; $p.Refresh() } until ($p.HasExited -or $p.MainWindowHandle -ne 0 -or (Get-Date) -gt $deadline)
+          if ($p.HasExited -or $p.MainWindowHandle -eq 0) { throw 'Diagnostic window did not open' }
+          [void][InputCheckWindow]::SetForegroundWindow($p.MainWindowHandle)
+          Start-Sleep -Milliseconds 1200
+          $r=New-Object InputCheckWindow+RECT
+          if (-not [InputCheckWindow]::GetWindowRect($p.MainWindowHandle,[ref]$r)) { throw 'No window bounds' }
+          $bmp=New-Object System.Drawing.Bitmap(($r.Right-$r.Left),($r.Bottom-$r.Top))
+          $g=[System.Drawing.Graphics]::FromImage($bmp)
+          $g.CopyFromScreen($r.Left,$r.Top,0,0,$bmp.Size)
+          $bmp.Save((Join-Path $pwd 'capture/input-check-window.png'),[System.Drawing.Imaging.ImageFormat]::Png)
+          $g.Dispose();$bmp.Dispose()
+          [void]$p.CloseMainWindow()
+          if (-not $p.WaitForExit(10000)) { $p.Kill();throw 'Normal diagnostic shutdown failed' }
+          foreach ($name in $before.Keys) { if ((Get-FileHash (Join-Path $original $name)).Hash -ne $before[$name]) { throw ('Existing data changed: '+$name) } }
+          if ((Get-ChildItem $original -File).Count -ne $before.Count) { throw 'Unexpected original profile file' }
+          if ((Get-ChildItem $temp -Force).Count -ne 0) { throw 'Diagnostic temporary files were not removed' }
+          'PASS: original profile bytes unchanged; normal close removed temporary state; no pointer/typing automation performed.' | Out-File capture/isolation-verdict.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Munazzil-InputCheck-private
+          path: capture/
+          retention-days: 30
