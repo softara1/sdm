@@ -209,6 +209,14 @@ func (m *Manager) ConfigureQueue(id string, maxConcurrent, maxRetries int) error
 	}
 	q.MaxConcurrent, q.MaxRetries = maxConcurrent, maxRetries
 	m.saveQueuesLocked()
+	// A larger limit must be useful immediately, even if every active
+	// file is stalled waiting for its server. The runner rechecks capacity.
+	if q.wakeCh != nil {
+		select {
+		case q.wakeCh <- struct{}{}:
+		default:
+		}
+	}
 	return nil
 }
 
@@ -394,6 +402,8 @@ func (m *Manager) runQueue(q *Queue, stopCh chan struct{}) {
 			select {
 			case id := <-doneCh:
 				m.settleQueueItem(q, id, inflight, doneCh)
+			case <-q.wakeCh:
+				// Membership or processing limits changed; recompute.
 			case <-stopCh:
 				m.pauseIDs(inflight)
 				return
@@ -407,6 +417,8 @@ func (m *Manager) runQueue(q *Queue, stopCh chan struct{}) {
 			select {
 			case id := <-doneCh:
 				m.settleQueueItem(q, id, inflight, doneCh)
+			case <-q.wakeCh:
+				// Membership or processing limits changed; recompute.
 			case <-stopCh:
 				m.pauseIDs(inflight)
 				return
