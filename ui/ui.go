@@ -321,6 +321,10 @@ type UI struct {
 	darkSwitch    widget.Bool
 	catDirsSwitch widget.Bool
 	settingsOpen  bool
+	aboutOpen     bool
+	aboutClose    widget.Clickable
+	aboutVisit    widget.Clickable
+	aboutTag      struct{ identity byte }
 	pal           palette
 	settingsFile  string
 	list          layout.List
@@ -690,7 +694,85 @@ func (u *UI) Layout(gtx layout.Context, snap []engine.Info, speeds map[string]in
 	if u.infoOpen {
 		layers = append(layers, layout.Expanded(u.infoDialog(rtl)))
 	}
+	if u.aboutOpen {
+		layers = append(layers, layout.Stacked(u.aboutDialog()))
+	}
 	return layout.Stack{}.Layout(gtx, layers...)
+}
+
+// aboutDialog is a separate modal, not a shortcut to Settings.
+func (u *UI) aboutDialog() layout.Widget {
+	return func(gtx layout.Context) layout.Dimensions {
+		if u.aboutClose.Clicked(gtx) {
+			u.aboutOpen = false
+			gtx.Execute(op.InvalidateCmd{})
+		}
+		if u.aboutVisit.Clicked(gtx) {
+			openURL(SudanNetURL)
+		}
+		for {
+			ev, ok := gtx.Event(key.Filter{Name: key.NameEscape})
+			if !ok {
+				break
+			}
+			if e, ok := ev.(key.Event); ok && e.State == key.Press {
+				u.aboutOpen = false
+			}
+		}
+		for {
+			_, ok := gtx.Event(pointer.Filter{Target: &u.aboutTag, Kinds: pointer.Press | pointer.Release | pointer.Move | pointer.Scroll})
+			if !ok {
+				break
+			}
+		}
+		if !u.aboutOpen {
+			return layout.Dimensions{}
+		}
+		return layout.Stack{}.Layout(gtx,
+			layout.Expanded(func(gtx layout.Context) layout.Dimensions {
+				defer clip.Rect{Max: gtx.Constraints.Max}.Push(gtx.Ops).Pop()
+				event.Op(gtx.Ops, &u.aboutTag)
+				paint.Fill(gtx.Ops, color.NRGBA{A: 100})
+				return layout.Dimensions{Size: gtx.Constraints.Max}
+			}),
+			layout.Stacked(func(gtx layout.Context) layout.Dimensions {
+				gtx.Constraints.Min = gtx.Constraints.Max
+				return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+					w := min(gtx.Dp(420), gtx.Constraints.Max.X-gtx.Dp(32))
+					gtx.Constraints.Min.X = w
+					gtx.Constraints.Max.X = w
+					return fillRounded(gtx, 6, u.pal.sep, func(gtx layout.Context) layout.Dimensions {
+						return layout.UniformInset(unit.Dp(1)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+							return fillRounded(gtx, 5, u.pal.card, func(gtx layout.Context) layout.Dimensions {
+								return layout.UniformInset(unit.Dp(18)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+									name, desc, version, license, close, site := "منزّل Munazzil", "مدير تنزيل مستقل من فريق سودان نت", "نسخة تجريبية v0.11", "مجاني ومفتوح المصدر - ترخيص MIT", "إغلاق", "زيارة سودان نت"
+									if u.Lang != "ar" {
+										name = "Munazzil"
+										desc = "Independent download manager by Sudan Net"
+										version = "Trial build v0.11"
+										license = "Free and open source - MIT license"
+										close = "Close"
+										site = "Visit Sudan Net"
+									}
+									gap := func() layout.FlexChild { return layout.Rigid(layout.Spacer{Height: unit.Dp(12)}.Layout) }
+									return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+										layout.Rigid(u.lbl(13, u.pal.muted, u.t("about"), u.align(), 1)), gap(),
+										layout.Rigid(u.lbl(22, u.pal.text, name, text.Middle, 1)),
+										layout.Rigid(u.lbl(12, u.pal.muted, version, text.Middle, 1)), gap(),
+										layout.Rigid(u.lbl(13, u.pal.text, desc, u.align(), 2)),
+										layout.Rigid(u.lbl(12, u.pal.muted, license, u.align(), 2)), gap(),
+										layout.Rigid(u.smallBtn(&u.aboutVisit, site, u.pal.cardHi, u.pal.sky)),
+										layout.Rigid(u.lbl(11, u.pal.muted, SudanNetURL, text.Start, 1)), gap(),
+										layout.Rigid(u.smallBtn(&u.aboutClose, close, u.pal.accent, u.pal.onAccent)),
+									)
+								})
+							})
+						})
+					})
+				})
+			}),
+		)
+	}
 }
 
 // readClipboard routes clipboard read responses that were requested with
@@ -1841,7 +1923,7 @@ func (u *UI) runMenuItem(gtx layout.Context, i, j int) {
 			}
 		}
 	case 3: // تعليمات
-		u.settingsOpen = true
+		u.aboutOpen = true
 	}
 }
 
@@ -1881,6 +1963,9 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 				break
 			}
 			if e, ok := ev.(key.Event); ok && e.State == key.Press {
+				if u.aboutOpen {
+					u.aboutOpen = false
+				}
 				u.openMenu = -1
 			}
 		}
@@ -2090,30 +2175,37 @@ func (u *UI) menuDropdown(gtx layout.Context, items []menuItemDef, mi, width int
 						j := j
 						kids = append(kids, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 							return material.Clickable(gtx, &u.menuBtns[mi][j], func(gtx layout.Context) layout.Dimensions {
-								// Fill the dropdown width so the label's edge
-								// alignment actually anchors the text (a
-								// content-width label aligns nothing).
-								gtx.Constraints.Min.X = gtx.Constraints.Max.X
-								return layout.Inset{Top: unit.Dp(7), Bottom: unit.Dp(7), Left: unit.Dp(12), Right: unit.Dp(12)}.Layout(gtx,
-									func(gtx layout.Context) layout.Dimensions {
-										mark := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-											if items[j].checked != nil && items[j].checked(u) {
-												return checkIcon(gtx, 12, u.pal.green)
+								bg, fg := u.pal.card, u.pal.text
+								if u.menuBtns[mi][j].Hovered() || u.menuBtns[mi][j].Pressed() {
+									bg, fg = u.pal.sky, color.NRGBA{R: 255, G: 255, B: 255, A: 255}
+								}
+								pointer.CursorPointer.Add(gtx.Ops)
+								return fillRounded(gtx, 3, bg, func(gtx layout.Context) layout.Dimensions {
+									// Fill the dropdown width so the label's edge
+									// alignment actually anchors the text (a
+									// content-width label aligns nothing).
+									gtx.Constraints.Min.X = gtx.Constraints.Max.X
+									return layout.Inset{Top: unit.Dp(7), Bottom: unit.Dp(7), Left: unit.Dp(12), Right: unit.Dp(12)}.Layout(gtx,
+										func(gtx layout.Context) layout.Dimensions {
+											mark := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+												if items[j].checked != nil && items[j].checked(u) {
+													return checkIcon(gtx, 12, u.pal.green)
+												}
+												s := gtx.Dp(unit.Dp(12))
+												return layout.Dimensions{Size: image.Pt(s, s)}
+											})
+											gap := layout.Rigid(layout.Spacer{Width: unit.Dp(8)}.Layout)
+											lbl := layout.Flexed(1, u.lbl(13, fg, items[j].label(u), u.align(), 1))
+											// Arabic menus: check column hugs the
+											// right edge, text right-aligned beside
+											// it; English: mark left, text left.
+											row := []layout.FlexChild{mark, gap, lbl}
+											if u.Lang == "ar" {
+												row = []layout.FlexChild{lbl, gap, mark}
 											}
-											s := gtx.Dp(unit.Dp(12))
-											return layout.Dimensions{Size: image.Pt(s, s)}
+											return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, row...)
 										})
-										gap := layout.Rigid(layout.Spacer{Width: unit.Dp(8)}.Layout)
-										lbl := layout.Flexed(1, u.lbl(13, u.pal.text, items[j].label(u), u.align(), 1))
-										// Arabic menus: check column hugs the
-										// right edge, text right-aligned beside
-										// it; English: mark left, text left.
-										row := []layout.FlexChild{mark, gap, lbl}
-										if u.Lang == "ar" {
-											row = []layout.FlexChild{lbl, gap, mark}
-										}
-										return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, row...)
-									})
+								})
 							})
 						}))
 					}
@@ -2848,6 +2940,10 @@ func startsArabic(s string) bool {
 func (u *UI) smallBtn(b *widget.Clickable, s string, bg, fg color.NRGBA) layout.Widget {
 	return func(gtx layout.Context) layout.Dimensions {
 		bs := material.Button(u.Th, b, s)
+		if b.Hovered() || b.Pressed() {
+			bg = u.pal.sky
+			fg = color.NRGBA{R: 255, G: 255, B: 255, A: 255}
+		}
 		bs.Background = bg
 		bs.Color = fg
 		bs.TextSize = unit.Sp(12)
