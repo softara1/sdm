@@ -130,6 +130,9 @@ var tr = map[string]map[string]string{
 		"schedFrom":          "من",
 		"schedTo":            "إلى",
 		"schedApply":         "تطبيق الجدولة",
+		"schedDaily":         "التكرار يومياً بتوقيت الجهاز",
+		"schedDailyBad":      "التكرار اليومي يتطلب وقت بدء",
+		"schedDailyNext":     "جدولة يومية بتوقيت الجهاز",
 		"queueConcurrent":    "ملفات معاً (1-8)",
 		"queueRetries":       "إعادات (0-99)",
 		"queueSave":          "حفظ الحدود",
@@ -246,6 +249,9 @@ var tr = map[string]map[string]string{
 		"schedFrom":          "From",
 		"schedTo":            "To",
 		"schedApply":         "Apply schedule",
+		"schedDaily":         "Repeat daily in this computer's timezone",
+		"schedDailyBad":      "Daily repetition needs a start time",
+		"schedDailyNext":     "Daily schedule in this computer's timezone",
 		"queueConcurrent":    "Files at once (1-8)",
 		"queueRetries":       "Retries (0-99)",
 		"queueSave":          "Save limits",
@@ -449,6 +455,7 @@ type UI struct {
 	stopEd          widget.Editor
 	schedBtn        widget.Clickable
 	schedErr        string
+	schedDaily      widget.Bool
 	concurrentEd    widget.Editor
 	retriesEd       widget.Editor
 	limitsSave      widget.Clickable
@@ -1620,7 +1627,11 @@ func (u *UI) queueRow(rtl bool) layout.Widget {
 		})
 		return layout.Inset{Top: unit.Dp(0), Bottom: unit.Dp(2), Left: unit.Dp(16), Right: unit.Dp(16)}.Layout(gtx,
 			func(gtx layout.Context) layout.Dimensions {
-				return layout.Flex{Axis: layout.Vertical}.Layout(gtx, row, layout.Rigid(u.queueLimitsRow(rtl)), infoLine, errLine)
+				return layout.Flex{Axis: layout.Vertical}.Layout(gtx, row, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					c := material.CheckBox(u.Th, &u.schedDaily, u.t("schedDaily"))
+					c.Color, c.IconColor = u.pal.text, u.pal.text
+					return c.Layout(gtx)
+				}), layout.Rigid(u.queueLimitsRow(rtl)), infoLine, errLine)
 			})
 	}
 }
@@ -1645,6 +1656,7 @@ func (u *UI) syncQueueLimits() {
 	u.concurrentEd.SetText(strconv.Itoa(q.MaxConcurrent))
 	u.retriesEd.SetText(strconv.Itoa(q.MaxRetries))
 	u.limitsQueue = u.activeQueue
+	u.schedDaily.Value = q.RepeatDaily
 	u.limitsMsg = ""
 	u.limitsBad = false
 }
@@ -1827,7 +1839,11 @@ func (u *UI) applySchedule() {
 		}
 		stopAt = &t
 	}
-	if err := u.mgr.ScheduleQueue(u.activeQueue, startAt, stopAt, u.activeQueueInfo().MaxConcurrent, u.activeQueueInfo().MaxRetries); err != nil {
+	if u.schedDaily.Value && startAt == nil {
+		u.schedErr = u.t("schedDailyBad")
+		return
+	}
+	if err := u.mgr.ScheduleQueueDaily(u.activeQueue, startAt, stopAt, u.activeQueueInfo().MaxConcurrent, u.activeQueueInfo().MaxRetries, u.schedDaily.Value, "Local"); err != nil {
 		u.schedErr = err.Error()
 		return
 	}
@@ -1885,6 +1901,9 @@ func (u *UI) schedLine() string {
 		}
 	}
 	var parts []string
+	if u.activeQueueInfo().RepeatDaily {
+		parts = append(parts, u.t("schedDailyNext"))
+	}
 	if sAt != nil {
 		parts = append(parts, u.t("schedStarts")+" "+u.clockLabel(*sAt))
 	}
