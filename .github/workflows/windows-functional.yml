@@ -18,7 +18,7 @@ jobs:
         run: ./build-windows.sh
 
       - name: Menu pointer routing and action regression tests
-        run: go test ./ui -run "TestTopMenuPointerRouting|TestMenuActionsAreReal|TestQueueLimits|TestQueueNumber" -v
+        run: go test ./ui -run "TestTopMenuPointerRouting|TestMenuActionsAreReal|TestQueueLimits|TestQueueNumber|TestQueueStepper|TestQueueLimitsFocusedEditorText|TestNumberFieldBlankAreaAcceptsFocus" -v
 
       - name: Queue retry safety focused regression
         run: go test ./engine -run "TestQueueFailedGoesToEndThenGivesUp|TestQueueRetryCooldown|TestQueueScheduledStart|TestQueueStopAtPausesInflight|TestQueueLimits|TestSegmentedDownload|TestNonResumableSingleStream|TestSaveStateConcurrentNeverTorn" -count=1 -v
@@ -186,11 +186,11 @@ jobs:
           [void][Inp]::GetWindowRect($p.MainWindowHandle,[ref]$rc)
           $ox=$rc.Left;$oy=$rc.Top
           "LIMITS_ORIGIN=$ox,$oy" | Out-File "$out\verdict.txt" -Append
-          [Inp]::Click($ox+273,$oy+168)
+          [Inp]::Click($ox+356,$oy+168)
           [Inp]::Ctrl(0x41); [Inp]::Key(0x33)
           Start-Sleep -Milliseconds 400
           Shot 'queue-limits-field3.png'
-          [Inp]::Click($ox+138,$oy+168)
+          [Inp]::Click($ox+167,$oy+168)
           [Inp]::Ctrl(0x41); [Inp]::Key(0x32)
           Start-Sleep -Milliseconds 400
           Shot 'queue-limits-field2.png'
@@ -202,7 +202,7 @@ jobs:
           "QUEUE_UI_SAVED=$($main.max_concurrent -eq 3 -and $main.max_retries -eq 2)" | Out-File "$out\verdict.txt" -Append
           if(Test-Path "$cfg\queues.json"){Copy-Item "$cfg\queues.json" "$out\queues-after-ui.json"}
           if($main.max_concurrent -ne 3 -or $main.max_retries -ne 2){throw 'Queue limits UI did not save requested values'}
-          [Inp]::Click($ox+273,$oy+168)
+          [Inp]::Click($ox+356,$oy+168)
           [Inp]::Ctrl(0x41); [Inp]::Key(0x39)
           [Inp]::Click($ox+63,$oy+168)
           Start-Sleep -Milliseconds 600
