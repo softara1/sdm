@@ -1915,6 +1915,7 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 			if e, ok := ev.(pointer.Event); ok {
 				u.traceMenu(fmt.Sprintf("dismiss event=%v pos=%v", e.Kind, e.Position))
 				u.openMenu = -1
+				gtx.Execute(op.InvalidateCmd{})
 			}
 		}
 		for i := range defs {
