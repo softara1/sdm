@@ -87,222 +87,236 @@ var palDark = palette{
 
 var tr = map[string]map[string]string{
 	"ar": {
-		"appTitle":        "منزّل",
-		"subtitle":        "نسخة تجريبية · فريق سودان نت",
-		"addHint":         "ألصق رابط التحميل هنا…",
-		"paste":           "لصق",
-		"batch":           "إضافة جماعية",
-		"batchTitle":      "إضافة روابط دفعة واحدة",
-		"batchHint":       "ألصق الروابط هنا — كل رابط في سطر…",
-		"fromClip":        "من الحافظة",
-		"addAll":          "إضافة الكل",
-		"cancel":          "إلغاء",
-		"clearDone":       "حذف المكتملة",
-		"redownload":      "إعادة",
-		"searchHint":      "بحث بالاسم… (Ctrl+F)",
-		"speedLimit":      "محدد السرعة (KB/s)",
-		"speedHint":       "0 = بلا حد",
-		"apply":           "تطبيق",
-		"about":           "حول البرنامج",
-		"team":            "فريق سودان نت",
-		"aboutText":       "منزّل — نسخة تجريبية v0.10 · الحقوق:",
-		"visit":           "زيارة الموقع",
-		"noResults":       "لا نتائج مطابقة",
-		"categories":      "الفئات",
-		"catAll":          "كل التحميلات",
-		"catDone":         "المكتملة",
-		"catPending":      "غير المكتملة",
-		"cat_archives":    "مضغوطة",
-		"cat_documents":   "مستندات",
-		"cat_music":       "موسيقى",
-		"cat_programs":    "برامج",
-		"cat_video":       "فيديو",
-		"cat_other":       "أخرى",
-		"queues":          "الطوابير",
-		"queueLabel":      "الطابور:",
-		"newQueueBtn":     "إنشاء",
-		"queueNameHint":   "اسم الطابور الجديد",
-		"catDirs":         "مجلد لكل فئة",
-		"catDirsHint":     "التنزيلات الجديدة فقط — الحالية تبقى مكانها",
-		"queueMode":       "أضف للطابور دون بدء",
-		"startQueue":      "بدء الطابور",
-		"stopQueue":       "إيقاف الطابور",
-		"schedFrom":       "من",
-		"schedTo":         "إلى",
-		"schedApply":      "تطبيق الجدولة",
-		"schedBad":        "صيغة الوقت: 14:30",
-		"clockHint":       "14:30",
-		"schedStarts":     "يبدأ",
-		"schedStops":      "يتوقف",
-		"schedSep":        " · ",
-		"queueEmpty":      "الطابور فارغ",
-		"addBtn":          "تنزيل",
-		"adding":          "جارٍ فحص الرابط…",
-		"infoTitle":       "معلومات ملف التحميل",
-		"infoProbing":     "جارٍ قراءة بيانات الملف من المصدر…",
-		"infoName":        "اسم الملف",
-		"infoSize":        "الحجم",
-		"infoSizeUnknown": "حجم غير معروف",
-		"infoSaveTo":      "الحفظ في",
-		"infoSaveHint":    "اكتب مسار أي مجلد أو قرص عندك",
-		"infoStartBtn":    "بدء التحميل",
-		"infoLaterBtn":    "التحميل لاحقاً",
-		"pauseAll":        "إيقاف الكل",
-		"resumeAll":       "استئناف الكل",
-		"pause":           "إيقاف",
-		"resume":          "استئناف",
-		"remove":          "إزالة",
-		"openDir":         "المجلد",
-		"stRunning":       "يُحمّل الآن",
-		"stPaused":        "متوقف مؤقتاً",
-		"stDone":          "مكتمل",
-		"stError":         "خطأ",
-		"errNetwork":      "تعذّر الاتصال بالخادم. تحقّق من الشبكة وحاول مرة ثانية.",
-		"errNotFound":     "الملف غير موجود على الخادم (404). تحقّق من الرابط.",
-		"errForbidden":    "الخادم رفض الوصول إلى الملف (403).",
-		"errDisk":         "لا توجد مساحة كافية على القرص.",
-		"errGeneric":      "حدث خطأ أثناء التنزيل. حاول مرة ثانية.",
-		"stQueued":        "في الانتظار",
-		"remaining":       "متبقٍ",
-		"unknown":         "حجم غير معروف",
-		"empty":           "ألصق رابطاً في الأعلى لبدء أول تنزيل\nتقسيم متوازٍ واستكمال بعد الانقطاع",
-		"footer":          "فريق سودان نت · © 2026 · مجاني ومفتوح المصدر · بلا إعلانات ولا تتبع",
-		"lang":            "English",
-		"settings":        "الإعدادات",
-		"darkMode":        "الوضع الداكن",
-		"menuTasks":       "المهام",
-		"menuDl":          "التحميل",
-		"menuView":        "عرض",
-		"menuHelp":        "تعليمات",
-		"mAddLink":        "إضافة رابط جديد",
-		"mAddBatch":       "إضافة روابط متعددة",
-		"mAddClip":        "إضافة من الحافظة",
-		"mExit":           "خروج",
-		"mHideCats":       "إخفاء الفئات",
-		"mShowCats":       "إظهار الفئات",
-		"addLinkTitle":    "إدخال رابط جديد للتحميل",
-		"colFile":         "الملف",
-		"colStatus":       "الحالة",
-		"colSize":         "الحجم",
-		"colProgress":     "التقدم",
-		"colSpeed":        "السرعة",
-		"cut":             "قص",
-		"copy":            "نسخ",
-		"selAll":          "تحديد الكل",
-		"pasteEmpty":      "الحافظة فارغة أو لا تحوي نصاً",
-		"clipNoURL":       "الحافظة لا تحوي رابط تحميل",
-		"ok":              "موافق",
-		"closeCats":       "إغلاق",
-		"mSchedRow":       "صف الجدولة",
+		"appTitle":           "منزّل",
+		"subtitle":           "نسخة تجريبية · فريق سودان نت",
+		"addHint":            "ألصق رابط التحميل هنا…",
+		"paste":              "لصق",
+		"batch":              "إضافة جماعية",
+		"batchTitle":         "إضافة روابط دفعة واحدة",
+		"batchHint":          "ألصق الروابط هنا — كل رابط في سطر…",
+		"fromClip":           "من الحافظة",
+		"addAll":             "إضافة الكل",
+		"cancel":             "إلغاء",
+		"clearDone":          "حذف المكتملة",
+		"redownload":         "إعادة",
+		"searchHint":         "بحث بالاسم… (Ctrl+F)",
+		"speedLimit":         "محدد السرعة (KB/s)",
+		"speedHint":          "0 = بلا حد",
+		"apply":              "تطبيق",
+		"about":              "حول البرنامج",
+		"team":               "فريق سودان نت",
+		"aboutText":          "منزّل — نسخة تجريبية v0.10 · الحقوق:",
+		"visit":              "زيارة الموقع",
+		"noResults":          "لا نتائج مطابقة",
+		"categories":         "الفئات",
+		"catAll":             "كل التحميلات",
+		"catDone":            "المكتملة",
+		"catPending":         "غير المكتملة",
+		"cat_archives":       "مضغوطة",
+		"cat_documents":      "مستندات",
+		"cat_music":          "موسيقى",
+		"cat_programs":       "برامج",
+		"cat_video":          "فيديو",
+		"cat_other":          "أخرى",
+		"queues":             "الطوابير",
+		"queueLabel":         "الطابور:",
+		"newQueueBtn":        "إنشاء",
+		"queueNameHint":      "اسم الطابور الجديد",
+		"catDirs":            "مجلد لكل فئة",
+		"catDirsHint":        "التنزيلات الجديدة فقط — الحالية تبقى مكانها",
+		"queueMode":          "أضف للطابور دون بدء",
+		"startQueue":         "بدء الطابور",
+		"stopQueue":          "إيقاف الطابور",
+		"schedFrom":          "من",
+		"schedTo":            "إلى",
+		"schedApply":         "تطبيق الجدولة",
+		"queueConcurrent":    "ملفات معاً (1-8)",
+		"queueRetries":       "إعادات (0-99)",
+		"queueSave":          "حفظ الحدود",
+		"queueLimitsHint":    "0 = إعادة بلا حد · انتظار 30 ثانية لكل ملف فاشل",
+		"queueLimitsBad":     "التزامن من 1 إلى 8 والإعادات من 0 إلى 99",
+		"queueLimitsSaved":   "حُفظت الحدود لهذا الطابور",
+		"queueLimitsSummary": "الحدود المحفوظة: %d ملفات معاً · %d إعادات (0 بلا حد)",
+		"schedBad":           "صيغة الوقت: 14:30",
+		"clockHint":          "14:30",
+		"schedStarts":        "يبدأ",
+		"schedStops":         "يتوقف",
+		"schedSep":           " · ",
+		"queueEmpty":         "الطابور فارغ",
+		"addBtn":             "تنزيل",
+		"adding":             "جارٍ فحص الرابط…",
+		"infoTitle":          "معلومات ملف التحميل",
+		"infoProbing":        "جارٍ قراءة بيانات الملف من المصدر…",
+		"infoName":           "اسم الملف",
+		"infoSize":           "الحجم",
+		"infoSizeUnknown":    "حجم غير معروف",
+		"infoSaveTo":         "الحفظ في",
+		"infoSaveHint":       "اكتب مسار أي مجلد أو قرص عندك",
+		"infoStartBtn":       "بدء التحميل",
+		"infoLaterBtn":       "التحميل لاحقاً",
+		"pauseAll":           "إيقاف الكل",
+		"resumeAll":          "استئناف الكل",
+		"pause":              "إيقاف",
+		"resume":             "استئناف",
+		"remove":             "إزالة",
+		"openDir":            "المجلد",
+		"stRunning":          "يُحمّل الآن",
+		"stPaused":           "متوقف مؤقتاً",
+		"stDone":             "مكتمل",
+		"stError":            "خطأ",
+		"errNetwork":         "تعذّر الاتصال بالخادم. تحقّق من الشبكة وحاول مرة ثانية.",
+		"errNotFound":        "الملف غير موجود على الخادم (404). تحقّق من الرابط.",
+		"errForbidden":       "الخادم رفض الوصول إلى الملف (403).",
+		"errDisk":            "لا توجد مساحة كافية على القرص.",
+		"errGeneric":         "حدث خطأ أثناء التنزيل. حاول مرة ثانية.",
+		"stQueued":           "في الانتظار",
+		"remaining":          "متبقٍ",
+		"unknown":            "حجم غير معروف",
+		"empty":              "ألصق رابطاً في الأعلى لبدء أول تنزيل\nتقسيم متوازٍ واستكمال بعد الانقطاع",
+		"footer":             "فريق سودان نت · © 2026 · مجاني ومفتوح المصدر · بلا إعلانات ولا تتبع",
+		"lang":               "English",
+		"settings":           "الإعدادات",
+		"darkMode":           "الوضع الداكن",
+		"menuTasks":          "المهام",
+		"menuDl":             "التحميل",
+		"menuView":           "عرض",
+		"menuHelp":           "تعليمات",
+		"mAddLink":           "إضافة رابط جديد",
+		"mAddBatch":          "إضافة روابط متعددة",
+		"mAddClip":           "إضافة من الحافظة",
+		"mExit":              "خروج",
+		"mHideCats":          "إخفاء الفئات",
+		"mShowCats":          "إظهار الفئات",
+		"addLinkTitle":       "إدخال رابط جديد للتحميل",
+		"colFile":            "الملف",
+		"colStatus":          "الحالة",
+		"colSize":            "الحجم",
+		"colProgress":        "التقدم",
+		"colSpeed":           "السرعة",
+		"cut":                "قص",
+		"copy":               "نسخ",
+		"selAll":             "تحديد الكل",
+		"pasteEmpty":         "الحافظة فارغة أو لا تحوي نصاً",
+		"clipNoURL":          "الحافظة لا تحوي رابط تحميل",
+		"ok":                 "موافق",
+		"closeCats":          "إغلاق",
+		"mSchedRow":          "صف الجدولة",
 	},
 	"en": {
-		"appTitle":        "Munazzil",
-		"subtitle":        "Trial build · Sudan Net Team",
-		"addHint":         "Paste a download link here…",
-		"paste":           "Paste",
-		"batch":           "Batch add",
-		"batchTitle":      "Add multiple links",
-		"batchHint":       "Paste links here — one per line…",
-		"fromClip":        "From clipboard",
-		"addAll":          "Add all",
-		"cancel":          "Cancel",
-		"clearDone":       "Clear done",
-		"redownload":      "Retry",
-		"searchHint":      "Search by name… (Ctrl+F)",
-		"speedLimit":      "Speed limit (KB/s)",
-		"speedHint":       "0 = unlimited",
-		"apply":           "Apply",
-		"about":           "About",
-		"team":            "Sudan Net Team",
-		"aboutText":       "Munazzil — trial build v0.10 · Rights:",
-		"visit":           "Visit site",
-		"noResults":       "No matching downloads",
-		"categories":      "Categories",
-		"catAll":          "All downloads",
-		"catDone":         "Completed",
-		"catPending":      "Incomplete",
-		"cat_archives":    "Archives",
-		"cat_documents":   "Documents",
-		"cat_music":       "Music",
-		"cat_programs":    "Programs",
-		"cat_video":       "Video",
-		"cat_other":       "Other",
-		"queues":          "Queues",
-		"queueLabel":      "Queue:",
-		"newQueueBtn":     "Create",
-		"queueNameHint":   "New queue name",
-		"catDirs":         "Folder per category",
-		"catDirsHint":     "New downloads only - existing ones stay put",
-		"queueMode":       "Queue without starting",
-		"startQueue":      "Start queue",
-		"stopQueue":       "Stop queue",
-		"schedFrom":       "From",
-		"schedTo":         "To",
-		"schedApply":      "Apply schedule",
-		"schedBad":        "Time format: 14:30",
-		"clockHint":       "14:30",
-		"schedStarts":     "starts",
-		"schedStops":      "stops",
-		"schedSep":        " · ",
-		"queueEmpty":      "Queue empty",
-		"addBtn":          "Download",
-		"adding":          "Checking the link…",
-		"infoTitle":       "Download file info",
-		"infoProbing":     "Reading file info from the source…",
-		"infoName":        "File name",
-		"infoSize":        "Size",
-		"infoSizeUnknown": "Unknown size",
-		"infoSaveTo":      "Save to",
-		"infoSaveHint":    "Type any folder or drive path",
-		"infoStartBtn":    "Start download",
-		"infoLaterBtn":    "Download later",
-		"pauseAll":        "Pause all",
-		"resumeAll":       "Resume all",
-		"pause":           "Pause",
-		"resume":          "Resume",
-		"remove":          "Remove",
-		"openDir":         "Folder",
-		"stRunning":       "Downloading",
-		"stPaused":        "Paused",
-		"stDone":          "Done",
-		"stError":         "Error",
-		"errNetwork":      "Could not reach the server. Check your connection and try again.",
-		"errNotFound":     "File not found on the server (404). Check the link.",
-		"errForbidden":    "The server refused access to the file (403).",
-		"errDisk":         "Not enough disk space.",
-		"errGeneric":      "Something went wrong while downloading. Try again.",
-		"stQueued":        "Queued",
-		"remaining":       "left",
-		"unknown":         "unknown size",
-		"empty":           "Paste a link above to start your first download\nParallel segments and resume after interruption",
-		"footer":          "Sudan Net Team · © 2026 · Free and open source · No ads, no tracking",
-		"lang":            "عربي",
-		"settings":        "Settings",
-		"darkMode":        "Dark mode",
-		"menuTasks":       "Tasks",
-		"menuDl":          "Downloads",
-		"menuView":        "View",
-		"menuHelp":        "Help",
-		"mAddLink":        "Add new link",
-		"mAddBatch":       "Add multiple links",
-		"mAddClip":        "Add from clipboard",
-		"mExit":           "Exit",
-		"mHideCats":       "Hide categories",
-		"mShowCats":       "Show categories",
-		"addLinkTitle":    "Enter a new download address",
-		"colFile":         "File",
-		"colStatus":       "Status",
-		"colSize":         "Size",
-		"colProgress":     "Progress",
-		"colSpeed":        "Speed",
-		"cut":             "Cut",
-		"copy":            "Copy",
-		"selAll":          "Select all",
-		"pasteEmpty":      "Clipboard is empty or holds no text",
-		"clipNoURL":       "Clipboard holds no download link",
-		"ok":              "OK",
-		"closeCats":       "Close",
-		"mSchedRow":       "Schedule row",
+		"appTitle":           "Munazzil",
+		"subtitle":           "Trial build · Sudan Net Team",
+		"addHint":            "Paste a download link here…",
+		"paste":              "Paste",
+		"batch":              "Batch add",
+		"batchTitle":         "Add multiple links",
+		"batchHint":          "Paste links here — one per line…",
+		"fromClip":           "From clipboard",
+		"addAll":             "Add all",
+		"cancel":             "Cancel",
+		"clearDone":          "Clear done",
+		"redownload":         "Retry",
+		"searchHint":         "Search by name… (Ctrl+F)",
+		"speedLimit":         "Speed limit (KB/s)",
+		"speedHint":          "0 = unlimited",
+		"apply":              "Apply",
+		"about":              "About",
+		"team":               "Sudan Net Team",
+		"aboutText":          "Munazzil — trial build v0.10 · Rights:",
+		"visit":              "Visit site",
+		"noResults":          "No matching downloads",
+		"categories":         "Categories",
+		"catAll":             "All downloads",
+		"catDone":            "Completed",
+		"catPending":         "Incomplete",
+		"cat_archives":       "Archives",
+		"cat_documents":      "Documents",
+		"cat_music":          "Music",
+		"cat_programs":       "Programs",
+		"cat_video":          "Video",
+		"cat_other":          "Other",
+		"queues":             "Queues",
+		"queueLabel":         "Queue:",
+		"newQueueBtn":        "Create",
+		"queueNameHint":      "New queue name",
+		"catDirs":            "Folder per category",
+		"catDirsHint":        "New downloads only - existing ones stay put",
+		"queueMode":          "Queue without starting",
+		"startQueue":         "Start queue",
+		"stopQueue":          "Stop queue",
+		"schedFrom":          "From",
+		"schedTo":            "To",
+		"schedApply":         "Apply schedule",
+		"queueConcurrent":    "Files at once (1-8)",
+		"queueRetries":       "Retries (0-99)",
+		"queueSave":          "Save limits",
+		"queueLimitsHint":    "0 = unlimited retries · 30 seconds per failed file",
+		"queueLimitsBad":     "Concurrent files: 1 to 8; retries: 0 to 99",
+		"queueLimitsSaved":   "Limits saved for this queue",
+		"queueLimitsSummary": "Saved limits: %d files at once · %d retries (0 unlimited)",
+		"schedBad":           "Time format: 14:30",
+		"clockHint":          "14:30",
+		"schedStarts":        "starts",
+		"schedStops":         "stops",
+		"schedSep":           " · ",
+		"queueEmpty":         "Queue empty",
+		"addBtn":             "Download",
+		"adding":             "Checking the link…",
+		"infoTitle":          "Download file info",
+		"infoProbing":        "Reading file info from the source…",
+		"infoName":           "File name",
+		"infoSize":           "Size",
+		"infoSizeUnknown":    "Unknown size",
+		"infoSaveTo":         "Save to",
+		"infoSaveHint":       "Type any folder or drive path",
+		"infoStartBtn":       "Start download",
+		"infoLaterBtn":       "Download later",
+		"pauseAll":           "Pause all",
+		"resumeAll":          "Resume all",
+		"pause":              "Pause",
+		"resume":             "Resume",
+		"remove":             "Remove",
+		"openDir":            "Folder",
+		"stRunning":          "Downloading",
+		"stPaused":           "Paused",
+		"stDone":             "Done",
+		"stError":            "Error",
+		"errNetwork":         "Could not reach the server. Check your connection and try again.",
+		"errNotFound":        "File not found on the server (404). Check the link.",
+		"errForbidden":       "The server refused access to the file (403).",
+		"errDisk":            "Not enough disk space.",
+		"errGeneric":         "Something went wrong while downloading. Try again.",
+		"stQueued":           "Queued",
+		"remaining":          "left",
+		"unknown":            "unknown size",
+		"empty":              "Paste a link above to start your first download\nParallel segments and resume after interruption",
+		"footer":             "Sudan Net Team · © 2026 · Free and open source · No ads, no tracking",
+		"lang":               "عربي",
+		"settings":           "Settings",
+		"darkMode":           "Dark mode",
+		"menuTasks":          "Tasks",
+		"menuDl":             "Downloads",
+		"menuView":           "View",
+		"menuHelp":           "Help",
+		"mAddLink":           "Add new link",
+		"mAddBatch":          "Add multiple links",
+		"mAddClip":           "Add from clipboard",
+		"mExit":              "Exit",
+		"mHideCats":          "Hide categories",
+		"mShowCats":          "Show categories",
+		"addLinkTitle":       "Enter a new download address",
+		"colFile":            "File",
+		"colStatus":          "Status",
+		"colSize":            "Size",
+		"colProgress":        "Progress",
+		"colSpeed":           "Speed",
+		"cut":                "Cut",
+		"copy":               "Copy",
+		"selAll":             "Select all",
+		"pasteEmpty":         "Clipboard is empty or holds no text",
+		"clipNoURL":          "Clipboard holds no download link",
+		"ok":                 "OK",
+		"closeCats":          "Close",
+		"mSchedRow":          "Schedule row",
 	},
 }
 
@@ -435,6 +449,12 @@ type UI struct {
 	stopEd       widget.Editor
 	schedBtn     widget.Clickable
 	schedErr     string
+	concurrentEd widget.Editor
+	retriesEd    widget.Editor
+	limitsSave   widget.Clickable
+	limitsQueue  string
+	limitsMsg    string
+	limitsBad    bool
 	activeQueue  string
 	newQueueEd   widget.Editor
 	newQueueBtn  widget.Clickable
@@ -495,6 +515,8 @@ func NewWithFont(fontTTF []byte, mgr *engine.Manager) (*UI, error) {
 	u.urlEd.SingleLine = true
 	u.startEd.SingleLine = true
 	u.stopEd.SingleLine = true
+	u.concurrentEd.SingleLine = true
+	u.retriesEd.SingleLine = true
 	return u, nil
 }
 
@@ -745,11 +767,11 @@ func (u *UI) aboutDialog() layout.Widget {
 						return layout.UniformInset(unit.Dp(1)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 							return fillRounded(gtx, 5, u.pal.card, func(gtx layout.Context) layout.Dimensions {
 								return layout.UniformInset(unit.Dp(18)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-									name, desc, version, license, close, site := "منزّل Munazzil", "مدير تنزيل مستقل من فريق سودان نت", "نسخة تجريبية v0.11", "مجاني ومفتوح المصدر - ترخيص MIT", "إغلاق", "زيارة سودان نت"
+									name, desc, version, license, close, site := "منزّل Munazzil", "مدير تنزيل مستقل من فريق سودان نت", "نسخة تجريبية v0.12", "مجاني ومفتوح المصدر - ترخيص MIT", "إغلاق", "زيارة سودان نت"
 									if u.Lang != "ar" {
 										name = "Munazzil"
 										desc = "Independent download manager by Sudan Net"
-										version = "Trial build v0.11"
+										version = "Trial build v0.12"
 										license = "Free and open source - MIT license"
 										close = "Close"
 										site = "Visit Sudan Net"
@@ -1538,7 +1560,11 @@ func (u *UI) queueRow(rtl bool) layout.Widget {
 		if !u.schedVisible {
 			return layout.Dimensions{}
 		}
+		u.syncQueueLimits()
 		if u.mgr != nil {
+			if u.limitsSave.Clicked(gtx) {
+				u.applyQueueLimits()
+			}
 			if u.startQueue.Clicked(gtx) {
 				_ = u.mgr.StartQueue(u.activeQueue)
 			}
@@ -1590,8 +1616,124 @@ func (u *UI) queueRow(rtl bool) layout.Widget {
 		})
 		return layout.Inset{Top: unit.Dp(0), Bottom: unit.Dp(2), Left: unit.Dp(16), Right: unit.Dp(16)}.Layout(gtx,
 			func(gtx layout.Context) layout.Dimensions {
-				return layout.Flex{Axis: layout.Vertical}.Layout(gtx, row, infoLine, errLine)
+				return layout.Flex{Axis: layout.Vertical}.Layout(gtx, row, layout.Rigid(u.queueLimitsRow(rtl)), infoLine, errLine)
 			})
+	}
+}
+
+// activeQueueInfo returns saved values, not uncommitted editor text.
+func (u *UI) activeQueueInfo() engine.QueueInfo {
+	for _, q := range u.allQueues() {
+		if q.ID == u.activeQueue {
+			q.MaxConcurrent = max(q.MaxConcurrent, 1)
+			return q
+		}
+	}
+	return engine.QueueInfo{ID: u.activeQueue, MaxConcurrent: 1}
+}
+
+// Refresh only on a queue switch so layout never destroys an in-progress edit.
+func (u *UI) syncQueueLimits() {
+	if u.limitsQueue == u.activeQueue {
+		return
+	}
+	q := u.activeQueueInfo()
+	u.concurrentEd.SetText(strconv.Itoa(q.MaxConcurrent))
+	u.retriesEd.SetText(strconv.Itoa(q.MaxRetries))
+	u.limitsQueue = u.activeQueue
+	u.limitsMsg = ""
+	u.limitsBad = false
+}
+
+func queueNumber(s string) (int, error) {
+	s = strings.Map(func(r rune) rune {
+		if r >= '٠' && r <= '٩' {
+			return '0' + r - '٠'
+		}
+		if r >= '۰' && r <= '۹' {
+			return '0' + r - '۰'
+		}
+		return r
+	}, strings.TrimSpace(s))
+	// Do not silently accept signs, decimals, or missing values.
+	if s == "" {
+		return 0, fmt.Errorf("empty number")
+	}
+	for _, r := range s {
+		if r < '0' || r > '9' {
+			return 0, fmt.Errorf("invalid number")
+		}
+	}
+	return strconv.Atoi(s)
+}
+
+func (u *UI) applyQueueLimits() {
+	c, ce := queueNumber(u.concurrentEd.Text())
+	r, re := queueNumber(u.retriesEd.Text())
+	if ce != nil || re != nil || c < 1 || c > 8 || r < 0 || r > 99 {
+		u.limitsMsg, u.limitsBad = u.t("queueLimitsBad"), true
+		return
+	}
+	if u.mgr == nil {
+		return
+	}
+	if err := u.mgr.ConfigureQueue(u.activeQueue, c, r); err != nil {
+		u.limitsMsg, u.limitsBad = err.Error(), true
+		return
+	}
+	u.limitsMsg, u.limitsBad = u.t("queueLimitsSaved"), false
+}
+
+func (u *UI) queueLimitsRow(rtl bool) layout.Widget {
+	return func(gtx layout.Context) layout.Dimensions {
+		kids := []layout.FlexChild{
+			layout.Rigid(u.lbl(12, u.pal.muted, u.t("queueConcurrent"), u.align(), 1)),
+			layout.Rigid(layout.Spacer{Width: unit.Dp(6)}.Layout),
+			layout.Rigid(u.numberField(&u.concurrentEd)),
+			layout.Rigid(layout.Spacer{Width: unit.Dp(12)}.Layout),
+			layout.Rigid(u.lbl(12, u.pal.muted, u.t("queueRetries"), u.align(), 1)),
+			layout.Rigid(layout.Spacer{Width: unit.Dp(6)}.Layout),
+			layout.Rigid(u.numberField(&u.retriesEd)),
+			layout.Rigid(layout.Spacer{Width: unit.Dp(12)}.Layout),
+			layout.Rigid(u.smallBtn(&u.limitsSave, u.t("queueSave"), u.pal.cardHi, u.pal.text)),
+		}
+		if rtl {
+			kids = reversed(kids)
+		}
+		return layout.Inset{Top: unit.Dp(4)}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					return layout.Flex{Alignment: layout.Middle}.Layout(gtx, kids...)
+				}),
+				layout.Rigid(u.lbl(11, u.pal.muted, u.t("queueLimitsHint"), u.align(), 1)),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					q := u.activeQueueInfo()
+					return u.lbl(11, u.pal.muted, fmt.Sprintf(u.t("queueLimitsSummary"), q.MaxConcurrent, q.MaxRetries), u.align(), 1)(gtx)
+				}),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					if u.limitsMsg == "" {
+						return layout.Dimensions{}
+					}
+					col := u.pal.muted
+					if u.limitsBad {
+						col = u.pal.red
+					}
+					return u.lbl(11, col, u.limitsMsg, u.align(), 1)(gtx)
+				}))
+		})
+	}
+}
+
+func (u *UI) numberField(ed *widget.Editor) layout.Widget {
+	return func(gtx layout.Context) layout.Dimensions {
+		gtx.Constraints.Min.X, gtx.Constraints.Max.X = gtx.Dp(42), gtx.Dp(48)
+		return fillRounded(gtx, 6, u.pal.card, func(gtx layout.Context) layout.Dimensions {
+			return layout.UniformInset(unit.Dp(4)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				e := material.Editor(u.Th, ed, "")
+				e.Color, e.TextSize = u.pal.text, unit.Sp(12)
+				return e.Layout(gtx)
+			})
+		})
 	}
 }
 
@@ -1644,7 +1786,7 @@ func (u *UI) applySchedule() {
 		}
 		stopAt = &t
 	}
-	if err := u.mgr.ScheduleQueue(u.activeQueue, startAt, stopAt, 1, 0); err != nil {
+	if err := u.mgr.ScheduleQueue(u.activeQueue, startAt, stopAt, u.activeQueueInfo().MaxConcurrent, u.activeQueueInfo().MaxRetries); err != nil {
 		u.schedErr = err.Error()
 		return
 	}
