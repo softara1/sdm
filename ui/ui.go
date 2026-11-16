@@ -1766,6 +1766,9 @@ func (u *UI) numberField(ed *widget.Editor) layout.Widget {
 	return func(gtx layout.Context) layout.Dimensions {
 		gtx.Constraints.Min.X, gtx.Constraints.Max.X = gtx.Dp(42), gtx.Dp(48)
 		return fillRounded(gtx, 6, u.pal.card, func(gtx layout.Context) layout.Dimensions {
+			// Stack clears Min for its content. Restore the visible field
+			// width so blank space focuses the editor too, not only glyphs.
+			gtx.Constraints.Min.X = gtx.Constraints.Max.X
 			return layout.UniformInset(unit.Dp(4)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 				e := material.Editor(u.Th, ed, "")
 				e.Color, e.TextSize = u.pal.text, unit.Sp(12)
