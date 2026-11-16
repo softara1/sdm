@@ -1,0 +1,65 @@
+name: windows-idm
+on: [workflow_dispatch]
+jobs:
+  idm-trial:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Download official IDM trial installer
+        run: |
+          New-Item -ItemType Directory -Force -Path .build | Out-Null
+          Invoke-WebRequest -Uri "https://download.internetdownloadmanager.com/idman643build18.exe" -OutFile ".build\idm-setup.exe" -UseBasicParsing
+          $size = (Get-Item .build\idm-setup.exe).Length
+          "INSTALLER_BYTES=$size EXPECTED=12164608 SIZE_OK=$($size -eq 12164608)" | Out-File .build\download.txt
+      - name: Silent install and verify
+        run: |
+          $p = Start-Process -FilePath ".build\idm-setup.exe" -ArgumentList "/S" -PassThru
+          $p.WaitForExit(180000)
+          Start-Sleep -Seconds 5
+          $paths = @("${env:ProgramFiles(x86)}\Internet Download Manager\IDMan.exe", "$env:ProgramFiles\Internet Download Manager\IDMan.exe")
+          $found = $paths | Where-Object { Test-Path $_ } | Select-Object -First 1
+          "INSTALL_EXIT=$($p.ExitCode) IDMAN_PATH=$found" | Out-File .build\install.txt
+          Get-ChildItem "${env:ProgramFiles(x86)}\Internet Download Manager" -ErrorAction SilentlyContinue | Select-Object -First 20 Name | Out-File .build\idmdir.txt
+      - name: Launch IDM and screenshot
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -AssemblyName System.Windows.Forms
+          $exe = (Get-Content .build\install.txt | Select-String 'IDMAN_PATH=(\S+)').Matches.Groups[1].Value
+          if(-not $exe -or -not (Test-Path $exe)){ "NO_IDM" | Out-File .build\launch.txt; exit 0 }
+          $p = Start-Process -FilePath $exe -PassThru
+          $p.Id | Out-File .build\idm.pid
+          Start-Sleep -Seconds 8
+          $sw = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width
+          $sh = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Height
+          "SCREEN=${sw}x${sh}" | Out-File .build\screen.txt
+          $b=New-Object System.Drawing.Bitmap($sw,$sh);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save("$PWD\.build\idm-1.png");$g.Dispose();$b.Dispose()
+          Start-Sleep -Seconds 6
+          $b=New-Object System.Drawing.Bitmap($sw,$sh);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save("$PWD\.build\idm-2.png");$g.Dispose();$b.Dispose()
+          # bring IDM window foreground for a focused shot
+          $wshell = New-Object -ComObject WScript.Shell
+          $null = $wshell.AppActivate($p.Id)
+          Start-Sleep -Seconds 2
+          $b=New-Object System.Drawing.Bitmap($sw,$sh);$g=[System.Drawing.Graphics]::FromImage($b);$g.CopyFromScreen(0,0,0,0,$b.Size);$b.Save("$PWD\.build\idm-3.png");$g.Dispose();$b.Dispose()
+          "LAUNCHED=True PID=$($p.Id)" | Out-File .build\launch.txt
+      - name: Cleanup and summary
+        if: always()
+        run: |
+          Stop-Process -Id (Get-Content .build\idm.pid -ErrorAction SilentlyContinue) -Force -ErrorAction SilentlyContinue
+          Get-Process IDMan,IEMonitor -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Remove-Item .build\idm-setup.exe -Force -ErrorAction SilentlyContinue
+          "## IDM official 30-day trial - hands-on (Windows runner)" | Out-File .build\summary.md
+          Get-Content .build\download.txt,.build\install.txt,.build\screen.txt,.build\launch.txt -ErrorAction SilentlyContinue | ForEach-Object { "- $_" | Out-File .build\summary.md -Append }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: idm-evidence
+          path: |
+            .build/idm-1.png
+            .build/idm-2.png
+            .build/idm-3.png
+            .build/summary.md
+            .build/download.txt
+            .build/install.txt
+            .build/idmdir.txt
+            .build/launch.txt
+          if-no-files-found: ignore
