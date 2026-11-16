@@ -64,8 +64,10 @@ jobs:
           "WIN_ORIGIN=$ox,$oy" | Out-File "$out\verdict.txt" -Append
           $btnX = $ox + 680; $btnY = $oy + 91
           $fldX = $ox + 485; $fldY = $oy + 325
-          $mnuX = $ox + 322; $mnuY = $oy + 327
+          $mnuX = $ox + 242; $mnuY = $oy + 327
           $goX = $ox + 284; $goY = $oy + 417
+          $brwX = $ox + 754; $brwY = $oy + 431
+          $startX = $ox + 383; $startY = $oy + 479
 
           [Inp]::Click($btnX, $btnY)
           Start-Sleep -Seconds 3
@@ -95,6 +97,15 @@ jobs:
           Shot 'pasted-ctrlv.png'
 
           [Inp]::Click($goX, $goY)
+          Start-Sleep -Seconds 6
+          Shot 'info-dialog.png'
+          [Inp]::Click($brwX, $brwY)
+          Start-Sleep -Seconds 3
+          Shot 'folder-picker.png'
+          [Inp]::Key(0x1B)
+          Start-Sleep -Seconds 2
+          Shot 'after-picker.png'
+          [Inp]::Click($startX, $startY)
           Start-Sleep -Seconds 8
           Shot 'during-download.png'
 
