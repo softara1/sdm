@@ -1042,6 +1042,7 @@ func (u *UI) addDialog(rtl bool) layout.Widget {
 		if u.fieldCtx.Activated() {
 			gtx.Execute(key.FocusCmd{Tag: &u.urlEd})
 			if cmd, native := nativeTextMenu(u.Lang == "ar", u.urlEd.SelectedText() != "", u.urlEd.Text() != ""); native {
+				u.traceMenu(fmt.Sprintf("native popup result=%d", cmd))
 				u.fieldCtx.Dismiss()
 				u.runTextCommand(gtx, cmd)
 			}
@@ -1844,6 +1845,17 @@ func (u *UI) runMenuItem(gtx layout.Context, i, j int) {
 	}
 }
 
+// traceMenu is opt-in diagnostic logging for Windows UI regression runs.
+// It never records URLs, clipboard contents or user filenames.
+func (u *UI) traceMenu(message string) {
+	if path := os.Getenv("MUNAZZIL_UI_TRACE"); path != "" {
+		if f, err := os.OpenFile(path, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0600); err == nil {
+			fmt.Fprintln(f, message)
+			f.Close()
+		}
+	}
+}
+
 // menuBar is the top text menu bar: hovering a title opens its dropdown
 // (the behavior in the user's reference GIF); a click toggles it. Toolbar
 // icons act on click only — the two never mix.
@@ -1882,6 +1894,7 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 				break
 			}
 			if e, ok := ev.(pointer.Event); ok {
+				u.traceMenu(fmt.Sprintf("title event=%v pos=%v widths=%v", e.Kind, e.Position, u.menuWidths))
 				x := int(e.Position.X)
 				for i, w := range u.menuWidths {
 					if x >= 0 && x < w {
@@ -1899,7 +1912,8 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 			if !ok {
 				break
 			}
-			if _, ok := ev.(pointer.Event); ok {
+			if e, ok := ev.(pointer.Event); ok {
+				u.traceMenu(fmt.Sprintf("dismiss event=%v pos=%v", e.Kind, e.Position))
 				u.openMenu = -1
 			}
 		}
