@@ -62,6 +62,10 @@ func TestTopMenuPointerRouting(t *testing.T) {
 	if u.openMenu != 3 {
 		t.Fatalf("help switch: %d", u.openMenu)
 	}
+	move(float32(u.menuXPos+30), float32(u.menuBarH+18))
+	if !u.menuBtns[3][0].Hovered() {
+		t.Fatal("Help item hover not routed")
+	}
 	click(500, 450)
 	if u.openMenu != -1 {
 		t.Fatalf("outside click: %d", u.openMenu)
