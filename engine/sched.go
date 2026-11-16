@@ -185,10 +185,28 @@ func (m *Manager) ScheduleQueue(id string, startAt, stopAt *time.Time, maxConcur
 	if q == nil {
 		return errors.New("queue not found")
 	}
-	q.StartAt, q.StopAt = startAt, stopAt
+	q.StartAt, q.StopAt = cloneQueueTime(startAt), cloneQueueTime(stopAt)
 	q.MaxConcurrent, q.MaxRetries = maxConcurrent, maxRetries
 	m.saveQueuesLocked()
+	wakeQueueLocked(q)
 	return nil
+}
+
+func cloneQueueTime(t *time.Time) *time.Time {
+	if t == nil {
+		return nil
+	}
+	v := *t
+	return &v
+}
+
+func wakeQueueLocked(q *Queue) {
+	if q.wakeCh != nil {
+		select {
+		case q.wakeCh <- struct{}{}:
+		default:
+		}
+	}
 }
 
 // ConfigureQueue changes only processing limits, never scheduling or membership.
@@ -250,6 +268,10 @@ func (m *Manager) queueByIDLocked(id string) *Queue {
 // with only a future StartAt reports Running and waits for its time.
 func (m *Manager) StartQueue(id string) error {
 	m.mu.Lock()
+	if m.closed {
+		m.mu.Unlock()
+		return errors.New("manager is closed")
+	}
 	q := m.queueByIDLocked(id)
 	if q == nil {
 		m.mu.Unlock()
@@ -264,28 +286,53 @@ func (m *Manager) StartQueue(id string) error {
 	q.wakeCh = make(chan struct{}, 1)
 	stopCh := q.stopCh
 	m.saveQueuesLocked()
+	m.wg.Add(1) // Close cannot begin Wait before this runner is counted.
 	m.mu.Unlock()
 
-	m.wg.Add(1)
 	go func() {
 		defer m.wg.Done()
-		// Scheduled start: wait for the time unless stopped first.
-		m.mu.Lock()
-		startAt := q.StartAt
-		m.mu.Unlock()
-		if startAt != nil && time.Until(*startAt) > 0 {
-			t := time.NewTimer(time.Until(*startAt))
-			select {
-			case <-t.C:
-			case <-stopCh:
-				t.Stop()
-				m.finishQueue(q, false)
-				return
-			}
+		if !m.waitQueueStart(q, stopCh) {
+			m.finishQueue(q, false)
+			return
 		}
 		m.runQueue(q, stopCh)
 	}()
 	return nil
+}
+
+// waitQueueStart recomputes both deadlines after an edit. A stop deadline
+// also applies while waiting for a future start, not just during downloads.
+func (m *Manager) waitQueueStart(q *Queue, stopCh chan struct{}) bool {
+	for {
+		select {
+		case <-stopCh:
+			return false
+		default:
+		}
+		m.mu.Lock()
+		start, stop := cloneQueueTime(q.StartAt), cloneQueueTime(q.StopAt)
+		m.mu.Unlock()
+		now := time.Now()
+		if stop != nil && !now.Before(*stop) {
+			return false
+		}
+		if start == nil || !now.Before(*start) {
+			return true
+		}
+		deadline := *start
+		if stop != nil && stop.Before(deadline) {
+			deadline = *stop
+		}
+		timer := time.NewTimer(time.Until(deadline))
+		select {
+		case <-timer.C:
+		case <-q.wakeCh:
+			timer.Stop()
+		case <-stopCh:
+			timer.Stop()
+			return false
+		}
+	}
 }
 
 // StopQueue halts a running or armed queue. In-flight downloads are
@@ -297,15 +344,15 @@ func (m *Manager) StopQueue(id string) {
 		m.mu.Unlock()
 		return
 	}
-	ch := q.stopCh
-	m.mu.Unlock()
-	if ch != nil {
+	if ch := q.stopCh; ch != nil {
+		// All closers hold m.mu, so concurrent Stop/Close cannot double-close.
 		select {
 		case <-ch:
 		default:
 			close(ch)
 		}
 	}
+	m.mu.Unlock()
 }
 
 // finishQueue marks the queue stopped and persists.
@@ -324,21 +371,27 @@ func (m *Manager) runQueue(q *Queue, stopCh chan struct{}) {
 	doneCh := make(chan string, 64)
 	inflight := map[string]bool{}
 
-	// StopAt must fire even while every select below is parked on
-	// in-flight items, so it gets its own timer channel.
-	var stopTimer <-chan time.Time
-	m.mu.Lock()
-	if q.StopAt != nil {
-		d := time.Until(*q.StopAt)
-		if d < 0 {
-			d = 0
-		}
-		stopTimer = time.After(d)
+	// Re-arm the stop timer each pass so edits and cleared deadlines take
+	// effect while active files or cooldowns are waiting.
+	timer := time.NewTimer(time.Hour)
+	if !timer.Stop() {
+		<-timer.C
 	}
-	m.mu.Unlock()
+	defer timer.Stop()
 
 	for {
+		if !timer.Stop() {
+			select {
+			case <-timer.C:
+			default:
+			}
+		}
+		var stopTimer <-chan time.Time
 		m.mu.Lock()
+		if q.StopAt != nil {
+			timer.Reset(max(time.Until(*q.StopAt), 0))
+			stopTimer = timer.C
+		}
 		if q.StopAt != nil && !time.Now().Before(*q.StopAt) {
 			m.mu.Unlock()
 			// Scheduled stop halts in-flight items too, like the
