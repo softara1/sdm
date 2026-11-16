@@ -9,6 +9,7 @@ import (
 	"munazzil/internal/inputdiagnostic"
 	"munazzil/ui"
 	"os"
+	"time"
 )
 
 func main() {
@@ -33,6 +34,8 @@ func main() {
 			case app.FrameEvent:
 				gtx := app.NewContext(&ops, e)
 				u.LayoutInputDiagnostic(gtx)
+				u.WriteInputDiagnosticState(gtx, os.Getenv("MUNAZZIL_INPUTCHECK_STATE"))
+				gtx.Execute(op.InvalidateCmd{At: time.Now().Add(100 * time.Millisecond)})
 				e.Frame(gtx.Ops)
 			}
 		}
