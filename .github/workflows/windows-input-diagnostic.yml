@@ -46,6 +46,19 @@ jobs:
           $env:TMP=$temp
           Add-Type -AssemblyName System.Drawing, System.Windows.Forms
           Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class InputCheckWindow{[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport("user32.dll")]public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int hh,bool repaint);public struct RECT{public int Left,Top,Right,Bottom;}}'
+          $env:MUNAZZIL_INPUTCHECK_STATE=Join-Path $pwd 'capture/input-state.json'
+          Add-Type -TypeDefinition @'
+          using System;using System.Runtime.InteropServices;using System.Threading;
+          public class InputBarrier {
+            [DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);
+            [DllImport("user32.dll")]public static extern void mouse_event(uint f,uint x,uint y,uint d,IntPtr e);
+            [DllImport("user32.dll")]public static extern void keybd_event(byte k,byte s,uint f,IntPtr e);
+            [DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();
+            public static void Click(int x,int y){SetCursorPos(x,y);Thread.Sleep(150);mouse_event(2,0,0,0,IntPtr.Zero);Thread.Sleep(80);mouse_event(4,0,0,0,IntPtr.Zero);}
+            public static void CtrlA(){keybd_event(17,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(65,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(65,0,2,IntPtr.Zero);Thread.Sleep(80);keybd_event(17,0,2,IntPtr.Zero);Thread.Sleep(150);}
+            public static void Digit(byte d){keybd_event(d,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(d,0,2,IntPtr.Zero);}
+          }
+          '@
           $p=Start-Process -FilePath $exe -PassThru
           $deadline=(Get-Date).AddSeconds(20)
           do { Start-Sleep -Milliseconds 200; $p.Refresh() } until ($p.HasExited -or $p.MainWindowHandle -ne 0 -or (Get-Date) -gt $deadline)
@@ -63,12 +76,59 @@ jobs:
           $g.CopyFromScreen($r.Left,$r.Top,0,0,$bmp.Size)
           $bmp.Save((Join-Path $pwd 'capture/input-check-window.png'),[System.Drawing.Imaging.ImageFormat]::Png)
           $g.Dispose();$bmp.Dispose()
+          function State { try { return (Get-Content $env:MUNAZZIL_INPUTCHECK_STATE -Raw | ConvertFrom-Json) } catch { return $null } }
+          function Wait-State($label,[scriptblock]$condition) {
+            $until=(Get-Date).AddSeconds(8)
+            do { $s=State; if ($s -and (& $condition $s)) { $s | ConvertTo-Json | Out-File "capture/$label.json"; return }; Start-Sleep -Milliseconds 100 } while ((Get-Date) -lt $until)
+            throw "No verified state: $label"
+          }
+          function Shot($name) {
+            $bounds=New-Object InputCheckWindow+RECT
+            [void][InputCheckWindow]::GetWindowRect($p.MainWindowHandle,[ref]$bounds)
+            $im=New-Object System.Drawing.Bitmap(($bounds.Right-$bounds.Left-16),($bounds.Bottom-$bounds.Top-8))
+            $gr=[System.Drawing.Graphics]::FromImage($im)
+            $gr.CopyFromScreen($bounds.Left+8,$bounds.Top,0,0,$im.Size)
+            $im.Save((Join-Path $pwd "capture/$name.png"),[System.Drawing.Imaging.ImageFormat]::Png)
+            $gr.Dispose();$im.Dispose()
+          }
+          try {
+            Wait-State 'initial' {param($s) $s.concurrent -eq '1' -and $s.retries -eq '0'}
+            if ([InputBarrier]::GetForegroundWindow() -ne $p.MainWindowHandle) {throw 'Diagnostic is not foreground'}
+            [InputBarrier]::Click($r.Left+350,$r.Top+211)
+            Wait-State 'concurrent-focused' {param($s) $s.concurrent_focused}
+            [InputBarrier]::CtrlA();[InputBarrier]::Digit(0x33)
+            Wait-State 'concurrent-3' {param($s) $s.concurrent -eq '3'}
+            Shot 'concurrent-3'
+            [InputBarrier]::Click($r.Left+170,$r.Top+211)
+            Wait-State 'retries-focused' {param($s) $s.retries_focused}
+            [InputBarrier]::CtrlA();[InputBarrier]::Digit(0x32)
+            Wait-State 'both-3-2' {param($s) $s.concurrent -eq '3' -and $s.retries -eq '2'}
+            [InputBarrier]::Click($r.Left+63,$r.Top+211)
+            Wait-State 'saved-3-2' {param($s) $s.saved_concurrent -eq 3 -and $s.saved_retries -eq 2 -and -not $s.invalid}
+            Shot 'saved-3-2'
+            $qpath=Get-ChildItem $temp -Recurse -Filter queues.json | Select-Object -First 1
+            if (-not $qpath) {throw 'No isolated saved queue'}
+            Copy-Item $qpath.FullName capture/queues-saved-3-2.json
+            $q=Get-Content $qpath.FullName -Raw | ConvertFrom-Json
+            if ($q[0].max_concurrent -ne 3 -or $q[0].max_retries -ne 2) {throw 'Disk queue disagrees with observed 3/2'}
+            [InputBarrier]::Click($r.Left+350,$r.Top+211)
+            Wait-State 'invalid-focused' {param($s) $s.concurrent_focused}
+            [InputBarrier]::CtrlA();[InputBarrier]::Digit(0x39)
+            Wait-State 'typed-9' {param($s) $s.concurrent -eq '9'}
+            [InputBarrier]::Click($r.Left+63,$r.Top+211)
+            Wait-State 'rejected-9' {param($s) $s.invalid -and $s.concurrent -eq '9' -and $s.saved_concurrent -eq 3 -and $s.saved_retries -eq 2}
+            Shot 'rejected-9'
+            Copy-Item $qpath.FullName capture/queues-after-rejected-9.json
+            $q=Get-Content $qpath.FullName -Raw | ConvertFrom-Json
+            if ($q[0].max_concurrent -ne 3 -or $q[0].max_retries -ne 2) {throw 'Invalid 9 changed disk values'}
+            'PASS: native Windows pointer/keyboard, observed focus/text, save 3/2 and reject 9, matching disk persistence.' | Out-File capture/input-verdict.txt
+          } catch { Shot 'input-failure'; throw }
           [void]$p.CloseMainWindow()
           if (-not $p.WaitForExit(10000)) { $p.Kill();throw 'Normal diagnostic shutdown failed' }
           foreach ($name in $before.Keys) { if ((Get-FileHash (Join-Path $original $name)).Hash -ne $before[$name]) { throw ('Existing data changed: '+$name) } }
           if ((Get-ChildItem $original -File).Count -ne $before.Count) { throw 'Unexpected original profile file' }
           if ((Get-ChildItem $temp -Force).Count -ne 0) { throw 'Diagnostic temporary files were not removed' }
-          'PASS: original profile bytes unchanged; normal close removed temporary state; no pointer/typing automation performed.' | Out-File capture/isolation-verdict.txt
+          'PASS: original profile bytes unchanged; normal close removed temporary state; native pointer/typing validated separately.' | Out-File capture/isolation-verdict.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
