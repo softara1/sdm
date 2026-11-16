@@ -298,22 +298,42 @@ jobs:
             $cy = $r.Top + 31 + [int](($r.Bottom - $r.Top - 39) / 2)
             [Inp]::Click($cx + 154, $cy - 42)
           }
-          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class FW{[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern System.IntPtr FindWindowW(string c,string w);}'
+          Add-Type -TypeDefinition 'using System;using System.Text;using System.Runtime.InteropServices;public class FW{[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern System.IntPtr FindWindowW(string c,string w);[DllImport("user32.dll")]public static extern bool EnumWindows(EnumProc cb,System.IntPtr l);public delegate bool EnumProc(System.IntPtr h,System.IntPtr l);[DllImport("user32.dll")]public static extern uint GetWindowThreadProcessId(System.IntPtr h,out uint pid);[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern int GetClassName(System.IntPtr h,StringBuilder s,int n);[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern int GetWindowText(System.IntPtr h,StringBuilder s,int n);[DllImport("user32.dll")]public static extern bool IsWindowVisible(System.IntPtr h);}'
           $wshell = New-Object -ComObject WScript.Shell
-          # The SHBrowseForFolder WINDOW title is the system default "Browse
-          # For Folder"; the app's Arabic string is the in-dialog prompt
-          # label (BROWSEINFO title), not the window title - polling for the
-          # Arabic text never matches (p7 evidence: PICKER_HWND=0).
-          $title = "Browse For Folder"
+          $appPid = [int](Get-Content "$out\app.pid")
+          $mainHw = (Get-Process -Id $appPid).MainWindowHandle
+          # Find the picker by OWNER PID + dialog class (#32770), never by
+          # title: the title is system-language dependent AND the shell can
+          # be slow to show SHBrowseForFolder on a fresh runner session
+          # (p8 evidence: picker plainly open in paused.png while a 12s
+          # title poll found nothing). Poll 45s to absorb slow shell init.
+          # A window dump lands in windows-dump.txt for post-mortems.
           $hw = [System.IntPtr]::Zero
-          for ($i = 0; $i -lt 24 -and $hw -eq [System.IntPtr]::Zero; $i++) {
+          for ($i = 0; $i -lt 90 -and $hw -eq [System.IntPtr]::Zero; $i++) {
             Start-Sleep -Milliseconds 500
-            $hw = [FW]::FindWindowW($null, $title)
+            $hit = [System.IntPtr]::Zero
+            $dump = New-Object System.Text.StringBuilder
+            $cb = [FW+EnumProc]{ param($h,$l)
+              $p = [uint32]0
+              [void][FW]::GetWindowThreadProcessId($h,[ref]$p)
+              if ($p -eq $appPid -and $h -ne $mainHw -and [FW]::IsWindowVisible($h)) {
+                $cn = New-Object System.Text.StringBuilder 256
+                [void][FW]::GetClassName($h,$cn,256)
+                $wt = New-Object System.Text.StringBuilder 256
+                [void][FW]::GetWindowText($h,$wt,256)
+                [void]$dump.AppendLine("$h pid=$p class=$($cn.ToString()) title=$($wt.ToString())")
+                if ($cn.ToString() -eq '#32770') { $script:hit = $h }
+              }
+              return $true
+            }
+            [void][FW]::EnumWindows($cb, [System.IntPtr]::Zero)
+            $hw = $hit
+            if (($i % 10) -eq 9) { $dump.ToString() | Out-File "$out\windows-dump.txt" }
           }
           "PICKER_HWND=$($hw.ToInt64())" | Out-File "$out\pickerhwnd.txt"
           if ($hw -ne [System.IntPtr]::Zero) {
-            # The picker can open behind the app: raise it by title.
-            $null = $wshell.AppActivate($title)
+            # Raise the picker by its own handle (title-free).
+            [void][Inp]::SetForegroundWindow($hw)
             Start-Sleep -Milliseconds 800
             Shot 'folder-picker.png'
             # Click the nested file-system Desktop row (2nd child, fixed
