@@ -98,15 +98,18 @@ jobs:
           [Inp]::RClick($fldX,$fldY)
           Start-Sleep -Seconds 1
           Shot 'native-menu.png'
-          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class MenuHW{[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern IntPtr FindWindowW(string c,string t);}'
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class MenuHW{[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern IntPtr FindWindowW(string c,string t);[DllImport("user32.dll")]public static extern IntPtr SendMessageW(IntPtr h,uint m,IntPtr w,IntPtr l);[DllImport("user32.dll")]public static extern bool GetMenuItemRect(IntPtr h,IntPtr m,uint i,out RECT r);public struct RECT{public int Left,Top,Right,Bottom;}}'
           $menuHW=[MenuHW]::FindWindowW('#32768',$null)
           "NATIVE_MENU_HWND=$menuHW" | Out-File "$out\verdict.txt" -Append
           if($menuHW -eq [IntPtr]::Zero){ throw 'Native HMENU absent: abort before keyboard navigation' }
-          # Native HMENU: HOME selects Undo, DOWN skips the separator and
-          # disabled Cut/Copy to reach enabled Paste on an empty field.
-          [Inp]::Key(0x24)
-          [Inp]::Key(0x28)
-          [Inp]::Key(0x0D)
+          # Ask Windows for the actual Paste item rectangle. Disabled-item
+          # keyboard traversal is not assumed, and no fixed DPI is required.
+          $hm=[MenuHW]::SendMessageW($menuHW,0x01E1,[IntPtr]::Zero,[IntPtr]::Zero)
+          $pr=New-Object MenuHW+RECT
+          $found=[MenuHW]::GetMenuItemRect([IntPtr]::Zero,$hm,4,[ref]$pr)
+          "PASTE_RECT_FOUND=$found RECT=$($pr.Left),$($pr.Top),$($pr.Right),$($pr.Bottom)" | Out-File "$out\verdict.txt" -Append
+          if(-not $found){ throw 'Cannot locate native Paste item' }
+          [Inp]::Click([int](($pr.Left+$pr.Right)/2),[int](($pr.Top+$pr.Bottom)/2))
           Start-Sleep -Seconds 1
           Shot 'native-pasted.png'
           Set-Clipboard -Value 'SENTINEL'
