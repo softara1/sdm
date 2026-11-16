@@ -33,7 +33,12 @@ func main() {
 				return
 			case app.FrameEvent:
 				gtx := app.NewContext(&ops, e)
-				u.LayoutInputDiagnostic(gtx)
+				if os.Getenv("MUNAZZIL_INPUTCHECK_LAYOUT") == "full" {
+					u.SetSchedVisibleForTest(true)
+					u.Layout(gtx, s.Manager.Snapshot(), nil)
+				} else {
+					u.LayoutInputDiagnostic(gtx)
+				}
 				u.WriteInputDiagnosticState(gtx, os.Getenv("MUNAZZIL_INPUTCHECK_STATE"))
 				gtx.Execute(op.InvalidateCmd{At: time.Now().Add(100 * time.Millisecond)})
 				e.Frame(gtx.Ops)
