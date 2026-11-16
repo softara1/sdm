@@ -2689,7 +2689,14 @@ const (
 func (u *UI) listArea(rtl bool, snap []engine.Info, speeds map[string]int64) layout.Widget {
 	return func(gtx layout.Context) layout.Dimensions {
 		if len(snap) == 0 {
-			return layout.Center.Layout(gtx, u.lbl(13, u.pal.muted, u.t("empty"), text.Middle, 3))
+			return layout.Inset{Left: unit.Dp(16), Right: unit.Dp(16)}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+					// Arabic center-aligned text needs the actual available paragraph
+					// width, not a glyph-width box whose bidi origin can lie off-screen.
+					gtx.Constraints.Min.X = gtx.Constraints.Max.X
+					return u.lbl(13, u.pal.muted, u.t("empty"), text.Middle, 3)(gtx)
+				})
+			})
 		}
 		return layout.Inset{Top: unit.Dp(2), Bottom: unit.Dp(2), Left: unit.Dp(8), Right: unit.Dp(8)}.Layout(gtx,
 			func(gtx layout.Context) layout.Dimensions {
