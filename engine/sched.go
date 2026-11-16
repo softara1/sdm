@@ -170,15 +170,55 @@ func (m *Manager) CreateQueue(name string) (QueueInfo, error) {
 
 // ScheduleQueue sets (or clears) the queue's start/stop times.
 func (m *Manager) ScheduleQueue(id string, startAt, stopAt *time.Time, maxConcurrent, maxRetries int) error {
+	if err := validateQueueOptions(max(maxConcurrent, 1), maxRetries); err != nil {
+		return err
+	}
+	if maxConcurrent < 0 {
+		return errors.New("invalid concurrent download count")
+	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	q := m.queueByIDLocked(id)
+	if q == nil && id == "main" {
+		q = m.defaultQueueLocked()
+	}
 	if q == nil {
 		return errors.New("queue not found")
 	}
 	q.StartAt, q.StopAt = startAt, stopAt
 	q.MaxConcurrent, q.MaxRetries = maxConcurrent, maxRetries
 	m.saveQueuesLocked()
+	return nil
+}
+
+// ConfigureQueue changes only processing limits, never scheduling or membership.
+// In-flight downloads finish normally when concurrency is reduced. The new
+// limit governs the next launch. Zero retries preserves unlimited retry mode.
+func (m *Manager) ConfigureQueue(id string, maxConcurrent, maxRetries int) error {
+	if err := validateQueueOptions(maxConcurrent, maxRetries); err != nil {
+		return err
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	q := m.queueByIDLocked(id)
+	if q == nil && id == "main" {
+		q = m.defaultQueueLocked()
+	}
+	if q == nil {
+		return errors.New("queue not found")
+	}
+	q.MaxConcurrent, q.MaxRetries = maxConcurrent, maxRetries
+	m.saveQueuesLocked()
+	return nil
+}
+
+func validateQueueOptions(concurrent, retries int) error {
+	if concurrent < 1 || concurrent > 8 {
+		return errors.New("concurrent downloads must be between 1 and 8")
+	}
+	if retries < 0 || retries > 99 {
+		return errors.New("retries must be between 0 and 99")
+	}
 	return nil
 }
 
