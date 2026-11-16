@@ -37,6 +37,19 @@ jobs:
           "WINDOW_OK=$ok" | Out-File "$out\verdict.txt"
           if (-not $ok) { exit 1 }
           $proc = Get-Process -Id $p.Id
+          # Natural geometry evidence FIRST (fitWindowSize containment proof):
+          # capture the auto-sized window rect and a screenshot BEFORE pinning.
+          $r0 = New-Object Inp+RECT
+          [void][Inp]::GetWindowRect($proc.MainWindowHandle, [ref]$r0)
+          $nw = $r0.Right - $r0.Left; $nh = $r0.Bottom - $r0.Top
+          "WINRECT_NATURAL=$($r0.Left),$($r0.Top),$($r0.Right),$($r0.Bottom) W=$nw H=$nh" | Out-File "$out\winrect-natural.txt"
+          $vs = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          "SCREEN=$($vs.Width)x$($vs.Height) CONTAINED=$(($r0.Right -le $vs.Width) -and ($r0.Bottom -le $vs.Height))" | Out-File "$out\winrect-natural.txt" -Append
+          $bmp0 = New-Object Drawing.Bitmap $vs.Width, $vs.Height
+          $g0 = [Drawing.Graphics]::FromImage($bmp0)
+          $g0.CopyFromScreen($vs.Left, $vs.Top, 0, 0, $bmp0.Size)
+          $bmp0.Save("$out\natural-window.png", [Drawing.Imaging.ImageFormat]::Png)
+          $g0.Dispose(); $bmp0.Dispose()
           # Pin geometry: offsets below were measured on a 940x640 window.
           # fitWindowSize may open smaller on this runner; force the measured
           # rect so every click offset stays valid (940x640 fits 1024x768).
