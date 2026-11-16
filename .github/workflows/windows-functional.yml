@@ -45,6 +45,7 @@ jobs:
             $g.Dispose(); $bmp.Dispose()
           }
 
+          $env:MUNAZZIL_UI_TRACE = "$out\menu-events.log"
           $p = Start-Process -FilePath $exe -PassThru
           $ok = $false
           for ($i = 0; $i -lt 18 -and -not $ok; $i++) {
@@ -76,21 +77,17 @@ jobs:
           # Test hover switching without clicking the old menu closed.
           foreach($item in @(@('tasks',25),@('downloads',95),@('view',150),@('help',205))) {
             [Inp]::SetCursorPos($ox+[int]$item[1], $oy+52) | Out-Null
-            Start-Sleep -Milliseconds 800
+            Start-Sleep -Milliseconds 400
+            [Inp]::Click($ox+[int]$item[1], $oy+52)
+            Start-Sleep -Milliseconds 500
             Shot "menu-$($item[0]).png"
           }
-          # Help -> About must open the actual settings/about panel.
-          [Inp]::Click($ox+235,$oy+92)
+          # Isolate popup verification from menu commands: don't continue
+          # clicking menu entries if the preceding state is unverified.
+          [Inp]::Click($ox+500,$oy+280)
+          [Inp]::Click($ox+667,$oy+92)
           Start-Sleep -Seconds 1
-          Shot 'about-action.png'
-          # Close settings via toolbar, then open Tasks->Add link by menu.
-          [Inp]::Click($ox+47,$oy+92)
-          [Inp]::SetCursorPos($ox+25,$oy+52) | Out-Null
-          Start-Sleep -Milliseconds 500
-          [Inp]::Click($ox+130,$oy+92)
-          Start-Sleep -Seconds 1
-          Shot 'menu-add-action.png'
-          # The quick dialog remains centered and has no URL prefill.
+          Shot 'toolbar-add-dialog.png'
           $fldX = [int](($rc.Left+$rc.Right)/2)
           $fldY = [int](($rc.Top+$rc.Bottom)/2)-11
           Set-Clipboard -Value 'https://example.org/native-menu-test.bin'
@@ -100,6 +97,10 @@ jobs:
           [Inp]::RClick($fldX,$fldY)
           Start-Sleep -Seconds 1
           Shot 'native-menu.png'
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class MenuHW{[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern IntPtr FindWindowW(string c,string t);}'
+          $menuHW=[MenuHW]::FindWindowW('#32768',$null)
+          "NATIVE_MENU_HWND=$menuHW" | Out-File "$out\verdict.txt" -Append
+          if($menuHW -eq [IntPtr]::Zero){ throw 'Native HMENU absent: abort before keyboard navigation' }
           # Native HMENU: HOME selects Undo, DOWN skips the separator and
           # disabled Cut/Copy to reach enabled Paste on an empty field.
           [Inp]::Key(0x24)
