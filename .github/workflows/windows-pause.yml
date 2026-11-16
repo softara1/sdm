@@ -121,6 +121,10 @@ jobs:
           [Inp]::Click($resX, $resY)
           Start-Sleep -Seconds 3
           Shot 'resumed.png'
+          Start-Sleep -Seconds 10
+          [Inp]::Click($resX, $resY)
+          Start-Sleep -Seconds 3
+          Shot 'resumed2.png'
 
           $done = $false
           for ($i = 0; $i -lt 90 -and -not $done; $i++) {

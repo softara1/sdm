@@ -10,12 +10,10 @@ dependency are in the `licenses/` directory of this source bundle.
 - **Gio extensions** (`gioui.org/x`) - dual-licensed MIT OR Unlicense.
   Copyright (c) 2019 The Gio authors. Provides the right-click context-area
   widget used in the add-link dialog.
-- **sqweek/dialog** (`github.com/sqweek/dialog`) - ISC license.
-  Copyright (c) 2018, the dialog authors. Native Windows folder picker
-  (SHBrowseForFolder) for the save-to choice; CGO-free.
 - **TheTitanrain/w32** (`github.com/TheTitanrain/w32`) - BSD-style license.
-  Copyright (c) 2010-2012 The w32 Authors. Win32 bindings used by
-  sqweek/dialog on Windows.
+  Copyright (c) 2010-2012 The w32 Authors. Win32 bindings used for the
+  native Windows folder picker (SHBrowseForFolder owned by our window);
+  CGO-free.
 - **go-text/typesetting** (`github.com/go-text/typesetting`,
   `github.com/go-text/typesetting-utils`) - dual-licensed MIT OR Unlicense.
   Provides Unicode shaping and bidirectional text handling.

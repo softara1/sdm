@@ -52,7 +52,7 @@ func main() {
 		}()
 		w := new(app.Window)
 		w.Option(
-			app.Title("منزّل Munazzil"),
+			app.Title(ui.AppTitle),
 			app.Size(unit.Dp(940), unit.Dp(640)),
 			app.MinSize(unit.Dp(720), unit.Dp(480)),
 		)

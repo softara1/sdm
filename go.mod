@@ -5,12 +5,11 @@ go 1.26.6
 require (
 	gioui.org v0.10.3
 	gioui.org/x v0.10.3
-	github.com/sqweek/dialog v0.0.0-20260123140253-64c163d53aac
+	github.com/TheTitanrain/w32 v0.0.0-20180517000239-4f5cfb03fabf
 )
 
 require (
 	gioui.org/shader v1.0.9 // indirect
-	github.com/TheTitanrain/w32 v0.0.0-20180517000239-4f5cfb03fabf // indirect
 	github.com/go-text/typesetting v0.3.5 // indirect
 	github.com/godbus/dbus/v5 v5.2.2 // indirect
 	golang.org/x/exp v0.0.0-20250408133849-7e4ce0ab07d0 // indirect
