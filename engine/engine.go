@@ -344,9 +344,25 @@ func (m *Manager) Start(id string) error {
 }
 
 // Pause halts a running download; progress is kept on disk.
-func (m *Manager) Pause(id string) {
+func (m *Manager) Pause(id string) { m.pauseDownload(id, true) }
+
+// Internal queue stops preserve scheduled-resume ownership. An explicit
+// Pause by the user revokes it, including while the file is already paused.
+func (m *Manager) pauseDownload(id string, manual bool) {
 	m.mu.Lock()
 	d := m.byID[id]
+	if manual {
+		for _, q := range m.queues {
+			kept := q.ResumeAtNext[:0]
+			for _, v := range q.ResumeAtNext {
+				if v != id {
+					kept = append(kept, v)
+				}
+			}
+			q.ResumeAtNext = kept
+		}
+		m.saveQueuesLocked()
+	}
 	m.mu.Unlock()
 	if d == nil {
 		return
