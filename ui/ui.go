@@ -1342,7 +1342,7 @@ func (u *UI) infoDialog(rtl bool) layout.Widget {
 								if ierr == "" {
 									return layout.Dimensions{}
 								}
-								return layout.Inset{Top: unit.Dp(4)}.Layout(gtx, u.lbl(11, u.pal.red, ierr, u.align(), 2))
+								return layout.Inset{Top: unit.Dp(4)}.Layout(gtx, u.lbl(11, u.pal.red, u.friendlyErr(ierr), u.align(), 2))
 							})
 							kids := []layout.FlexChild{
 								layout.Rigid(u.smallBtn(&u.infoStart, u.t("infoStartBtn"), u.pal.accent, u.pal.onAccent)),
@@ -2425,6 +2425,7 @@ func (u *UI) friendlyErr(raw string) string {
 	case strings.Contains(l, "dial tcp"), strings.Contains(l, "connectex"),
 		strings.Contains(l, "connection refused"), strings.Contains(l, "no such host"),
 		strings.Contains(l, "timeout"), strings.Contains(l, "timed out"),
+		strings.Contains(l, "deadline exceeded"),
 		strings.Contains(l, "connection reset"), strings.Contains(l, "eof"):
 		return u.t("errNetwork")
 	default:

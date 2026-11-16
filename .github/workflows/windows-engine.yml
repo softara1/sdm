@@ -1,0 +1,138 @@
+name: windows-engine
+on: [workflow_dispatch]
+jobs:
+  engine-integration:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - name: Create deterministic 96MB source + throttled Range server (loopback)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          New-Item -ItemType Directory -Force -Path C:\localtest | Out-Null
+          $block = New-Object byte[] 65536
+          for($i=0;$i -lt 65536;$i++){ $block[$i] = [byte](($i*31 + 7) -band 0xFF) }
+          $fs = [IO.File]::Create("C:\localtest\src.bin")
+          for($i=0;$i -lt 1536;$i++){ $fs.Write($block,0,65536) }
+          $fs.Close()
+          $ref = (Get-FileHash C:\localtest\src.bin -Algorithm SHA256).Hash
+          "REF_HASH=$ref" | Out-File C:\localtest\refhash.txt
+          @'
+          package main
+
+          import (
+            "fmt"
+            "io"
+            "net/http"
+            "os"
+            "strconv"
+            "strings"
+            "time"
+          )
+
+          func main() {
+            path := os.Args[1]
+            logf, _ := os.Create(os.Args[2])
+            defer logf.Close()
+            http.HandleFunc("/file.bin", func(w http.ResponseWriter, r *http.Request) {
+              fmt.Fprintf(logf, "REQ %s method=%s range=%q\n", time.Now().Format("15:04:05.000"), r.Method, r.Header.Get("Range"))
+              logf.Sync()
+              f, err := os.Open(path)
+              if err != nil { http.Error(w, "open", 500); return }
+              defer f.Close()
+              st, _ := f.Stat()
+              size := st.Size()
+              if r.Method == http.MethodHead {
+                // HEAD answers headers only, instantly: Go's server
+                // buffers headers until the handler returns, and the
+                // throttled body loop below would hold them past the
+                // client's probe deadline.
+                w.Header().Set("Accept-Ranges", "bytes")
+                w.Header().Set("Content-Length", strconv.FormatInt(size, 10))
+                w.WriteHeader(200)
+                return
+              }
+              start, end := int64(0), size-1
+              code := 200
+              if rh := r.Header.Get("Range"); rh != "" {
+                rh = strings.TrimPrefix(rh, "bytes=")
+                parts := strings.SplitN(rh, "-", 2)
+                if len(parts) == 2 {
+                  if v, e := strconv.ParseInt(parts[0], 10, 64); e == nil { start = v }
+                  if parts[1] != "" { if v, e := strconv.ParseInt(parts[1], 10, 64); e == nil && v < end { end = v } }
+                }
+                code = 206
+                w.Header().Set("Content-Range", fmt.Sprintf("bytes %d-%d/%d", start, end, size))
+              }
+              w.Header().Set("Accept-Ranges", "bytes")
+              w.Header().Set("Content-Length", strconv.FormatInt(end-start+1, 10))
+              w.WriteHeader(code)
+              f.Seek(start, io.SeekStart)
+              buf := make([]byte, 32*1024)
+              remain := end - start + 1
+              for remain > 0 {
+                n := int64(len(buf))
+                if n > remain { n = remain }
+                m, rerr := f.Read(buf[:n])
+                if m > 0 {
+                  if _, werr := w.Write(buf[:m]); werr != nil { return }
+                  remain -= int64(m)
+                }
+                if rerr != nil { return }
+                time.Sleep(20 * time.Millisecond) // ~1.6MB/s per connection: window to pause mid-flight
+              }
+            })
+            _ = http.ListenAndServe("127.0.0.1:8137", nil)
+          }
+          '@ | Out-File C:\localtest\server.go -Encoding utf8
+          go build -o C:\localtest\server.exe C:\localtest\server.go
+          if ($LASTEXITCODE -ne 0) { throw "server build failed" }
+      - name: Build engine test
+        shell: pwsh
+        run: |
+          go build -o C:\localtest\enginetest.exe ./cmd/enginetest
+          if ($LASTEXITCODE -ne 0) { throw "enginetest build failed" }
+      - name: Run engine integration test (probe, progress, pause freeze, resume, restart-resume, sha256)
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $out = "$PWD\capture"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $srv = Start-Process -FilePath "C:\localtest\server.exe" -ArgumentList 'C:\localtest\src.bin','C:\localtest\server.log' -PassThru
+          $srv.Id | Out-File "$out\server.pid"
+          Start-Sleep -Seconds 2
+          try {
+            $req = [System.Net.HttpWebRequest]::Create("http://127.0.0.1:8137/file.bin")
+            $req.AddRange(0, 99); $req.Timeout = 8000
+            $resp = $req.GetResponse(); $code = [int]$resp.StatusCode; $resp.Close()
+            "SERVER_SANITY_CODE=$code" | Out-File "$out\sanity.txt"
+          } catch { "SERVER_SANITY_ERR=$($_.Exception.Message)" | Out-File "$out\sanity.txt" }
+          $ref = (Get-Content C:\localtest\refhash.txt) -replace 'REF_HASH=',''
+          & C:\localtest\enginetest.exe http://127.0.0.1:8137/file.bin 100663296 $ref | Tee-Object "$out\enginetest.txt"
+          "EXIT_CODE=$LASTEXITCODE" | Out-File "$out\exitcode.txt"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Summary, kill server
+        if: always()
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Continue'
+          $out = "$PWD\capture"
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $srvPid = Get-Content "$out\server.pid" -ErrorAction SilentlyContinue
+          if ($srvPid) { Stop-Process -Id $srvPid -Force -ErrorAction SilentlyContinue }
+          Copy-Item C:\localtest\server.log "$out\server.log" -ErrorAction SilentlyContinue
+          "## Munazzil engine integration (Windows, LOCAL loopback throttled Range server, no UI)" | Out-File "$out\summary.md"
+          Get-Content "$out\sanity.txt","$out\exitcode.txt","$out\enginetest.txt" -ErrorAction SilentlyContinue | ForEach-Object { "- $_" | Out-File "$out\summary.md" -Append }
+          "" | Out-File "$out\summary.md" -Append
+          "### server.log (engine Range requests evidence)" | Out-File "$out\summary.md" -Append
+          Get-Content C:\localtest\server.log -ErrorAction SilentlyContinue | Select-Object -Last 60 | Out-File "$out\summary.md" -Append
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: engine-evidence
+          path: capture/
+          if-no-files-found: ignore
