@@ -355,11 +355,13 @@ jobs:
             Shot 'folder-selected.png'
             "PICK_TARGET=$env:USERPROFILE\Desktop\zzzPick`nPICK_SCENARIO=True" | Out-File "$out\picktarget.txt"
           } else {
-            # No picker: do NOT fire stray clicks/keys (they land on the
-            # desktop/console and steal the foreground). The zzzPick
-            # assertion FAILS explicitly here - a default-folder download
-            # below is extra evidence, never picker success.
+            # No picker: do NOT fire stray clicks/keys, and ABORT the whole
+            # scenario here - the dialog may surface late as a modal, and
+            # any later click would land behind it (p8: the start click hit
+            # the picker's tree). Failing the step skips every later step.
             "PICK_TARGET=NOT_FOUND`nPICK_SCENARIO=False" | Out-File "$out\picktarget.txt"
+            Write-Error "picker window not found - scenario aborted"
+            exit 1
           }
           # Re-raise the app before the start click so nothing that happened
           # above can leave another window in front.
