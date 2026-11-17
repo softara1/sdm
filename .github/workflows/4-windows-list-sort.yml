@@ -1,0 +1,113 @@
+name: windows-list-sort
+on:
+  workflow_dispatch:
+jobs:
+  production-candidate:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - name: Verify isolation and production validation
+        run: go test -race ./engine ./ui -count=1
+      - name: Verify display sorting and pointer regressions
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture | Out-Null
+          go test -race ./ui -run ListSort -count=1 -v 2>&1 | Tee-Object -FilePath capture/list-sort-tests.txt
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build production EXE with mandatory GUI gate
+        shell: bash
+        run: ./build-windows.sh
+      - name: Stage production candidate
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture | Out-Null
+          Copy-Item dist/munazzil.exe capture/munazzil-candidate.exe
+      - name: Validate ordinary Windows production sorting
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=(Resolve-Path capture/munazzil-candidate.exe).Path
+          Get-FileHash $exe -Algorithm SHA256 | Format-List | Out-File capture/sha256.txt
+          Get-AuthenticodeSignature $exe | Select-Object Status,StatusMessage | Format-List | Out-File capture/signature.txt
+          try {
+            Start-MpScan -ScanType CustomScan -ScanPath $exe
+            Get-MpComputerStatus | Select-Object AMServiceEnabled,AntivirusEnabled,AntivirusSignatureVersion,AntivirusSignatureLastUpdated | Format-List | Out-File capture/defender-status.txt
+            Get-MpThreatDetection | Where-Object { ($_.Resources -join ' ') -like '*munazzil-candidate.exe*' } | Format-List | Out-File capture/defender-matching-detections.txt
+          } catch { $_ | Out-String | Out-File capture/defender-unverified.txt }
+          $sandbox=Join-Path $env:RUNNER_TEMP ('sort-check-'+[guid]::NewGuid())
+          $env:APPDATA=Join-Path $sandbox 'profile'
+          $env:LOCALAPPDATA=$env:APPDATA
+          New-Item -ItemType Directory -Force $env:APPDATA | Out-Null
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class InputCheckWindow{[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport("user32.dll")]public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int hh,bool repaint);public struct RECT{public int Left,Top,Right,Bottom;}}'
+          Add-Type -TypeDefinition @'
+          using System;using System.Runtime.InteropServices;using System.Threading;
+          public class InputBarrier {
+            [DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);
+            [DllImport("user32.dll")]public static extern void mouse_event(uint f,uint x,uint y,uint d,IntPtr e);
+            [DllImport("user32.dll")]public static extern void keybd_event(byte k,byte s,uint f,IntPtr e);
+            [DllImport("user32.dll")]public static extern IntPtr GetForegroundWindow();
+            public static void Click(int x,int y){SetCursorPos(x,y);Thread.Sleep(150);mouse_event(2,0,0,0,IntPtr.Zero);Thread.Sleep(80);mouse_event(4,0,0,0,IntPtr.Zero);}
+            public static void CtrlV(){keybd_event(17,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(86,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(86,0,2,IntPtr.Zero);Thread.Sleep(80);keybd_event(17,0,2,IntPtr.Zero);Thread.Sleep(150);}
+            public static void CtrlC(){keybd_event(17,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(67,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(67,0,2,IntPtr.Zero);Thread.Sleep(80);keybd_event(17,0,2,IntPtr.Zero);Thread.Sleep(150);}
+            public static void CtrlA(){keybd_event(17,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(65,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(65,0,2,IntPtr.Zero);Thread.Sleep(80);keybd_event(17,0,2,IntPtr.Zero);Thread.Sleep(150);}
+            public static void Digit(byte d){keybd_event(d,0,0,IntPtr.Zero);Thread.Sleep(80);keybd_event(d,0,2,IntPtr.Zero);}
+          }
+          '@
+          $cfgDir=Join-Path $env:APPDATA 'Munazzil'
+          New-Item -ItemType Directory -Force $cfgDir | Out-Null
+          $records=@(
+            @{id='c';url='https://example.test/c';filename='C-unknown.zip';dir=$sandbox;size=-1;status='queued';created='2026-11-17T00:00:00Z'},
+            @{id='a';url='https://example.test/a';filename='A-small.zip';dir=$sandbox;size=10;status='queued';created='2026-11-17T00:00:00Z'},
+            @{id='b';url='https://example.test/b';filename='B-large.zip';dir=$sandbox;size=300;status='queued';created='2026-11-17T00:00:00Z'}
+          )
+          ConvertTo-Json -InputObject $records | Set-Content (Join-Path $cfgDir 'queue.json')
+          $p=Start-Process -FilePath $exe -PassThru
+          $deadline=(Get-Date).AddSeconds(20)
+          do {Start-Sleep -Milliseconds 200;$p.Refresh()}until($p.HasExited -or $p.MainWindowHandle -ne 0 -or (Get-Date)-gt $deadline)
+          if($p.HasExited -or $p.MainWindowHandle -eq 0){throw 'Production window did not open'}
+          $area=[System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+          [void][InputCheckWindow]::MoveWindow($p.MainWindowHandle,$area.Left+20,$area.Top+20,800,540,$true)
+          [void][InputCheckWindow]::SetForegroundWindow($p.MainWindowHandle)
+          Start-Sleep -Milliseconds 1200
+          $r=New-Object InputCheckWindow+RECT
+          [void][InputCheckWindow]::GetWindowRect($p.MainWindowHandle,[ref]$r)
+          function Shot($name) {
+            $bounds=New-Object InputCheckWindow+RECT
+            [void][InputCheckWindow]::GetWindowRect($p.MainWindowHandle,[ref]$bounds)
+            $im=New-Object System.Drawing.Bitmap(($bounds.Right-$bounds.Left-16),($bounds.Bottom-$bounds.Top-8))
+            $gr=[System.Drawing.Graphics]::FromImage($im)
+            $gr.CopyFromScreen($bounds.Left+8,$bounds.Top,0,0,$im.Size)
+            $im.Save((Join-Path $pwd "capture/$name.png"),[System.Drawing.Imaging.ImageFormat]::Png)
+            $gr.Dispose();$im.Dispose()
+          }
+          try {
+            Shot 'sort-default'
+            [InputBarrier]::Click($r.Left+700,$r.Top+126)
+            Start-Sleep -Milliseconds 500
+            Shot 'sort-name-ascending'
+            [InputBarrier]::Click($r.Left+700,$r.Top+126)
+            Start-Sleep -Milliseconds 500
+            Shot 'sort-name-descending'
+            [InputBarrier]::Click($r.Left+240,$r.Top+126)
+            Start-Sleep -Milliseconds 500
+            Shot 'sort-size-ascending'
+            [InputBarrier]::Click($r.Left+240,$r.Top+126)
+            Start-Sleep -Milliseconds 500
+            Shot 'sort-size-descending'
+            [void]$p.CloseMainWindow();if(-not $p.WaitForExit(10000)){throw 'Normal close failed'}
+            $after=@(Get-Content (Join-Path $cfgDir 'queue.json') -Raw|ConvertFrom-Json)
+            if(($after.id -join ',') -ne 'c,a,b'){throw 'Sorting reordered persisted engine list'}
+            if(@($after|Where-Object status -ne 'queued').Count -ne 0){throw 'Sorting started a download'}
+            'PASS: pointer regressions and ordinary production EXE captured; original persisted engine order c,a,b and queued states unchanged. Screenshots require visual review.' | Out-File capture/list-sort-verdict.txt
+          } catch {Shot 'sort-failure';throw} finally {if(-not $p.HasExited){$p.Kill()}}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Munazzil-sort-candidate-private
+          path: capture/
+          retention-days: 7
