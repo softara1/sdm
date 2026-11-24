@@ -52,7 +52,7 @@ jobs:
             [DllImport("user32.dll")]public static extern void mouse_event(uint f,uint x,uint y,uint d,IntPtr e);
             public static void Click(int x,int y){SetCursorPos(x,y);Thread.Sleep(150);mouse_event(2,0,0,0,IntPtr.Zero);Thread.Sleep(80);mouse_event(4,0,0,0,IntPtr.Zero);}
           }
-'@
+          '@
           $cfgDir=Join-Path $env:APPDATA 'Munazzil'
           New-Item -ItemType Directory -Force $cfgDir | Out-Null
           $records=@(
