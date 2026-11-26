@@ -52,6 +52,12 @@ const waitText = async (page, sel, re, ms = 15000) => {
       try { await pg.goto(FILE_URL, { timeout: 15000 }); } catch (e) { /* download start aborts navigation */ }
       if (MODE === 'resume') {
         const gone = await wait(async () => (await sw.evaluate(() => chrome.downloads.search({}))).length === 0, 25000);
+        if (!gone) {
+          const dd = await sw.evaluate(() => chrome.downloads.search({}));
+          const st = await sw.evaluate(() => chrome.storage.local.get(['mnzLast', 'mnzLastAdd']));
+          log('diag downloads: ' + JSON.stringify(dd.map((x) => ({ state: x.state, got: x.bytesReceived, total: x.totalBytes, err: x.error, mime: x.mime }))));
+          log('diag decision: ' + JSON.stringify(st));
+        }
         must(!!gone, 'browser download was handed to the app and erased');
       } else {
         const done = await wait(async () => { const d = await sw.evaluate(() => chrome.downloads.search({})); return d.find((x) => x.state === 'complete'); }, 25000);
