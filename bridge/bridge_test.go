@@ -257,3 +257,32 @@ func TestStartRejectsEmptyToken(t *testing.T) {
 		t.Fatal("expected error for empty token")
 	}
 }
+
+func TestAddStartFlagStartsDownload(t *testing.T) {
+	var mu sync.Mutex
+	var gotAuto bool
+	add := func(ctx context.Context, rawurl, dir, name string, autostart bool) error {
+		mu.Lock()
+		gotAuto = autostart
+		mu.Unlock()
+		return nil
+	}
+	s, base := startTestServer(t, add)
+	payload := `{"url":"https://example.test/a.zip","start":true}`
+	req, _ := http.NewRequest(http.MethodPost, base+"/api/add", strings.NewReader(payload))
+	req.Header.Set("Authorization", "Bearer "+s.Token)
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status = %d", resp.StatusCode)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if !gotAuto {
+		t.Fatal("start:true must reach the engine as autostart=true")
+	}
+}
