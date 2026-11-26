@@ -10,6 +10,8 @@ const PORT = parseInt(process.env.MNZ_PORT || '17654', 10);
 const EXT = path.resolve(process.env.MNZ_EXT);
 const CAP = path.resolve(process.env.MNZ_CAP);
 const FILE_URL = process.env.MNZ_FILE_URL; // attachment URL for interception test
+const CHANNEL = process.env.MNZ_CHANNEL || 'chromium';
+const TAG = process.env.MNZ_TAG || 'chromium';
 const out = [];
 const log = (m) => { out.push(m); console.log(m); };
 const must = (c, m) => { if (!c) throw new Error('ASSERT FAILED: ' + m); log('ok: ' + m); };
@@ -27,7 +29,7 @@ const waitText = async (page, sel, re, ms = 15000) => {
 (async () => {
   const profile = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || require('os').tmpdir(), 'chrome-'));
   const ctx = await chromium.launchPersistentContext(profile, {
-    channel: 'chromium',
+    channel: CHANNEL,
     ignoreDefaultArgs: ['--disable-extensions'],
     timeout: 60000,
     args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
@@ -62,7 +64,7 @@ const waitText = async (page, sel, re, ms = 15000) => {
     await pop.goto(`chrome-extension://${id}/popup.html`);
     await waitText(pop, '#status', /\u0645\u062a\u0635\u0644 \u0628\u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c/);
     must(true, 'popup shows connected');
-    await pop.screenshot({ path: path.join(CAP, 'ext-popup-connected.png') });
+    await pop.screenshot({ path: path.join(CAP, `ext-popup-${TAG}.png`) });
 
     // Enable optional interception, then trigger a real browser download.
     await pop.check('#intercept');
@@ -76,9 +78,10 @@ const waitText = async (page, sel, re, ms = 15000) => {
     await new Promise((r) => setTimeout(r, 4000));
     const dls = await sw.evaluate(() => chrome.downloads.search({}));
     must(dls.length === 0, 'browser own download was cancelled and erased');
+    log('browser: ' + ctx.browser().version() + ' (' + CHANNEL + ')');
     log('PASS-EXT');
   } finally {
-    fs.writeFileSync(path.join(CAP, 'ext-test-log.txt'), out.join('\n') + '\n');
+    fs.writeFileSync(path.join(CAP, `ext-test-${TAG}.txt`), out.join('\n') + '\n');
     await ctx.close();
   }
-})().catch((e) => { console.error(e.message); fs.writeFileSync(path.join(CAP, 'ext-test-log.txt'), out.join('\n') + '\nFAIL: ' + e.message + '\n'); process.exit(1); });
+})().catch((e) => { console.error(e.message); fs.writeFileSync(path.join(CAP, `ext-test-${TAG}.txt`), out.join('\n') + '\nFAIL: ' + e.message + '\n'); process.exit(1); });
