@@ -17,7 +17,9 @@ const must = (c, m) => { if (!c) throw new Error('ASSERT FAILED: ' + m); log('ok
 (async () => {
   const profile = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || require('os').tmpdir(), 'chrome-'));
   const ctx = await chromium.launchPersistentContext(profile, {
-    headless: false,
+    channel: 'chromium',
+    ignoreDefaultArgs: ['--disable-extensions'],
+    timeout: 60000,
     args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
   });
   try {
