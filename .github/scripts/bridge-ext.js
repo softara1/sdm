@@ -12,6 +12,7 @@ const CAP = path.resolve(process.env.MNZ_CAP);
 const FILE_URL = process.env.MNZ_FILE_URL; // attachment URL for interception test
 const CHANNEL = process.env.MNZ_CHANNEL || 'chromium';
 const TAG = process.env.MNZ_TAG || 'chromium';
+const MODE = process.env.MNZ_MODE || 'pair';
 const out = [];
 const log = (m) => { out.push(m); console.log(m); };
 const must = (c, m) => { if (!c) throw new Error('ASSERT FAILED: ' + m); log('ok: ' + m); };
@@ -27,7 +28,7 @@ const waitText = async (page, sel, re, ms = 15000) => {
 };
 
 (async () => {
-  const profile = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || require('os').tmpdir(), 'chrome-'));
+  const profile = process.env.MNZ_PROFILE || fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || require('os').tmpdir(), 'chrome-'));
   const ctx = await chromium.launchPersistentContext(profile, {
     channel: CHANNEL,
     ignoreDefaultArgs: ['--disable-extensions'],
@@ -39,6 +40,31 @@ const waitText = async (page, sel, re, ms = 15000) => {
     if (!sw) sw = await ctx.waitForEvent('serviceworker', { timeout: 20000 });
     const id = new URL(sw.url()).host;
     must(/^[a-p]{32}$/.test(id), 'extension service worker started (id format valid)');
+
+
+    if (MODE !== 'pair') {
+      // Safety scenarios on an already paired profile with interception on.
+      const flag0 = await sw.evaluate(() => chrome.storage.local.get('mnzIntercept'));
+      must(flag0.mnzIntercept === true, 'paired profile has interception on');
+      const wait = async (fn, ms) => { const end = Date.now() + ms; while (Date.now() < end) { const r = await fn(); if (r) return r; await new Promise((x) => setTimeout(x, 300)); } return null; };
+      const pg = await ctx.newPage();
+      if (MODE === 'cookie') await ctx.addCookies([{ name: 'sid', value: 'ok', url: new URL(FILE_URL).origin }]);
+      try { await pg.goto(FILE_URL, { timeout: 15000 }); } catch (e) { /* download start aborts navigation */ }
+      if (MODE === 'resume') {
+        await new Promise((x) => setTimeout(x, 3000));
+        const dl = await sw.evaluate(() => chrome.downloads.search({}));
+        must(dl.length === 0, 'browser download was handed to the app and erased');
+      } else {
+        const done = await wait(async () => { const d = await sw.evaluate(() => chrome.downloads.search({})); return d.find((x) => x.state === 'complete'); }, 25000);
+        must(!!done, 'browser kept its own download and it completed (' + MODE + ')');
+        must(done.fileSize === 30000, 'browser file is the real 30000-byte file, not an error page');
+        log('browser file: ' + (done.filename || '').split(/[\\/]/).pop());
+      }
+      log('PASS-EXT');
+      fs.writeFileSync(path.join(CAP, `ext-test-${TAG}.txt`), out.join('\n') + '\n');
+      try { await Promise.race([ctx.close(), new Promise((r) => setTimeout(r, 15000))]); } catch (e) {}
+      process.exit(0);
+    }
 
     // Pair through the real options page.
     const opts = await ctx.newPage();
