@@ -99,13 +99,67 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
 });
 
-// Optional interception: when enabled in the popup, browser downloads are
-// forwarded to Munazzil and the browser's own download is cancelled.
-// Default is OFF; the user turns it on explicitly.
+// Optional interception: when enabled in the popup, a browser download is
+// handed to Munazzil only when the app can really fetch the same file.
+// Safety rule: the browser's own download is cancelled only after the app
+// confirmed it can read the URL and the answer looks like the same file.
+// In every doubtful case the browser keeps its download.
+//  - app not running / refused / token wrong        -> browser keeps it
+//  - the app sees an HTML page but the browser has a file (login/cookie
+//    pages)                                          -> browser keeps it
+//  - sizes known on both sides and different          -> browser keeps it
+// Limit: the app has no browser cookies or login, so downloads that need
+// them stay with the browser.
+async function probeApp(url) {
+  const c = await cfg();
+  if (!c.token) return { ok: false };
+  try {
+    const r = await fetch(`${base(c.port)}/api/probe`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${c.token}` },
+      body: JSON.stringify({ url }),
+    });
+    if (!r.ok) return { ok: false, status: r.status };
+    const j = await r.json();
+    return { ok: j.ok === true, size: typeof j.size === "number" ? j.size : -1, type: j.content_type || "" };
+  } catch (_) {
+    return { ok: false };
+  }
+}
+
+function looksLikeHtmlName(url) {
+  try {
+    return /\.(html?|xhtml)$/i.test(new URL(url).pathname);
+  } catch (_) {
+    return false;
+  }
+}
+
+// decide returns "" when it is safe to take over, else a reason to keep
+// the browser's download.
+function decide(item, pr) {
+  if (!pr.ok) return "app_unavailable";
+  const browserType = (item.mime || "").toLowerCase().split(";")[0].trim();
+  const browserSize = item.totalBytes > 0 ? item.totalBytes : item.fileSize > 0 ? item.fileSize : -1;
+  const appHtml = pr.type === "text/html" || pr.type === "application/xhtml+xml";
+  if (appHtml && browserType !== "text/html" && !looksLikeHtmlName(item.url)) return "app_got_html";
+  if (browserType === "text/html") return "html_page";
+  if (browserSize > 0 && pr.size > 0 && browserSize !== pr.size) return "size_mismatch";
+  return "";
+}
+
 chrome.downloads.onCreated.addListener(async (item) => {
   const c = await cfg();
   if (!c.intercept || !c.token) return;
-  if (item.url.startsWith("blob:")) return; // app cannot fetch blob URLs
+  if (!/^https?:/i.test(item.url)) return; // blob:, data:, file: stay with the browser
+  const pr = await probeApp(item.url);
+  const why = decide(item, pr);
+  if (why) {
+    if (why !== "app_unavailable") {
+      notify("منزّل · Munazzil", "بقي التنزيل في المتصفح لأن البرنامج لا يستطيع جلب الملف نفسه (قد يحتاج تسجيل دخول) · Left in the browser: Munazzil cannot fetch this file itself (it may need a login)");
+    }
+    return;
+  }
   const res = await sendToMunazzil(item.url, item.referrer, true);
   if (res.ok) {
     try {
