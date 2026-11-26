@@ -14,6 +14,16 @@ const out = [];
 const log = (m) => { out.push(m); console.log(m); };
 const must = (c, m) => { if (!c) throw new Error('ASSERT FAILED: ' + m); log('ok: ' + m); };
 
+const waitText = async (page, sel, re, ms = 15000) => {
+  const end = Date.now() + ms;
+  while (Date.now() < end) {
+    const t = (await page.textContent(sel)) || '';
+    if (re.test(t)) return t;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error('timeout waiting for ' + sel + ' to match ' + re);
+};
+
 (async () => {
   const profile = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || require('os').tmpdir(), 'chrome-'));
   const ctx = await chromium.launchPersistentContext(profile, {
@@ -34,23 +44,23 @@ const must = (c, m) => { if (!c) throw new Error('ASSERT FAILED: ' + m); log('ok
     await opts.fill('#token', TOKEN);
     await opts.fill('#port', String(PORT));
     await opts.click('#save');
-    await opts.waitForFunction(() => document.getElementById('msg').textContent.includes('\u2713'), null, { timeout: 15000 });
+    await waitText(opts, '#msg', /\u2713/);
     must(true, 'options page paired with the app (connection test passed)');
 
     // A wrong token must be rejected by the app.
     await opts.fill('#token', 'wrong-' + TOKEN.slice(0, 8));
     await opts.click('#save');
-    await opts.waitForFunction(() => /401|\u0631\u0641\u0636/.test(document.getElementById('msg').textContent), null, { timeout: 15000 });
+    await waitText(opts, '#msg', /401|\u0631\u0641\u0636/);
     must(true, 'wrong token is rejected (401 shown)');
     await opts.fill('#token', TOKEN);
     await opts.click('#save');
-    await opts.waitForFunction(() => document.getElementById('msg').textContent.includes('\u2713'), null, { timeout: 15000 });
+    await waitText(opts, '#msg', /\u2713/);
     await opts.close();
 
     // Popup shows connected status. (No screenshot of the options page: it holds the token.)
     const pop = await ctx.newPage();
     await pop.goto(`chrome-extension://${id}/popup.html`);
-    await pop.waitForFunction(() => document.getElementById('status').textContent.includes('\u0645\u062a\u0635\u0644 \u0628\u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c'), null, { timeout: 15000 });
+    await waitText(pop, '#status', /\u0645\u062a\u0635\u0644 \u0628\u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c/);
     must(true, 'popup shows connected');
     await pop.screenshot({ path: path.join(CAP, 'ext-popup-connected.png') });
 
