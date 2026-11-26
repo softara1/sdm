@@ -87,7 +87,7 @@ func (s *Server) Start() error {
 	if s.Token == "" {
 		return errors.New("bridge: empty token")
 	}
-	ln, err := net.Listen("tcp", "127.0.0.1:" + strconv.Itoa(s.Port))
+	ln, err := net.Listen("tcp", "127.0.0.1:"+strconv.Itoa(s.Port))
 	if err != nil {
 		return err
 	}
@@ -149,6 +149,9 @@ type addRequest struct {
 	URL      string `json:"url"`
 	Filename string `json:"filename"`
 	Referrer string `json:"referrer"`
+	// Start asks the app to begin downloading now. Default false: the item
+	// stays queued for the user to review.
+	Start bool `json:"start"`
 }
 
 func (s *Server) handleAdd(w http.ResponseWriter, r *http.Request) {
@@ -181,11 +184,11 @@ func (s *Server) handleAdd(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 60*time.Second)
 	defer cancel()
-	if err := s.Add(ctx, req.URL, "", strings.TrimSpace(req.Filename), false); err != nil {
+	if err := s.Add(ctx, req.URL, "", strings.TrimSpace(req.Filename), req.Start); err != nil {
 		writeErr(w, http.StatusBadGateway, "add_failed")
 		return
 	}
-	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "queued": true})
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "queued": true, "started": req.Start})
 }
 
 // normalizeURL accepts absolute http/https URLs, adding https:// when the
@@ -219,4 +222,3 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 func writeErr(w http.ResponseWriter, code int, msg string) {
 	writeJSON(w, code, map[string]any{"error": msg})
 }
-
