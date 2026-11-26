@@ -4,7 +4,7 @@ on:
 jobs:
   extension-in-real-browser:
     runs-on: windows-latest
-    timeout-minutes: 16
+    timeout-minutes: 20
     env:
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}\pw-browsers
     steps:
@@ -58,6 +58,35 @@ jobs:
           $rnd=New-Object byte[] 49152; (New-Object Random 7).NextBytes($rnd)
           [System.IO.File]::WriteAllBytes((Join-Path $srvDir 'ext-edge.bin'), $rnd)
           $py=Start-Process -FilePath python -ArgumentList '-m','http.server','8124','--bind','127.0.0.1','-d',$srvDir -PassThru -WindowStyle Hidden
+          @'
+const http=require('http'),fs=require('fs'),path=require('path');
+const dir=process.argv[2];const port=parseInt(process.argv[3],10);
+http.createServer((req,res)=>{
+  const name=decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/,'');
+  const f=path.join(dir,path.basename(name));
+  if(!fs.existsSync(f)){res.writeHead(404);return res.end('nf');}
+  if(name==='cookie.bin' && !/(^|;\s*)sid=ok/.test(req.headers.cookie||'')){
+    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Content-Length':Buffer.byteLength('<html><body>Please log in to continue downloading this file.</body></html>')});
+    return res.end('<html><body>Please log in to continue downloading this file.</body></html>');
+  }
+  const size=fs.statSync(f).size;let start=0,end=size-1,code=200;
+  const m=/bytes=(\d*)-(\d*)/.exec(req.headers.range||'');
+  if(m){ if(m[1]!=='')start=parseInt(m[1],10); if(m[2]!=='')end=Math.min(parseInt(m[2],10),size-1); code=206; }
+  const h={'Accept-Ranges':'bytes','Content-Type':'application/octet-stream','Content-Length':end-start+1};
+  if(code===206)h['Content-Range']=`bytes ${start}-${end}/${size}`;
+  res.writeHead(code,h);
+  if(req.method==='HEAD')return res.end();
+  const slow=name==='big.bin';let pos=start;
+  const next=()=>{ if(pos>end){return res.end();} const n=Math.min(slow?16384:1048576,end-pos+1);
+    const b=Buffer.alloc(n);const fd=fs.openSync(f,'r');fs.readSync(fd,b,0,n,pos);fs.closeSync(fd);pos+=n;
+    if(!res.write(b)){res.once('drain',()=>setTimeout(next,slow?100:0));}else{setTimeout(next,slow?100:0);} };
+  req.on('close',()=>{pos=end+1;});
+  next();
+}).listen(port,'127.0.0.1');
+'@ | Set-Content (Join-Path $sandbox 'srv.js')
+          foreach($n in 'closed.bin','cookie.bin'){ $b=New-Object byte[] 30000; (New-Object Random 11).NextBytes($b); [System.IO.File]::WriteAllBytes((Join-Path $srvDir $n),$b) }
+          $big=New-Object byte[] 25165824; (New-Object Random 13).NextBytes($big); [System.IO.File]::WriteAllBytes((Join-Path $srvDir 'big.bin'),$big)
+          $node=Start-Process -FilePath node -ArgumentList (Join-Path $sandbox 'srv.js'),$srvDir,'8125' -PassThru -WindowStyle Hidden
           Start-Sleep -Seconds 2
           $p=$null
           try {
@@ -71,10 +100,13 @@ jobs:
             $env:MNZ_EXT=(Resolve-Path extension).Path
             $env:MNZ_CAP=(Resolve-Path capture).Path
             $env:MNZ_FILE_URL='http://127.0.0.1:8124/ext-test.bin'
+            $prof=Join-Path $sandbox 'chrome-profile'
+            $env:MNZ_PROFILE=$prof; $env:MNZ_MODE='pair'
             $env:MNZ_CHANNEL='chromium'; $env:MNZ_TAG='chromium'
             node .github/scripts/bridge-ext.js
             if ($LASTEXITCODE -ne 0) { throw 'extension browser test failed (Playwright Chromium)' }
             # Second pass: the same extension in the Microsoft Edge installed on the runner (different file, random bytes).
+            Remove-Item Env:MNZ_PROFILE
             $env:MNZ_CHANNEL='msedge'; $env:MNZ_TAG='edge'; $env:MNZ_FILE_URL='http://127.0.0.1:8124/ext-edge.bin'
             node .github/scripts/bridge-ext.js
             $edgeExit=$LASTEXITCODE
@@ -110,14 +142,61 @@ jobs:
             [void][BridgeWindow]::SetForegroundWindow($p.MainWindowHandle)
             Start-Sleep -Seconds 2
             Shot 'app-after-downloads'
+            # ---- Safety scenarios (same paired profile, interception on) ----
+            $res=@()
+            function Find-Real($name){ @(Get-ChildItem $sandbox -Recurse -File -Filter $name -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notlike '*\srv\*' -and $_.FullName -notlike '*chrome-profile*' }) | Select-Object -First 1 }
+            function Start-App(){
+              $script:p=Start-Process -FilePath $exe -PassThru
+              $dl2=(Get-Date).AddSeconds(20)
+              do {Start-Sleep -Milliseconds 200;$script:p.Refresh()}until($script:p.HasExited -or $script:p.MainWindowHandle -ne 0 -or (Get-Date)-gt $dl2)
+              if($script:p.HasExited -or $script:p.MainWindowHandle -eq 0){throw 'App did not restart'}
+              Start-Sleep -Seconds 2
+            }
+            $env:MNZ_PROFILE=$prof; $env:MNZ_CHANNEL='chromium'
+            # S1: app closed -> the browser must keep and finish its own download.
+            $p.Kill(); [void]$p.WaitForExit(10000)
+            $env:MNZ_MODE='closed'; $env:MNZ_TAG='safety-closed'; $env:MNZ_FILE_URL='http://127.0.0.1:8125/closed.bin'
+            node .github/scripts/bridge-ext.js
+            $s1ok=($LASTEXITCODE -eq 0); $global:LASTEXITCODE=0
+            $f=Find-Real 'closed.bin'
+            $s1hash=$false; if($f){ $s1hash=((Get-FileHash $f.FullName -Algorithm SHA256).Hash -eq (Get-FileHash (Join-Path $srvDir 'closed.bin') -Algorithm SHA256).Hash) }
+            $res += "S1 app closed: browser kept its download, finished, bytes match source = $($s1ok -and $s1hash)"
+            Start-App
+            # S2: login/cookie page -> the app only sees HTML; the browser must keep its real file, nothing queued.
+            $env:MNZ_MODE='cookie'; $env:MNZ_TAG='safety-cookie'; $env:MNZ_FILE_URL='http://127.0.0.1:8125/cookie.bin'
+            node .github/scripts/bridge-ext.js
+            $s2ok=($LASTEXITCODE -eq 0); $global:LASTEXITCODE=0
+            $f=Find-Real 'cookie.bin'
+            $s2hash=$false; if($f){ $s2hash=((Get-FileHash $f.FullName -Algorithm SHA256).Hash -eq (Get-FileHash (Join-Path $srvDir 'cookie.bin') -Algorithm SHA256).Hash) }
+            Start-Sleep -Seconds 1
+            $qtxt=''; $qf=Join-Path $cfgDir 'queue.json'; if(Test-Path $qf){ $qtxt=Get-Content $qf -Raw }
+            $s2q=($qtxt -notmatch 'cookie\.bin')
+            $res += "S2 cookie/login page: browser kept the real file, bytes match, app queued nothing = $($s2ok -and $s2hash -and $s2q)"
+            # S3: larger throttled file via the extension, app killed mid-download, restarted, must finish with matching bytes.
+            $env:MNZ_MODE='resume'; $env:MNZ_TAG='safety-resume'; $env:MNZ_FILE_URL='http://127.0.0.1:8125/big.bin'
+            node .github/scripts/bridge-ext.js
+            $s3ok=($LASTEXITCODE -eq 0); $global:LASTEXITCODE=0
+            $first=$null; $until=(Get-Date).AddSeconds(30)
+            do { $f=Find-Real 'big*'; if($f){$first=$f.CreationTime}else{Start-Sleep -Milliseconds 100} } while(-not $first -and (Get-Date) -lt $until)
+            $cut=$false; $cutAt=-1
+            if($first){ $cutAt=[math]::Round(((Get-Date)-$first).TotalSeconds,1); $p.Kill(); [void]$p.WaitForExit(10000); $cut=($cutAt -lt 15) }
+            "S3 cut: app killed $cutAt s after the file first appeared (the throttled server needs about 19 s for 25165824 bytes)" | Out-File capture/safety-detail.txt
+            Start-App
+            $until=(Get-Date).AddSeconds(90); $final=$null
+            do { $f=Find-Real 'big.bin'; if($f -and $f.Length -eq 25165824){ Start-Sleep -Seconds 2; $final=$f } else { Start-Sleep -Milliseconds 500 } } while(-not $final -and (Get-Date) -lt $until)
+            $s3hash=$false; if($final){ $s3hash=((Get-FileHash $final.FullName -Algorithm SHA256).Hash -eq (Get-FileHash (Join-Path $srvDir 'big.bin') -Algorithm SHA256).Hash) }
+            $res += "S3 large file via extension, app cut mid-download then restarted: handed over = $s3ok, killed mid-transfer = $cut, resumed and finished with matching bytes = $s3hash"
+            $res | Out-File capture/safety-results.txt
+            if(-not ($s1ok -and $s1hash -and $s2ok -and $s2hash -and $s2q -and $s3ok -and $cut -and $s3hash)){ throw 'a safety scenario failed: ' + ($res -join ' | ') }
+            Remove-Item Env:MNZ_PROFILE; Remove-Item Env:MNZ_MODE
             [void]$p.CloseMainWindow();if(-not $p.WaitForExit(10000)){throw 'Normal close failed'}
             $queue=@(Get-Content (Join-Path $cfgDir 'queue.json') -Raw|ConvertFrom-Json)
             $item=$queue | Where-Object { $_.filename -eq 'ext-test.bin' }
             if (-not $item) { throw 'download forwarded by the extension is missing from the app queue' }
             if ($item.status -ne 'done') { throw "forwarded item should be done, got $($item.status)" }
             if ($item.size -ne 32768) { throw "probed size wrong: $($item.size)" }
-            'PASS: real Chromium loaded the unpacked extension; options page paired by token; wrong token rejected; popup showed connected; an intercepted browser download was cancelled in the browser, started in the app, finished with bytes identical to the source (SHA-256 match, 32768 bytes) and recorded as done. Edge pass: '+((Get-Content capture/edge-bytes-match.txt -ErrorAction SilentlyContinue) -join ' ')+' Context-menu click is not automated (browser UI gesture) and is not covered.' | Out-File capture/extension-verdict.txt
-          } finally { if($p -and -not $p.HasExited){$p.Kill()}; if($py -and -not $py.HasExited){$py.Kill()}; Set-Variable -Name tokenForScan -Value $token -Scope Script; $token | Set-Content (Join-Path $env:RUNNER_TEMP 'tok.txt') }
+            'PASS: real Chromium loaded the unpacked extension; options page paired by token; wrong token rejected; popup showed connected; an intercepted browser download was cancelled in the browser, started in the app, finished with bytes identical to the source (SHA-256 match, 32768 bytes) and recorded as done. Edge pass: '+((Get-Content capture/edge-bytes-match.txt -ErrorAction SilentlyContinue) -join ' ')+' Safety: '+((Get-Content capture/safety-results.txt -ErrorAction SilentlyContinue) -join ' ; ')+' Context-menu click is not automated (browser UI gesture) and is not covered.' | Out-File capture/extension-verdict.txt
+          } finally { if($p -and -not $p.HasExited){$p.Kill()}; if($py -and -not $py.HasExited){$py.Kill()}; if($node -and -not $node.HasExited){$node.Kill()}; Set-Variable -Name tokenForScan -Value $token -Scope Script; $token | Set-Content (Join-Path $env:RUNNER_TEMP 'tok.txt') }
       - name: Fail if the run token leaked into anything that will be uploaded
         shell: pwsh
         run: |
@@ -143,6 +222,11 @@ jobs:
             capture/edge-exit.txt
             capture/edge-bytes-match.txt
             capture/app-after-downloads.png
+            capture/safety-results.txt
+            capture/safety-detail.txt
+            capture/ext-test-safety-closed.txt
+            capture/ext-test-safety-cookie.txt
+            capture/ext-test-safety-resume.txt
             capture/extension-verdict.txt
             capture/token-scan.txt
             capture/download-bytes-match.txt
