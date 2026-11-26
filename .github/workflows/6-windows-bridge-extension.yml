@@ -97,7 +97,7 @@ jobs:
             # 3) add a download through the API exactly like the extension does
             $body=@{url='http://127.0.0.1:8123/test.bin';filename='test.bin';referrer='http://127.0.0.1:8123/'} | ConvertTo-Json
             $add=Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:17654/api/add' -Headers @{Authorization="Bearer $token"} -ContentType 'application/json' -Body $body -TimeoutSec 15
-            if ($add.ok -ne $true -or -not $add.id) { throw 'api/add did not return ok with an id' }
+            if ($add.ok -ne $true -or $add.queued -ne $true) { throw 'api/add did not return ok and queued' }
             Start-Sleep -Milliseconds 800
             Shot 'bridge-added-item'
             [void]$p.CloseMainWindow();if(-not $p.WaitForExit(10000)){throw 'Normal close failed'}
