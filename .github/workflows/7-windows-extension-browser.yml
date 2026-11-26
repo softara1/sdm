@@ -59,14 +59,24 @@ jobs:
             $env:MNZ_FILE_URL='http://127.0.0.1:8124/ext-test.bin'
             node .github/scripts/bridge-ext.js
             if ($LASTEXITCODE -ne 0) { throw 'extension browser test failed' }
+            # The extension asked the app to start the download: wait for it to finish and compare bytes.
+            $dest=Join-Path $sandbox 'ext-test.bin'
+            $src=Join-Path $srvDir 'ext-test.bin'
+            $wait=(Get-Date).AddSeconds(40)
+            while(-not (Test-Path $dest) -and (Get-Date) -lt $wait){Start-Sleep -Milliseconds 300}
+            if(-not (Test-Path $dest)){throw 'forwarded download did not finish in the app'}
             Start-Sleep -Seconds 1
+            $h1=(Get-FileHash $src -Algorithm SHA256).Hash
+            $h2=(Get-FileHash $dest -Algorithm SHA256).Hash
+            if($h1 -ne $h2){throw 'downloaded bytes differ from the source file'}
+            "source and downloaded file match: $h1 ($((Get-Item $dest).Length) bytes)" | Out-File capture/download-bytes-match.txt
             [void]$p.CloseMainWindow();if(-not $p.WaitForExit(10000)){throw 'Normal close failed'}
             $queue=@(Get-Content (Join-Path $cfgDir 'queue.json') -Raw|ConvertFrom-Json)
             $item=$queue | Where-Object { $_.filename -eq 'ext-test.bin' }
             if (-not $item) { throw 'download forwarded by the extension is missing from the app queue' }
-            if ($item.status -ne 'queued') { throw "forwarded item should be queued, got $($item.status)" }
+            if ($item.status -ne 'done') { throw "forwarded item should be done, got $($item.status)" }
             if ($item.size -ne 32768) { throw "probed size wrong: $($item.size)" }
-            'PASS: real Chromium loaded the unpacked extension; options page paired by token; wrong token rejected; popup showed connected; an intercepted browser download was cancelled in the browser and queued in the app (ext-test.bin, 32768 bytes). Context-menu click is not automated (browser UI gesture) and is not covered.' | Out-File capture/extension-verdict.txt
+            'PASS: real Chromium loaded the unpacked extension; options page paired by token; wrong token rejected; popup showed connected; an intercepted browser download was cancelled in the browser, started in the app, finished with bytes identical to the source (SHA-256 match, 32768 bytes) and recorded as done. Context-menu click is not automated (browser UI gesture) and is not covered.' | Out-File capture/extension-verdict.txt
           } finally { if($p -and -not $p.HasExited){$p.Kill()}; if($py -and -not $py.HasExited){$py.Kill()}; Set-Variable -Name tokenForScan -Value $token -Scope Script; $token | Set-Content (Join-Path $env:RUNNER_TEMP 'tok.txt') }
       - name: Fail if the run token leaked into anything that will be uploaded
         shell: pwsh
@@ -90,4 +100,5 @@ jobs:
             capture/ext-test-log.txt
             capture/extension-verdict.txt
             capture/token-scan.txt
+            capture/download-bytes-match.txt
           retention-days: 7
