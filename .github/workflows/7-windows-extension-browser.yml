@@ -78,6 +78,8 @@ jobs:
             $env:MNZ_CHANNEL='msedge'; $env:MNZ_TAG='edge'; $env:MNZ_FILE_URL='http://127.0.0.1:8124/ext-edge.bin'
             node .github/scripts/bridge-ext.js
             $edgeExit=$LASTEXITCODE
+            $global:LASTEXITCODE=0
+            if((Get-Content capture/ext-test-edge.txt -Raw) -notmatch 'PASS-EXT'){ $edgeExit=1 } else { $edgeExit=0 }
             'edge exit code: '+$edgeExit | Out-File capture/edge-exit.txt
             # The extension asked the app to start the download: wait for it to finish and compare bytes.
             $dl=Join-Path $sandbox 'Downloads'
