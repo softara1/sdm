@@ -59,31 +59,31 @@ jobs:
           [System.IO.File]::WriteAllBytes((Join-Path $srvDir 'ext-edge.bin'), $rnd)
           $py=Start-Process -FilePath python -ArgumentList '-m','http.server','8124','--bind','127.0.0.1','-d',$srvDir -PassThru -WindowStyle Hidden
           @'
-const http=require('http'),fs=require('fs'),path=require('path');
-const dir=process.argv[2];const port=parseInt(process.argv[3],10);
-http.createServer((req,res)=>{
-  const name=decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/,'');
-  const f=path.join(dir,path.basename(name));
-  if(!fs.existsSync(f)){res.writeHead(404);return res.end('nf');}
-  if(name==='cookie.bin' && !/(^|;\s*)sid=ok/.test(req.headers.cookie||'')){
-    res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Content-Length':Buffer.byteLength('<html><body>Please log in to continue downloading this file.</body></html>')});
-    return res.end('<html><body>Please log in to continue downloading this file.</body></html>');
-  }
-  const size=fs.statSync(f).size;let start=0,end=size-1,code=200;
-  const m=/bytes=(\d*)-(\d*)/.exec(req.headers.range||'');
-  if(m){ if(m[1]!=='')start=parseInt(m[1],10); if(m[2]!=='')end=Math.min(parseInt(m[2],10),size-1); code=206; }
-  const h={'Accept-Ranges':'bytes','Content-Type':'application/octet-stream','Content-Length':end-start+1};
-  if(code===206)h['Content-Range']=`bytes ${start}-${end}/${size}`;
-  res.writeHead(code,h);
-  if(req.method==='HEAD')return res.end();
-  const slow=name==='big.bin';let pos=start;
-  const next=()=>{ if(pos>end){return res.end();} const n=Math.min(slow?16384:1048576,end-pos+1);
-    const b=Buffer.alloc(n);const fd=fs.openSync(f,'r');fs.readSync(fd,b,0,n,pos);fs.closeSync(fd);pos+=n;
-    if(!res.write(b)){res.once('drain',()=>setTimeout(next,slow?100:0));}else{setTimeout(next,slow?100:0);} };
-  req.on('close',()=>{pos=end+1;});
-  next();
-}).listen(port,'127.0.0.1');
-'@ | Set-Content (Join-Path $sandbox 'srv.js')
+          const http=require('http'),fs=require('fs'),path=require('path');
+          const dir=process.argv[2];const port=parseInt(process.argv[3],10);
+          http.createServer((req,res)=>{
+            const name=decodeURIComponent(req.url.split('?')[0]).replace(/^\/+/,'');
+            const f=path.join(dir,path.basename(name));
+            if(!fs.existsSync(f)){res.writeHead(404);return res.end('nf');}
+            if(name==='cookie.bin' && !/(^|;\s*)sid=ok/.test(req.headers.cookie||'')){
+              res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Content-Length':Buffer.byteLength('<html><body>Please log in to continue downloading this file.</body></html>')});
+              return res.end('<html><body>Please log in to continue downloading this file.</body></html>');
+            }
+            const size=fs.statSync(f).size;let start=0,end=size-1,code=200;
+            const m=/bytes=(\d*)-(\d*)/.exec(req.headers.range||'');
+            if(m){ if(m[1]!=='')start=parseInt(m[1],10); if(m[2]!=='')end=Math.min(parseInt(m[2],10),size-1); code=206; }
+            const h={'Accept-Ranges':'bytes','Content-Type':'application/octet-stream','Content-Length':end-start+1};
+            if(code===206)h['Content-Range']=`bytes ${start}-${end}/${size}`;
+            res.writeHead(code,h);
+            if(req.method==='HEAD')return res.end();
+            const slow=name==='big.bin';let pos=start;
+            const next=()=>{ if(pos>end){return res.end();} const n=Math.min(slow?16384:1048576,end-pos+1);
+              const b=Buffer.alloc(n);const fd=fs.openSync(f,'r');fs.readSync(fd,b,0,n,pos);fs.closeSync(fd);pos+=n;
+              if(!res.write(b)){res.once('drain',()=>setTimeout(next,slow?100:0));}else{setTimeout(next,slow?100:0);} };
+            req.on('close',()=>{pos=end+1;});
+            next();
+          }).listen(port,'127.0.0.1');
+          '@ | Set-Content (Join-Path $sandbox 'srv.js')
           foreach($n in 'closed.bin','cookie.bin'){ $b=New-Object byte[] 30000; (New-Object Random 11).NextBytes($b); [System.IO.File]::WriteAllBytes((Join-Path $srvDir $n),$b) }
           $big=New-Object byte[] 25165824; (New-Object Random 13).NextBytes($big); [System.IO.File]::WriteAllBytes((Join-Path $srvDir 'big.bin'),$big)
           $node=Start-Process -FilePath node -ArgumentList (Join-Path $sandbox 'srv.js'),$srvDir,'8125' -PassThru -WindowStyle Hidden
