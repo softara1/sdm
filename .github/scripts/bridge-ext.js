@@ -78,7 +78,7 @@ const waitText = async (page, sel, re, ms = 15000) => {
     await new Promise((r) => setTimeout(r, 4000));
     const dls = await sw.evaluate(() => chrome.downloads.search({}));
     must(dls.length === 0, 'browser own download was cancelled and erased');
-    log('browser: ' + ctx.browser().version() + ' (' + CHANNEL + ')');
+    log('browser: ' + await sw.evaluate(() => navigator.userAgent) + ' (' + CHANNEL + ')');
     log('PASS-EXT');
   } finally {
     fs.writeFileSync(path.join(CAP, `ext-test-${TAG}.txt`), out.join('\n') + '\n');
