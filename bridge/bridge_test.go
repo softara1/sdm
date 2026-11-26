@@ -3,6 +3,7 @@ package bridge
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -284,5 +285,41 @@ func TestAddStartFlagStartsDownload(t *testing.T) {
 	defer mu.Unlock()
 	if !gotAuto {
 		t.Fatal("start:true must reach the engine as autostart=true")
+	}
+}
+
+func TestProbeEndpoint(t *testing.T) {
+	s, base := startTestServer(t, func(ctx context.Context, rawurl, dir, name string, autostart bool) error { return nil })
+	s.Probe = func(ctx context.Context, rawurl string) (ProbeResult, error) {
+		if strings.Contains(rawurl, "refused") {
+			return ProbeResult{}, errors.New("403")
+		}
+		return ProbeResult{Size: 1234, ContentType: "application/zip"}, nil
+	}
+	post := func(body string, auth bool) (int, string) {
+		req, _ := http.NewRequest(http.MethodPost, base+"/api/probe", strings.NewReader(body))
+		if auth {
+			req.Header.Set("Authorization", "Bearer "+s.Token)
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer resp.Body.Close()
+		b, _ := io.ReadAll(resp.Body)
+		return resp.StatusCode, string(b)
+	}
+	if c, _ := post(`{"url":"http://example.test/a.zip"}`, false); c != 401 {
+		t.Fatalf("probe without token must be 401, got %d", c)
+	}
+	c, b := post(`{"url":"http://example.test/a.zip"}`, true)
+	if c != 200 || !strings.Contains(b, `"size":1234`) || !strings.Contains(b, "application/zip") {
+		t.Fatalf("probe: %d %s", c, b)
+	}
+	if c, _ := post(`{"url":"http://example.test/refused"}`, true); c != 502 {
+		t.Fatalf("refused probe must be 502, got %d", c)
+	}
+	if c, _ := post(`{"url":"file:///etc/passwd"}`, true); c != 400 {
+		t.Fatalf("non-http probe must be 400, got %d", c)
 	}
 }
