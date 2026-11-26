@@ -82,6 +82,7 @@ const waitText = async (page, sel, re, ms = 15000) => {
     log('PASS-EXT');
   } finally {
     fs.writeFileSync(path.join(CAP, `ext-test-${TAG}.txt`), out.join('\n') + '\n');
-    await ctx.close();
+    try { await Promise.race([ctx.close(), new Promise((r) => setTimeout(r, 15000))]); } catch (e) { console.log('close: ' + e.message); }
   }
+  process.exit(0);
 })().catch((e) => { console.error(e.message); fs.writeFileSync(path.join(CAP, `ext-test-${TAG}.txt`), out.join('\n') + '\nFAIL: ' + e.message + '\n'); process.exit(1); });
