@@ -5,6 +5,8 @@ jobs:
   extension-in-real-browser:
     runs-on: windows-latest
     timeout-minutes: 16
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}\pw-browsers
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
