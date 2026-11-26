@@ -145,6 +145,8 @@ jobs:
             # ---- Safety scenarios (same paired profile, interception on) ----
             $res=@()
             function Find-Real($name){ @(Get-ChildItem $sandbox -Recurse -File -Filter $name -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notlike '*\srv\*' -and $_.FullName -notlike '*chrome-profile*' }) | Select-Object -First 1 }
+            function Find-ByHash($srcPath){ $len=(Get-Item $srcPath).Length; $h=(Get-FileHash $srcPath -Algorithm SHA256).Hash
+              foreach($c in @(Get-ChildItem $sandbox -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Length -eq $len -and $_.FullName -notlike '*\srv\*' -and $_.FullName -notlike '*chrome-profile*' })){ if((Get-FileHash $c.FullName -Algorithm SHA256).Hash -eq $h){ return $c } } return $null }
             function Start-App(){
               $script:p=Start-Process -FilePath $exe -PassThru
               $dl2=(Get-Date).AddSeconds(20)
@@ -158,16 +160,14 @@ jobs:
             $env:MNZ_MODE='closed'; $env:MNZ_TAG='safety-closed'; $env:MNZ_FILE_URL='http://127.0.0.1:8125/closed.bin'
             node .github/scripts/bridge-ext.js
             $s1ok=($LASTEXITCODE -eq 0); $global:LASTEXITCODE=0
-            $f=Find-Real 'closed.bin'
-            $s1hash=$false; if($f){ $s1hash=((Get-FileHash $f.FullName -Algorithm SHA256).Hash -eq (Get-FileHash (Join-Path $srvDir 'closed.bin') -Algorithm SHA256).Hash) }
+            $s1hash=[bool](Find-ByHash (Join-Path $srvDir 'closed.bin'))
             $res += "S1 app closed: browser kept its download, finished, bytes match source = $($s1ok -and $s1hash)"
             Start-App
             # S2: login/cookie page -> the app only sees HTML; the browser must keep its real file, nothing queued.
             $env:MNZ_MODE='cookie'; $env:MNZ_TAG='safety-cookie'; $env:MNZ_FILE_URL='http://127.0.0.1:8125/cookie.bin'
             node .github/scripts/bridge-ext.js
             $s2ok=($LASTEXITCODE -eq 0); $global:LASTEXITCODE=0
-            $f=Find-Real 'cookie.bin'
-            $s2hash=$false; if($f){ $s2hash=((Get-FileHash $f.FullName -Algorithm SHA256).Hash -eq (Get-FileHash (Join-Path $srvDir 'cookie.bin') -Algorithm SHA256).Hash) }
+            $s2hash=[bool](Find-ByHash (Join-Path $srvDir 'cookie.bin'))
             Start-Sleep -Seconds 1
             $qtxt=''; $qf=Join-Path $cfgDir 'queue.json'; if(Test-Path $qf){ $qtxt=Get-Content $qf -Raw }
             $s2q=($qtxt -notmatch 'cookie\.bin')
