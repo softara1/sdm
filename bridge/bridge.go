@@ -31,11 +31,23 @@ const maxBody = 8 << 10
 // empty; autostart=false leaves the item queued for the user to review.
 type AddFunc func(ctx context.Context, rawurl, destDir, filename string, autostart bool) error
 
+// ProbeResult is what the app learned about a URL without saving anything.
+type ProbeResult struct {
+	Size        int64
+	ContentType string
+}
+
+// ProbeFunc asks the engine to look at a URL the way a download would
+// (no cookies, no login) and report the size and content type, or an error
+// when the server refuses. Nothing is queued or written.
+type ProbeFunc func(ctx context.Context, rawurl string) (ProbeResult, error)
+
 // Server is the local API server. Construct with New, then Start.
 type Server struct {
 	Port  int
 	Token string
 	Add   AddFunc
+	Probe ProbeFunc
 
 	mu   sync.Mutex
 	http *http.Server
@@ -94,6 +106,7 @@ func (s *Server) Start() error {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/ping", s.withAuth(s.handlePing))
 	mux.HandleFunc("/api/add", s.withAuth(s.handleAdd))
+	mux.HandleFunc("/api/probe", s.withAuth(s.handleProbe))
 	s.http = &http.Server{
 		Handler:           mux,
 		ReadHeaderTimeout: 5 * time.Second,
@@ -143,6 +156,44 @@ func (s *Server) handlePing(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"app": "munazzil", "ok": true})
+}
+
+type probeRequest struct {
+	URL string `json:"url"`
+}
+
+// handleProbe lets the browser extension check, before it gives up its own
+// download, that the app can really fetch the same bytes.
+func (s *Server) handleProbe(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeErr(w, http.StatusMethodNotAllowed, "method_not_allowed")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxBody)
+	var req probeRequest
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil {
+		writeErr(w, http.StatusBadRequest, "bad_json")
+		return
+	}
+	norm, err := normalizeURL(strings.TrimSpace(req.URL))
+	if err != nil {
+		writeErr(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if s.Probe == nil {
+		writeErr(w, http.StatusServiceUnavailable, "engine_unavailable")
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 8*time.Second)
+	defer cancel()
+	res, err := s.Probe(ctx, norm)
+	if err != nil {
+		writeErr(w, http.StatusBadGateway, "probe_failed")
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "size": res.Size, "content_type": res.ContentType})
 }
 
 type addRequest struct {
