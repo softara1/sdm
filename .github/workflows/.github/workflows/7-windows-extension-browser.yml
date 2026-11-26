@@ -1,0 +1,91 @@
+name: windows-extension-browser
+on:
+  workflow_dispatch:
+jobs:
+  extension-in-real-browser:
+    runs-on: windows-latest
+    timeout-minutes: 16
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build production EXE with mandatory GUI gate
+        shell: bash
+        run: ./build-windows.sh
+      - name: Install Playwright Chromium (free, open source)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture | Out-Null
+          npm init -y | Out-Null
+          npm install playwright@1.49.1 --no-audit --no-fund
+          npx playwright install chromium
+      - name: Extension in a real Chromium against the real app
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $exe=(Resolve-Path dist/munazzil.exe).Path
+          $sandbox=Join-Path $env:RUNNER_TEMP ('ext-check-'+[guid]::NewGuid())
+          $appdata=Join-Path $sandbox 'profile'
+          $env:APPDATA=$appdata
+          $env:LOCALAPPDATA=$appdata
+          New-Item -ItemType Directory -Force $appdata | Out-Null
+          $cfgDir=Join-Path $appdata 'Munazzil'
+          New-Item -ItemType Directory -Force $cfgDir | Out-Null
+          # Random token for this run only; never written to capture/.
+          $token=((New-Guid).ToString('N')+(New-Guid).ToString('N'))
+          @{bridge_on=$true;bridge_token=$token;bridge_port=17654;dl_dir=$sandbox} | ConvertTo-Json | Set-Content (Join-Path $cfgDir 'settings.json')
+          $srvDir=Join-Path $sandbox 'srv'
+          New-Item -ItemType Directory -Force $srvDir | Out-Null
+          [System.IO.File]::WriteAllBytes((Join-Path $srvDir 'ext-test.bin'), (New-Object byte[] 32768))
+          $py=Start-Process -FilePath python -ArgumentList '-m','http.server','8124','--bind','127.0.0.1','-d',$srvDir -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 2
+          $p=$null
+          try {
+            $p=Start-Process -FilePath $exe -PassThru
+            $deadline=(Get-Date).AddSeconds(20)
+            do {Start-Sleep -Milliseconds 200;$p.Refresh()}until($p.HasExited -or $p.MainWindowHandle -ne 0 -or (Get-Date)-gt $deadline)
+            if($p.HasExited -or $p.MainWindowHandle -eq 0){throw 'Production window did not open'}
+            Start-Sleep -Seconds 2
+            $env:MNZ_TOKEN=$token
+            $env:MNZ_PORT='17654'
+            $env:MNZ_EXT=(Resolve-Path extension).Path
+            $env:MNZ_CAP=(Resolve-Path capture).Path
+            $env:MNZ_FILE_URL='http://127.0.0.1:8124/ext-test.bin'
+            node .github/scripts/bridge-ext.js
+            if ($LASTEXITCODE -ne 0) { throw 'extension browser test failed' }
+            Start-Sleep -Seconds 1
+            [void]$p.CloseMainWindow();if(-not $p.WaitForExit(10000)){throw 'Normal close failed'}
+            $queue=@(Get-Content (Join-Path $cfgDir 'queue.json') -Raw|ConvertFrom-Json)
+            $item=$queue | Where-Object { $_.filename -eq 'ext-test.bin' }
+            if (-not $item) { throw 'download forwarded by the extension is missing from the app queue' }
+            if ($item.status -ne 'queued') { throw "forwarded item should be queued, got $($item.status)" }
+            if ($item.size -ne 32768) { throw "probed size wrong: $($item.size)" }
+            'PASS: real Chromium loaded the unpacked extension; options page paired by token; wrong token rejected; popup showed connected; an intercepted browser download was cancelled in the browser and queued in the app (ext-test.bin, 32768 bytes). Context-menu click is not automated (browser UI gesture) and is not covered.' | Out-File capture/extension-verdict.txt
+          } finally { if($p -and -not $p.HasExited){$p.Kill()}; if($py -and -not $py.HasExited){$py.Kill()}; Set-Variable -Name tokenForScan -Value $token -Scope Script; $token | Set-Content (Join-Path $env:RUNNER_TEMP 'tok.txt') }
+      - name: Fail if the run token leaked into anything that will be uploaded
+        shell: pwsh
+        run: |
+          $tok=(Get-Content (Join-Path $env:RUNNER_TEMP 'tok.txt') -Raw).Trim()
+          $hit=@()
+          foreach ($f in Get-ChildItem capture -Recurse -File) {
+            $bytes=[System.IO.File]::ReadAllBytes($f.FullName)
+            $text=[System.Text.Encoding]::Latin1.GetString($bytes)
+            if ($text.Contains($tok)) { $hit += $f.Name }
+          }
+          if ($hit.Count -gt 0) { throw ('token leaked into: ' + ($hit -join ', ')) }
+          'token scan clean: ' + (Get-ChildItem capture -Recurse -File).Count + ' files checked' | Out-File capture/token-scan.txt
+          Remove-Item (Join-Path $env:RUNNER_TEMP 'tok.txt') -Force
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Munazzil-extension-browser-private
+          path: |
+            capture/ext-popup-connected.png
+            capture/ext-test-log.txt
+            capture/extension-verdict.txt
+            capture/token-scan.txt
+          retention-days: 7
