@@ -51,9 +51,8 @@ const waitText = async (page, sel, re, ms = 15000) => {
       if (MODE === 'cookie') await ctx.addCookies([{ name: 'sid', value: 'ok', url: new URL(FILE_URL).origin }]);
       try { await pg.goto(FILE_URL, { timeout: 15000 }); } catch (e) { /* download start aborts navigation */ }
       if (MODE === 'resume') {
-        await new Promise((x) => setTimeout(x, 3000));
-        const dl = await sw.evaluate(() => chrome.downloads.search({}));
-        must(dl.length === 0, 'browser download was handed to the app and erased');
+        const gone = await wait(async () => (await sw.evaluate(() => chrome.downloads.search({}))).length === 0, 25000);
+        must(!!gone, 'browser download was handed to the app and erased');
       } else {
         const done = await wait(async () => { const d = await sw.evaluate(() => chrome.downloads.search({})); return d.find((x) => x.state === 'complete'); }, 25000);
         must(!!done, 'browser kept its own download and it completed (' + MODE + ')');
