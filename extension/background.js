@@ -154,6 +154,8 @@ chrome.downloads.onCreated.addListener(async (item) => {
   if (!/^https?:/i.test(item.url)) return; // blob:, data:, file: stay with the browser
   const pr = await probeApp(item.url);
   const why = decide(item, pr);
+  // Last decision (no URL, no token) so tests and support can see why.
+  chrome.storage.local.set({ mnzLast: { why: why || "take_over", probeOk: pr.ok, probeSize: pr.size, probeType: pr.type, browserSize: item.totalBytes, browserMime: item.mime } });
   if (why) {
     if (why !== "app_unavailable") {
       notify("منزّل · Munazzil", "بقي التنزيل في المتصفح لأن البرنامج لا يستطيع جلب الملف نفسه (قد يحتاج تسجيل دخول) · Left in the browser: Munazzil cannot fetch this file itself (it may need a login)");
@@ -161,6 +163,7 @@ chrome.downloads.onCreated.addListener(async (item) => {
     return;
   }
   const res = await sendToMunazzil(item.url, item.referrer, true);
+  chrome.storage.local.set({ mnzLastAdd: { ok: res.ok, status: res.status } });
   if (res.ok) {
     try {
       await chrome.downloads.cancel(item.id);
