@@ -34,6 +34,7 @@ jobs:
           $appdata=Join-Path $sandbox 'profile'
           $env:APPDATA=$appdata
           $env:LOCALAPPDATA=$appdata
+          $env:USERPROFILE=$sandbox
           New-Item -ItemType Directory -Force $appdata | Out-Null
           $cfgDir=Join-Path $appdata 'Munazzil'
           New-Item -ItemType Directory -Force $cfgDir | Out-Null
@@ -60,11 +61,15 @@ jobs:
             node .github/scripts/bridge-ext.js
             if ($LASTEXITCODE -ne 0) { throw 'extension browser test failed' }
             # The extension asked the app to start the download: wait for it to finish and compare bytes.
-            $dest=Join-Path $sandbox 'ext-test.bin'
+            $dl=Join-Path $sandbox 'Downloads'
+            $dest=$null
             $src=Join-Path $srvDir 'ext-test.bin'
             $wait=(Get-Date).AddSeconds(40)
-            while(-not (Test-Path $dest) -and (Get-Date) -lt $wait){Start-Sleep -Milliseconds 300}
-            if(-not (Test-Path $dest)){throw 'forwarded download did not finish in the app'}
+            do{
+              $f=@(Get-ChildItem $dl -Recurse -File -Filter 'ext-test*.bin' -ErrorAction SilentlyContinue)|Select-Object -First 1
+              if($f){$dest=$f.FullName}else{Start-Sleep -Milliseconds 300}
+            }while(-not $dest -and (Get-Date) -lt $wait)
+            if(-not $dest){ (Get-ChildItem $sandbox -Recurse -File | ForEach-Object FullName) -join "`n" | Out-File capture/download-bytes-match.txt; throw 'forwarded download did not finish in the app' }
             Start-Sleep -Seconds 1
             $h1=(Get-FileHash $src -Algorithm SHA256).Hash
             $h2=(Get-FileHash $dest -Algorithm SHA256).Hash
