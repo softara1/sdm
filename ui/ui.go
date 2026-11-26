@@ -749,6 +749,13 @@ func (u *UI) startBridge() {
 		return err
 	}
 	s := bridge.New(u.BridgePort, u.BridgeToken, add)
+	s.Probe = func(ctx context.Context, rawurl string) (bridge.ProbeResult, error) {
+		if u.mgr == nil {
+			return bridge.ProbeResult{}, fmt.Errorf("engine unavailable")
+		}
+		size, ct, err := u.mgr.ProbeInfo(ctx, rawurl)
+		return bridge.ProbeResult{Size: size, ContentType: ct}, err
+	}
 	if err := s.Start(); err != nil {
 		u.BridgeOn = false
 		u.bridgeSwitch.Value = false
@@ -3474,4 +3481,3 @@ func openDir(dir, name string, done bool) {
 	}
 	_ = cmd.Start()
 }
-
