@@ -43,7 +43,7 @@ function fileNameOf(url) {
   }
 }
 
-async function sendToMunazzil(url, pageUrl) {
+async function sendToMunazzil(url, pageUrl, start) {
   const c = await cfg();
   if (!c.token) return { ok: false, error: "no_token" };
   try {
@@ -53,7 +53,7 @@ async function sendToMunazzil(url, pageUrl) {
         "Content-Type": "application/json",
         Authorization: `Bearer ${c.token}`,
       },
-      body: JSON.stringify({ url, filename: fileNameOf(url), referrer: pageUrl || "" }),
+      body: JSON.stringify({ url, filename: fileNameOf(url), referrer: pageUrl || "", start: start === true }),
     });
     return { ok: r.ok, status: r.status };
   } catch (e) {
@@ -106,7 +106,7 @@ chrome.downloads.onCreated.addListener(async (item) => {
   const c = await cfg();
   if (!c.intercept || !c.token) return;
   if (item.url.startsWith("blob:")) return; // app cannot fetch blob URLs
-  const res = await sendToMunazzil(item.url, item.referrer);
+  const res = await sendToMunazzil(item.url, item.referrer, true);
   if (res.ok) {
     try {
       await chrome.downloads.cancel(item.id);
