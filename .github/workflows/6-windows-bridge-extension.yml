@@ -59,7 +59,7 @@ jobs:
           # Seed settings with the bridge ON and a known test token.
           $cfgDir=Join-Path $env:APPDATA 'Munazzil'
           New-Item -ItemType Directory -Force $cfgDir | Out-Null
-          $token='0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+          $token=((New-Guid).ToString('N')+(New-Guid).ToString('N'))
           @{bridge_on=$true;bridge_token=$token;bridge_port=17654;dl_dir=$sandbox} | ConvertTo-Json | Set-Content (Join-Path $cfgDir 'settings.json')
           # Local file server so the engine probe has a real target (no external network needed).
           $srvDir=Join-Path $sandbox 'srv'
