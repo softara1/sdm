@@ -1121,3 +1121,39 @@ func (m *Manager) CategoryDirs() bool {
 	defer m.mu.Unlock()
 	return m.catDirs
 }
+
+
+// ProbeInfo looks at a URL the way a plain download would (no cookies, no
+// login) and reports its size (-1 when unknown) and content type, without
+// queueing anything. A status of 400 or above is an error.
+func (m *Manager) ProbeInfo(ctx context.Context, rawurl string) (int64, string, error) {
+	u, err := url.Parse(strings.TrimSpace(rawurl))
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
+		return -1, "", errors.New("invalid URL: must start with http:// or https://")
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawurl, nil)
+	if err != nil {
+		return -1, "", err
+	}
+	req.Header.Set("Range", "bytes=0-0")
+	resp, err := m.client.Do(req)
+	if err != nil {
+		return -1, "", err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode >= 400 && resp.StatusCode != http.StatusRequestedRangeNotSatisfiable {
+		return -1, "", fmt.Errorf("server returned status %d", resp.StatusCode)
+	}
+	size := int64(-1)
+	if resp.StatusCode == http.StatusPartialContent {
+		var a, b, t int64
+		if _, serr := fmt.Sscanf(resp.Header.Get("Content-Range"), "bytes %d-%d/%d", &a, &b, &t); serr == nil {
+			size = t
+		}
+	} else if resp.StatusCode == http.StatusRequestedRangeNotSatisfiable {
+		size = 0
+	} else if resp.ContentLength >= 0 {
+		size = resp.ContentLength
+	}
+	return size, strings.ToLower(strings.TrimSpace(strings.SplitN(resp.Header.Get("Content-Type"), ";", 2)[0])), nil
+}
