@@ -80,7 +80,7 @@ jobs:
             const next=()=>{ if(pos>end){return res.end();} const n=Math.min(slow?16384:1048576,end-pos+1);
               const b=Buffer.alloc(n);const fd=fs.openSync(f,'r');fs.readSync(fd,b,0,n,pos);fs.closeSync(fd);pos+=n;
               if(!res.write(b)){res.once('drain',()=>setTimeout(next,slow?100:0));}else{setTimeout(next,slow?100:0);} };
-            req.on('close',()=>{pos=end+1;});
+            res.on('close',()=>{pos=end+1;});
             next();
           }).listen(port,'127.0.0.1');
           '@ | Set-Content (Join-Path $sandbox 'srv.js')
@@ -146,7 +146,7 @@ jobs:
             $res=@()
             function Find-Real($name){ @(Get-ChildItem $sandbox -Recurse -File -Filter $name -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notlike '*\srv\*' -and $_.FullName -notlike '*chrome-profile*' }) | Select-Object -First 1 }
             function Find-ByHash($srcPath){ $len=(Get-Item $srcPath).Length; $h=(Get-FileHash $srcPath -Algorithm SHA256).Hash
-              foreach($c in @(Get-ChildItem $sandbox -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Length -eq $len -and $_.FullName -notlike '*\srv\*' -and $_.FullName -notlike '*chrome-profile*' })){ if((Get-FileHash $c.FullName -Algorithm SHA256).Hash -eq $h){ return $c } } return $null }
+              foreach($c in @(Get-ChildItem @($sandbox,$env:TEMP,$env:RUNNER_TEMP) -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Length -eq $len -and $_.FullName -notlike '*\srv\*' -and $_.FullName -notlike '*chrome-profile*' })){ if((Get-FileHash $c.FullName -Algorithm SHA256).Hash -eq $h){ return $c } } return $null }
             function Start-App(){
               $script:p=Start-Process -FilePath $exe -PassThru
               $dl2=(Get-Date).AddSeconds(20)
