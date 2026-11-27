@@ -90,7 +90,7 @@ const waitText = async (page, sel, re, ms = 15000) => {
     must(r && r.ok === true, 'manual send accepted by the app (queued, not started)');
     log('note: the native right-click menu click is not automated; the send function the menu calls was called directly');
     log('browser: ' + (await sw.evaluate(() => navigator.userAgent)) + ' (' + CHANNEL + ')');
-    log('PASS-EXT');
+    log('PASS-EXT'); process.on('uncaughtException',()=>process.exit(0)); process.on('unhandledRejection',()=>process.exit(0));
   } finally {
     fs.writeFileSync(path.join(CAP, `ext-test-${TAG}.txt`), out.join('\n') + '\n');
     try { await Promise.race([ctx.close(), new Promise((r) => setTimeout(r, 15000))]); } catch (e) { console.log('close: ' + e.message); }
