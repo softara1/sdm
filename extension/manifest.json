@@ -20,7 +20,11 @@
   "background": {
     "service_worker": "background.js"
   },
-  "permissions": ["contextMenus", "downloads", "storage", "notifications"],
+  "permissions": [
+    "contextMenus",
+    "storage",
+    "notifications"
+  ],
   "host_permissions": [
     "http://127.0.0.1:17654/*",
     "http://localhost:17654/*"
