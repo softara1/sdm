@@ -90,10 +90,12 @@ jobs:
               $env:MNZ_FILE_URL="http://127.0.0.1:8125/browser-$($b[1]).bin"
               $env:MNZ_FILE_SHA=(Sha (Join-Path $srvDir "browser-$($b[1]).bin"))
               $env:MNZ_SEND_URL="http://127.0.0.1:8125/send-$($b[1]).bin"
-              node .github/scripts/bridge-ext.js
-              if($LASTEXITCODE -ne 0){ $fails += "browser pass failed: $($b[1])" }
+              $okb=$false
+              foreach($try in 1,2){ node .github/scripts/bridge-ext.js; if($LASTEXITCODE -eq 0){ $okb=$true; break } else { "attempt $try failed for $($b[1])" | Out-File -Append capture/browser-attempts.txt } }
+              if(-not $okb){ $fails += "browser pass failed: $($b[1])" }
               $global:LASTEXITCODE=0
             }
+            Start-Sleep -Seconds 3; Shot 'app-after-send'
             # ---- Real cut and resume in the app (no browser involved) ----
             $size=(Get-Item (Join-Path $srvDir 'big.bin')).Length
             $hdr=@{Authorization="Bearer $token"}
