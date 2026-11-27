@@ -13,3 +13,15 @@ chrome.runtime.sendMessage({ type: "mnz-status" }, (res) => {
 });
 
 optsBtn.addEventListener("click", () => chrome.runtime.openOptionsPage());
+
+const linkEl = document.getElementById("link");
+const sendBtn = document.getElementById("send");
+const sendMsg = document.getElementById("sendmsg");
+sendBtn.addEventListener("click", () => {
+  const url = (linkEl.value || "").trim();
+  if (!/^https?:\/\//i.test(url)) { sendMsg.textContent = "رابط HTTP/HTTPS مطلوب"; return; }
+  sendMsg.textContent = "...";
+  chrome.runtime.sendMessage({ type: "mnz-send", url }, (res) => {
+    sendMsg.textContent = res && res.ok ? "\u2713 أُضيف إلى قائمة الانتظار" : "تعذر الإرسال (" + ((res && (res.error || res.status)) || "?") + ")";
+  });
+});
