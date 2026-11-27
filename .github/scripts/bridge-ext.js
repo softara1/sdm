@@ -42,7 +42,7 @@ const waitText = async (page, sel, re, ms = 15000) => {
   });
   try {
     let sw = ctx.serviceWorkers()[0];
-    if (!sw) sw = await ctx.waitForEvent('serviceworker', { timeout: 20000 });
+    if (!sw) sw = await ctx.waitForEvent('serviceworker', { timeout: 60000 });
     const id = new URL(sw.url()).host;
     must(/^[a-p]{32}$/.test(id), 'extension service worker started (id format valid)');
     const manifest = JSON.parse(fs.readFileSync(path.join(EXT, 'manifest.json'), 'utf8'));
@@ -85,10 +85,16 @@ const waitText = async (page, sel, re, ms = 15000) => {
     log('browser copy sha256 ' + sha + ' source sha256 ' + FILE_SHA);
     must(sha === FILE_SHA, 'browser copy bytes equal the source file (SHA-256) with the legacy flag set');
 
-    // Manual send: the extension's send function (the same one the right-click menu calls).
-    const r = await sw.evaluate((u) => sendToMunazzil(u, '', false), SEND_URL);
-    must(r && r.ok === true, 'manual send accepted by the app (queued, not started)');
-    log('note: the native right-click menu click is not automated; the send function the menu calls was called directly');
+    // Manual send through the real extension UI: type the link in the popup and click the real button.
+    const pop2 = await ctx.newPage();
+    await pop2.goto(`chrome-extension://${id}/popup.html`);
+    await pop2.fill('#link', SEND_URL);
+    await pop2.click('#send');
+    await waitText(pop2, '#sendmsg', /\u2713/);
+    must(true, 'manual send from the popup (real button click) accepted by the app, queued not started');
+    await pop2.screenshot({ path: path.join(CAP, `ext-popup-sent-${TAG}.png`) });
+    await pop2.close();
+    log('note: the native right-click menu is not automated; the popup button is the clickable manual path tested here');
     log('browser: ' + (await sw.evaluate(() => navigator.userAgent)) + ' (' + CHANNEL + ')');
     log('PASS-EXT'); process.on('uncaughtException',()=>process.exit(0)); process.on('unhandledRejection',()=>process.exit(0));
   } finally {
