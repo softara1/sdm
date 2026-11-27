@@ -63,9 +63,9 @@ jobs:
             [void][BridgeWindow]::SetForegroundWindow($script:p.MainWindowHandle)
             Start-Sleep -Seconds 2
           }
-          function Sha($f){ (Get-FileHash $f -Algorithm SHA256).Hash.ToLower() }
+          function Sha($f){ try { (Get-FileHash $f -Algorithm SHA256 -ErrorAction Stop).Hash.ToLower() } catch { '' } }
           function Find-ByHash($srcPath){ $len=(Get-Item $srcPath).Length; $h=Sha $srcPath
-            foreach($c in @(Get-ChildItem $sandbox -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Length -eq $len -and $_.FullName -notlike '*\srv\*' -and $_.FullName -notlike '*chrome-*' })){ if((Sha $c.FullName) -eq $h){ return $c } } return $null }
+            foreach($c in @(Get-ChildItem $sandbox -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Length -eq $len -and $_.FullName -notlike '*\srv\*' -and $_.Name -notlike '*.mnz.part' -and $_.FullName -notlike '*chrome-*' })){ if((Sha $c.FullName) -eq $h){ return $c } } return $null }
           function Rand-File($path,$n,$seed){ $b=New-Object byte[] $n; (New-Object Random $seed).NextBytes($b); [System.IO.File]::WriteAllBytes($path,$b) }
           $srvDir=Join-Path $sandbox 'srv'
           New-Item -ItemType Directory -Force $srvDir | Out-Null
