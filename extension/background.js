@@ -111,5 +111,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     ping().then((ok) => sendResponse({ connected: ok }));
     return true; // async response
   }
+  if (msg && msg.type === "mnz-send" && typeof msg.url === "string" && /^https?:\/\//i.test(msg.url)) {
+    sendToMunazzil(msg.url, "", false).then(sendResponse);
+    return true;
+  }
   return false;
 });
