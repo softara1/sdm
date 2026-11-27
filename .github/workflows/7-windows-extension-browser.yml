@@ -143,7 +143,7 @@ jobs:
             if($fails.Count -eq 0){ $verdict += 'PASS' } else { $verdict += 'FAIL: ' + ($fails -join ' | ') }
             $verdict += 'Browsers: Playwright Chromium and Microsoft Edge on the runner, headless, local server only.'
             $verdict += 'Extension never cancels or erases a browser download (no downloads permission); browser copy bytes equal source in each browser (see ext-test files).'
-            $verdict += 'Manual send: extension send function called directly; the native right-click menu click is not automated.'
+            $verdict += 'Manual send: the real popup button was clicked in each browser (see ext-test files); the native right-click menu click is not automated.'
             $verdict += ($q -join ' ; ')
             $verdict | Out-File capture/extension-verdict.txt
             if($fails.Count -gt 0){ throw ('checks failed: ' + ($fails -join ' | ')) }
