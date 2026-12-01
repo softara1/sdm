@@ -28,10 +28,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     log('popup text while waiting: ' + ((await pop.textContent('#status')) || '').trim() + ' | ' + ((await pop.textContent('#pairhint')) || '').trim());
     // wait for the Allow click done by the workflow (up to 70s), reopening the popup as a user would
     let ok = false;
-    for (let i = 0; i < 6 && !ok; i++) {
-      await sleep(10000);
-      await pop.reload();
-      await sleep(3000);
+    for (let i = 0; i < 45 && !ok; i++) {
+      await sleep(2000);
+      if (i === 25) { await pop.reload(); await sleep(1500); }
       const t = ((await pop.textContent('#status')) || '').trim();
       if (/\u0645\u062a\u0635\u0644 \u0628\u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c/.test(t)) ok = true;
     }
@@ -45,6 +44,31 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     log('send result text: ' + m);
     await pop.screenshot({ path: path.join(CAP, 'popup-3-sent.png') });
     if (!/\u2713/.test(m)) throw new Error('send failed');
+    // video button over a <video> with a direct file link
+    const vurl = process.env.MNZ_VIDEO_URL;
+    const vp = await ctx.newPage();
+    await vp.route('http://127.0.0.1:8125/video-test.html', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<!doctype html><html><body style="margin:30px;font-family:Segoe UI"><h3>صفحة تجربة فيديو</h3><video id="v" width="480" height="270" controls src="' + vurl + '" style="background:#222"></video></body></html>' }));
+    await vp.goto('http://127.0.0.1:8125/video-test.html');
+    await vp.hover('#v');
+    await sleep(1200);
+    const shown = await vp.locator('#munazzil-video-btn').isVisible();
+    log('video button visible on hover: ' + shown);
+    await vp.screenshot({ path: path.join(CAP, 'video-button.png') });
+    if (!shown) throw new Error('video button not shown');
+    await vp.click('#munazzil-video-btn');
+    await sleep(2500);
+    const bt = (await vp.textContent('#munazzil-video-btn')) || '';
+    log('video button after click: ' + bt.trim());
+    await vp.screenshot({ path: path.join(CAP, 'video-button-sent.png') });
+    if (!/\u2713/.test(bt)) throw new Error('video send failed');
+    // no button on a blob video (streaming style player)
+    const bp = await ctx.newPage();
+    await bp.route('http://127.0.0.1:8125/blob-test.html', (r) => r.fulfill({ contentType: 'text/html; charset=utf-8', body: '<!doctype html><html><body style="margin:30px"><video id="v" width="480" height="270" controls></video><script>document.getElementById("v").src=URL.createObjectURL(new Blob([new Uint8Array(100)],{type:"video/mp4"}))</script></body></html>' }));
+    await bp.goto('http://127.0.0.1:8125/blob-test.html');
+    await bp.hover('#v'); await sleep(1000);
+    const blobShown = await bp.locator('#munazzil-video-btn').count();
+    log('video button on a blob/streaming video: ' + (blobShown ? 'SHOWN (bad)' : 'not shown (correct)'));
+    if (blobShown) throw new Error('button on blob video');
     log('RESULT: PASS');
   } catch (e) {
     log('RESULT: FAIL ' + e.message);

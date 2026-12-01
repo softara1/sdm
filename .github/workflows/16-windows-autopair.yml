@@ -51,7 +51,7 @@ jobs:
           $cfgDir=Join-Path $appdata 'Munazzil'
           # NOTE: no settings.json at all: a brand new install
           $srvDir=Join-Path $sandbox 'srv'; New-Item -ItemType Directory -Force $srvDir | Out-Null
-          $b=New-Object byte[] 20000; (New-Object Random 7).NextBytes($b); [System.IO.File]::WriteAllBytes((Join-Path $srvDir 'pair-send.bin'),$b)
+          $b=New-Object byte[] 20000; (New-Object Random 7).NextBytes($b); [System.IO.File]::WriteAllBytes((Join-Path $srvDir 'pair-send.bin'),$b); [System.IO.File]::WriteAllBytes((Join-Path $srvDir 'video-send.mp4'),$b)
           $node=Start-Process -FilePath node -ArgumentList '.github/scripts/test-server.js',$srvDir,'8125',(Join-Path $sandbox 'srv-log.txt'),(Join-Path $sandbox 'prog.txt') -PassThru -WindowStyle Hidden
           Start-Sleep -Seconds 2
           function Shot($name){ $r=New-Object Win+RECT; [void][Win]::GetWindowRect($script:p.MainWindowHandle,[ref]$r); $im=New-Object System.Drawing.Bitmap(($r.Right-$r.Left-16),($r.Bottom-$r.Top-8)); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen($r.Left+8,$r.Top,0,0,$im.Size); $im.Save((Join-Path $pwd "capture/$name.png")); $g.Dispose(); $im.Dispose() }
@@ -65,7 +65,7 @@ jobs:
           Start-Sleep -Seconds 2
           $s=Get-Content (Join-Path $cfgDir 'settings.json') -Raw
           "fresh install settings after first start: " + (($s | ConvertFrom-Json) | Select-Object bridge_on,bridge_auto | ConvertTo-Json -Compress) | Out-File capture/first-run.txt
-          $env:MNZ_EXT=(Resolve-Path extension).Path; $env:MNZ_CAP=(Resolve-Path capture).Path; $env:MNZ_SEND_URL='http://127.0.0.1:8125/pair-send.bin'
+          $env:MNZ_EXT=(Resolve-Path extension).Path; $env:MNZ_CAP=(Resolve-Path capture).Path; $env:MNZ_SEND_URL='http://127.0.0.1:8125/pair-send.bin'; $env:MNZ_VIDEO_URL='http://127.0.0.1:8125/video-send.mp4'
           $bro=Start-Process -FilePath node -ArgumentList '.github/scripts/pair-auto.js' -PassThru -NoNewWindow -RedirectStandardOutput capture/node-out.txt -RedirectStandardError capture/node-err.txt
           Start-Sleep -Seconds 9
           [void][Win]::SetForegroundWindow($script:p.MainWindowHandle)
@@ -82,8 +82,9 @@ jobs:
           [void]$bro.WaitForExit(120000)
           Get-Content capture/node-out.txt
           $okp = (Get-Content capture/pair-auto-log.txt -Raw) -match 'RESULT: PASS'
+          [void]$script:p.CloseMainWindow(); [void]$script:p.WaitForExit(10000)
           $queue=Get-Content (Join-Path $cfgDir 'queue.json') -Raw -ErrorAction SilentlyContinue
-          "queue has the sent file: $($queue -match 'pair-send.bin')" | Out-File -Append capture/first-run.txt
+          "queue has the popup-sent file: $($queue -match 'pair-send.bin'); queue has the video-button file: $($queue -match 'video-send.mp4')" | Out-File -Append capture/first-run.txt
           try{ $script:p.Kill() }catch{}; try{ $node.Kill() }catch{}
           if(-not $okp){ throw 'auto pair did not pass (see pair-auto-log.txt)' }
       - uses: actions/upload-artifact@v4
