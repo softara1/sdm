@@ -1,6 +1,9 @@
 name: private-package
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/8-private-package.yml'
 permissions:
   contents: read
 jobs:
@@ -44,8 +47,9 @@ jobs:
           Built on GitHub Actions windows-latest from that commit: go vet and full race tests passed, two builds were byte-identical.
           Contents: munazzil.exe (portable, unsigned), extension/ (folder to load unpacked), munazzil-extension.zip (same folder zipped), README.md, SHA256SUMS.txt.
           Extension: manual send only (right-click menu or the popup link box). It has no downloads permission and never touches the browser's own downloads.
-          What was tested (Windows runner, Chromium and Edge, headless, local server only): pairing, wrong token 401, browser's own download intact with equal SHA-256, popup button send queued in the app, app resume after a real mid-transfer kill with Range requests and equal final SHA-256. Evidence run: https://github.com/softara1/munazzil/actions/runs/45983128094
-          Not tested or not claimed: the native right-click menu click, Chrome stable, Firefox (untested), real websites, cookie/login equivalence, automatic interception (removed).
+          Tested on Windows runners (private evidence runs in softara1/munazzil, Dec 1 2026): the right-click menu entry in real headed Chromium and Firefox 160 (real mouse clicks, link queued in the app); the Sudan Net footer link click; the after-download action (none, open file, open folder, quit) with real downloads; speed limit (300 KB/s gave about 307 KB/s, no limit was 8x faster); link refresh (dead link swapped for the same file, finished from the partial file, a different file refused) in engine tests; pairing and wrong token; resume after a real mid-transfer kill.
+          Firefox: the extension needs its own manifest (not in this package yet), so use Chromium or Edge for now.
+          Not tested or not claimed: Edge right-click menu, Chrome stable, real websites, cookie/login equivalence, the link-refresh toolbar button by hand (only its engine part is tested), automatic interception (removed).
           The exe is not code-signed. Windows SmartScreen may warn. Defender result for this exact file is in the package workflow run.
           "@
           $info | Set-Content "$d/PACKAGE-INFO.txt" -Encoding utf8
