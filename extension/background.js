@@ -32,6 +32,47 @@ async function ping() {
   }
 }
 
+// Auto pairing: ask the app on this computer for the token. The app shows an
+// Allow button; nothing is handed out before the user clicks it.
+let pairing = null;
+async function tryPair() {
+  if (pairing) return pairing;
+  pairing = (async () => {
+    const c = await cfg();
+    const st = await chrome.storage.local.get(["mnzPairId"]);
+    let id = st.mnzPairId || "";
+    try {
+      if (id) {
+        const r = await fetch(`${base(c.port)}/api/pair?id=${encodeURIComponent(id)}`);
+        if (r.status === 404) id = "";
+      }
+      if (!id) {
+        const r = await fetch(`${base(c.port)}/api/pair`, { method: "POST" });
+        if (!r.ok) return "no_app";
+        id = (await r.json()).id;
+        await chrome.storage.local.set({ mnzPairId: id });
+      }
+      const end = Date.now() + 20000;
+      for (;;) {
+        const r = await fetch(`${base(c.port)}/api/pair?id=${encodeURIComponent(id)}`);
+        if (r.status === 404) { await chrome.storage.local.remove("mnzPairId"); return "no_app"; }
+        const j = await r.json();
+        if (j.status === "approved" && j.token) {
+          await chrome.storage.local.set({ mnzToken: j.token });
+          await chrome.storage.local.remove("mnzPairId");
+          return "connected";
+        }
+        if (j.status === "denied") { await chrome.storage.local.remove("mnzPairId"); return "denied"; }
+        if (Date.now() > end) return "pending";
+        await new Promise((res) => setTimeout(res, 1200));
+      }
+    } catch (_) {
+      return "no_app";
+    }
+  })();
+  try { return await pairing; } finally { pairing = null; }
+}
+
 function fileNameOf(url) {
   try {
     const p = new URL(url).pathname.split("/").filter(Boolean);
@@ -69,7 +110,9 @@ function notify(title, message) {
   });
 }
 
+chrome.runtime.onStartup.addListener(() => { tryPair(); });
 chrome.runtime.onInstalled.addListener(() => {
+  tryPair();
   chrome.contextMenus.create({
     id: "mnz-link",
     title: "تحميل بواسطة منزّل · Download with Munazzil",
@@ -92,7 +135,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     notify(
       "منزّل · Munazzil",
       res.error === "no_token"
-        ? "اضبط رمز الاتصال في خيارات الإضافة · Set the token in the extension options"
+        ? "افتح نافذة الإضافة واضغط «سماح» في برنامج منزّل · Open the extension popup and press Allow in Munazzil"
         : "تعذر الوصول للبرنامج؛ تأكد أنه يعمل وأن تكامل المتصفح مفعّل"
     );
   }
@@ -108,7 +151,18 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 // popup asks for live status
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg && msg.type === "mnz-status") {
-    ping().then((ok) => sendResponse({ connected: ok }));
+    (async () => {
+      if (await ping()) return sendResponse({ connected: true, state: "connected" });
+      const c = await cfg();
+      if (c.token) {
+        // a saved token that the app no longer accepts: pair again
+        const r = await fetch(`${base(c.port)}/api/ping`, { headers: { Authorization: `Bearer ${c.token}` } }).catch(() => null);
+        if (r && r.status === 401) await chrome.storage.local.remove("mnzToken");
+        else return sendResponse({ connected: false, state: "no_app" });
+      }
+      const state = await tryPair();
+      sendResponse({ connected: state === "connected", state });
+    })();
     return true; // async response
   }
   if (msg && msg.type === "mnz-send" && typeof msg.url === "string" && /^https?:\/\//i.test(msg.url)) {

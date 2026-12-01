@@ -48,6 +48,13 @@ type Server struct {
 	Token string
 	Add   AddFunc
 	Probe ProbeFunc
+	// OnPair is called (from the HTTP goroutine) when a browser extension asks
+	// to pair. The app shows a confirm dialog and then calls ApprovePair or
+	// DenyPair. Nothing is handed out without that click.
+	OnPair func(origin string)
+
+	pairMu sync.Mutex
+	pair   *pairEntry
 
 	mu   sync.Mutex
 	http *http.Server
@@ -107,6 +114,7 @@ func (s *Server) Start() error {
 	mux.HandleFunc("/api/ping", s.withAuth(s.handlePing))
 	mux.HandleFunc("/api/add", s.withAuth(s.handleAdd))
 	mux.HandleFunc("/api/probe", s.withAuth(s.handleProbe))
+	mux.HandleFunc("/api/pair", s.handlePair)
 	s.http = &http.Server{
 		Handler:           extensionCORS(mux),
 		ReadHeaderTimeout: 5 * time.Second,
@@ -295,4 +303,110 @@ func extensionCORS(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// pairEntry is one pairing request from a browser extension.
+type pairEntry struct {
+	id      string
+	origin  string
+	status  string // pending, approved, denied
+	created time.Time
+}
+
+const (
+	pairPendingTTL  = 2 * time.Minute
+	pairApprovedTTL = 10 * time.Minute
+)
+
+func isExtensionOrigin(o string) bool {
+	return strings.HasPrefix(o, "chrome-extension://") || strings.HasPrefix(o, "moz-extension://")
+}
+
+// handlePair lets a browser extension ask to pair without typing a token.
+// Only requests that carry an extension Origin are served (a web page cannot
+// forge that header), and the token is released only after the user clicks
+// Allow inside the app. The token is handed out once.
+func (s *Server) handlePair(w http.ResponseWriter, r *http.Request) {
+	o := r.Header.Get("Origin")
+	if !isExtensionOrigin(o) {
+		writeErr(w, http.StatusForbidden, "extension_only")
+		return
+	}
+	switch r.Method {
+	case http.MethodPost:
+		s.pairMu.Lock()
+		p := s.pair
+		if p == nil || p.status == "denied" || time.Since(p.created) > pairPendingTTL ||
+			(p.status == "approved" && time.Since(p.created) > pairApprovedTTL) {
+			b := make([]byte, 12)
+			if _, err := rand.Read(b); err != nil {
+				s.pairMu.Unlock()
+				writeErr(w, http.StatusInternalServerError, "rand")
+				return
+			}
+			p = &pairEntry{id: hex.EncodeToString(b), origin: o, status: "pending", created: time.Now()}
+			s.pair = p
+			cb := s.OnPair
+			s.pairMu.Unlock()
+			if cb != nil {
+				cb(o)
+			}
+		} else {
+			s.pairMu.Unlock()
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"id": p.id, "status": p.status})
+	case http.MethodGet:
+		id := r.URL.Query().Get("id")
+		s.pairMu.Lock()
+		p := s.pair
+		if p == nil || subtle.ConstantTimeCompare([]byte(id), []byte(p.id)) != 1 || time.Since(p.created) > pairApprovedTTL {
+			s.pairMu.Unlock()
+			writeErr(w, http.StatusNotFound, "no_such_request")
+			return
+		}
+		if p.status == "pending" && time.Since(p.created) > pairPendingTTL {
+			p.status = "denied"
+		}
+		st := p.status
+		if st == "approved" {
+			s.pair = nil // one-time hand-out
+		}
+		s.pairMu.Unlock()
+		if st == "approved" {
+			writeJSON(w, http.StatusOK, map[string]any{"status": st, "token": s.Token})
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"status": st})
+	default:
+		writeErr(w, http.StatusMethodNotAllowed, "method_not_allowed")
+	}
+}
+
+// PendingPair reports a pairing request waiting for the user's decision.
+func (s *Server) PendingPair() (origin string, ok bool) {
+	s.pairMu.Lock()
+	defer s.pairMu.Unlock()
+	if s.pair != nil && s.pair.status == "pending" && time.Since(s.pair.created) <= pairPendingTTL {
+		return s.pair.origin, true
+	}
+	return "", false
+}
+
+// ApprovePair lets the waiting extension collect the token.
+func (s *Server) ApprovePair() {
+	s.pairMu.Lock()
+	defer s.pairMu.Unlock()
+	if s.pair != nil && s.pair.status == "pending" {
+		s.pair.status = "approved"
+		s.pair.created = time.Now()
+	}
+}
+
+// DenyPair refuses the waiting extension.
+func (s *Server) DenyPair() {
+	s.pairMu.Lock()
+	defer s.pairMu.Unlock()
+	if s.pair != nil && s.pair.status == "pending" {
+		s.pair.status = "denied"
+	}
 }

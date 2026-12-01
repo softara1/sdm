@@ -1,0 +1,53 @@
+// Real Chromium + the unpacked extension: the popup must pair by itself
+// (no token typed) once the user clicks Allow inside the app (done by the
+// workflow with a real mouse click). Then a manual send must reach the app.
+const { chromium } = require('playwright');
+const path = require('path'), fs = require('fs');
+const EXT = path.resolve(process.env.MNZ_EXT), CAP = path.resolve(process.env.MNZ_CAP);
+const SEND_URL = process.env.MNZ_SEND_URL;
+const out = [];
+const log = (m) => { out.push(m); console.log(m); fs.writeFileSync(path.join(CAP, 'pair-auto-log.txt'), out.join('\n')); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const profile = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || require('os').tmpdir(), 'chrome-'));
+  const ctx = await chromium.launchPersistentContext(profile, {
+    channel: 'chromium', ignoreDefaultArgs: ['--disable-extensions'], timeout: 60000,
+    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
+  });
+  try {
+    let sw = ctx.serviceWorkers()[0];
+    if (!sw) sw = await ctx.waitForEvent('serviceworker', { timeout: 60000 });
+    const id = new URL(sw.url()).host;
+    log('extension loaded: ' + id);
+    const stored = await sw.evaluate(() => chrome.storage.local.get(['mnzToken']));
+    log('token typed by anyone: none; token present before pairing: ' + !!stored.mnzToken);
+    const pop = await ctx.newPage();
+    await pop.goto(`chrome-extension://${id}/popup.html`);
+    await sleep(2500);
+    await pop.screenshot({ path: path.join(CAP, 'popup-1-waiting.png') });
+    log('popup text while waiting: ' + ((await pop.textContent('#status')) || '').trim() + ' | ' + ((await pop.textContent('#pairhint')) || '').trim());
+    // wait for the Allow click done by the workflow (up to 70s), reopening the popup as a user would
+    let ok = false;
+    for (let i = 0; i < 6 && !ok; i++) {
+      await sleep(10000);
+      await pop.reload();
+      await sleep(3000);
+      const t = ((await pop.textContent('#status')) || '').trim();
+      if (/\u0645\u062a\u0635\u0644 \u0628\u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c/.test(t)) ok = true;
+    }
+    await pop.screenshot({ path: path.join(CAP, 'popup-2-after.png') });
+    log('popup connected without typing a token: ' + ok);
+    if (!ok) throw new Error('not connected');
+    await pop.fill('#link', SEND_URL);
+    await pop.click('#send');
+    await sleep(2500);
+    const m = ((await pop.textContent('#sendmsg')) || '').trim();
+    log('send result text: ' + m);
+    await pop.screenshot({ path: path.join(CAP, 'popup-3-sent.png') });
+    if (!/\u2713/.test(m)) throw new Error('send failed');
+    log('RESULT: PASS');
+  } catch (e) {
+    log('RESULT: FAIL ' + e.message);
+    process.exitCode = 1;
+  } finally { await ctx.close(); }
+})();

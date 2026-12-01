@@ -1,0 +1,94 @@
+name: windows-autopair
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/16-windows-autopair.yml'
+      - '.github/scripts/pair-auto.js'
+jobs:
+  autopair:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}\pw-browsers
+      ALLOW_X: '0'
+      ALLOW_Y: '0'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Tests
+        shell: pwsh
+        run: |
+          go test ./bridge ./ui -count=1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build exe
+        shell: bash
+        run: ./build-windows.sh
+      - name: Playwright Chromium
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture | Out-Null
+          npm init -y | Out-Null
+          npm install playwright@1.49.1 --no-audit --no-fund
+          npx playwright install chromium
+      - name: Fresh install, auto pair with one Allow click
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class Win{[DllImport("user32.dll")]public static extern bool SetProcessDPIAware();[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);[DllImport("user32.dll")]public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int ht,bool r);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e);[StructLayout(LayoutKind.Sequential)]public struct RECT{public int Left,Top,Right,Bottom;}}'
+          [void][Win]::SetProcessDPIAware()
+          $exe=(Resolve-Path dist/munazzil.exe).Path
+          $sandbox=Join-Path $env:RUNNER_TEMP ('ap-'+[guid]::NewGuid().ToString('N').Substring(0,8))
+          $appdata=Join-Path $sandbox 'profile'
+          $env:APPDATA=$appdata; $env:LOCALAPPDATA=$appdata; $env:USERPROFILE=$sandbox
+          New-Item -ItemType Directory -Force $appdata | Out-Null
+          $cfgDir=Join-Path $appdata 'Munazzil'
+          # NOTE: no settings.json at all: a brand new install
+          $srvDir=Join-Path $sandbox 'srv'; New-Item -ItemType Directory -Force $srvDir | Out-Null
+          $b=New-Object byte[] 20000; (New-Object Random 7).NextBytes($b); [System.IO.File]::WriteAllBytes((Join-Path $srvDir 'pair-send.bin'),$b)
+          $node=Start-Process -FilePath node -ArgumentList '.github/scripts/test-server.js',$srvDir,'8125',(Join-Path $sandbox 'srv-log.txt'),(Join-Path $sandbox 'prog.txt') -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 2
+          function Shot($name){ $r=New-Object Win+RECT; [void][Win]::GetWindowRect($script:p.MainWindowHandle,[ref]$r); $im=New-Object System.Drawing.Bitmap(($r.Right-$r.Left-16),($r.Bottom-$r.Top-8)); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen($r.Left+8,$r.Top,0,0,$im.Size); $im.Save((Join-Path $pwd "capture/$name.png")); $g.Dispose(); $im.Dispose() }
+          $script:p=Start-Process -FilePath $exe -PassThru
+          $dl=(Get-Date).AddSeconds(25)
+          do{ Start-Sleep -Milliseconds 300; $script:p.Refresh() } until($script:p.HasExited -or $script:p.MainWindowHandle -ne 0 -or (Get-Date) -gt $dl)
+          if($script:p.HasExited){ throw 'app exited' }
+          $area=[System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+          [void][Win]::MoveWindow($script:p.MainWindowHandle,$area.Left+20,$area.Top+20,900,700,$true)
+          [void][Win]::SetForegroundWindow($script:p.MainWindowHandle)
+          Start-Sleep -Seconds 2
+          $s=Get-Content (Join-Path $cfgDir 'settings.json') -Raw
+          "fresh install settings after first start: " + (($s | ConvertFrom-Json) | Select-Object bridge_on,bridge_auto | ConvertTo-Json -Compress) | Out-File capture/first-run.txt
+          $env:MNZ_EXT=(Resolve-Path extension).Path; $env:MNZ_CAP=(Resolve-Path capture).Path; $env:MNZ_SEND_URL='http://127.0.0.1:8125/pair-send.bin'
+          $bro=Start-Process -FilePath node -ArgumentList '.github/scripts/pair-auto.js' -PassThru -NoNewWindow -RedirectStandardOutput capture/node-out.txt -RedirectStandardError capture/node-err.txt
+          Start-Sleep -Seconds 9
+          [void][Win]::SetForegroundWindow($script:p.MainWindowHandle)
+          Start-Sleep -Seconds 1
+          Shot 'app-1-allow-dialog'
+          $r=New-Object Win+RECT; [void][Win]::GetWindowRect($script:p.MainWindowHandle,[ref]$r)
+          "window rect $($r.Left),$($r.Top),$($r.Right),$($r.Bottom)" | Out-File capture/rect.txt
+          if([int]$env:ALLOW_X -gt 0){
+            [void][Win]::SetCursorPos($r.Left+8+[int]$env:ALLOW_X,$r.Top+[int]$env:ALLOW_Y); Start-Sleep -Milliseconds 400
+            [Win]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 120; [Win]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+            Start-Sleep -Seconds 1
+            Shot 'app-2-after-allow'
+          }
+          [void]$bro.WaitForExit(120000)
+          Get-Content capture/node-out.txt
+          $okp = (Get-Content capture/pair-auto-log.txt -Raw) -match 'RESULT: PASS'
+          $queue=Get-Content (Join-Path $cfgDir 'queue.json') -Raw -ErrorAction SilentlyContinue
+          "queue has the sent file: $($queue -match 'pair-send.bin')" | Out-File -Append capture/first-run.txt
+          try{ $script:p.Kill() }catch{}; try{ $node.Kill() }catch{}
+          if(-not $okp){ throw 'auto pair did not pass (see pair-auto-log.txt)' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: autopair
+          path: capture/
+          retention-days: 7

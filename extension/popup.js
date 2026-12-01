@@ -2,17 +2,25 @@
 const statusEl = document.getElementById("status");
 const optsBtn = document.getElementById("opts");
 
-function render(connected) {
+const MSG = {
+  pending: "في انتظار موافقتك: ارجع إلى نافذة برنامج منزّل واضغط «سماح» (ثم أعد فتح هذه النافذة).",
+  denied: "تم رفض الربط في البرنامج. أعد فتح هذه النافذة وجرّب مرة أخرى.",
+  no_app: "البرنامج غير شغّال أو التكامل مطفأ: شغّل منزّل (الإعدادات ثم «تكامل المتصفح» مفعّل) ثم أعد فتح هذه النافذة.",
+};
+function render(res) {
+  const connected = !!(res && res.connected);
   statusEl.innerHTML = connected
     ? '<span class="dot on"></span>متصل بالبرنامج'
     : '<span class="dot off"></span>غير متصل';
   const h = document.getElementById("pairhint");
-  if (h) h.style.display = connected ? "none" : "block";
+  if (h) {
+    h.style.display = connected ? "none" : "block";
+    h.textContent = MSG[(res && res.state) || "no_app"] || MSG.no_app;
+  }
 }
 
-chrome.runtime.sendMessage({ type: "mnz-status" }, (res) => {
-  render(res && res.connected);
-});
+statusEl.innerHTML = '<span class="dot off"></span>جارٍ الاتصال...';
+chrome.runtime.sendMessage({ type: "mnz-status" }, (res) => render(res));
 
 optsBtn.addEventListener("click", () => chrome.runtime.openOptionsPage());
 

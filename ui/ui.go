@@ -39,7 +39,9 @@ import (
 	"gioui.org/widget/material"
 	"gioui.org/x/component"
 
+	"errors"
 	"io"
+	"io/fs"
 
 	"munazzil/bridge"
 	"munazzil/engine"
@@ -193,7 +195,14 @@ var tr = map[string]map[string]string{
 		"bridgeCopy":         "نسخ الرمز",
 		"bridgeCopied":       "تم النسخ ✓",
 		"bridgeFolder":       "افتح مجلد الإعدادات",
-		"bridgeHint":         "الصق الرمز في إعدادات الإضافة ثم اضغط «حفظ واختبار الاتصال».",
+		"bridgeHint":         "الربط تلقائي: افتح الإضافة في المتصفح وسيظهر هنا طلب «سماح». الرمز للربط اليدوي فقط.",
+		"pairTitle":          "طلب ربط من إضافة المتصفح",
+		"pairBody":           "إضافة منزّل في المتصفح تطلب الاتصال بالبرنامج. اضغط «سماح» إذا كنت أنت من فتح الإضافة الآن.",
+		"pairAllow":          "سماح",
+		"pairDeny":           "رفض",
+		"extInstall":         "تجهيز الإضافة وفتح كروم",
+		"extInstallEdge":     "تجهيز الإضافة وفتح إيدج",
+		"extSteps":           "في صفحة الإضافات: فعّل «وضع المطور» ثم «تحميل غير مضغوط» والصق المسار (نُسخ تلقائياً) واضغط «تحديد المجلد».",
 		"menuTasks":          "المهام",
 		"menuDl":             "التحميل",
 		"menuView":           "عرض",
@@ -325,7 +334,14 @@ var tr = map[string]map[string]string{
 		"bridgeCopy":         "Copy token",
 		"bridgeCopied":       "Copied ✓",
 		"bridgeFolder":       "Open settings folder",
-		"bridgeHint":         "Paste the token in the extension options and press Save and test.",
+		"bridgeHint":         "Pairing is automatic: open the extension in the browser and an Allow prompt appears here. The token is for manual pairing only.",
+		"pairTitle":          "Browser extension pairing request",
+		"pairBody":           "The Munazzil browser extension wants to connect to this app. Press Allow if you just opened the extension.",
+		"pairAllow":          "Allow",
+		"pairDeny":           "Deny",
+		"extInstall":         "Prepare extension and open Chrome",
+		"extInstallEdge":     "Prepare extension and open Edge",
+		"extSteps":           "On the extensions page: turn on Developer mode, press Load unpacked and paste the path (already copied), then Select Folder.",
 		"menuTasks":          "Tasks",
 		"menuDl":             "Downloads",
 		"menuView":           "View",
@@ -385,6 +401,17 @@ type UI struct {
 	pal             palette
 	settingsFile    string
 	cfgDir          string
+	bridgeAuto      bool
+	// Pairing: a browser extension asked to connect and waits for Allow/Deny.
+	pairOpen      bool
+	pairTag       struct{ identity byte }
+	pairAllow     widget.Clickable
+	pairDeny      widget.Clickable
+	extFS         fs.FS
+	extInstallBtn widget.Clickable
+	extChromeBtn  widget.Clickable
+	extEdgeBtn    widget.Clickable
+	extMsg        string
 	// Bridge* back the browser-integration local server (package bridge).
 	// The server starts only when the user enables it; the token is
 	// generated once per install and stored in settings.json.
@@ -667,6 +694,7 @@ func (u *UI) LoadSettings(dir string) {
 		BridgeOn    bool   `json:"bridge_on"`
 		BridgeToken string `json:"bridge_token"`
 		BridgePort  int    `json:"bridge_port"`
+		BridgeAuto  bool   `json:"bridge_auto"`
 		AfterDone   string `json:"after_done"`
 	}
 	var v settings
@@ -693,6 +721,7 @@ func (u *UI) LoadSettings(dir string) {
 		if v.BridgeToken != "" {
 			u.BridgeToken = v.BridgeToken
 		}
+		u.bridgeAuto = v.BridgeAuto
 		if v.BridgeOn {
 			u.BridgeOn = true
 			u.bridgeSwitch.Value = true
@@ -725,8 +754,9 @@ func (u *UI) saveSettings() {
 		BridgeOn    bool   `json:"bridge_on"`
 		BridgeToken string `json:"bridge_token"`
 		BridgePort  int    `json:"bridge_port"`
+		BridgeAuto  bool   `json:"bridge_auto"`
 		AfterDone   string `json:"after_done"`
-	}{u.Dark, u.LimitKBs, int(u.sorting.column), u.sorting.descending, u.SoundDone, u.BridgeOn, u.BridgeToken, u.BridgePort, u.AfterDone})
+	}{u.Dark, u.LimitKBs, int(u.sorting.column), u.sorting.descending, u.SoundDone, u.BridgeOn, u.BridgeToken, u.BridgePort, u.bridgeAuto, u.AfterDone})
 	_ = os.WriteFile(u.settingsFile, b, 0o644)
 }
 
@@ -798,6 +828,12 @@ func (u *UI) startBridge() {
 		return err
 	}
 	s := bridge.New(u.BridgePort, u.BridgeToken, add)
+	s.OnPair = func(origin string) {
+		u.pairOpen = true
+		if u.inv != nil {
+			u.inv()
+		}
+	}
 	s.Probe = func(ctx context.Context, rawurl string) (bridge.ProbeResult, error) {
 		if u.mgr == nil {
 			return bridge.ProbeResult{}, fmt.Errorf("engine unavailable")
@@ -936,6 +972,9 @@ func (u *UI) Layout(gtx layout.Context, snap []engine.Info, speeds map[string]in
 	}
 	if u.aboutOpen {
 		layers = append(layers, layout.Stacked(u.aboutDialog()))
+	}
+	if u.pairOpen {
+		layers = append(layers, layout.Expanded(u.pairDialog()))
 	}
 	return layout.Stack{}.Layout(gtx, layers...)
 }
@@ -3599,6 +3638,17 @@ func (u *UI) bridgeTokenRows(gtx layout.Context, rtl bool) layout.Widget {
 	if u.bridgeDirBtn.Clicked(gtx) && u.cfgDir != "" {
 		openPath(u.cfgDir)
 	}
+	chromeClick := u.extChromeBtn.Clicked(gtx)
+	edgeClick := u.extEdgeBtn.Clicked(gtx)
+	if chromeClick || edgeClick {
+		if dir, err := u.UnpackExtension(); err != nil {
+			u.extMsg = err.Error()
+		} else {
+			gtx.Execute(clipboard.WriteCmd{Type: "application/text", Data: io.NopCloser(strings.NewReader(dir))})
+			u.extMsg = dir
+			openBrowserExtensions(edgeClick)
+		}
+	}
 	copyLabel := u.t("bridgeCopy")
 	if !u.bridgeCopiedAt.IsZero() && time.Since(u.bridgeCopiedAt) < 3*time.Second {
 		copyLabel = u.t("bridgeCopied")
@@ -3612,6 +3662,14 @@ func (u *UI) bridgeTokenRows(gtx layout.Context, rtl bool) layout.Widget {
 		if rtl {
 			btns = reversed(btns)
 		}
+		ebtns := []layout.FlexChild{
+			layout.Rigid(u.smallBtn(&u.extChromeBtn, u.t("extInstall"), u.pal.accent, u.pal.onAccent)),
+			layout.Rigid(layout.Spacer{Width: unit.Dp(8)}.Layout),
+			layout.Rigid(u.smallBtn(&u.extEdgeBtn, u.t("extInstallEdge"), u.pal.cardHi, u.pal.text)),
+		}
+		if rtl {
+			ebtns = reversed(ebtns)
+		}
 		return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 			layout.Rigid(layout.Spacer{Height: unit.Dp(4)}.Layout),
 			layout.Rigid(u.lbl(11, u.pal.muted, u.t("bridgeTok"), u.align(), 1)),
@@ -3620,8 +3678,143 @@ func (u *UI) bridgeTokenRows(gtx layout.Context, rtl bool) layout.Widget {
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, btns...)
 			}),
-			layout.Rigid(u.lbl(11, u.pal.muted, u.t("bridgeHint"), u.align(), 2)),
+			layout.Rigid(u.lbl(11, u.pal.muted, u.t("bridgeHint"), u.align(), 3)),
 			layout.Rigid(layout.Spacer{Height: unit.Dp(6)}.Layout),
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, ebtns...)
+			}),
+			layout.Rigid(u.lbl(11, u.pal.muted, u.t("extSteps"), u.align(), 3)),
+			layout.Rigid(u.lbl(11, u.pal.text, u.extMsg, text.Start, 2)),
+			layout.Rigid(layout.Spacer{Height: unit.Dp(6)}.Layout),
+		)
+	}
+}
+
+// EnableBridgeFirstRun turns the browser integration on once for installs
+// that never chose (pairing is now click-to-allow, so the old reason for
+// keeping it off, a hidden token, is gone). After that the saved choice rules.
+func (u *UI) EnableBridgeFirstRun() {
+	if u.bridgeAuto {
+		return
+	}
+	u.bridgeAuto = true
+	u.BridgeOn = true
+	u.bridgeSwitch.Value = true
+	u.startBridge()
+	u.saveSettings()
+}
+
+// SetExtensionFS gives the UI the embedded extension folder (root contains
+// manifest.json) so it can unpack it for "Load unpacked".
+func (u *UI) SetExtensionFS(f fs.FS) { u.extFS = f }
+
+// ExtensionDir is where the unpacked extension is written.
+func (u *UI) ExtensionDir() string { return filepath.Join(u.cfgDir, "extension") }
+
+// UnpackExtension writes the embedded extension to ExtensionDir, replacing
+// older files, and returns the folder path.
+func (u *UI) UnpackExtension() (string, error) {
+	if u.extFS == nil || u.cfgDir == "" {
+		return "", errors.New("extension not embedded")
+	}
+	dst := u.ExtensionDir()
+	if err := os.MkdirAll(dst, 0o755); err != nil {
+		return "", err
+	}
+	err := fs.WalkDir(u.extFS, ".", func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(dst, filepath.FromSlash(p))
+		if d.IsDir() {
+			return os.MkdirAll(target, 0o755)
+		}
+		b, err := fs.ReadFile(u.extFS, p)
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(target, b, 0o644)
+	})
+	return dst, err
+}
+
+// openBrowserExtensions opens the browser's extensions page, best effort.
+var openBrowserExtensions = func(edge bool) {
+	if runtime.GOOS != "windows" {
+		return
+	}
+	var cmd *exec.Cmd
+	if edge {
+		cmd = exec.Command("cmd", "/c", "start", "", "msedge", "edge://extensions")
+	} else {
+		cmd = exec.Command("cmd", "/c", "start", "", "chrome", "chrome://extensions")
+	}
+	_ = cmd.Start()
+}
+
+func (u *UI) pairDialog() layout.Widget {
+	return func(gtx layout.Context) layout.Dimensions {
+		if u.pairAllow.Clicked(gtx) {
+			if u.bridgeSrv != nil {
+				u.bridgeSrv.ApprovePair()
+			}
+			u.pairOpen = false
+		}
+		if u.pairDeny.Clicked(gtx) {
+			if u.bridgeSrv != nil {
+				u.bridgeSrv.DenyPair()
+			}
+			u.pairOpen = false
+		}
+		for {
+			_, ok := gtx.Event(pointer.Filter{Target: &u.pairTag, Kinds: pointer.Press | pointer.Release | pointer.Move | pointer.Scroll})
+			if !ok {
+				break
+			}
+		}
+		if !u.pairOpen {
+			return layout.Dimensions{}
+		}
+		return layout.Stack{}.Layout(gtx,
+			layout.Expanded(func(gtx layout.Context) layout.Dimensions {
+				defer clip.Rect{Max: gtx.Constraints.Max}.Push(gtx.Ops).Pop()
+				event.Op(gtx.Ops, &u.pairTag)
+				paint.Fill(gtx.Ops, color.NRGBA{A: 120})
+				return layout.Dimensions{Size: gtx.Constraints.Max}
+			}),
+			layout.Stacked(func(gtx layout.Context) layout.Dimensions {
+				gtx.Constraints.Min = gtx.Constraints.Max
+				return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+					w := min(gtx.Dp(420), gtx.Constraints.Max.X-gtx.Dp(32))
+					gtx.Constraints.Min.X = w
+					gtx.Constraints.Max.X = w
+					return fillRounded(gtx, 6, u.pal.sep, func(gtx layout.Context) layout.Dimensions {
+						return layout.UniformInset(unit.Dp(1)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+							return fillRounded(gtx, 5, u.pal.card, func(gtx layout.Context) layout.Dimensions {
+								return layout.UniformInset(unit.Dp(18)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+									btns := []layout.FlexChild{
+										layout.Rigid(u.smallBtn(&u.pairAllow, u.t("pairAllow"), u.pal.accent, u.pal.onAccent)),
+										layout.Rigid(layout.Spacer{Width: unit.Dp(10)}.Layout),
+										layout.Rigid(u.smallBtn(&u.pairDeny, u.t("pairDeny"), u.pal.cardHi, u.pal.text)),
+									}
+									if u.Lang == "ar" {
+										btns = reversed(btns)
+									}
+									return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+										layout.Rigid(u.lbl(16, u.pal.text, u.t("pairTitle"), u.align(), 2)),
+										layout.Rigid(layout.Spacer{Height: unit.Dp(10)}.Layout),
+										layout.Rigid(u.lbl(13, u.pal.text, u.t("pairBody"), u.align(), 4)),
+										layout.Rigid(layout.Spacer{Height: unit.Dp(14)}.Layout),
+										layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+											return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, btns...)
+										}),
+									)
+								})
+							})
+						})
+					})
+				})
+			}),
 		)
 	}
 }

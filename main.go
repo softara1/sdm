@@ -3,6 +3,8 @@
 package main
 
 import (
+	"embed"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"time"
@@ -15,6 +17,11 @@ import (
 	"munazzil/engine"
 	"munazzil/ui"
 )
+
+// extensionFiles is the browser extension, unpacked by the app on request.
+//
+//go:embed extension
+var extensionFiles embed.FS
 
 func main() {
 	cfg, err := os.UserConfigDir()
@@ -43,6 +50,10 @@ func main() {
 	}
 	startlogStep("ui-ready")
 	u.LoadSettings(cfgDir)
+	if sub, err := fs.Sub(extensionFiles, "extension"); err == nil {
+		u.SetExtensionFS(sub)
+	}
+	u.EnableBridgeFirstRun()
 	if os.Getenv("MUNAZZIL_OPEN_SETTINGS") == "1" {
 		u.OpenSettingsForTest()
 	}
