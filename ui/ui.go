@@ -706,6 +706,15 @@ func (u *UI) ApplyRateLimit() {
 
 // openURL opens a web page in the system browser, best effort.
 func openURL(link string) {
+	// Test hook: when MNZ_OPENURL_LOG names a file, record the link there
+	// instead of launching a browser. Used only by the CI click test.
+	if lf := os.Getenv("MNZ_OPENURL_LOG"); lf != "" {
+		if f, err := os.OpenFile(lf, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600); err == nil {
+			_, _ = f.WriteString(link + "\n")
+			_ = f.Close()
+		}
+		return
+	}
 	var cmd *exec.Cmd
 	switch runtime.GOOS {
 	case "windows":
