@@ -12,7 +12,7 @@ const ps = (...args) => cp.spawnSync('powershell', ['-NoProfile', '-File', path.
   const profile = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || require('os').tmpdir(), 'chrome-'));
   const ctx = await chromium.launchPersistentContext(profile, { channel: CHANNEL, headless: false, viewport: null,
     ignoreDefaultArgs: ['--disable-extensions'], timeout: 60000,
-    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--window-position=40,40', '--window-size=900,640'] });
+    args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`, '--force-renderer-accessibility', '--window-position=40,40', '--window-size=900,640'] });
   let ok = false;
   try {
     let sw = ctx.serviceWorkers()[0]; if (!sw) sw = await ctx.waitForEvent('serviceworker', { timeout: 60000 });

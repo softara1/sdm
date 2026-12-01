@@ -84,5 +84,6 @@ jobs:
           name: Munazzil-contextmenu-private
           path: |
             capture/ctx-*.txt
+            capture/ctx-*.png
             capture/screen-after-*.png
           retention-days: 7

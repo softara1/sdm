@@ -18,12 +18,14 @@ if($Mode -eq 'menuclick'){
   $found=$null; $names=@()
   $end=(Get-Date).AddSeconds(25)
   while(-not $found -and (Get-Date) -lt $end){
-    $all=$root.FindAll([System.Windows.Automation.TreeScope]::Descendants,(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem)))
+    $all=$root.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)
     $names=@()
-    foreach($e in $all){ $n=$e.Current.Name; $names += $n; if($n -like "*$A*"){ $found=$e; break } }
+    foreach($e in $all){ $n=$e.Current.Name; $t=$e.Current.ControlType.ProgrammaticName; $names += ($t+' | '+$n+' | '+$e.Current.ClassName); if($n -like "*$A*" -and ($t -match 'MenuItem' -or $e.Current.ClassName -match 'Menu')){ $found=$e; break } }
     if(-not $found){ Start-Sleep -Milliseconds 500 }
   }
   $names | Out-File $B
+  Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+  $sc=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($sc.Width,$sc.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save($B+'.png'); $g.Dispose(); $im.Dispose()
   if(-not $found){ 'menu item not found' ; exit 2 }
   $r=$found.Current.BoundingRectangle
   $x=[int]($r.Left+$r.Width/2); $y=[int]($r.Top+$r.Height/2)
