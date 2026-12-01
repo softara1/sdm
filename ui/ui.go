@@ -103,6 +103,11 @@ var tr = map[string]map[string]string{
 		"searchHint":         "بحث بالاسم… (Ctrl+F)",
 		"speedLimit":         "محدد السرعة (KB/s)",
 		"speedHint":          "0 = بلا حد",
+		"afterDone":          "بعد اكتمال التحميل",
+		"after_none":         "لا شيء",
+		"after_folder":       "فتح المجلد",
+		"after_file":         "فتح الملف",
+		"after_quit":         "إغلاق البرنامج بعد الانتهاء من الكل",
 		"apply":              "تطبيق",
 		"about":              "حول البرنامج",
 		"team":               "فريق سودان نت",
@@ -224,6 +229,11 @@ var tr = map[string]map[string]string{
 		"searchHint":         "Search by name… (Ctrl+F)",
 		"speedLimit":         "Speed limit (KB/s)",
 		"speedHint":          "0 = unlimited",
+		"afterDone":          "After a download finishes",
+		"after_none":         "Do nothing",
+		"after_folder":       "Open folder",
+		"after_file":         "Open file",
+		"after_quit":         "Close app when all are done",
 		"apply":              "Apply",
 		"about":              "About",
 		"team":               "Sudan Net Team",
@@ -471,6 +481,11 @@ type UI struct {
 
 	linkBtn  widget.Clickable
 	visitBtn widget.Clickable
+
+	// AfterDone is the action taken when a download finishes (afterdone.go).
+	AfterDone    string
+	afterBtn     widget.Clickable
+	quitPending  bool
 	rootTag  struct{}
 
 	queueMode       widget.Bool
@@ -632,6 +647,7 @@ func (u *UI) LoadSettings(dir string) {
 		BridgeOn    bool   `json:"bridge_on"`
 		BridgeToken string `json:"bridge_token"`
 		BridgePort  int    `json:"bridge_port"`
+		AfterDone   string `json:"after_done"`
 	}
 	var v settings
 	b, err := os.ReadFile(u.settingsFile)
@@ -640,6 +656,9 @@ func (u *UI) LoadSettings(dir string) {
 			u.SetDarkForTest(true)
 		}
 		u.LimitKBs = int(v.LimitKBs)
+		if validAfter(v.AfterDone) {
+			u.AfterDone = v.AfterDone
+		}
 		if v.SoundDone != nil {
 			u.SoundDone = *v.SoundDone
 			u.doneSoundSwitch.Value = u.SoundDone
@@ -686,7 +705,8 @@ func (u *UI) saveSettings() {
 		BridgeOn    bool   `json:"bridge_on"`
 		BridgeToken string `json:"bridge_token"`
 		BridgePort  int    `json:"bridge_port"`
-	}{u.Dark, u.LimitKBs, int(u.sorting.column), u.sorting.descending, u.SoundDone, u.BridgeOn, u.BridgeToken, u.BridgePort})
+		AfterDone   string `json:"after_done"`
+	}{u.Dark, u.LimitKBs, int(u.sorting.column), u.sorting.descending, u.SoundDone, u.BridgeOn, u.BridgeToken, u.BridgePort, u.AfterDone})
 	_ = os.WriteFile(u.settingsFile, b, 0o644)
 }
 
@@ -805,7 +825,12 @@ func (u *UI) notifyCompletions(snap []engine.Info) {
 		if u.SoundDone && seen && prev != engine.StatusDone && in.Status == engine.StatusDone {
 			playCompletionSound()
 		}
+		if seen && prev != engine.StatusDone && in.Status == engine.StatusDone {
+			in := in
+			u.afterCompletion(&in, snap)
+		}
 	}
+	u.afterCompletion(nil, snap)
 }
 
 // TrackSpeeds updates smoothed per-download speeds between frames.
@@ -2723,6 +2748,10 @@ func (u *UI) settingsPanel(rtl bool) layout.Widget {
 			}
 			u.saveSettings()
 		}
+		if u.afterBtn.Clicked(gtx) {
+			u.AfterDone = nextAfter(u.AfterDone)
+			u.saveSettings()
+		}
 		if u.limitApply.Clicked(gtx) {
 			u.ApplyRateLimit()
 		}
@@ -2867,6 +2896,20 @@ func (u *UI) settingsPanel(rtl bool) layout.Widget {
 						if rtl {
 							limitKids = reversed(limitKids)
 						}
+						afterLbl := layout.Rigid(u.lbl(13, u.pal.text, u.t("afterDone"), u.align(), 1))
+						afterCur := u.AfterDone
+						if !validAfter(afterCur) {
+							afterCur = afterNone
+						}
+						afterBtn := layout.Rigid(u.smallBtn(&u.afterBtn, u.t("after_"+afterCur), u.pal.cardHi, u.pal.text))
+						afterGap := layout.Flexed(1, layout.Spacer{}.Layout)
+						afterKids := []layout.FlexChild{afterLbl, afterGap, afterBtn}
+						if rtl {
+							afterKids = reversed(afterKids)
+						}
+						afterRow := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+							return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, afterKids...)
+						})
 						aboutLbl := layout.Rigid(u.lbl(13, u.pal.text, u.t("about"), u.align(), 1))
 						aboutTxt := layout.Rigid(u.lbl(11, u.pal.muted, u.t("aboutText")+" "+u.t("team"), u.align(), 1))
 						visitBtn := layout.Rigid(u.smallBtn(&u.visitBtn, u.t("visit"), u.pal.cardHi, u.pal.text))
@@ -2882,6 +2925,7 @@ func (u *UI) settingsPanel(rtl bool) layout.Widget {
 							catRow,
 							catHint,
 							sndRow,
+							afterRow,
 							brgRow,
 							queuesLbl,
 							queueRows,
