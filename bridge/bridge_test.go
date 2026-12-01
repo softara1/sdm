@@ -323,3 +323,35 @@ func TestProbeEndpoint(t *testing.T) {
 		t.Fatalf("non-http probe must be 400, got %d", c)
 	}
 }
+
+func TestExtensionCORSOnlyForExtensions(t *testing.T) {
+	_, base := startTestServer(t, func(context.Context, string, string, string, bool) error { return nil })
+	do := func(method, origin string) *http.Response {
+		req, _ := http.NewRequest(method, base+"/api/ping", nil)
+		if origin != "" {
+			req.Header.Set("Origin", origin)
+		}
+		resp, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		return resp
+	}
+	r := do(http.MethodOptions, "moz-extension://abc")
+	if r.StatusCode != http.StatusNoContent || r.Header.Get("Access-Control-Allow-Origin") != "moz-extension://abc" {
+		t.Fatalf("extension preflight not allowed: %d %v", r.StatusCode, r.Header)
+	}
+	r = do(http.MethodOptions, "https://evil.example")
+	if r.Header.Get("Access-Control-Allow-Origin") != "" {
+		t.Fatalf("web page origin must get no CORS headers: %v", r.Header)
+	}
+	r = do(http.MethodGet, "http://127.0.0.1:1")
+	if r.Header.Get("Access-Control-Allow-Origin") != "" {
+		t.Fatal("http origin must get no CORS headers")
+	}
+	r = do(http.MethodGet, "moz-extension://abc")
+	if r.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("real request without token must stay unauthorized, got %d", r.StatusCode)
+	}
+}

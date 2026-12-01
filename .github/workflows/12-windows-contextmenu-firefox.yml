@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/12-windows-contextmenu-firefox.yml'
       - '.github/scripts/ctxmenu-ff.js'
+      - 'bridge/bridge.go'
       - '.github/scripts/winmouse.ps1'
 jobs:
   ctxmenu:

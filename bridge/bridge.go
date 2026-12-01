@@ -108,7 +108,7 @@ func (s *Server) Start() error {
 	mux.HandleFunc("/api/add", s.withAuth(s.handleAdd))
 	mux.HandleFunc("/api/probe", s.withAuth(s.handleProbe))
 	s.http = &http.Server{
-		Handler:           mux,
+		Handler:           extensionCORS(mux),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
@@ -272,4 +272,27 @@ func writeJSON(w http.ResponseWriter, code int, v any) {
 
 func writeErr(w http.ResponseWriter, code int, msg string) {
 	writeJSON(w, code, map[string]any{"error": msg})
+}
+
+// extensionCORS lets browser extensions (and only them) call the local API
+// when the browser does not grant host permissions up front (Firefox).
+// A normal web page has an http(s) Origin and gets no CORS headers, so it
+// cannot read answers or pass the preflight. The bearer token is still
+// required for every real request.
+func extensionCORS(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		o := r.Header.Get("Origin")
+		if strings.HasPrefix(o, "moz-extension://") || strings.HasPrefix(o, "chrome-extension://") {
+			h := w.Header()
+			h.Set("Access-Control-Allow-Origin", o)
+			h.Set("Vary", "Origin")
+			h.Set("Access-Control-Allow-Headers", "Authorization, Content-Type")
+			h.Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+			if r.Method == http.MethodOptions {
+				w.WriteHeader(http.StatusNoContent)
+				return
+			}
+		}
+		next.ServeHTTP(w, r)
+	})
 }
