@@ -60,7 +60,10 @@ jobs:
           try {
             Start-Sleep -Seconds 6
             $env:MNZ_TOKEN=$token; $env:MNZ_PORT='17654'; $env:MNZ_EXT_FF=(Join-Path $env:RUNNER_TEMP 'ext-ff'); $env:MNZ_CAP=(Resolve-Path capture).Path
-                        foreach($bb in @(,@('firefox','firefox'))){
+                        # Test-only copy: the token is written into the temporary Firefox copy of the extension (pairing UI is not reachable through WebDriver)
+            $bgp=Join-Path $env:RUNNER_TEMP 'ext-ff/background.js'
+            ("chrome.storage.local.set({mnzToken:'"+$token+"',mnzPort:17654});`n"+(Get-Content $bgp -Raw)) | Set-Content $bgp -Encoding UTF8
+            foreach($bb in @(,@('firefox','firefox'))){
               $env:MNZ_CHANNEL=$bb[0]; $env:MNZ_TAG=$bb[1]; $env:MNZ_FILE_URL="http://127.0.0.1:8125/ctxmenu-$($bb[1]).bin"
               node .github/scripts/ctxmenu-ff.js
               if($LASTEXITCODE -ne 0){ $fails += "context menu step failed: $($bb[1])" }
