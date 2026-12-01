@@ -1,0 +1,98 @@
+name: windows-after-done-ui
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/13-windows-after-done-ui.yml'
+jobs:
+  after-done-ui:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Build exe
+        shell: bash
+        run: ./build-windows.sh
+      - name: Real downloads with each after-completion setting
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory -Force capture | Out-Null
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          $exe=(Resolve-Path dist/munazzil.exe).Path
+          $sandbox=Join-Path $env:RUNNER_TEMP ('ad-'+[guid]::NewGuid().ToString('N').Substring(0,8))
+          $appdata=Join-Path $sandbox 'profile'
+          $env:APPDATA=$appdata; $env:LOCALAPPDATA=$appdata; $env:USERPROFILE=$sandbox
+          $cfgDir=Join-Path $appdata 'Munazzil'; New-Item -ItemType Directory -Force $cfgDir | Out-Null
+          $dl=Join-Path $sandbox 'downloads-here'; New-Item -ItemType Directory -Force $dl | Out-Null
+          $srvDir=Join-Path $sandbox 'srv'; New-Item -ItemType Directory -Force $srvDir | Out-Null
+          foreach($n in 'afterdone-none.txt','afterdone-file.txt','afterdone-folder.txt','afterdone-quit.txt'){ Set-Content (Join-Path $srvDir $n) ("sample text for "+$n) }
+          $token=((New-Guid).ToString('N')+(New-Guid).ToString('N'))
+          $node=Start-Process -FilePath node -ArgumentList '.github/scripts/test-server.js',$srvDir,'8125',(Join-Path $sandbox 'srv-log.txt'),(Join-Path $sandbox 'prog.txt') -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 2
+          $res=@(); $fails=@()
+          function Shot($name){ $sc=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($sc.Width,$sc.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save((Join-Path $pwd "capture/$name.png")); $g.Dispose(); $im.Dispose() }
+          function Run-Scenario($mode){
+            $fname="afterdone-$mode.txt"
+            @{bridge_on=$true;bridge_token=$token;bridge_port=17654;dl_dir=$dl;after_done=$mode} | ConvertTo-Json | Set-Content (Join-Path $cfgDir 'settings.json')
+            $p=Start-Process -FilePath $exe -PassThru
+            Start-Sleep -Seconds 6
+            if($p.HasExited){ return @{ok=$false;note='app exited before the download'} }
+            $body=@{url="http://127.0.0.1:8125/$fname";filename=$fname;start=$true}|ConvertTo-Json
+            Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:17654/api/add' -Headers @{Authorization="Bearer $token"} -ContentType 'application/json' -Body $body | Out-Null
+            $target=Join-Path $dl $fname
+            $until=(Get-Date).AddSeconds(30); while(-not (Test-Path $target) -and (Get-Date) -lt $until){ Start-Sleep -Milliseconds 300 }
+            $got=Test-Path $target
+            $same=$false; if($got){ Start-Sleep -Milliseconds 800; $same=((Get-FileHash $target).Hash -eq (Get-FileHash (Join-Path $srvDir $fname)).Hash) }
+            $note="file downloaded: $got, bytes equal source: $same"
+            $ok=$got -and $same
+            $obs=$false
+            $until=(Get-Date).AddSeconds(25)
+            do {
+              Start-Sleep -Milliseconds 700
+              if($mode -eq 'file'){ $obs=@(Get-Process | Where-Object { $_.MainWindowTitle -like "*$fname*" }).Count -gt 0 }
+              elseif($mode -eq 'folder'){ $obs=@((New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -like '*downloads-here*' }).Count -gt 0 }
+              elseif($mode -eq 'quit'){ $p.Refresh(); $obs=$p.HasExited }
+              elseif($mode -eq 'none'){ $obs=$false }
+            } until(($obs -and $mode -ne 'none') -or (Get-Date) -gt $until -or ($mode -eq 'none' -and (Get-Date) -gt (Get-Date).AddSeconds(-1) -and $false))
+            Shot "after-$mode"
+            if($mode -eq 'none'){
+              $p.Refresh()
+              $stray=@(Get-Process | Where-Object { $_.MainWindowTitle -like "*afterdone-none*" }).Count + @((New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -like '*downloads-here*' }).Count
+              $note += "; app still running: $(-not $p.HasExited); extra windows opened for the file or folder: $stray"
+              $ok = $ok -and (-not $p.HasExited) -and ($stray -eq 0)
+            } else {
+              $note += "; expected action observed: $obs"
+              $ok = $ok -and $obs
+            }
+            Get-Process | Where-Object { $_.MainWindowTitle -like '*afterdone*' -or $_.ProcessName -eq 'notepad' } | ForEach-Object { try{ $_.Kill() }catch{} }
+            (New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -like '*downloads-here*' } | ForEach-Object { try{ $_.Quit() }catch{} }
+            if(-not $p.HasExited){ [void]$p.CloseMainWindow(); if(-not $p.WaitForExit(8000)){ $p.Kill() } }
+            Remove-Item $target -Force -ErrorAction SilentlyContinue
+            Remove-Item (Join-Path $cfgDir 'queue.json') -Force -ErrorAction SilentlyContinue
+            return @{ok=$ok;note=$note}
+          }
+          try {
+            foreach($m in 'none','file','folder','quit'){
+              $r=Run-Scenario $m
+              $res += "after_done=$m : $(if($r.ok){'PASS'}else{'FAIL'}) ($($r.note))"
+              if(-not $r.ok){ $fails += $m }
+            }
+          } finally { if($node -and -not $node.HasExited){$node.Kill()} }
+          $res | Out-File capture/after-done-results.txt
+          $res
+          if($fails.Count -gt 0){ throw ('failed: '+($fails -join ',')) }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Munazzil-after-done-ui-private
+          path: |
+            capture/after-done-results.txt
+            capture/after-*.png
+          retention-days: 7
