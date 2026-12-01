@@ -46,25 +46,27 @@ jobs:
             if($p.HasExited){ return @{ok=$false;note='app exited before the download'} }
             $body=@{url="http://127.0.0.1:8125/$fname";filename=$fname;start=$true}|ConvertTo-Json
             Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:17654/api/add' -Headers @{Authorization="Bearer $token"} -ContentType 'application/json' -Body $body | Out-Null
-            $target=Join-Path $dl $fname
-            $until=(Get-Date).AddSeconds(30); while(-not (Test-Path $target) -and (Get-Date) -lt $until){ Start-Sleep -Milliseconds 300 }
-            $got=Test-Path $target
+            $target=$null
+            $until=(Get-Date).AddSeconds(30)
+            while(-not $target -and (Get-Date) -lt $until){ Start-Sleep -Milliseconds 300; $f=Get-ChildItem $sandbox -Recurse -File -Filter $fname -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notlike '*\srv\*' } | Select-Object -First 1; if($f){ $target=$f.FullName } }
+            $got=[bool]$target
+            $leaf=if($target){ Split-Path (Split-Path $target -Parent) -Leaf } else { 'downloads-here' }
             $same=$false; if($got){ Start-Sleep -Milliseconds 800; $same=((Get-FileHash $target).Hash -eq (Get-FileHash (Join-Path $srvDir $fname)).Hash) }
-            $note="file downloaded: $got, bytes equal source: $same"
+            $note="file downloaded: $got (in folder $leaf), bytes equal source: $same"
             $ok=$got -and $same
             $obs=$false
             $until=(Get-Date).AddSeconds(25)
             do {
               Start-Sleep -Milliseconds 700
               if($mode -eq 'file'){ $obs=@(Get-Process | Where-Object { $_.MainWindowTitle -like "*$fname*" }).Count -gt 0 }
-              elseif($mode -eq 'folder'){ $obs=@((New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -like '*downloads-here*' }).Count -gt 0 }
+              elseif($mode -eq 'folder'){ $obs=@((New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -like "*$leaf*" }).Count -gt 0 }
               elseif($mode -eq 'quit'){ $p.Refresh(); $obs=$p.HasExited }
               elseif($mode -eq 'none'){ $obs=$false }
             } until(($obs -and $mode -ne 'none') -or (Get-Date) -gt $until -or ($mode -eq 'none' -and (Get-Date) -gt (Get-Date).AddSeconds(-1) -and $false))
             Shot "after-$mode"
             if($mode -eq 'none'){
               $p.Refresh()
-              $stray=@(Get-Process | Where-Object { $_.MainWindowTitle -like "*afterdone-none*" }).Count + @((New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -like '*downloads-here*' }).Count
+              $stray=@(Get-Process | Where-Object { $_.MainWindowTitle -like "*afterdone-none*" }).Count + @((New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -like "*$leaf*" }).Count
               $note += "; app still running: $(-not $p.HasExited); extra windows opened for the file or folder: $stray"
               $ok = $ok -and (-not $p.HasExited) -and ($stray -eq 0)
             } else {
@@ -72,9 +74,9 @@ jobs:
               $ok = $ok -and $obs
             }
             Get-Process | Where-Object { $_.MainWindowTitle -like '*afterdone*' -or $_.ProcessName -eq 'notepad' } | ForEach-Object { try{ $_.Kill() }catch{} }
-            (New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -like '*downloads-here*' } | ForEach-Object { try{ $_.Quit() }catch{} }
+            (New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -like "*$leaf*" } | ForEach-Object { try{ $_.Quit() }catch{} }
             if(-not $p.HasExited){ [void]$p.CloseMainWindow(); if(-not $p.WaitForExit(8000)){ $p.Kill() } }
-            Remove-Item $target -Force -ErrorAction SilentlyContinue
+            if($target){ Remove-Item $target -Force -ErrorAction SilentlyContinue }
             Remove-Item (Join-Path $cfgDir 'queue.json') -Force -ErrorAction SilentlyContinue
             return @{ok=$ok;note=$note}
           }
