@@ -20,7 +20,14 @@ function render(res) {
 }
 
 statusEl.innerHTML = '<span class="dot off"></span>جارٍ الاتصال...';
-chrome.runtime.sendMessage({ type: "mnz-status" }, (res) => render(res));
+function check() {
+  chrome.runtime.sendMessage({ type: "mnz-status" }, (res) => {
+    render(res);
+    // keep asking while waiting for Allow, so the popup turns green by itself
+    if (!(res && res.connected)) setTimeout(check, 2000);
+  });
+}
+check();
 
 optsBtn.addEventListener("click", () => chrome.runtime.openOptionsPage());
 
