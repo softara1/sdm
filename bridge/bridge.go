@@ -328,7 +328,10 @@ func isExtensionOrigin(o string) bool {
 // Allow inside the app. The token is handed out once.
 func (s *Server) handlePair(w http.ResponseWriter, r *http.Request) {
 	o := r.Header.Get("Origin")
-	if !isExtensionOrigin(o) {
+	// Chrome does not send Origin on a plain cross-origin GET from an
+	// extension, so only POST (which always carries it) must come from an
+	// extension. GET is protected by the random one-time request id.
+	if r.Method == http.MethodPost && !isExtensionOrigin(o) {
 		writeErr(w, http.StatusForbidden, "extension_only")
 		return
 	}
