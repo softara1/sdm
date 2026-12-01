@@ -39,7 +39,7 @@ const ps = (...args) => cp.spawnSync('powershell', ['-NoProfile', '-File', path.
     const seen = await page.evaluate(() => window.__ctx);
     log('contextmenu events seen by the page: ' + JSON.stringify(seen));
     if (!seen.length || seen[0] !== FILE_URL) throw new Error('real right-click did not land on the link');
-    const r2 = ps('menuclick', 'Munazzil', path.join(CAP, `ctx-menu-items-${TAG}.txt`)); log(r2.stdout.trim() + r2.stderr.trim());
+    const r2 = ps('iconclick', String(X), String(Y), path.join(CAP, `ctx-menu-${TAG}`)); log(r2.stdout.trim() + r2.stderr.trim());
     if (r2.status !== 0) throw new Error('menu item not found or not clicked: ' + r2.stdout);
     await new Promise((r) => setTimeout(r, 3000));
     ok = true; log('PASS-CTX');
