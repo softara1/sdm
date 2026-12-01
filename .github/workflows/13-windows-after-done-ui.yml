@@ -46,6 +46,7 @@ jobs:
             if($p.HasExited){ return @{ok=$false;note='app exited before the download'} }
             $body=@{url="http://127.0.0.1:8125/$fname";filename=$fname;start=$true}|ConvertTo-Json
             Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:17654/api/add' -Headers @{Authorization="Bearer $token"} -ContentType 'application/json' -Body $body | Out-Null
+            $spy=Start-Job -ScriptBlock { param($fn) $seen=@{}; $end=(Get-Date).AddSeconds(55); while((Get-Date) -lt $end){ foreach($pr in Get-CimInstance Win32_Process){ if($pr.CommandLine -and $pr.CommandLine -like "*$fn*" -and $pr.Name -notmatch 'munazzil|powershell|pwsh|node'){ $seen[$pr.Name+' :: '+$pr.CommandLine]=1 } }; Start-Sleep -Milliseconds 150 }; $seen.Keys } -ArgumentList $fname
             $target=$null
             $until=(Get-Date).AddSeconds(30)
             while(-not $target -and (Get-Date) -lt $until){ Start-Sleep -Milliseconds 300; $f=Get-ChildItem $sandbox -Recurse -File -Filter $fname -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notlike '*\srv\*' } | Select-Object -First 1; if($f){ $target=$f.FullName } }
@@ -64,6 +65,11 @@ jobs:
               elseif($mode -eq 'none'){ $obs=$false }
             } until(($obs -and $mode -ne 'none') -or (Get-Date) -gt $until -or ($mode -eq 'none' -and (Get-Date) -gt (Get-Date).AddSeconds(-1) -and $false))
             Shot "after-$mode"
+            $spied=@(Receive-Job $spy -Wait -AutoRemoveJob -ErrorAction SilentlyContinue)
+            $launched=@($spied | Where-Object { $_ -match 'rundll32|notepad|explorer' })
+            $note0="; processes started with this file's path: $(($launched | ForEach-Object { $_ -replace '\\[^ ]*\\','\\...\\' }) -join ' || ')"
+            if($mode -eq 'file' -or $mode -eq 'folder'){ if($launched.Count -gt 0){ $obs=$true } }
+            $note += $note0
             if($mode -eq 'none'){
               $p.Refresh()
               $stray=@(Get-Process | Where-Object { $_.MainWindowTitle -like "*afterdone-none*" }).Count + @((New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -like "*$leaf*" }).Count
