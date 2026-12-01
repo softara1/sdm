@@ -11,8 +11,8 @@ jobs:
     timeout-minutes: 20
     env:
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}\pw-browsers
-      ALLOW_X: '0'
-      ALLOW_Y: '0'
+      ALLOW_X: '331'
+      ALLOW_Y: '409'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
