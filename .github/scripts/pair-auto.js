@@ -34,6 +34,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       const t = ((await pop.textContent('#status')) || '').trim();
       if (/\u0645\u062a\u0635\u0644 \u0628\u0627\u0644\u0628\u0631\u0646\u0627\u0645\u062c/.test(t)) ok = true;
     }
+    try {
+      const st = await sw.evaluate(async () => { const v = await chrome.storage.local.get(null); let g = ''; try { if (v.mnzPairId) { const r = await fetch('http://127.0.0.1:17654/api/pair?id=' + v.mnzPairId); g = r.status + ' ' + (await r.text()).replace(/"token":"[^"]*"/, '"token":"<hidden>"'); } const pr = await fetch('http://127.0.0.1:17654/api/ping', { headers: { Authorization: 'Bearer ' + (v.mnzToken || '') } }); g += ' | ping ' + pr.status; } catch (e) { g += ' ERR ' + e.message; } return JSON.stringify({ hasToken: !!v.mnzToken, pairId: v.mnzPairId || '' }) + ' GET: ' + g; });
+      log('sw state: ' + st);
+    } catch (e) { log('sw state err: ' + e.message); }
     await pop.screenshot({ path: path.join(CAP, 'popup-2-after.png') });
     log('popup connected without typing a token: ' + ok);
     if (!ok) throw new Error('not connected');
