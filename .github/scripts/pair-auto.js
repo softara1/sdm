@@ -60,7 +60,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await vp.screenshot({ path: path.join(CAP, 'video-button.png') });
     if (!shown) throw new Error('video button not shown');
     await vp.click('#munazzil-video-btn');
-    await sleep(2500);
+    await sleep(900);
     const bt = (await vp.textContent('#munazzil-video-btn')) || '';
     log('video button after click: ' + bt.trim());
     await vp.screenshot({ path: path.join(CAP, 'video-button-sent.png') });
