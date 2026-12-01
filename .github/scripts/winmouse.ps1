@@ -1,0 +1,35 @@
+# Real OS mouse helper for the context-menu test.
+# usage: winmouse.ps1 right X Y   |   winmouse.ps1 menuclick "<name fragment>" <out-dump-file>
+param([string]$Mode,[string]$A,[string]$B,[string]$C)
+$ErrorActionPreference='Stop'
+Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class M{[DllImport("user32.dll")]public static extern bool SetProcessDPIAware();[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e);}'
+[void][M]::SetProcessDPIAware()
+function Press($left){ if($left){$d=2;$u=4}else{$d=8;$u=16}; [M]::mouse_event($d,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 120; [M]::mouse_event($u,0,0,0,[UIntPtr]::Zero) }
+if($Mode -eq 'right'){
+  [void][M]::SetCursorPos([int]$A-4,[int]$B-3); Start-Sleep -Milliseconds 250
+  [void][M]::SetCursorPos([int]$A,[int]$B); Start-Sleep -Milliseconds 400
+  Press $false
+  'right-clicked at ' + $A + ',' + $B
+  exit 0
+}
+if($Mode -eq 'menuclick'){
+  Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+  $root=[System.Windows.Automation.AutomationElement]::RootElement
+  $found=$null; $names=@()
+  $end=(Get-Date).AddSeconds(25)
+  while(-not $found -and (Get-Date) -lt $end){
+    $all=$root.FindAll([System.Windows.Automation.TreeScope]::Descendants,(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem)))
+    $names=@()
+    foreach($e in $all){ $n=$e.Current.Name; $names += $n; if($n -like "*$A*"){ $found=$e; break } }
+    if(-not $found){ Start-Sleep -Milliseconds 500 }
+  }
+  $names | Out-File $B
+  if(-not $found){ 'menu item not found' ; exit 2 }
+  $r=$found.Current.BoundingRectangle
+  $x=[int]($r.Left+$r.Width/2); $y=[int]($r.Top+$r.Height/2)
+  [void][M]::SetCursorPos($x-3,$y-2); Start-Sleep -Milliseconds 300
+  [void][M]::SetCursorPos($x,$y); Start-Sleep -Milliseconds 500
+  Press $true
+  'menu item clicked: ' + $found.Current.Name + ' at ' + $x + ',' + $y
+  exit 0
+}
