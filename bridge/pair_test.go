@@ -27,6 +27,7 @@ func pairReq(t *testing.T, method, url, origin string) (int, map[string]any) {
 
 func TestPairNeedsAllowAndHandsTokenOnce(t *testing.T) {
 	s := New(0, "secrettoken", nil)
+	s.Port = 0
 	asked := make(chan string, 1)
 	s.OnPair = func(o string) { asked <- o }
 	if err := s.Start(); err != nil {
@@ -76,6 +77,7 @@ func TestPairNeedsAllowAndHandsTokenOnce(t *testing.T) {
 
 func TestPairDeny(t *testing.T) {
 	s := New(0, "tok", nil)
+	s.Port = 0
 	s.OnPair = func(string) {}
 	if err := s.Start(); err != nil {
 		t.Fatal(err)
