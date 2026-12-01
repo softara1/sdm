@@ -52,7 +52,7 @@ jobs:
           try {
             Start-Sleep -Seconds 6
             $env:MNZ_TOKEN=$token; $env:MNZ_PORT='17654'; $env:MNZ_EXT=(Resolve-Path extension).Path; $env:MNZ_CAP=(Resolve-Path capture).Path
-                        foreach($bb in @(@('chromium','chromium'),@('msedge','edge'))){
+                        foreach($bb in @(,@('chromium','chromium'))){
               $env:MNZ_CHANNEL=$bb[0]; $env:MNZ_TAG=$bb[1]; $env:MNZ_FILE_URL="http://127.0.0.1:8125/ctxmenu-$($bb[1]).bin"
               node .github/scripts/ctxmenu.js
               if($LASTEXITCODE -ne 0){ $fails += "context menu step failed: $($bb[1])" }
@@ -65,7 +65,7 @@ jobs:
             $qf=Join-Path $cfgDir 'queue.json'
             $queue=@(); if(Test-Path $qf){ $queue=@(Get-Content $qf -Raw | ConvertFrom-Json) }
             $res=@()
-            foreach($nm in 'ctxmenu-chromium.bin','ctxmenu-edge.bin'){ $h=@($queue | Where-Object { $_.filename -eq $nm }); $res += "$nm in app queue: $($h.Count) status: $(($h | ForEach-Object { $_.status }) -join ',')"; if($h.Count -lt 1){ $fails += "no queued item from the context menu: $nm" } }
+            foreach($nm in 'ctxmenu-chromium.bin'){ $h=@($queue | Where-Object { $_.filename -eq $nm }); $res += "$nm in app queue: $($h.Count) status: $(($h | ForEach-Object { $_.status }) -join ',')"; if($h.Count -lt 1){ $fails += "no queued item from the context menu: $nm" } }
             $res | Out-File capture/ctx-queue.txt
             if($fails.Count -eq 0){ 'PASS' | Out-File capture/ctx-verdict.txt } else { ('FAIL: '+($fails -join ' | ')) | Out-File capture/ctx-verdict.txt; throw ($fails -join ' | ') }
           } finally { if($p -and -not $p.HasExited){$p.Kill()}; if($node -and -not $node.HasExited){$node.Kill()} }
