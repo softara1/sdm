@@ -100,6 +100,7 @@ var tr = map[string]map[string]string{
 		"cancel":             "إلغاء",
 		"clearDone":          "حذف المكتملة",
 		"redownload":         "إعادة",
+		"refreshLink":        "تحديث الرابط",
 		"searchHint":         "بحث بالاسم… (Ctrl+F)",
 		"speedLimit":         "محدد السرعة (KB/s)",
 		"speedHint":          "0 = بلا حد",
@@ -226,6 +227,7 @@ var tr = map[string]map[string]string{
 		"cancel":             "Cancel",
 		"clearDone":          "Clear done",
 		"redownload":         "Retry",
+		"refreshLink":        "Refresh link",
 		"searchHint":         "Search by name… (Ctrl+F)",
 		"speedLimit":         "Speed limit (KB/s)",
 		"speedHint":          "0 = unlimited",
@@ -398,6 +400,8 @@ type UI struct {
 	tbPause    widget.Clickable
 	tbRemove   widget.Clickable
 	tbRedl     widget.Clickable
+	tbRefresh  widget.Clickable
+	refreshID  string
 	tbFolder   widget.Clickable
 	checksum   checksumUI
 	selectedID string
@@ -533,6 +537,7 @@ const (
 	clipPaste
 	clipAddFromClip
 	clipBatchPaste
+	clipRefresh
 )
 
 // New builds the UI with the embedded Cairo font.
@@ -1044,6 +1049,24 @@ func (u *UI) handleClip(s string) {
 		if s != "" {
 			u.batchEd.Insert(s + "\n")
 		}
+	case clipRefresh:
+		if url := firstURL(s); url != "" && u.mgr != nil && u.refreshID != "" {
+			id := u.refreshID
+			go func() {
+				ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+				defer cancel()
+				// A refused link leaves the old address and shows the reason in the row.
+				if err := u.mgr.RefreshURL(ctx, id, url); err == nil {
+					_ = u.mgr.Start(id)
+				}
+				if u.inv != nil {
+					u.inv()
+				}
+			}()
+		} else {
+			u.clipMsg = u.t("clipNoURL")
+		}
+		u.refreshID = ""
 	}
 	u.clipAction = clipNone
 }
@@ -2649,6 +2672,14 @@ func (u *UI) toolbar(rtl bool) layout.Widget {
 				}
 			case u.tbFolder.Clicked(gtx):
 				openDir(sel.Dir, sel.Filename, sel.Status == engine.StatusDone)
+			case u.tbRefresh.Clicked(gtx):
+				// Copy the new address first, then press: the clipboard
+				// link replaces the dead one and the download resumes.
+				if sel.Status != engine.StatusDone && sel.Status != engine.StatusRunning {
+					u.refreshID = sel.ID
+					u.clipAction = clipRefresh
+					gtx.Execute(clipboard.ReadCmd{Tag: &u.dlgTag})
+				}
 			}
 		}
 		gap := func(w unit.Dp) layout.FlexChild { return layout.Rigid(layout.Spacer{Width: w}.Layout) }
@@ -2662,6 +2693,8 @@ func (u *UI) toolbar(rtl bool) layout.Widget {
 			layout.Rigid(u.smallBtn(&u.tbFolder, u.t("openDir"), u.pal.cardHi, u.pal.text)),
 			gap(6),
 			layout.Rigid(u.smallBtn(&u.tbRedl, u.t("redownload"), u.pal.cardHi, u.pal.text)),
+			gap(6),
+			layout.Rigid(u.smallBtn(&u.tbRefresh, u.t("refreshLink"), u.pal.cardHi, u.pal.text)),
 			gap(6),
 			layout.Rigid(u.smallBtn(&u.tbRemove, u.t("remove"), u.pal.cardHi, u.pal.text)),
 			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {

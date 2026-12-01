@@ -1,0 +1,75 @@
+name: windows-refresh-speed
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/14-windows-refresh-speed.yml'
+      - 'engine/refresh.go'
+jobs:
+  refresh-and-speed:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Vet and tests (link refresh included)
+        run: |
+          go vet ./engine ./ui ./bridge
+          go test ./engine -run 'RefreshURL' -count=1 -v
+          go test ./engine ./ui ./bridge -count=1
+      - name: Build exe
+        shell: bash
+        run: ./build-windows.sh
+      - name: Speed limit with the real exe
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory -Force capture | Out-Null
+          $exe=(Resolve-Path dist/munazzil.exe).Path
+          $sandbox=Join-Path $env:RUNNER_TEMP ('sp-'+[guid]::NewGuid().ToString('N').Substring(0,8))
+          $appdata=Join-Path $sandbox 'profile'
+          $env:APPDATA=$appdata; $env:LOCALAPPDATA=$appdata; $env:USERPROFILE=$sandbox
+          $cfgDir=Join-Path $appdata 'Munazzil'; New-Item -ItemType Directory -Force $cfgDir | Out-Null
+          $srvDir=Join-Path $sandbox 'srv'; New-Item -ItemType Directory -Force $srvDir | Out-Null
+          $b=New-Object byte[] 3145728; (New-Object Random 77).NextBytes($b)
+          foreach($n in 'free.bin','capped.bin'){ [System.IO.File]::WriteAllBytes((Join-Path $srvDir $n),$b) }
+          $token=((New-Guid).ToString('N')+(New-Guid).ToString('N'))
+          $node=Start-Process -FilePath node -ArgumentList '.github/scripts/test-server.js',$srvDir,'8125',(Join-Path $sandbox 'srv-log.txt'),(Join-Path $sandbox 'prog.txt') -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 2
+          $res=@(); $fails=@()
+          function Run($name,$limit){
+            @{bridge_on=$true;bridge_token=$token;bridge_port=17654;limit_kbs=$limit} | ConvertTo-Json | Set-Content (Join-Path $cfgDir 'settings.json')
+            $p=Start-Process -FilePath $exe -PassThru; Start-Sleep -Seconds 6
+            $sw=[Diagnostics.Stopwatch]::StartNew()
+            Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:17654/api/add' -Headers @{Authorization="Bearer $token"} -ContentType 'application/json' -Body (@{url="http://127.0.0.1:8125/$name";filename=$name;start=$true}|ConvertTo-Json) | Out-Null
+            $target=$null; $until=(Get-Date).AddSeconds(90)
+            while((Get-Date) -lt $until){ $f=Get-ChildItem $sandbox -Recurse -File -Filter $name -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notlike '*\srv\*' } | Select-Object -First 1; if($f -and $f.Length -eq 3145728){ $target=$f.FullName; break }; Start-Sleep -Milliseconds 200 }
+            $sw.Stop()
+            $same=$false; if($target){ Start-Sleep -Milliseconds 500; $same=((Get-FileHash $target).Hash -eq (Get-FileHash (Join-Path $srvDir $name)).Hash) }
+            [void]$p.CloseMainWindow(); if(-not $p.WaitForExit(8000)){ $p.Kill() }
+            Remove-Item (Join-Path $cfgDir 'queue.json') -Force -ErrorAction SilentlyContinue
+            return @{secs=[math]::Round($sw.Elapsed.TotalSeconds,1);same=$same}
+          }
+          try {
+            $free=Run 'free.bin' 0
+            $cap=Run 'capped.bin' 300
+            $kbs=[math]::Round(3072/$cap.secs)
+            $res += "no limit: 3 MB in $($free.secs) s, bytes equal source: $($free.same)"
+            $res += "limit 300 KB/s: 3 MB in $($cap.secs) s (about $kbs KB/s), bytes equal source: $($cap.same)"
+            $ok = $free.same -and $cap.same -and ($cap.secs -ge 7) -and ($cap.secs -le 20) -and ($cap.secs -ge 2.5*$free.secs)
+            $res += "VERDICT: $(if($ok){'PASS'}else{'FAIL'}) (expected about 10 s capped, at least 2.5x slower than unlimited)"
+            if(-not $ok){ $fails += 'speed' }
+          } finally { if($node -and -not $node.HasExited){$node.Kill()} }
+          $res | Out-File capture/speed-results.txt; $res
+          if($fails.Count -gt 0){ throw 'speed limit check failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Munazzil-refresh-speed-private
+          path: capture/speed-results.txt
+          retention-days: 7
