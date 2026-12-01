@@ -6,6 +6,8 @@ function render(connected) {
   statusEl.innerHTML = connected
     ? '<span class="dot on"></span>متصل بالبرنامج'
     : '<span class="dot off"></span>غير متصل';
+  const h = document.getElementById("pairhint");
+  if (h) h.style.display = connected ? "none" : "block";
 }
 
 chrome.runtime.sendMessage({ type: "mnz-status" }, (res) => {

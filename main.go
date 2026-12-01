@@ -43,6 +43,9 @@ func main() {
 	}
 	startlogStep("ui-ready")
 	u.LoadSettings(cfgDir)
+	if os.Getenv("MUNAZZIL_OPEN_SETTINGS") == "1" {
+		u.OpenSettingsForTest()
+	}
 	u.ApplyRateLimit()
 	go func() {
 		defer func() {

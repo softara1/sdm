@@ -188,7 +188,12 @@ var tr = map[string]map[string]string{
 		"settings":           "الإعدادات",
 		"darkMode":           "الوضع الداكن",
 		"doneSound":          "صوت عند اكتمال التحميل",
-	"bridge":             "تكامل المتصفح (خادم محلي)",
+		"bridge":             "تكامل المتصفح (خادم محلي)",
+		"bridgeTok":          "رمز الاتصال (للصقه في إضافة المتصفح)",
+		"bridgeCopy":         "نسخ الرمز",
+		"bridgeCopied":       "تم النسخ ✓",
+		"bridgeFolder":       "افتح مجلد الإعدادات",
+		"bridgeHint":         "الصق الرمز في إعدادات الإضافة ثم اضغط «حفظ واختبار الاتصال».",
 		"menuTasks":          "المهام",
 		"menuDl":             "التحميل",
 		"menuView":           "عرض",
@@ -315,7 +320,12 @@ var tr = map[string]map[string]string{
 		"settings":           "Settings",
 		"darkMode":           "Dark mode",
 		"doneSound":          "Sound on download completion",
-	"bridge":             "Browser integration (local server)",
+		"bridge":             "Browser integration (local server)",
+		"bridgeTok":          "Connection token (paste it into the browser extension)",
+		"bridgeCopy":         "Copy token",
+		"bridgeCopied":       "Copied ✓",
+		"bridgeFolder":       "Open settings folder",
+		"bridgeHint":         "Paste the token in the extension options and press Save and test.",
 		"menuTasks":          "Tasks",
 		"menuDl":             "Downloads",
 		"menuView":           "View",
@@ -354,23 +364,27 @@ type UI struct {
 	Lang string
 	Dark bool
 
-	urlEd         widget.Editor
-	addBtn        widget.Clickable
-	langBtn       widget.Clickable
-	pauseAll      widget.Clickable
-	resumeAll     widget.Clickable
-	settingsBtn   widget.Clickable
+	urlEd           widget.Editor
+	addBtn          widget.Clickable
+	langBtn         widget.Clickable
+	pauseAll        widget.Clickable
+	resumeAll       widget.Clickable
+	settingsBtn     widget.Clickable
 	darkSwitch      widget.Bool
 	catDirsSwitch   widget.Bool
 	doneSoundSwitch widget.Bool
 	bridgeSwitch    widget.Bool
-	settingsOpen  bool
-	aboutOpen     bool
-	aboutClose    widget.Clickable
-	aboutVisit    widget.Clickable
-	aboutTag      struct{ identity byte }
-	pal           palette
-	settingsFile  string
+	bridgeCopyBtn   widget.Clickable
+	bridgeDirBtn    widget.Clickable
+	bridgeCopiedAt  time.Time
+	settingsOpen    bool
+	aboutOpen       bool
+	aboutClose      widget.Clickable
+	aboutVisit      widget.Clickable
+	aboutTag        struct{ identity byte }
+	pal             palette
+	settingsFile    string
+	cfgDir          string
 	// Bridge* back the browser-integration local server (package bridge).
 	// The server starts only when the user enables it; the token is
 	// generated once per install and stored in settings.json.
@@ -383,8 +397,8 @@ type UI struct {
 	prevStatus map[string]engine.Status
 	// SoundDone plays a short system sound when a download finishes.
 	SoundDone bool
-	list          layout.List
-	rows          map[string]*rowBtns
+	list      layout.List
+	rows      map[string]*rowBtns
 
 	// Top text menu bar (hover opens, like classic desktop managers).
 	openMenu    int // -1 = none open
@@ -487,10 +501,10 @@ type UI struct {
 	visitBtn widget.Clickable
 
 	// AfterDone is the action taken when a download finishes (afterdone.go).
-	AfterDone    string
-	afterBtn     widget.Clickable
-	quitPending  bool
-	rootTag  struct{}
+	AfterDone   string
+	afterBtn    widget.Clickable
+	quitPending bool
+	rootTag     struct{}
 
 	queueMode       widget.Bool
 	startQueue      widget.Clickable
@@ -643,6 +657,7 @@ const SudanNetURL = "https://almoatn.yoo7.com"
 // config dir. The pre-v0.7 theme.json is still honored.
 func (u *UI) LoadSettings(dir string) {
 	u.settingsFile = filepath.Join(dir, "settings.json")
+	u.cfgDir = dir
 	type settings struct {
 		Dark        bool   `json:"dark"`
 		LimitKBs    int64  `json:"limit_kbs"`
@@ -2853,6 +2868,7 @@ func (u *UI) settingsPanel(rtl bool) layout.Widget {
 						brgRow := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 							return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, brgKids...)
 						})
+						brgTok := layout.Rigid(u.bridgeTokenRows(gtx, rtl))
 						queuesLbl := layout.Rigid(u.lbl(13, u.pal.text, u.t("queues"), u.align(), 1))
 						queueRows := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 							var kids []layout.FlexChild
@@ -2960,6 +2976,7 @@ func (u *UI) settingsPanel(rtl bool) layout.Widget {
 							sndRow,
 							afterRow,
 							brgRow,
+							brgTok,
 							queuesLbl,
 							queueRows,
 							layout.Rigid(layout.Spacer{Height: unit.Dp(8)}.Layout),
@@ -3566,4 +3583,45 @@ func openDir(dir, name string, done bool) {
 		cmd = exec.Command("xdg-open", dir)
 	}
 	_ = cmd.Start()
+}
+
+// bridgeTokenRows shows the browser-integration token with a copy button and
+// a button that opens the settings folder, so pairing the extension needs no
+// file hunting. Nothing is shown while the integration is off.
+func (u *UI) bridgeTokenRows(gtx layout.Context, rtl bool) layout.Widget {
+	if !u.BridgeOn || u.BridgeToken == "" {
+		return func(gtx layout.Context) layout.Dimensions { return layout.Dimensions{} }
+	}
+	if u.bridgeCopyBtn.Clicked(gtx) {
+		gtx.Execute(clipboard.WriteCmd{Type: "application/text", Data: io.NopCloser(strings.NewReader(u.BridgeToken))})
+		u.bridgeCopiedAt = time.Now()
+	}
+	if u.bridgeDirBtn.Clicked(gtx) && u.cfgDir != "" {
+		openPath(u.cfgDir)
+	}
+	copyLabel := u.t("bridgeCopy")
+	if !u.bridgeCopiedAt.IsZero() && time.Since(u.bridgeCopiedAt) < 3*time.Second {
+		copyLabel = u.t("bridgeCopied")
+	}
+	return func(gtx layout.Context) layout.Dimensions {
+		btns := []layout.FlexChild{
+			layout.Rigid(u.smallBtn(&u.bridgeCopyBtn, copyLabel, u.pal.accent, u.pal.onAccent)),
+			layout.Rigid(layout.Spacer{Width: unit.Dp(8)}.Layout),
+			layout.Rigid(u.smallBtn(&u.bridgeDirBtn, u.t("bridgeFolder"), u.pal.cardHi, u.pal.text)),
+		}
+		if rtl {
+			btns = reversed(btns)
+		}
+		return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+			layout.Rigid(layout.Spacer{Height: unit.Dp(4)}.Layout),
+			layout.Rigid(u.lbl(11, u.pal.muted, u.t("bridgeTok"), u.align(), 1)),
+			layout.Rigid(u.lbl(12, u.pal.text, u.BridgeToken, text.Start, 1)),
+			layout.Rigid(layout.Spacer{Height: unit.Dp(4)}.Layout),
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, btns...)
+			}),
+			layout.Rigid(u.lbl(11, u.pal.muted, u.t("bridgeHint"), u.align(), 2)),
+			layout.Rigid(layout.Spacer{Height: unit.Dp(6)}.Layout),
+		)
+	}
 }

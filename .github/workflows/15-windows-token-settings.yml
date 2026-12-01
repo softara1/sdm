@@ -1,0 +1,64 @@
+name: windows-token-settings
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/15-windows-token-settings.yml'
+jobs:
+  token-settings:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - name: Build exe
+        shell: bash
+        run: ./build-windows.sh
+      - name: Real window with settings open, screenshot, click copy
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory -Force capture | Out-Null
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class Win{[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);[DllImport("user32.dll")]public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int ht,bool r);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e);[StructLayout(LayoutKind.Sequential)]public struct RECT{public int Left,Top,Right,Bottom;}}'
+          $exe=(Resolve-Path dist/munazzil.exe).Path
+          $sandbox=Join-Path $env:RUNNER_TEMP ('ts-'+[guid]::NewGuid().ToString('N').Substring(0,8))
+          $appdata=Join-Path $sandbox 'profile'
+          $env:APPDATA=$appdata; $env:LOCALAPPDATA=$appdata; $env:USERPROFILE=$sandbox
+          $cfgDir=Join-Path $appdata 'Munazzil'; New-Item -ItemType Directory -Force $cfgDir | Out-Null
+          # first run: bridge off, then the user switches it on; here we simulate "after first enable"
+          $token=((New-Guid).ToString('N'))
+          @{bridge_on=$true;bridge_token=$token;bridge_port=17654} | ConvertTo-Json | Set-Content (Join-Path $cfgDir 'settings.json')
+          $env:MUNAZZIL_OPEN_SETTINGS='1'
+          $p=Start-Process -FilePath $exe -PassThru
+          $dl=(Get-Date).AddSeconds(25)
+          do{ Start-Sleep -Milliseconds 300; $p.Refresh() } until($p.HasExited -or $p.MainWindowHandle -ne 0 -or (Get-Date) -gt $dl)
+          if($p.HasExited -or $p.MainWindowHandle -eq 0){ throw 'window did not open' }
+          $area=[System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+          [void][Win]::MoveWindow($p.MainWindowHandle,$area.Left+20,$area.Top+20,900,700,$true)
+          [void][Win]::SetForegroundWindow($p.MainWindowHandle)
+          Start-Sleep -Seconds 3
+          $r=New-Object Win+RECT; [void][Win]::GetWindowRect($p.MainWindowHandle,[ref]$r)
+          "window rect: $($r.Left),$($r.Top),$($r.Right),$($r.Bottom)" | Out-File capture/rect.txt
+          $im=New-Object System.Drawing.Bitmap(($r.Right-$r.Left-16),($r.Bottom-$r.Top-8)); $g=[System.Drawing.Graphics]::FromImage($im)
+          $g.CopyFromScreen($r.Left+8,$r.Top,0,0,$im.Size); $im.Save((Join-Path $pwd 'capture/settings-token.png'),[System.Drawing.Imaging.ImageFormat]::Png)
+          # the bridge must be listening with that token
+          $ping=Invoke-RestMethod -Uri 'http://127.0.0.1:17654/api/ping' -Headers @{Authorization="Bearer $token"}
+          "ping: $($ping | ConvertTo-Json -Compress)" | Out-File capture/ping.txt
+          if($env:CLICK_X){
+            [void][Win]::SetCursorPos([int]$env:CLICK_X,[int]$env:CLICK_Y); Start-Sleep -Milliseconds 300
+            [Win]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 100; [Win]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+            Start-Sleep -Seconds 1
+            $clip=Get-Clipboard -Raw
+            "clipboard equals token: $($clip.Trim() -eq $token)" | Out-File capture/copy-result.txt
+          }
+          if(Test-Path (Join-Path $cfgDir 'settings.json')){ "settings folder: $cfgDir" | Out-File -Append capture/rect.txt }
+          $p.Kill()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: token-settings
+          path: capture/
+          retention-days: 7
