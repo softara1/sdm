@@ -20,7 +20,7 @@ const ps = (...args) => cp.spawnSync('powershell', ['-NoProfile', '-File', path.
     const opts = await ctx.newPage();
     await opts.goto(`chrome-extension://${id}/options.html`);
     await opts.fill('#token', TOKEN); await opts.fill('#port', PORT); await opts.click('#save');
-    await opts.waitForFunction(() => /\u2713/.test(document.querySelector('#msg').textContent), null, { timeout: 15000 });
+    { const end = Date.now() + 15000; let okp = false; while (Date.now() < end) { const t = (await opts.textContent('#msg')) || ''; if (/\u2713/.test(t)) { okp = true; break; } await new Promise((r) => setTimeout(r, 250)); } if (!okp) throw new Error('pairing did not show success'); }
     log('ok: extension paired with the app'); await opts.close();
     // wait until the context menu entries exist
     await new Promise((r) => setTimeout(r, 2000));
