@@ -1,6 +1,11 @@
 name: windows-contextmenu
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/11-windows-contextmenu.yml'
+      - '.github/scripts/ctxmenu.js'
+      - '.github/scripts/winmouse.ps1'
 jobs:
   ctxmenu:
     runs-on: windows-latest
