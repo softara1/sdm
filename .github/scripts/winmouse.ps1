@@ -44,7 +44,7 @@ if($Mode -eq 'iconclick'){
   $im=New-Object System.Drawing.Bitmap($sc.Width,$sc.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size)
   $im.Save($C+'.png')
   $n=0;$sx=0;$sy=0
-  for($px=[Math]::Max(0,$clickX+12);$px -lt [Math]::Min($sc.Width,$clickX+48);$px++){ for($py=$clickY;$py -lt [Math]::Min($sc.Height,$clickY+400);$py++){ $c=$im.GetPixel($px,$py); if([Math]::Abs($c.R-217) -le 14 -and [Math]::Abs($c.G-145) -le 14 -and [Math]::Abs($c.B-22) -le 14){ $n++;$sx+=$px;$sy+=$py } } }
+  for($px=[Math]::Max(0,$clickX+12);$px -lt [Math]::Min($sc.Width,$clickX+48);$px++){ for($py=$clickY;$py -lt [Math]::Min($sc.Height,$clickY+400);$py++){ $pix=$im.GetPixel($px,$py); if([Math]::Abs($pix.R-217) -le 14 -and [Math]::Abs($pix.G-145) -le 14 -and [Math]::Abs($pix.B-22) -le 14){ $n++;$sx+=$px;$sy+=$py } } }
   $g.Dispose(); $im.Dispose()
   "icon pixels found: $n" | Out-File ($C+".txt")
   if($n -lt 80){ 'menu icon not found'; exit 2 }
