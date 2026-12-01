@@ -45,13 +45,25 @@ jobs:
           Munazzil private package. Private repository softara1/munazzil, no public release.
           Source commit: $commit
           Built on GitHub Actions windows-latest from that commit: go vet and full race tests passed, two builds were byte-identical.
-          Contents: munazzil.exe (portable, unsigned), extension/ (folder to load unpacked), munazzil-extension.zip (same folder zipped), README.md, SHA256SUMS.txt.
+          Contents: munazzil.exe (portable, unsigned), extension/ (folder to load unpacked), munazzil-extension.zip (same folder zipped), README.md, README-AR.txt, SHA256SUMS.txt.
           Extension: manual send only (right-click menu or the popup link box). It has no downloads permission and never touches the browser's own downloads.
           Tested on Windows runners (private evidence runs in softara1/munazzil, Dec 1 2026): the right-click menu entry in real headed Chromium and Firefox 160 (real mouse clicks, link queued in the app); the Sudan Net footer link click; the after-download action (none, open file, open folder, quit) with real downloads; speed limit (300 KB/s gave about 307 KB/s, no limit was 8x faster); link refresh (dead link swapped for the same file, finished from the partial file, a different file refused) in engine tests; pairing and wrong token; resume after a real mid-transfer kill.
           Firefox: the extension needs its own manifest (not in this package yet), so use Chromium or Edge for now.
           Not tested or not claimed: Edge right-click menu, Chrome stable, real websites, cookie/login equivalence, the link-refresh toolbar button by hand (only its engine part is tested), automatic interception (removed).
           The exe is not code-signed. Windows SmartScreen may warn. Defender result for this exact file is in the package workflow run.
           "@
+          $ar=@"
+          منزّل - مدير تنزيلات مجاني مفتوح المصدر من فريق سودان نت
+          
+          التشغيل: افتح munazzil.exe مباشرة (نسخة محمولة بدون تثبيت).
+          تنبيه: البرنامج غير موقّع رقميا، فقد يظهر تحذير SmartScreen. اختر "مزيد من المعلومات" ثم "تشغيل على أي حال".
+          الإضافة: في كروم أو إيدج افتح صفحة الإضافات، فعّل وضع المطور، ثم "تحميل غير مضغوط" واختر مجلد extension. الإرسال يدوي: زر الفأرة الأيمن على الرابط أو مربع الرابط في النافذة المنبثقة.
+          
+          تم اختباره على ويندوز حقيقي (خادم GitHub): القائمة اليمنى في كروم وفايرفوكس، إجراء ما بعد التنزيل (فتح الملف/المجلد/إغلاق)، تحديد السرعة (300KB/s أعطى حوالي 307KB/s)، الاستئناف بعد قطع حقيقي، تحديث الرابط (في محرك البرنامج).
+          لم يُختبر: قائمة الزر الأيمن في إيدج، زر "تحديث الرابط" بالضغط باليد (اختُبر محركه فقط)، كروم الرسمي، مواقع حقيقية، إضافة فايرفوكس (غير مرفقة في هذه الحزمة).
+          التحقق: قارن SHA256SUMS.txt مع الملفات.
+          "@
+          $ar | Set-Content "$d/README-AR.txt" -Encoding utf8
           $info | Set-Content "$d/PACKAGE-INFO.txt" -Encoding utf8
           Push-Location $d
           Get-ChildItem -Recurse -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | ForEach-Object { '{0}  {1}' -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), (Resolve-Path -Relative $_.FullName) } | Set-Content SHA256SUMS.txt
