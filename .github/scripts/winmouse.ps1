@@ -39,14 +39,14 @@ if($Mode -eq 'menuclick'){
 if($Mode -eq 'iconclick'){
   # find the amber Munazzil icon in the open native menu (menu is not exposed to UI Automation) and click its row
   Add-Type -AssemblyName System.Drawing, System.Windows.Forms
-  $X=[int]$A; $Y=[int]$B
+  $clickX=[int]$A; $clickY=[int]$B
   $sc=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds
   $im=New-Object System.Drawing.Bitmap($sc.Width,$sc.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size)
   $im.Save($C+'.png')
   $n=0;$sx=0;$sy=0
-  for($x=[Math]::Max(0,$X+12);$x -lt [Math]::Min($sc.Width,$X+48);$x++){ for($y=$Y;$y -lt [Math]::Min($sc.Height,$Y+400);$y++){ $c=$im.GetPixel($x,$y); if([Math]::Abs($c.R-217) -le 14 -and [Math]::Abs($c.G-145) -le 14 -and [Math]::Abs($c.B-22) -le 14){ $n++;$sx+=$x;$sy+=$y } } }
+  for($px=[Math]::Max(0,$clickX+12);$px -lt [Math]::Min($sc.Width,$clickX+48);$px++){ for($py=$clickY;$py -lt [Math]::Min($sc.Height,$clickY+400);$py++){ $c=$im.GetPixel($px,$py); if([Math]::Abs($c.R-217) -le 14 -and [Math]::Abs($c.G-145) -le 14 -and [Math]::Abs($c.B-22) -le 14){ $n++;$sx+=$px;$sy+=$py } } }
   $g.Dispose(); $im.Dispose()
-  "icon pixels found: $n" | Out-File $B
+  "icon pixels found: $n" | Out-File ($C+".txt")
   if($n -lt 80){ 'menu icon not found'; exit 2 }
   $cx=[int]($sx/$n); $cy=[int]($sy/$n)
   $tx=$cx+110
