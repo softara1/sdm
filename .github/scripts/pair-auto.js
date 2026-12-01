@@ -21,6 +21,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     log('extension loaded: ' + id);
     const stored = await sw.evaluate(() => chrome.storage.local.get(['mnzToken']));
     log('token typed by anyone: none; token present before pairing: ' + !!stored.mnzToken);
+    pop_dbg: {
+      const sp = await ctx.newPage();
+      sp.on('console', (m) => log('popup console: ' + m.text()));
+      sp.on('pageerror', (e) => log('popup pageerror: ' + e.message));
+      await sp.goto(`chrome-extension://${id}/popup.html`);
+      const r = await sp.evaluate(() => new Promise((res) => { const t = setTimeout(() => res('TIMEOUT 15s'), 15000); chrome.runtime.sendMessage({ type: 'mnz-status' }, (x) => { clearTimeout(t); res(JSON.stringify(x) + ' lastError=' + (chrome.runtime.lastError && chrome.runtime.lastError.message)); }); }));
+      log('direct mnz-status: ' + r);
+      const f = await sw.evaluate(async () => { try { const x = await fetch('http://127.0.0.1:17654/api/pair', { method: 'POST' }); return x.status + ' ' + (await x.text()); } catch (e) { return 'ERR ' + e.message; } });
+      log('sw POST /api/pair: ' + f);
+      await sp.close();
+    }
     const pop = await ctx.newPage();
     await pop.goto(`chrome-extension://${id}/popup.html`);
     await sleep(2500);
