@@ -104,7 +104,7 @@ jobs:
           $p=Start-Process -FilePath $exe -PassThru
           Start-Sleep -Seconds 12; Snap 'p-1-ar-info-popup'
           # drag the popup by its title bar, then double-click the title: it must return
-          Start-Sleep -Seconds 5 # the harness moves the popup 180px down by API at ~15s
+          Start-Sleep -Seconds 8 # the harness moves the popup 180px down by API at ~15s
           Snap 'p-1b-ar-popup-dragged'
           [void][W]::SetCursorPos(400,352); Start-Sleep -Milliseconds 300
           [W]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [W]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 120
@@ -138,3 +138,4 @@ jobs:
 # build 11
 # build 12
 # build 13
+# build 14

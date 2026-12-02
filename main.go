@@ -182,7 +182,7 @@ func runPopupWindow(p *ui.Popup, mgr *engine.Manager) {
 			frames++
 			// remember where the popup first appeared; a double click on
 			// its title bar sends it back there, like IDM's panel
-			if hwnd != 0 && !haveHome && frames == 6 {
+			if hwnd != 0 && !haveHome && frames >= 2 {
 				if x, y, ok := winRect(hwnd); ok {
 					homeX, homeY, haveHome = x, y, true
 				}
