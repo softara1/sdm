@@ -17,8 +17,8 @@ jobs:
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}\pw-browsers
       ALLOW_X: '331'
       ALLOW_Y: '409'
-      START_X: '188'
-      START_Y: '410'
+      START_X: '648'
+      START_Y: '413'
       TAB0_X: '55'
       TAB1_X: '138'
       TAB2_X: '252'
@@ -196,4 +196,4 @@ jobs:
           name: ytbadge
           path: capture/
           retention-days: 7
-# v5 run
+# v5 run 2
