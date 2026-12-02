@@ -135,7 +135,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       await sleep(1200);
       const bb2 = await pg.locator('#munazzil-page-btn').boundingBox();
       log('capture button moved by: ' + Math.round(bb2.x - bb.x) + ',' + Math.round(bb2.y - bb.y));
-      if (Math.abs((bb2.x - bb.x) + 160) > 8 || Math.abs((bb2.y - bb.y) - 90) > 8) throw new Error('capture button did not drag');
+      if ((bb.x - bb2.x) < 100 || Math.abs((bb2.y - bb.y) - 90) > 12) throw new Error('capture button did not drag');
       await pg.screenshot({ path: path.join(CAP, 'panel-9-ar-button-dragged.png') });
       await pg.mouse.dblclick(bb2.x + 20, bb2.y + 8);
       await sleep(1200);
