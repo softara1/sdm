@@ -164,6 +164,11 @@ func runPopupWindow(p *ui.Popup, mgr *engine.Manager) {
 	var homeX, homeY int32
 	haveHome := false
 	frames := 0
+	demoMove := os.Getenv("MNZ_DEMO_POPUP_MOVE") == "1"
+	startAt := time.Now()
+	if demoMove {
+		go func() { time.Sleep(11 * time.Second); w.Invalidate() }()
+	}
 	for {
 		ev := w.Event()
 		if h := winHandle(ev); h != 0 {
@@ -182,7 +187,8 @@ func runPopupWindow(p *ui.Popup, mgr *engine.Manager) {
 					homeX, homeY, haveHome = x, y, true
 				}
 			}
-			if os.Getenv("MNZ_DEMO_POPUP_MOVE") == "1" && frames == 60 && haveHome {
+			if demoMove && time.Since(startAt) > 10*time.Second && haveHome {
+				demoMove = false
 				winMove(hwnd, homeX, homeY+180) // screenshot harness: simulate a drag
 			}
 			if tb.DoubleClicked && haveHome {
