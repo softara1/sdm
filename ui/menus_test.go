@@ -87,7 +87,7 @@ func TestTopMenuPointerRouting(t *testing.T) {
 		t.Fatalf("outside click: %d", u.openMenu)
 	}
 	// The View first entry is a visible, real command. Click its dropdown.
-	click(c(2), 15)
+	click(c(3), 15)
 	before := u.catsHidden
 	click(float32(u.menuXPos+30), float32(u.menuBarH+18))
 	if u.catsHidden == before {
@@ -110,17 +110,17 @@ func TestMenuActionsAreReal(t *testing.T) {
 		t.Fatal("settings")
 	}
 	u.settingsOpen = false
-	u.runMenuItem(g, 3, 0)
+	u.runMenuItem(g, 4, 0)
 	if !u.aboutOpen || u.settingsOpen {
 		t.Fatal("about must be a separate modal")
 	}
 	old := u.Dark
-	u.runMenuItem(g, 2, 1)
+	u.runMenuItem(g, 3, 1)
 	if u.Dark == old {
 		t.Fatal("dark mode")
 	}
 	lang := u.Lang
-	u.runMenuItem(g, 2, 2)
+	u.runMenuItem(g, 3, 2)
 	if u.Lang == lang {
 		t.Fatal("language")
 	}
