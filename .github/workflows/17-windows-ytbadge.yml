@@ -114,6 +114,13 @@ jobs:
           $ph=[IntPtr]::Zero
           for($i=0;$i -lt 20 -and $ph -eq [IntPtr]::Zero;$i++){ $ph=[PW]::FindWindow($null,$ptitle); if($ph -eq [IntPtr]::Zero){ Start-Sleep -Milliseconds 500 } }
           "popup window found: $($ph -ne [IntPtr]::Zero)" | Out-File capture/popup-check.txt
+          Copy-Item (Join-Path $cfgDir 'munazzil-startup.log') capture/startup-log.txt -ErrorAction SilentlyContinue
+          Get-Content capture/startup-log.txt -ErrorAction SilentlyContinue | Select-Object -Last 15
+          Add-Type -AssemblyName UIAutomationClient
+          $root=[System.Windows.Automation.AutomationElement]::RootElement
+          $kids=$root.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)
+          ($kids | ForEach-Object { $_.Current.Name }) -join "`n" | Out-File capture/top-windows.txt
+          $bs=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $fi=New-Object System.Drawing.Bitmap($bs.Width,$bs.Height); $fg=[System.Drawing.Graphics]::FromImage($fi); $fg.CopyFromScreen(0,0,0,0,$fi.Size); $fi.Save((Join-Path $pwd 'capture/screen.png'))
           function PShot($name){ $r=New-Object Win+RECT; [void][Win]::GetWindowRect($ph,[ref]$r); $im=New-Object System.Drawing.Bitmap(($r.Right-$r.Left-16),($r.Bottom-$r.Top-8)); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen($r.Left+8,$r.Top,0,0,$im.Size); $im.Save((Join-Path $pwd "capture/$name.png")); $g.Dispose(); $im.Dispose() }
           if($ph -ne [IntPtr]::Zero){
             [void][Win]::MoveWindow($ph,$area.Left+20,$area.Top+20,460,430,$true)
