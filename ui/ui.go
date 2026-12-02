@@ -207,7 +207,41 @@ var tr = map[string]map[string]string{
 		"menuDl":             "التحميل",
 		"menuView":           "عرض",
 		"menuHelp":           "تعليمات",
+		"catGrabber":          "مشاريع أداة الإمساك",
+		"catQueues":           "الملفات المنتظرة",
+		"colQ":                 "ق",
+		"colLeft":             "الوقت المتبقي",
+		"colRate":             "معدل النقل",
+		"colTry":              "تاريخ آخر محاولة",
+		"colDesc":             "الوصف",
 		"mAddLink":           "إضافة رابط جديد",
+		"tbAddURL":            "إضافة رابط",
+		"tbResume":             "استئناف",
+		"tbStop":               "إيقاف",
+		"tbStopAll":            "إيقاف الكل",
+		"tbDelete":             "حذف",
+		"tbDelDone":            "حذف المكتمل",
+		"tbOptions":            "خيارات",
+		"tbSched":              "الجدولة",
+		"tbStartQ":             "بدء الملف",
+		"tbStopQ":              "إيقاف الملف",
+		"tbGrabber":            "أداة الإمساك",
+		"tbFriend":             "أخبر صديق",
+		"tipAddURL":            "إضافة رابط تحميل جديد",
+		"tipResume":            "استئناف التحميل المحدد",
+		"tipStop":              "إيقاف التحميل المحدد مؤقتاً",
+		"tipStopAll":           "إيقاف كل التحميلات مؤقتاً",
+		"tipDelete":            "حذف التحميل المحدد من القائمة",
+		"tipDelDone":           "حذف كل التحميلات المكتملة من القائمة",
+		"tipOptions":           "خيارات البرنامج",
+		"tipSched":             "إظهار أو إخفاء جدولة الملفات",
+		"tipStartQ":            "بدء الملف المنتظر",
+		"tipStopQ":             "إيقاف الملف المنتظر",
+		"tipGrabber":           "إضافة مجموعة روابط دفعة واحدة",
+		"tipFriend":            "نسخ دعوة لمشاركة منزّل مع صديق",
+		"friendText":           "جرّب منزّل: مدير تحميل مجاني ومفتوح المصدر، تقسيم متوازٍ واستكمال بعد الانقطاع، من فريق سودان نت.",
+		"friendCopied":         "نُسخت الدعوة، ألصقها لصديقك",
+		"noQueues":             "لا توجد ملفات منتظرة",
 		"mAddBatch":          "إضافة روابط متعددة",
 		"mAddClip":           "إضافة من الحافظة",
 		"mExit":              "خروج",
@@ -346,7 +380,41 @@ var tr = map[string]map[string]string{
 		"menuDl":             "Downloads",
 		"menuView":           "View",
 		"menuHelp":           "Help",
+		"catGrabber":          "Grabber Projects",
+		"catQueues":           "Queues",
+		"colQ":                 "Q",
+		"colLeft":             "Time left",
+		"colRate":             "Transfer rate",
+		"colTry":              "Last Try",
+		"colDesc":             "Description",
 		"mAddLink":           "Add new link",
+		"tbAddURL":            "Add URL",
+		"tbResume":             "Resume",
+		"tbStop":               "Stop",
+		"tbStopAll":            "Stop All",
+		"tbDelete":             "Delete",
+		"tbDelDone":            "Delete Completed",
+		"tbOptions":            "Options",
+		"tbSched":              "Scheduler",
+		"tbStartQ":             "Start Queue",
+		"tbStopQ":              "Stop Queue",
+		"tbGrabber":            "Grabber",
+		"tbFriend":             "Tell a Friend",
+		"tipAddURL":            "Add a new download link",
+		"tipResume":            "Resume the selected download",
+		"tipStop":              "Pause the selected download",
+		"tipStopAll":           "Pause all downloads",
+		"tipDelete":            "Remove the selected download from the list",
+		"tipDelDone":           "Remove all completed downloads from the list",
+		"tipOptions":           "Program options",
+		"tipSched":             "Show or hide the queue scheduler",
+		"tipStartQ":            "Start the download queue",
+		"tipStopQ":             "Stop the download queue",
+		"tipGrabber":           "Add a batch of links at once",
+		"tipFriend":            "Copy an invitation to share Munazzil",
+		"friendText":           "Try Munazzil: a free open-source download manager with parallel segments and resume, from Sudan Net Team.",
+		"friendCopied":         "Invitation copied, paste it to your friend",
+		"noQueues":             "No queues yet",
 		"mAddBatch":          "Add multiple links",
 		"mAddClip":           "Add from clipboard",
 		"mExit":              "Exit",
@@ -435,23 +503,39 @@ type UI struct {
 	scrimTag    struct{ identity byte }
 	menuBtns    [4][7]widget.Clickable
 
-	// Toolbar: the first button adds a link; the rest act on the
-	// selected table row (selection model like the reference UI).
-	tbAdd      widget.Clickable
-	tbResume   widget.Clickable
-	tbPause    widget.Clickable
-	tbRemove   widget.Clickable
-	tbRedl     widget.Clickable
-	tbRefresh  widget.Clickable
-	refreshID  string
-	tbFolder   widget.Clickable
-	checksum   checksumUI
-	selectedID string
-	lastSnap   []engine.Info
+	// Big illustrated toolbar (classic download-manager layout). The
+	// first button adds a link; row commands act on the selection.
+	tbAdd      tipBtn
+	tbResume   tipBtn
+	tbStop     tipBtn
+	tbStopAll  tipBtn
+	tbDelete   tipBtn
+	tbDelDone  tipBtn
+	tbOptions  tipBtn
+	tbSched    tipBtn
+	tbStartQ   tipBtn
+	tbStopQ    tipBtn
+	tbGrab     tipBtn
+	tbFriend   tipBtn
+	tbStartQDD widget.Clickable
+	tbStopQDD  widget.Clickable
+	qDD        int // 0 none, 1 start-queue dropdown, 2 stop-queue dropdown
+	qDDBtns    map[string]*widget.Clickable
+	tip        string
+	mouseX     float32
+	mouseY     float32
+	refreshID   string
+	checksum    checksumUI
+	selectedID  string
+	lastClickID string
+	lastClickAt time.Time
+	lastSnap    []engine.Info
 
-	// Collapsible category sidebar (X button + عرض menu toggle).
+	// Category tree sidebar (X button + عرض menu toggle).
 	catsHidden bool
 	closeCats  widget.Clickable
+	treeOpen   map[string]bool
+	treeTogs   map[string]*widget.Clickable
 
 	// Schedule/queue row: hidden by default so the table stays primary;
 	// toggled from the التحميل menu (checkmark).
@@ -932,6 +1016,17 @@ func (u *UI) Layout(gtx layout.Context, snap []engine.Info, speeds map[string]in
 			gtx.Execute(key.FocusCmd{Tag: &u.searchEd})
 		}
 	}
+	for {
+		ev, ok := gtx.Source.Event(pointer.Filter{Target: &u.rootTag, Kinds: pointer.Move})
+		if !ok {
+			break
+		}
+		if pe, ok := ev.(pointer.Event); ok {
+			u.mouseX = pe.Position.X
+			u.mouseY = pe.Position.Y
+		}
+	}
+	u.tip = ""
 	event.Op(gtx.Ops, &u.rootTag)
 
 	u.lastSnap = snap
@@ -994,6 +1089,21 @@ func (u *UI) Layout(gtx layout.Context, snap []engine.Info, speeds map[string]in
 	if u.pairOpen {
 		layers = append(layers, layout.Expanded(u.pairDialog()))
 	}
+	if u.qDD != 0 {
+		layers = append(layers, layout.Stacked(func(gtx layout.Context) layout.Dimensions {
+			sp := layout.SpaceEnd
+			if rtl {
+				sp = layout.SpaceStart
+			}
+			return layout.Inset{Top: unit.Dp(108), Left: unit.Dp(24), Right: unit.Dp(24)}.Layout(gtx,
+				func(gtx layout.Context) layout.Dimensions {
+					return layout.Flex{Axis: layout.Horizontal, Spacing: sp}.Layout(gtx,
+						layout.Rigid(u.queueDropdown(rtl)),
+					)
+				})
+		}))
+	}
+	layers = append(layers, layout.Stacked(u.tooltipLayer))
 	return layout.Stack{}.Layout(gtx, layers...)
 }
 
@@ -1191,99 +1301,6 @@ var catDefs = []struct{ id, key string }{
 	{"programs", "cat_programs"},
 	{"video", "cat_video"},
 	{"other", "cat_other"},
-}
-
-// sidebar is the category panel, shown when the window is wide enough.
-func (u *UI) sidebar(rtl bool, snap []engine.Info) layout.Widget {
-	return func(gtx layout.Context) layout.Dimensions {
-		if u.catBtns == nil {
-			u.catBtns = map[string]*widget.Clickable{}
-		}
-		counts := map[string]int{}
-		for _, in := range snap {
-			counts[""]++
-			if in.Status == engine.StatusDone {
-				counts["done"]++
-			} else {
-				counts["pending"]++
-			}
-			counts[string(engine.Categorize(in.Filename))]++
-		}
-		if u.closeCats.Clicked(gtx) {
-			u.catsHidden = true
-		}
-		items := []layout.FlexChild{
-			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return layout.Inset{Top: unit.Dp(8), Bottom: unit.Dp(6), Left: unit.Dp(10), Right: unit.Dp(10)}.Layout(gtx,
-					func(gtx layout.Context) layout.Dimensions {
-						lbl := layout.Rigid(u.lbl(11, u.pal.muted, u.t("categories"), u.align(), 1))
-						gap := layout.Flexed(1, layout.Spacer{}.Layout)
-						x := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-							return material.Clickable(gtx, &u.closeCats, func(gtx layout.Context) layout.Dimensions {
-								return layout.UniformInset(unit.Dp(6)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-									return xIcon(gtx, 14, u.pal.text)
-								})
-							})
-						})
-						kids := []layout.FlexChild{lbl, gap, x}
-						if rtl {
-							kids = reversed(kids)
-						}
-						return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, kids...)
-					})
-			}),
-		}
-		for _, d := range catDefs {
-			d := d
-			btn := u.catBtns[d.id]
-			if btn == nil {
-				btn = &widget.Clickable{}
-				u.catBtns[d.id] = btn
-			}
-			if btn.Clicked(gtx) {
-				u.catFilter = d.id
-			}
-			items = append(items, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				selected := u.catFilter == d.id
-				return material.Clickable(gtx, btn, func(gtx layout.Context) layout.Dimensions {
-					bg := u.pal.card
-					if selected {
-						bg = u.pal.cardHi
-					}
-					return fillRounded(gtx, 6, bg, func(gtx layout.Context) layout.Dimensions {
-						return layout.Inset{Top: unit.Dp(6), Bottom: unit.Dp(6), Left: unit.Dp(10), Right: unit.Dp(10)}.Layout(gtx,
-							func(gtx layout.Context) layout.Dimensions {
-								lc := u.pal.text
-								if selected {
-									lc = u.pal.accent
-								}
-								lbl := layout.Rigid(u.lbl(12, lc, u.t(d.key), u.align(), 1))
-								gap := layout.Flexed(1, layout.Spacer{}.Layout)
-								cnt := layout.Rigid(u.lbl(11, u.pal.muted, fmt.Sprintf("%d", counts[d.id]), text.End, 1))
-								ico := layout.Rigid(func(gtx layout.Context) layout.Dimensions { return drawIcon(gtx, catIcons[d.id], 18, lc) })
-								isp := layout.Rigid(layout.Spacer{Width: unit.Dp(8)}.Layout)
-								kids := []layout.FlexChild{ico, isp, lbl, gap, cnt}
-								if rtl {
-									kids = reversed(kids)
-								}
-								return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, kids...)
-							})
-					})
-				})
-			}))
-		}
-		gtx.Constraints.Min.X = gtx.Dp(150)
-		gtx.Constraints.Max.X = gtx.Dp(190)
-		return layout.Inset{Top: unit.Dp(8), Bottom: unit.Dp(6), Left: unit.Dp(10), Right: unit.Dp(4)}.Layout(gtx,
-			func(gtx layout.Context) layout.Dimensions {
-				return fillRounded(gtx, 10, u.pal.card, func(gtx layout.Context) layout.Dimensions {
-					return layout.Inset{Top: unit.Dp(2), Bottom: unit.Dp(2), Left: unit.Dp(4), Right: unit.Dp(4)}.Layout(gtx,
-						func(gtx layout.Context) layout.Dimensions {
-							return layout.Flex{Axis: layout.Vertical}.Layout(gtx, items...)
-						})
-				})
-			})
-	}
 }
 
 // searchBar is the Ctrl+F-reachable name filter under the add bar.
@@ -2774,84 +2791,6 @@ func (u *UI) menuDropdown(gtx layout.Context, items []menuItemDef, mi, width int
 
 // toolbar holds the click-only action buttons, first of them «إضافة رابط»
 // like the reference UI; the rest act on the selected table row.
-func (u *UI) toolbar(rtl bool) layout.Widget {
-	return func(gtx layout.Context) layout.Dimensions {
-		if u.settingsBtn.Clicked(gtx) {
-			u.settingsOpen = !u.settingsOpen
-		}
-		if u.tbAdd.Clicked(gtx) {
-			u.openAddDialog(gtx)
-		}
-		if sel := u.selectedInfo(); sel != nil && u.mgr != nil {
-			switch {
-			case u.tbResume.Clicked(gtx):
-				_ = u.mgr.Start(sel.ID)
-			case u.tbPause.Clicked(gtx):
-				u.mgr.Pause(sel.ID)
-			case u.tbRemove.Clicked(gtx):
-				// Removes the row and Munazzil's own part/state files; the
-				// user's downloaded file on disk is never touched.
-				u.mgr.Remove(sel.ID, true)
-				u.selectedID = ""
-			case u.tbRedl.Clicked(gtx):
-				if sel.Status == engine.StatusDone {
-					go func() { _, _ = u.mgr.ReDownload(context.Background(), sel.ID) }()
-				}
-			case u.tbFolder.Clicked(gtx):
-				openDir(sel.Dir, sel.Filename, sel.Status == engine.StatusDone)
-			case u.tbRefresh.Clicked(gtx):
-				// Copy the new address first, then press: the clipboard
-				// link replaces the dead one and the download resumes.
-				if sel.Status != engine.StatusDone && sel.Status != engine.StatusRunning {
-					u.refreshID = sel.ID
-					u.clipAction = clipRefresh
-					gtx.Execute(clipboard.ReadCmd{Tag: &u.dlgTag})
-				}
-			}
-		}
-		gap := func(w unit.Dp) layout.FlexChild { return layout.Rigid(layout.Spacer{Width: w}.Layout) }
-		kids := []layout.FlexChild{
-			layout.Rigid(u.toolBtn(&u.tbAdd, icAdd, u.t("mAddLink"), true)),
-			gap(10),
-			layout.Rigid(u.toolBtn(&u.tbResume, icResume, u.t("resume"), false)),
-			gap(6),
-			layout.Rigid(u.toolBtn(&u.tbPause, icPause, u.t("pause"), false)),
-			gap(6),
-			layout.Rigid(u.toolBtn(&u.tbFolder, icFolder, u.t("openDir"), false)),
-			gap(6),
-			layout.Rigid(u.toolBtn(&u.tbRedl, icRedl, u.t("redownload"), false)),
-			gap(6),
-			layout.Rigid(u.toolBtn(&u.tbRefresh, icLink, u.t("refreshLink"), false)),
-			gap(6),
-			layout.Rigid(u.toolBtn(&u.tbRemove, icTrash, u.t("remove"), false)),
-			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
-				// Compact search inside the toolbar (like the reference's
-				// toolbar search box); Ctrl+F still focuses it.
-				gtx.Constraints.Max.X = min(gtx.Constraints.Max.X, gtx.Dp(240))
-				return fillRounded(gtx, 8, u.pal.card, func(gtx layout.Context) layout.Dimensions {
-					return layout.Inset{Top: unit.Dp(3), Bottom: unit.Dp(3), Left: unit.Dp(10), Right: unit.Dp(10)}.Layout(gtx,
-						func(gtx layout.Context) layout.Dimensions {
-							e := material.Editor(u.Th, &u.searchEd, u.t("searchHint"))
-							e.Color = u.pal.text
-							e.HintColor = u.pal.muted
-							e.TextSize = unit.Sp(12)
-							return e.Layout(gtx)
-						})
-				})
-			}),
-			gap(6),
-			layout.Rigid(u.toolBtn(&u.settingsBtn, icGear, u.t("settings"), false)),
-		}
-		if rtl {
-			kids = reversed(kids)
-		}
-		return layout.Inset{Top: unit.Dp(6), Bottom: unit.Dp(4), Left: unit.Dp(14), Right: unit.Dp(14)}.Layout(gtx,
-			func(gtx layout.Context) layout.Dimensions {
-				return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, kids...)
-			})
-	}
-}
-
 // selectedInfo returns the snapshot row matching the current selection.
 func (u *UI) selectedInfo() *engine.Info {
 	for i := range u.lastSnap {
@@ -3169,70 +3108,6 @@ func (u *UI) listArea(rtl bool, snap []engine.Info, speeds map[string]int64) lay
 	}
 }
 
-// tableRow lays one table line of cells in the shared column widths;
-// logical order is [file, status, size, progress, speed], flipped for RTL
-// so the file column sits at the start (right) edge.
-// rowH is the fixed table row height: uniform rows keep the vertical
-// column rules unbroken, like the reference grid.
-const rowH = unit.Dp(36)
-
-func (u *UI) tableRowCells(gtx layout.Context, rtl bool, file, status, size, progress, speed layout.Widget) layout.Dimensions {
-	cell := func(w unit.Dp, wd layout.Widget) layout.FlexChild {
-		return layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			gtx.Constraints.Min.X = gtx.Dp(w)
-			gtx.Constraints.Max.X = gtx.Dp(w)
-			gtx.Constraints.Min.Y = gtx.Dp(rowH)
-			gtx.Constraints.Max.Y = gtx.Dp(rowH)
-			return layout.Inset{Left: unit.Dp(6), Right: unit.Dp(6)}.Layout(gtx, wd)
-		})
-	}
-	fileCell := layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
-		gtx.Constraints.Min.Y = gtx.Dp(rowH)
-		gtx.Constraints.Max.Y = gtx.Dp(rowH)
-		return layout.Inset{Left: unit.Dp(6), Right: unit.Dp(6)}.Layout(gtx, file)
-	})
-	rule := func() layout.FlexChild {
-		return layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			w, h := gtx.Dp(1), gtx.Dp(rowH)
-			defer clip.Rect(image.Rectangle{Max: image.Pt(w, h)}).Push(gtx.Ops).Pop()
-			paint.Fill(gtx.Ops, u.pal.sep)
-			return layout.Dimensions{Size: image.Pt(w, h)}
-		})
-	}
-	kids := []layout.FlexChild{
-		fileCell,
-		rule(),
-		cell(colStatusW, status),
-		rule(),
-		cell(colSizeW, size),
-		rule(),
-		cell(colProgressW, progress),
-		rule(),
-		cell(colSpeedW, speed),
-	}
-	if rtl {
-		kids = reversed(kids)
-	}
-	return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, kids...)
-}
-
-// tableHeader is the fixed column header above the scrolling rows.
-func (u *UI) tableHeader(rtl bool) layout.Widget {
-	return func(gtx layout.Context) layout.Dimensions {
-		h := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			lbl := func(key string) layout.Widget { return u.lbl(11, u.pal.text, u.t(key), u.align(), 1) }
-			return u.tableRowCells(gtx, rtl, u.sortHeader(sortName, "colFile"), u.sortHeader(sortStatus, "colStatus"), u.sortHeader(sortSize, "colSize"), u.sortHeader(sortProgress, "colProgress"), lbl("colSpeed"))
-		})
-		sep := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			h := gtx.Dp(1)
-			defer clip.Rect(image.Rectangle{Max: image.Pt(gtx.Constraints.Max.X, h)}).Push(gtx.Ops).Pop()
-			paint.Fill(gtx.Ops, u.pal.sep)
-			return layout.Dimensions{Size: image.Pt(gtx.Constraints.Max.X, h)}
-		})
-		return layout.Flex{Axis: layout.Vertical}.Layout(gtx, h, sep)
-	}
-}
-
 // friendlyErr maps raw engine errors (Go network strings, in English) to a
 // short contained message in the UI language. The raw text overflowed the
 // row and told the user nothing; the full error stays in the engine state.
@@ -3257,107 +3132,6 @@ func (u *UI) friendlyErr(raw string) string {
 }
 
 // tableRow renders one download as a dense selectable line.
-func (u *UI) downloadRow(gtx layout.Context, rtl bool, in engine.Info, speeds map[string]int64) layout.Dimensions {
-	b := u.btns(in.ID)
-	if b.sel.Clicked(gtx) {
-		u.selectedID = in.ID
-	}
-	st, stc := u.statusOf(in.Status)
-	frac := float32(0)
-	if in.Size > 0 {
-		frac = float32(in.Done) / float32(in.Size)
-	}
-	if in.Status == engine.StatusDone {
-		frac = 1
-	}
-	bar := u.pal.accent
-	switch in.Status {
-	case engine.StatusDone:
-		bar = u.pal.green // owner preference: green on completion
-	case engine.StatusError:
-		bar = u.pal.red
-	}
-	size := u.t("unknown")
-	if in.Size > 0 {
-		size = fmt.Sprintf("%s / %s", humanBytes(in.Done), humanBytes(in.Size))
-	}
-	speed := "—"
-	if in.Status == engine.StatusRunning && speeds[in.ID] > 0 {
-		speed = humanBytes(speeds[in.ID]) + "/s"
-	}
-	selected := u.selectedID == in.ID
-	row := material.Clickable(gtx, &b.sel, func(gtx layout.Context) layout.Dimensions {
-		bg := u.pal.bg
-		if selected {
-			bg = u.pal.cardHi
-		}
-		return fillRounded(gtx, 4, bg, func(gtx layout.Context) layout.Dimensions {
-			return u.tableRowCells(gtx, rtl,
-				u.filenameLabel(rtl, in.Filename),
-				func(gtx layout.Context) layout.Dimensions {
-					// The label must not grab the whole cell width (that is
-					// what pushed the dot onto its own line): cap it, then
-					// lay dot and text on one horizontal line.
-					dot := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						return layout.Inset{Right: unit.Dp(5), Left: unit.Dp(2)}.Layout(gtx, circle(gtx.Dp(5), stc))
-					})
-					lbl := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-						gtx.Constraints.Min.X = 0
-						if m := gtx.Dp(colStatusW) - gtx.Dp(26); gtx.Constraints.Max.X > m {
-							gtx.Constraints.Max.X = m
-						}
-						return u.lbl(11, stc, st, u.align(), 1)(gtx)
-					})
-					return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, dot, lbl)
-				},
-				u.lbl(11, u.pal.text, size, u.align(), 1),
-				func(gtx layout.Context) layout.Dimensions {
-					return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
-						layout.Rigid(u.lbl(11, u.pal.text, fmt.Sprintf("%d%%", int(frac*100)), u.align(), 1)),
-						layout.Rigid(layout.Spacer{Height: unit.Dp(3)}.Layout),
-						layout.Rigid(func(gtx layout.Context) layout.Dimensions { return u.progress(gtx, frac, bar) }),
-					)
-				},
-				u.lbl(11, u.pal.text, speed, u.align(), 1),
-			)
-		})
-	})
-	rule := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-		h := gtx.Dp(1)
-		defer clip.Rect(image.Rectangle{Max: image.Pt(gtx.Constraints.Max.X, h)}).Push(gtx.Ops).Pop()
-		paint.Fill(gtx.Ops, u.pal.track)
-		return layout.Dimensions{Size: image.Pt(gtx.Constraints.Max.X, h)}
-	})
-	if in.Status != engine.StatusError || in.Err == "" {
-		return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
-			layout.Rigid(func(gtx layout.Context) layout.Dimensions { return row }), rule)
-	}
-	return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
-		layout.Rigid(func(gtx layout.Context) layout.Dimensions { return row }),
-		layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return layout.Inset{Left: unit.Dp(12), Right: unit.Dp(12), Bottom: unit.Dp(3)}.Layout(gtx,
-				func(gtx layout.Context) layout.Dimensions {
-					// Record then clip to the cell: a long message must never
-					// paint outside the row the way raw network errors did.
-					m := op.Record(gtx.Ops)
-					dims := u.lbl(10, u.pal.red, u.friendlyErr(in.Err), u.align(), 1)(gtx)
-					c := m.Stop()
-					max := dims.Size
-					if max.X > gtx.Constraints.Max.X {
-						max.X = gtx.Constraints.Max.X
-					}
-					if max.Y > gtx.Constraints.Max.Y {
-						max.Y = gtx.Constraints.Max.Y
-					}
-					defer clip.Rect(image.Rectangle{Max: max}).Push(gtx.Ops).Pop()
-					c.Add(gtx.Ops)
-					return dims
-				})
-		}),
-		rule,
-	)
-}
-
 // Vector icons: the bundled Cairo font has no check/cross glyphs, so a
 // font mark renders as an empty box; strokes always draw.
 func xIcon(gtx layout.Context, dpd int, col color.NRGBA) layout.Dimensions {

@@ -61,7 +61,8 @@ type Download struct {
 	Status    Status    `json:"status"`
 	Err       string    `json:"err,omitempty"`
 	Created   time.Time `json:"created"`
-	Desc      string    `json:"desc,omitempty"` // free note typed in the file-info popup
+	Desc      string    `json:"desc,omitempty"`    // free note typed in the file-info popup
+	LastTry   time.Time `json:"last_try,omitempty"` // last start attempt
 
 	done       int64 // atomic: bytes written so far (includes resumed progress)
 	mu         sync.Mutex
@@ -108,6 +109,8 @@ type Info struct {
 	Err       string
 	Resumable bool
 	Segs      []Segment // copy of the byte ranges, for per-connection display
+	Desc      string    // free note typed in the file-info popup
+	LastTry   time.Time // last start attempt, zero when never tried
 }
 
 // errResourceChanged marks the server answering a ranged resume with a
@@ -300,6 +303,7 @@ func (m *Manager) Snapshot() []Info {
 			Size: d.Size, Done: atomic.LoadInt64(&d.done),
 			Status: d.Status, Err: d.Err, Resumable: d.Resumable,
 			Segs: append([]Segment(nil), d.Segments...),
+			Desc: d.Desc, LastTry: d.LastTry,
 		})
 		d.mu.Unlock()
 	}
@@ -392,6 +396,7 @@ func (m *Manager) Start(id string) error {
 		return errors.New("download not found")
 	}
 	d.mu.Lock()
+	d.LastTry = time.Now()
 	if d.Status == StatusRunning || d.Status == StatusDone {
 		d.mu.Unlock()
 		return nil
