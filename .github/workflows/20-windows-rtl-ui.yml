@@ -53,19 +53,20 @@ jobs:
           ClickAt 925 53; ClickAt 925 53; Snap 'r-9-second-click-closes'
           # language flip through View > language
           ClickAt 735 53; Snap 'r-10-view-open'
-          ClickAt 780 176; Start-Sleep -Seconds 1; Snap 'r-11-english-main'
+          ClickAt 690 176; Start-Sleep -Seconds 1; Snap 'r-11-english-main'
           ClickAt 35 53; Snap 'r-12-english-first-menu'
           ClickAt 88 53; Snap 'r-13-english-second-menu'
           ClickAt 450 400
           ClickAt 373 96; Snap 'r-14-english-settings'
+          ClickAt 373 96; Start-Sleep -Milliseconds 500
           # title bar buttons (English: right side)
           ClickAt 884 16; Start-Sleep -Seconds 1; Snap 'r-15-english-maximize-click'
           ClickAt 884 16; Start-Sleep -Seconds 1; Snap 'r-16-english-restore-click'
           ClickAt 35 100; Snap 'r-1d-add-click'
           ClickAt 320 405; Snap 'r-1e-add-cancelled'
-          ClickAt 225 53; Snap 'r-17-en-view-open'
-          ClickAt 190 136; Start-Sleep -Seconds 1
-          ClickAt 225 53; Snap 'r-18-en-view-dark-checked'
+          ClickAt 238 53; Snap 'r-17-en-view-open'
+          ClickAt 230 136; Start-Sleep -Seconds 1
+          ClickAt 238 53; Snap 'r-18-en-view-dark-checked'
           ClickAt 450 400; Snap 'r-19-dark-main'
           Get-Content (Join-Path $appdata 'Munazzil/munazzil-startup.log') -ErrorAction SilentlyContinue | Select-Object -Last 5
           try{ $p.Kill() }catch{}
