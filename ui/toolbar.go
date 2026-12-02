@@ -44,12 +44,12 @@ func (u *UI) pictBtn(tb *tipBtn, kind int, label, tip string) layout.Widget {
 		}
 		return material.Clickable(gtx, &tb.btn, func(gtx layout.Context) layout.Dimensions {
 			hov := tb.btn.Hovered() || tb.btn.Pressed()
-			isz := 34
+			isz := 40
 			if hov {
-				isz = 37
+				isz = 44
 			}
 			gtx.Constraints.Min = image.Point{}
-			w := gtx.Dp(unit.Dp(76))
+			w := gtx.Dp(unit.Dp(86))
 			mac := func(gtx layout.Context) layout.Dimensions {
 				return layout.Inset{Top: unit.Dp(5), Bottom: unit.Dp(4), Left: unit.Dp(4), Right: unit.Dp(4)}.Layout(gtx,
 					func(gtx layout.Context) layout.Dimensions {
