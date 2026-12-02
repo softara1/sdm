@@ -3087,7 +3087,7 @@ func (u *UI) listArea(rtl bool, snap []engine.Info, speeds map[string]int64) lay
 		// classic managers' sunken list pane.
 		gtx.Constraints.Min.Y = gtx.Constraints.Max.Y
 		if len(snap) == 0 {
-			return boxed(gtx, 6, u.pal.card, u.pal.sep, func(gtx layout.Context) layout.Dimensions {
+			return boxed(gtx, 6, u.pal.card, u.pal.sep, fillH(func(gtx layout.Context) layout.Dimensions {
 				return layout.Inset{Left: unit.Dp(16), Right: unit.Dp(16)}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 					return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 						// Arabic center-aligned text needs the actual available paragraph
@@ -3096,7 +3096,7 @@ func (u *UI) listArea(rtl bool, snap []engine.Info, speeds map[string]int64) lay
 						return u.lbl(13, u.pal.muted, u.t("empty"), text.Middle, 3)(gtx)
 					})
 				})
-			})
+			}))
 		}
 		return boxed(gtx, 6, u.pal.card, u.pal.sep, func(gtx layout.Context) layout.Dimensions {
 			return layout.Inset{Top: unit.Dp(2), Bottom: unit.Dp(2), Left: unit.Dp(8), Right: unit.Dp(8)}.Layout(gtx,
@@ -3479,6 +3479,17 @@ func boxed(gtx layout.Context, radius int, bg, border color.NRGBA, w layout.Widg
 		}),
 		layout.Stacked(w),
 	)
+}
+
+// fillH makes a panel's content claim the full offered height, so the
+// boxed background stretches from toolbar to status bar even when the
+// content itself is short (empty list, few tree rows).
+func fillH(w layout.Widget) layout.Widget {
+	return func(gtx layout.Context) layout.Dimensions {
+		d := w(gtx)
+		d.Size.Y = gtx.Constraints.Max.Y
+		return d
+	}
 }
 
 // sepLine is a full-width hairline separating the menu bar from the toolbar

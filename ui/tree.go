@@ -211,12 +211,12 @@ func (u *UI) sidebar(rtl bool, snap []engine.Info) layout.Widget {
 		gtx.Constraints.Max.X = gtx.Dp(210)
 		return layout.Inset{Top: unit.Dp(8), Bottom: unit.Dp(6), Left: unit.Dp(10), Right: unit.Dp(4)}.Layout(gtx,
 			func(gtx layout.Context) layout.Dimensions {
-				return boxed(gtx, 6, u.pal.card, u.pal.sep, func(gtx layout.Context) layout.Dimensions {
+				return boxed(gtx, 6, u.pal.card, u.pal.sep, fillH(func(gtx layout.Context) layout.Dimensions {
 					return layout.Inset{Top: unit.Dp(2), Bottom: unit.Dp(2), Left: unit.Dp(4), Right: unit.Dp(4)}.Layout(gtx,
 						func(gtx layout.Context) layout.Dimensions {
 							return layout.Flex{Axis: layout.Vertical}.Layout(gtx, items...)
 						})
-				})
+				}))
 			})
 	}
 }
