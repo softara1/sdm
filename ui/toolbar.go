@@ -75,7 +75,7 @@ func (u *UI) pictBtn(tb *tipBtn, kind int, label, tip string) layout.Widget {
 				dx = left - absX
 			}
 			outer := op.Record(gtx.Ops)
-			st := op.Offset(image.Pt(dx, gtx.Dp(unit.Dp(64)))).Push(gtx.Ops)
+			st := op.Offset(image.Pt(dx, gtx.Dp(unit.Dp(70)))).Push(gtx.Ops)
 			call.Add(gtx.Ops)
 			st.Pop()
 			op.Defer(gtx.Ops, outer.Stop())
