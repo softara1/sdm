@@ -54,6 +54,8 @@ type Popup struct {
 
 	nameEd, dirEd, descEd                     widget.Editor
 	browse, start, later, cancel, pause, open widget.Clickable
+	catBtn, openFile                          widget.Clickable
+	catIdx                                    int // -1 follows the file type; else index into popCats
 	closeB                                    widget.Clickable
 	remember                                  widget.Bool
 	autoDir                                   string // last folder the popup chose itself
@@ -68,6 +70,8 @@ type Popup struct {
 	// by itself when the popup is ready, for runs without a real mouse.
 	auto bool
 }
+
+var popCats = []engine.Category{engine.CatOther, engine.CatArchives, engine.CatDocuments, engine.CatMusic, engine.CatPrograms, engine.CatVideo}
 
 const (
 	popResolving = iota
@@ -95,7 +99,7 @@ func (u *UI) newPopup(media bool) *Popup {
 		}))
 		pu.Th = th
 	}
-	p := &Popup{u: u, pu: pu, media: media, size: -1, lastT: time.Now()}
+	p := &Popup{u: u, pu: pu, media: media, size: -1, lastT: time.Now(), catIdx: -1}
 	p.nameEd.SingleLine = true
 	p.dirEd.SingleLine = true
 	p.descEd.SingleLine = true
@@ -326,6 +330,17 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 			}
 		}()
 	}
+	if p.catBtn.Clicked(gtx) && stage == popReady {
+		// IDM's category box: pick a category and the save-as folder follows.
+		p.catIdx = (p.catIdx + 1) % len(popCats)
+		c := popCats[p.catIdx]
+		d := p.u.mgr.DownloadDir()
+		if f := c.FolderName(); f != "" {
+			d = filepath.Join(d, f)
+		}
+		p.dirEd.SetText(d)
+		p.autoDir = "manual"
+	}
 	if p.cancel.Clicked(gtx) || p.closeB.Clicked(gtx) {
 		p.mu.Lock()
 		p.closed = true
@@ -353,6 +368,9 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 			} else if info.Status != engine.StatusDone {
 				_ = p.u.mgr.Start(info.ID)
 			}
+		}
+		if p.openFile.Clicked(gtx) && info.Status == engine.StatusDone {
+			popupOpenFile(filepath.Join(info.Dir, info.Filename))
 		}
 		if p.open.Clicked(gtx) {
 			popupOpenDir(info.Dir, info.Filename, info.Status == engine.StatusDone)
@@ -423,7 +441,16 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 		}
 		kids = append(kids,
 			lab("حفظ باسم"), sp(3), layout.Rigid(edit(&p.nameEd, "")), sp(5),
-			layout.Rigid(pu.lbl(12, pal.text, "الفئة: "+catArabic(nm)+"    الحجم: "+sizeText, text.End, 1)), sp(5),
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				cn := catArabic(nm)
+				if p.catIdx >= 0 {
+					cn = catArabic("x" + map[engine.Category]string{engine.CatArchives: ".zip", engine.CatDocuments: ".pdf", engine.CatMusic: ".mp3", engine.CatPrograms: ".exe", engine.CatVideo: ".mp4"}[popCats[p.catIdx]])
+				}
+				return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx,
+					layout.Rigid(pu.smallBtn(&p.catBtn, "تغيير الفئة", pal.cardHi, pal.text)),
+					layout.Rigid(layout.Spacer{Width: unit.Dp(8)}.Layout),
+					layout.Flexed(1, pu.lbl(12, pal.text, "الفئة: "+cn+"    الحجم: "+sizeText, text.End, 1)))
+			}), sp(5),
 			lab("حفظ في"), sp(3),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 				return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx,
@@ -484,12 +511,17 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 			layout.Rigid(pu.lbl(12, pal.text, pct+"   "+sz, text.End, 1)),
 			layout.Rigid(pu.lbl(12, pal.muted, line, text.End, 1)),
 		)
+		if info != nil {
+			kids = append(kids, layout.Rigid(pu.lbl(11, pal.muted, "المحفوظ في: "+filepath.Join(info.Dir, info.Filename), text.End, 2)))
+		}
 		if status == engine.StatusError && errMsg != "" {
 			kids = append(kids, layout.Rigid(pu.lbl(11, pal.red, pu.friendlyErr(errMsg), text.End, 2)))
 		}
 		row := []layout.FlexChild{btn(&p.closeB, "إغلاق", false), gap, btn(&p.open, "فتح المجلد", false)}
 		if status != engine.StatusDone {
 			row = append(row, gap, btn(&p.pause, pauseLbl, false))
+		} else {
+			row = append(row, gap, btn(&p.openFile, "فتح الملف", true))
 		}
 		kids = append(kids, sp(10), layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 			return layout.Flex{Axis: layout.Horizontal}.Layout(gtx, row...)
@@ -535,6 +567,19 @@ func catArabic(name string) string {
 		return "برامج"
 	}
 	return "أخرى"
+}
+
+func popupOpenFile(path string) {
+	var cmd *exec.Cmd
+	switch runtime.GOOS {
+	case "windows":
+		cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", path)
+	case "darwin":
+		cmd = exec.Command("open", path)
+	default:
+		cmd = exec.Command("xdg-open", path)
+	}
+	_ = cmd.Start()
 }
 
 func popupOpenDir(dir, name string, done bool) {

@@ -216,7 +216,7 @@ func (m *Manager) CategoryDir(filename string) string {
 
 // EnsureCategoryFolders creates the per-category folders on disk.
 func (m *Manager) EnsureCategoryFolders() {
-	for _, c := range []Category{CatArchives, CatDocuments, CatMusic, CatPrograms, CatVideo, CatOther} {
+	for _, c := range []Category{CatArchives, CatDocuments, CatMusic, CatPrograms, CatVideo} {
 		_ = os.MkdirAll(filepath.Join(m.dlDir, c.FolderName()), 0o755)
 	}
 }

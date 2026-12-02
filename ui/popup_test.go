@@ -35,7 +35,7 @@ func TestPopupLinkFlowStartsOnlyAfterStartAndFollowsCategory(t *testing.T) {
 	}
 	defer m.Close()
 	m.FirstRunFolders()
-	for _, f := range []string{"فيديو", "مضغوطة", "برامج", "مستندات", "موسيقى", "أخرى"} {
+	for _, f := range []string{"Video", "Compressed", "Programs", "Documents", "Music"} {
 		if st, err := os.Stat(filepath.Join(dl, f)); err != nil || !st.IsDir() {
 			t.Fatalf("folder %s not created on disk", f)
 		}
@@ -68,7 +68,7 @@ func TestPopupLinkFlowStartsOnlyAfterStartAndFollowsCategory(t *testing.T) {
 	if n := len(m.Snapshot()); n != 0 {
 		t.Fatalf("download exists before Start was pressed: %d", n)
 	}
-	if want := filepath.Join(dl, "فيديو"); got.dirEd.Text() != want {
+	if want := filepath.Join(dl, "Video"); got.dirEd.Text() != want {
 		t.Fatalf("folder %q, want %q (video category)", got.dirEd.Text(), want)
 	}
 	got.begin(true)
@@ -78,7 +78,7 @@ func TestPopupLinkFlowStartsOnlyAfterStartAndFollowsCategory(t *testing.T) {
 		got.Layout(popupGtx(&ops), m.Snapshot())
 		s := m.Snapshot()
 		if len(s) == 1 && s[0].Status == engine.StatusDone {
-			if filepath.Dir(filepath.Join(s[0].Dir, s[0].Filename)) != filepath.Join(dl, "فيديو") {
+			if filepath.Dir(filepath.Join(s[0].Dir, s[0].Filename)) != filepath.Join(dl, "Video") {
 				t.Fatalf("saved in %s", s[0].Dir)
 			}
 			return

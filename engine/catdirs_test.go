@@ -77,8 +77,8 @@ func TestCategoryDirsOffByDefaultAndPersists(t *testing.T) {
 
 func TestCategoryFolderNames(t *testing.T) {
 	names := map[Category]string{
-		CatArchives: "مضغوطة", CatDocuments: "مستندات", CatMusic: "موسيقى",
-		CatPrograms: "برامج", CatVideo: "فيديو", CatOther: "أخرى",
+		CatArchives: "Compressed", CatDocuments: "Documents", CatMusic: "Music",
+		CatPrograms: "Programs", CatVideo: "Video", CatOther: "",
 	}
 	for c, want := range names {
 		if got := c.FolderName(); got != want {

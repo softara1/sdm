@@ -41,21 +41,22 @@ func Categorize(filename string) Category {
 	return CatOther
 }
 
-// FolderName is the on-disk directory name for a category, matching the
-// Arabic sidebar labels. Used when per-category folders are enabled.
+// FolderName is the on-disk directory name for a category, matching IDM's
+// folders (Compressed, Documents, Music, Programs, Video; General is the
+// download folder itself). Used when per-category folders are enabled.
 func (c Category) FolderName() string {
 	switch c {
 	case CatArchives:
-		return "مضغوطة"
+		return "Compressed"
 	case CatDocuments:
-		return "مستندات"
+		return "Documents"
 	case CatMusic:
-		return "موسيقى"
+		return "Music"
 	case CatPrograms:
-		return "برامج"
+		return "Programs"
 	case CatVideo:
-		return "فيديو"
+		return "Video"
 	default:
-		return "أخرى"
+		return "" // General: the download folder itself, like IDM
 	}
 }
