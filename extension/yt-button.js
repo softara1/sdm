@@ -25,12 +25,18 @@
   }
 
   function findPlayer() {
-    const vids = [...document.querySelectorAll("video")];
+    const all = [...document.querySelectorAll("video")];
+    // Prefer the site's real player element; pages carry other <video>
+    // nodes (previews, ads, hidden ones) whose boxes misplace the badge.
+    const inPlayer = all.filter((v) => v.closest("#movie_player, ytd-player, .html5-video-player, #player"));
+    const cands = inPlayer.length ? inPlayer : all;
     let best = null, bestArea = 0;
-    for (const v of vids) {
+    for (const v of cands) {
       const r = v.getBoundingClientRect();
+      if (r.width < 240 || r.height < 135) continue;
+      if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
       const a = r.width * r.height;
-      if (r.width >= 240 && r.height >= 135 && a > bestArea) { best = r; bestArea = a; }
+      if (a > bestArea) { best = r; bestArea = a; }
     }
     return best;
   }
