@@ -23,6 +23,8 @@ jobs:
       TAB1_X: '138'
       TAB2_X: '252'
       TAB_Y: '61'
+      CLOSE_X: '37'
+      CLOSE_Y: '234'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -56,8 +58,12 @@ jobs:
           New-Item -ItemType Directory -Force capture | Out-Null
           try {
             Invoke-WebRequest 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe' -OutFile "$env:RUNNER_TEMP\real-ytdlp.exe"
+            Invoke-WebRequest 'https://github.com/quickjs-ng/quickjs/releases/latest/download/qjs-windows-x86_64.exe' -OutFile "$env:RUNNER_TEMP\qjs.exe"
+            "qjs: $((& "$env:RUNNER_TEMP\qjs.exe" --help 2>&1 | Select-Object -First 1))" | Out-File capture/real-ytdlp.txt
+            $jsrt = (& "$env:RUNNER_TEMP\real-ytdlp.exe" -v --js-runtimes "quickjs:$env:RUNNER_TEMP\qjs.exe" --remote-components ejs:github --no-playlist -J -f best -- https://www.youtube.com/watch?v=jNQXAC9IVRw 2>&1 | Out-String)
+            ($jsrt -split "`n" | Where-Object { $_ -match 'JS runtime|js-runtimes|no such option|Unsupported|quickjs|Remote component' } | Select-Object -First 8) -join "`n" | Out-File -Append capture/real-ytdlp.txt
             $v = (& "$env:RUNNER_TEMP\real-ytdlp.exe" --version 2>&1 | Out-String).Trim()
-            "yt-dlp version: $v" | Out-File capture/real-ytdlp.txt
+            "yt-dlp version: $v" | Out-File -Append capture/real-ytdlp.txt
             $p = Start-Process -FilePath "$env:RUNNER_TEMP\real-ytdlp.exe" -ArgumentList '--no-playlist','--no-warnings','--no-call-home','--socket-timeout','20','--retries','2','-J','-f','best[height<=360][acodec!=none][vcodec!=none]/best[acodec!=none][vcodec!=none]/best','--','https://www.youtube.com/watch?v=jNQXAC9IVRw' -NoNewWindow -Wait -PassThru -RedirectStandardOutput capture/real-ytdlp-out.json -RedirectStandardError capture/real-ytdlp-err.txt
             "exit code: $($p.ExitCode)" | Out-File -Append capture/real-ytdlp.txt
             if ($p.ExitCode -eq 0) {
@@ -155,6 +161,19 @@ jobs:
               for($i=0;$i -lt 90;$i++){ $f=Get-ChildItem -Recurse -Path $sandbox -Filter 'Test Clip.mp4' -ErrorAction SilentlyContinue | Select-Object -First 1; if($f -and $f.Length -eq 20000000 -and -not (Get-ChildItem -Recurse -Path $sandbox -Filter '*.mnz.part' -ErrorAction SilentlyContinue)){ break }; Start-Sleep -Seconds 1 }
               Start-Sleep -Seconds 2
               PShot 'popup-3-done'
+              $cx=[int]$env:CLOSE_X; $cy=[int]$env:CLOSE_Y
+              if($cx -gt 0){ [void][Win]::SetCursorPos($r.Left+8+$cx,$r.Top+$cy); Start-Sleep -Milliseconds 300; [Win]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 100; [Win]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Seconds 2 }
+              $rt2=[System.Windows.Automation.AutomationElement]::RootElement
+              foreach($k in $rt2.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)){
+                if($k.Current.Name -match 'Munazzil' -and $k.Current.NativeWindowHandle -ne 0){ $mh=[IntPtr]$k.Current.NativeWindowHandle; break }
+              }
+              if($mh){
+                [void][Win]::MoveWindow($mh,0,0,942,700,$true); [void][Win]::SetForegroundWindow($mh); Start-Sleep -Seconds 2
+                $mr=New-Object Win+RECT; [void][Win]::GetWindowRect($mh,[ref]$mr)
+                $im=New-Object System.Drawing.Bitmap(($mr.Right-$mr.Left),($mr.Bottom-$mr.Top)); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen($mr.Left,$mr.Top,0,0,$im.Size); $im.Save((Join-Path $pwd 'capture/main-1.png')); $g.Dispose(); $im.Dispose()
+                [void][Win]::SetCursorPos($mr.Right-110,$mr.Top+62); Start-Sleep -Milliseconds 300; [Win]::mouse_event(1,1,0,0,[UIntPtr]::Zero); Start-Sleep -Seconds 1
+                $im=New-Object System.Drawing.Bitmap(($mr.Right-$mr.Left),($mr.Bottom-$mr.Top)); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen($mr.Left,$mr.Top,0,0,$im.Size); $im.Save((Join-Path $pwd 'capture/main-2-menu.png')); $g.Dispose(); $im.Dispose()
+              }
             }
           }
           [void]$script:p.CloseMainWindow(); [void]$script:p.WaitForExit(10000)

@@ -36,6 +36,8 @@ jobs:
           $ErrorActionPreference='Stop'
           New-Item -ItemType Directory -Force ytdlp | Out-Null
           Invoke-WebRequest 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe' -OutFile ytdlp/yt-dlp.exe
+          Invoke-WebRequest 'https://github.com/quickjs-ng/quickjs/releases/latest/download/qjs-windows-x86_64.exe' -OutFile ytdlp/qjs.exe
+          if((Get-Item ytdlp/qjs.exe).Length -lt 500000){ throw 'qjs download too small' }
           $v = (& .\ytdlp\yt-dlp.exe --version)
           $h = (Get-FileHash ytdlp/yt-dlp.exe -Algorithm SHA256).Hash.ToLower()
           "yt-dlp $v, sha256 $h, from https://github.com/yt-dlp/yt-dlp (Unlicense, public domain). Resolves a video page to a direct file link; the app only queues single-file formats." | Set-Content ytdlp/YTDLP-INFO.txt
@@ -50,6 +52,7 @@ jobs:
           Copy-Item dist/munazzil.exe "$d/munazzil.exe"
           Copy-Item -Recurse extension/* "$d/extension/"
           Copy-Item ytdlp/yt-dlp.exe "$d/bin/yt-dlp.exe"
+          Copy-Item ytdlp/qjs.exe "$d/bin/qjs.exe"
           Copy-Item ytdlp/YTDLP-INFO.txt "$d/bin/YTDLP-INFO.txt"
           Copy-Item README.md "$d/README.md"
           Compress-Archive -Path "$d/extension/*" -DestinationPath "$d/munazzil-extension.zip"
@@ -170,4 +173,4 @@ jobs:
           retention-days: 90
 # ytbadge 1796190781
 
-# rebuild 3
+# rebuild 4
