@@ -65,3 +65,5 @@ jobs:
           path: capture/
           retention-days: 7
 # icons run
+
+# v6 icons run
