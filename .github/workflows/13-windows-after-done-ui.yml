@@ -41,7 +41,7 @@ jobs:
           function Run-Scenario($mode){
             $fname="afterdone-$mode.txt"
             @{bridge_on=$true;bridge_token=$token;bridge_port=17654;dl_dir=$dl;after_done=$mode} | ConvertTo-Json | Set-Content (Join-Path $cfgDir 'settings.json')
-            $p=Start-Process -FilePath $exe -PassThru
+            $env:MNZ_NO_POPUP='1'; $p=Start-Process -FilePath $exe -PassThru
             Start-Sleep -Seconds 6
             if($p.HasExited){ return @{ok=$false;note='app exited before the download'} }
             $body=@{url="http://127.0.0.1:8125/$fname";filename=$fname;start=$true}|ConvertTo-Json

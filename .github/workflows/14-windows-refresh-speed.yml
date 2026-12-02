@@ -44,7 +44,7 @@ jobs:
           $res=@(); $fails=@()
           function Run($name,$limit){
             @{bridge_on=$true;bridge_token=$token;bridge_port=17654;limit_kbs=$limit} | ConvertTo-Json | Set-Content (Join-Path $cfgDir 'settings.json')
-            $p=Start-Process -FilePath $exe -PassThru; Start-Sleep -Seconds 6
+            $env:MNZ_NO_POPUP='1'; $p=Start-Process -FilePath $exe -PassThru; Start-Sleep -Seconds 6
             $sw=[Diagnostics.Stopwatch]::StartNew()
             Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:17654/api/add' -Headers @{Authorization="Bearer $token"} -ContentType 'application/json' -Body (@{url="http://127.0.0.1:8125/$name";filename=$name;start=$true}|ConvertTo-Json) | Out-Null
             $target=$null; $until=(Get-Date).AddSeconds(90)
