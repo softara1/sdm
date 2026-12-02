@@ -1,0 +1,85 @@
+name: windows-rowmenu
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/21-windows-rowmenu.yml'
+jobs:
+  rowmenu:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - name: Tests
+        shell: pwsh
+        run: |
+          go test ./ui ./engine -count=1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build
+        shell: pwsh
+        run: |
+          bash ./build-windows.sh
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Seed rows, real right-clicks, screenshots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Continue'
+          New-Item -ItemType Directory -Force capture | Out-Null
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class W{[DllImport("user32.dll")]public static extern bool SetProcessDPIAware();[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(int f,int dx,int dy,int d,UIntPtr e);[DllImport("user32.dll")]public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int ht,bool r);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);}'
+          [void][W]::SetProcessDPIAware()
+          function Snap($n){ $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture/$n.png"); $g.Dispose(); $im.Dispose() }
+          function ClickAt($x,$y){ [void][W]::SetCursorPos([int]$x,[int]$y); Start-Sleep -Milliseconds 300; [W]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 100; [W]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 900 }
+          function RightClickAt($x,$y){ [void][W]::SetCursorPos([int]$x,[int]$y); Start-Sleep -Milliseconds 300; [W]::mouse_event(8,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 120; [W]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 900 }
+          $sandbox=Join-Path $env:RUNNER_TEMP 'rowmenu'; $appdata=Join-Path $sandbox 'profile'; New-Item -ItemType Directory -Force $appdata | Out-Null
+          $env:APPDATA=$appdata; $env:LOCALAPPDATA=$appdata; $env:USERPROFILE=$sandbox; $env:MNZ_NO_POPUP='1'
+          $cfgDir=Join-Path $appdata 'Munazzil'; New-Item -ItemType Directory -Force $cfgDir | Out-Null
+          $now=[DateTime]::UtcNow.ToString('o')
+          $seedDir=Join-Path $sandbox 'Downloads'; New-Item -ItemType Directory -Force $seedDir | Out-Null
+          $seed=@(
+            [ordered]@{id='seed-pdf'; url='http://seed.local/Project-Report.pdf'; filename='Project-Report.pdf'; dir=$seedDir; size=5242880; etag=''; resumable=$true; status='done'; created=$now; desc=''; last_try=$now},
+            [ordered]@{id='seed-zip'; url='http://seed.local/Photos-Trip.zip'; filename='Photos-Trip.zip'; dir=$seedDir; size=50659942; etag=''; resumable=$true; status='done'; created=$now; desc=''; last_try=$now},
+            [ordered]@{id='seed-mp3'; url='http://seed.local/Song-Fairouz.mp3'; filename='Song-Fairouz.mp3'; dir=$seedDir; size=9856614; etag=''; resumable=$true; segments=@([ordered]@{start=0; end=9856613; done=2956984}); status='paused'; created=$now; desc=''; last_try=$now},
+            [ordered]@{id='seed-exe'; url='http://seed.local/Setup-Tool.exe'; filename='Setup-Tool.exe'; dir=$seedDir; size=128345722; etag=''; resumable=$true; segments=@([ordered]@{start=0; end=128345721; done=86031634}); status='paused'; created=$now; desc=''; last_try=$now},
+            [ordered]@{id='seed-doc'; url='http://seed.local/Lecture-Notes.docx'; filename='Lecture-Notes.docx'; dir=$seedDir; size=1835008; etag=''; resumable=$true; status='done'; created=$now; desc=''; last_try=$now})
+          [System.IO.File]::WriteAllText((Join-Path $cfgDir 'queue.json'), ($seed | ConvertTo-Json -Depth 5))
+          $exe=(Resolve-Path dist/munazzil.exe).Path
+          $p=Start-Process -FilePath $exe -PassThru
+          $dl=(Get-Date).AddSeconds(25); do{ Start-Sleep -Milliseconds 300; $p.Refresh() } until($p.HasExited -or $p.MainWindowHandle -ne 0 -or (Get-Date) -gt $dl)
+          if($p.HasExited){ throw 'app exited' }
+          [void][W]::MoveWindow($p.MainWindowHandle,0,0,942,640,$true); [void][W]::SetForegroundWindow($p.MainWindowHandle); Start-Sleep -Seconds 3
+          # rows (942x640 at 0,0): doc 190, exe 215, mp3 240, zip 265, pdf 290
+          Snap 'm-1-seeded'
+          # 1) right-click a PAUSED row (Setup-Tool.exe)
+          RightClickAt 470 215; Snap 'm-2-ar-paused-menu'
+          # menu opens at ~(470,227); item1 استئناف center ~(520,248)
+          ClickAt 520 248; Start-Sleep -Seconds 2; Snap 'm-3-ar-after-resume'
+          $q=Get-Content (Join-Path $cfgDir 'queue.json') -Raw | ConvertFrom-Json
+          $exerow=$q | Where-Object { $_.id -eq 'seed-exe' }
+          "seed-exe status=$($exerow.status) last_try=$($exerow.last_try)" | Out-File capture/resume-result.txt
+          if($exerow.last_try -eq $now){ throw 'resume click did nothing (last_try unchanged)' }
+          # 2) right-click a DONE row (Photos-Trip.zip): menu shows Open file first
+          RightClickAt 470 265; Snap 'm-4-ar-done-menu'
+          # item3 نسخ الرابط center ~(520,356)
+          ClickAt 520 356; Start-Sleep -Seconds 1; Snap 'm-5-ar-after-copylink'
+          $clip=Get-Clipboard -Raw
+          "clipboard after copy-link: $clip" | Out-File capture/clipboard-result.txt
+          if($clip -notmatch 'Photos-Trip\.zip'){ throw 'copy link did not put the URL on the clipboard' }
+          # 3) menu closes when clicking elsewhere
+          RightClickAt 470 215; Snap 'm-6-ar-menu-reopen'
+          ClickAt 700 500; Snap 'm-7-ar-dismissed'
+          # 4) English: View > English, then right-click the paused row
+          ClickAt 735 53; Start-Sleep -Milliseconds 500; ClickAt 690 176; Start-Sleep -Seconds 1; Snap 'm-8-en-main'
+          RightClickAt 470 215; Snap 'm-9-en-paused-menu'
+          [void]$p.CloseMainWindow(); if(-not $p.WaitForExit(8000)){ $p.Kill() }
+          'row menu e2e done' | Out-File capture/done.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rowmenu
+          path: capture/
+          retention-days: 60
+# build 1
