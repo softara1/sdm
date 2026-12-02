@@ -1,0 +1,50 @@
+name: windows-rtl-ui
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/20-windows-rtl-ui.yml'
+jobs:
+  rtl:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - name: Build
+        shell: pwsh
+        run: |
+          bash ./build-windows.sh
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Real clicks and screenshots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Continue'
+          New-Item -ItemType Directory -Force capture | Out-Null
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms, UIAutomationClient
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class W{[DllImport("user32.dll")]public static extern bool SetProcessDPIAware();[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(int f,int dx,int dy,int d,UIntPtr e);[DllImport("user32.dll")]public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int ht,bool r);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);}'
+          [void][W]::SetProcessDPIAware()
+          function Snap($n){ $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture/$n.png"); $g.Dispose(); $im.Dispose() }
+          function ClickAt($x,$y){ [void][W]::SetCursorPos([int]$x,[int]$y); Start-Sleep -Milliseconds 300; [W]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 100; [W]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 900 }
+          function MoveTo($x,$y){ [void][W]::SetCursorPos([int]$x,[int]$y); Start-Sleep -Milliseconds 900 }
+          $sandbox=Join-Path $env:RUNNER_TEMP 'rtl'; $appdata=Join-Path $sandbox 'profile'; New-Item -ItemType Directory -Force $appdata | Out-Null
+          $env:APPDATA=$appdata; $env:LOCALAPPDATA=$appdata; $env:USERPROFILE=$sandbox; $env:MNZ_NO_POPUP='1'
+          $exe=(Resolve-Path dist/munazzil.exe).Path
+          $p=Start-Process -FilePath $exe -PassThru
+          $dl=(Get-Date).AddSeconds(25); do{ Start-Sleep -Milliseconds 300; $p.Refresh() } until($p.HasExited -or $p.MainWindowHandle -ne 0 -or (Get-Date) -gt $dl)
+          if($p.HasExited){ throw 'app exited' }
+          [void][W]::MoveWindow($p.MainWindowHandle,0,0,942,640,$true); [void][W]::SetForegroundWindow($p.MainWindowHandle); Start-Sleep -Seconds 3
+          Snap 'r-1-main-arabic'
+          # sweep: hover only on right side of menu bar row (must open nothing)
+          MoveTo 900 49; Snap 'r-2-hover-right'
+          foreach($x in 930,880,830,780){ ClickAt $x 49; Snap "r-3-click-$x"; ClickAt 450 400; }
+          Get-Content (Join-Path $appdata 'Munazzil/munazzil-startup.log') -ErrorAction SilentlyContinue | Select-Object -Last 5
+          try{ $p.Kill() }catch{}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rtl
+          path: capture/
+          retention-days: 7
