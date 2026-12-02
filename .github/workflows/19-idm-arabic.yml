@@ -37,20 +37,18 @@ jobs:
           $ws=New-Object -ComObject WScript.Shell
           function Tops(){ $r=@(); foreach($t in [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)){ $q=$t.Current.BoundingRectangle; if($t.Current.Name){ $r += "{0} @ {1},{2} {3}x{4}" -f $t.Current.Name,[int]$q.Left,[int]$q.Top,[int]$q.Width,[int]$q.Height } }; return ($r -join ' ;; ') }
           function DumpWin($pat,$file){ foreach($t in [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)){ if($t.Current.Name -match $pat){ "WINDOW $($t.Current.Name)" | Out-File -Append -Encoding utf8 $file; foreach($e in $t.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)){ $b=$e.Current.BoundingRectangle; "  [$($e.Current.ControlType.ProgrammaticName)] '$($e.Current.Name)' $([int]$b.Left),$([int]$b.Top) $([int]$b.Width)x$([int]$b.Height)" | Out-File -Append -Encoding utf8 $file } } } }
+          # strings from the exe that hint at the language setting
+          $bytes=[System.IO.File]::ReadAllBytes($idm); $asc=[System.Text.Encoding]::ASCII.GetString($bytes); $uni=[System.Text.Encoding]::Unicode.GetString($bytes)
+          foreach($rx in '[A-Za-z_]*[Ll]ang[A-Za-z_]*','[A-Za-z_]*[Ll]ng[A-Za-z_]*','idm_[a-z0-9]*\.lng'){ foreach($src in @($asc,$uni)){ ([regex]::Matches($src,$rx) | ForEach-Object { $_.Value } | Sort-Object -Unique | Select-Object -First 40) -join ',' | Out-File -Append -Encoding utf8 capture/strings.txt } }
           Start-Process $idm; Start-Sleep -Seconds 8
-          Snap 'a-0-start'; Note "tops after start: $(Tops)"
-          [void]$ws.AppActivate('IDM'); $ws.SendKeys('{TAB}{TAB}{ENTER}'); Start-Sleep -Seconds 2
-          Start-Process $idm; Start-Sleep -Seconds 5
-          Snap 'a-1-second-launch'; Note "tops after 2nd launch: $(Tops)"
+          for($k=0;$k -lt 6;$k++){ $t=Tops; Note "tops[$k]: $t"; foreach($n in 'IDM browser integration','IDM'){ if($t -match [regex]::Escape($n+' @')){ [void]$ws.AppActivate($n); $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 1 } }; if($t -match 'Internet Download Manager @'){break}; Start-Process $idm; Start-Sleep -Seconds 4 }
+          Snap 'a-1-main'; Note "tops main: $(Tops)"
           DumpWin 'Internet Download Manager' 'capture/uia-main.txt'
-          # try Options via keyboard
           [void]$ws.AppActivate('Internet Download Manager'); $ws.SendKeys('%d'); Start-Sleep -Seconds 1; Snap 'a-2-alt-d'
           $ws.SendKeys('o'); Start-Sleep -Seconds 3; Snap 'a-3-options'; Note "tops options: $(Tops)"
-          DumpWin 'Options|Internet Download Manager' 'capture/uia-options.txt'
-          $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
-          Get-ChildItem $dir -Recurse -Include *.lng,*.dll,*.ini -ErrorAction SilentlyContinue | Select-Object -First 60 FullName | Out-String | Out-File -Append -Encoding utf8 capture/notes.txt
+          DumpWin 'Options' 'capture/uia-options.txt'
           reg query "HKCU\Software\DownloadManager" 2>&1 | Out-File -Append -Encoding utf8 capture/notes.txt
-          Get-Content capture/notes.txt
+          Get-Content capture/notes.txt | Select-Object -First 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
