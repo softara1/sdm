@@ -1,12 +1,13 @@
 package ui
 
 import (
-	"math"
 	"image"
 	"image/color"
+	"math"
 
 	"gioui.org/f32"
 	"gioui.org/layout"
+	"gioui.org/op"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
 	"gioui.org/unit"
@@ -180,16 +181,24 @@ func (u *UI) toolBtn(b *widget.Clickable, ic int, label string, primary bool) la
 				bg = u.pal.cardHi
 				fg = u.pal.accent
 			}
-			return fillRounded(gtx, 6, bg, func(gtx layout.Context) layout.Dimensions {
-				return layout.Inset{Top: unit.Dp(4), Bottom: unit.Dp(3), Left: unit.Dp(8), Right: unit.Dp(8)}.Layout(gtx,
-					func(gtx layout.Context) layout.Dimensions {
-						return layout.Flex{Axis: layout.Vertical, Alignment: layout.Middle}.Layout(gtx,
-							layout.Rigid(func(gtx layout.Context) layout.Dimensions { return drawIcon(gtx, ic, 26, fg) }),
-							layout.Rigid(layout.Spacer{Height: unit.Dp(2)}.Layout),
-							layout.Rigid(u.lbl(11, fg, label, 1, 1)),
-						)
-					})
-			})
+			gtx.Constraints.Min = image.Point{}
+			gtx.Constraints.Max.Y = gtx.Dp(unit.Dp(64))
+			mac := op.Record(gtx.Ops)
+			dims := layout.Inset{Top: unit.Dp(4), Bottom: unit.Dp(3), Left: unit.Dp(8), Right: unit.Dp(8)}.Layout(gtx,
+				func(gtx layout.Context) layout.Dimensions {
+					gtx.Constraints.Min = image.Point{}
+					return layout.Flex{Axis: layout.Vertical, Alignment: layout.Middle}.Layout(gtx,
+						layout.Rigid(func(gtx layout.Context) layout.Dimensions { return drawIcon(gtx, ic, 26, fg) }),
+						layout.Rigid(layout.Spacer{Height: unit.Dp(2)}.Layout),
+						layout.Rigid(u.lbl(11, fg, label, 1, 1)),
+					)
+				})
+			call := mac.Stop()
+			if bg.A != 0 {
+				paint.FillShape(gtx.Ops, bg, clip.UniformRRect(image.Rectangle{Max: dims.Size}, gtx.Dp(unit.Dp(6))).Op(gtx.Ops))
+			}
+			call.Add(gtx.Ops)
+			return dims
 		})
 	}
 }
