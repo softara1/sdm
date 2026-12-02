@@ -79,6 +79,7 @@ jobs:
             $gr.Dispose();$im.Dispose()
           }
           try {
+            $env:MNZ_NO_POPUP="1"
             $p=Start-Process -FilePath $exe -PassThru
             $deadline=(Get-Date).AddSeconds(20)
             do {Start-Sleep -Milliseconds 200;$p.Refresh()}until($p.HasExited -or $p.MainWindowHandle -ne 0 -or (Get-Date)-gt $deadline)

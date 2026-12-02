@@ -44,6 +44,7 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $exe=(Resolve-Path dist/munazzil.exe).Path
+          $env:MNZ_NO_POPUP="1"
           $sandbox=Join-Path $env:RUNNER_TEMP ('ctx-'+[guid]::NewGuid())
           $appdata=Join-Path $sandbox 'profile'
           $env:APPDATA=$appdata; $env:LOCALAPPDATA=$appdata; $env:USERPROFILE=$sandbox
