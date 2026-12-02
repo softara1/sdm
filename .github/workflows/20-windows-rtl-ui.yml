@@ -63,6 +63,10 @@ jobs:
           ClickAt 884 16; Start-Sleep -Seconds 1; Snap 'r-16-english-restore-click'
           ClickAt 35 100; Snap 'r-1d-add-click'
           ClickAt 320 405; Snap 'r-1e-add-cancelled'
+          ClickAt 225 53; Snap 'r-17-en-view-open'
+          ClickAt 190 136; Start-Sleep -Seconds 1
+          ClickAt 225 53; Snap 'r-18-en-view-dark-checked'
+          ClickAt 450 400; Snap 'r-19-dark-main'
           Get-Content (Join-Path $appdata 'Munazzil/munazzil-startup.log') -ErrorAction SilentlyContinue | Select-Object -Last 5
           try{ $p.Kill() }catch{}
       - uses: actions/upload-artifact@v4
