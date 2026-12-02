@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -57,8 +58,22 @@ type Popup struct {
 	catBtn, openFile                          widget.Clickable
 	catIdx                                    int // -1 follows the file type; else index into popCats
 	closeB                                    widget.Clickable
-	remember                                  widget.Bool
-	autoDir                                   string // last folder the popup chose itself
+	// progress window (IDM-like): tabs, details, speed limit, on-complete
+	tabBtn      [3]widget.Clickable
+	tabIdx      int
+	hideDet     bool
+	detBtn      widget.Clickable
+	cancelRun   widget.Clickable
+	openWith    widget.Clickable
+	limitEd     widget.Editor
+	limitApply  widget.Clickable
+	limitMsg    string
+	afterBtn    [3]widget.Clickable
+	afterSel    int // 0 nothing, 1 open folder, 2 open file
+	skipDone    widget.Bool
+	doneHandled bool
+	remember    widget.Bool
+	autoDir     string // last folder the popup chose itself
 
 	lastDone int64
 	lastT    time.Time
@@ -103,6 +118,9 @@ func (u *UI) newPopup(media bool) *Popup {
 	p.nameEd.SingleLine = true
 	p.dirEd.SingleLine = true
 	p.descEd.SingleLine = true
+	p.limitEd.SingleLine = true
+	p.limitEd.SetText("0")
+	p.skipDone.Value = p.readSetting("skip_done") == "1"
 	p.dirEd.SetText(p.defaultDir())
 	p.auto = os.Getenv("MNZ_POPUP_AUTO") == "start"
 	return p
@@ -127,10 +145,25 @@ func (p *Popup) defaultDir() string {
 
 func (p *Popup) hasSavedDir() bool { return p.defaultDir() != p.u.mgr.DownloadDir() }
 
-func (p *Popup) rememberDir(dir string) {
-	b, _ := json.Marshal(map[string]string{"dir": dir})
+func (p *Popup) readSetting(k string) string {
+	m := map[string]string{}
+	if b, err := os.ReadFile(p.settingsFile()); err == nil {
+		_ = json.Unmarshal(b, &m)
+	}
+	return m[k]
+}
+
+func (p *Popup) writeSetting(k, v string) {
+	m := map[string]string{}
+	if b, err := os.ReadFile(p.settingsFile()); err == nil {
+		_ = json.Unmarshal(b, &m)
+	}
+	m[k] = v
+	b, _ := json.Marshal(m)
 	_ = os.WriteFile(p.settingsFile(), b, 0o600)
 }
+
+func (p *Popup) rememberDir(dir string) { p.writeSetting("dir", dir) }
 
 // OpenLinkPopup shows the popup for a plain file link (right-click menu).
 func (u *UI) OpenLinkPopup(rawurl, name string) {
@@ -372,6 +405,64 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 		if p.openFile.Clicked(gtx) && info.Status == engine.StatusDone {
 			popupOpenFile(filepath.Join(info.Dir, info.Filename))
 		}
+		for i := range p.tabBtn {
+			if p.tabBtn[i].Clicked(gtx) {
+				p.tabIdx = i
+			}
+		}
+		for i := range p.afterBtn {
+			if p.afterBtn[i].Clicked(gtx) {
+				p.afterSel = i
+			}
+		}
+		if p.detBtn.Clicked(gtx) {
+			p.hideDet = !p.hideDet
+		}
+		if p.limitApply.Clicked(gtx) {
+			kb, err := strconv.ParseInt(strings.TrimSpace(p.limitEd.Text()), 10, 64)
+			if err != nil || kb < 0 {
+				p.limitMsg = "اكتب رقما صحيحا (0 = بلا حد)"
+			} else {
+				p.u.mgr.Limiter.SetRate(kb * 1024)
+				if kb == 0 {
+					p.limitMsg = "أُلغي تحديد السرعة"
+				} else {
+					p.limitMsg = fmt.Sprintf("السرعة القصوى الآن %d KB/s", kb)
+				}
+			}
+		}
+		if p.cancelRun.Clicked(gtx) {
+			if info.Status != engine.StatusDone {
+				p.u.mgr.Remove(info.ID, true)
+			}
+			p.mu.Lock()
+			p.closed = true
+			p.mu.Unlock()
+		}
+		if p.openWith.Clicked(gtx) && info.Status == engine.StatusDone {
+			popupOpenWith(filepath.Join(info.Dir, info.Filename))
+		}
+		if p.skipDone.Update(gtx) {
+			v := "0"
+			if p.skipDone.Value {
+				v = "1"
+			}
+			p.writeSetting("skip_done", v)
+		}
+		if info.Status == engine.StatusDone && !p.doneHandled {
+			p.doneHandled = true
+			switch p.afterSel {
+			case 1:
+				popupOpenDir(info.Dir, info.Filename, true)
+			case 2:
+				popupOpenFile(filepath.Join(info.Dir, info.Filename))
+			}
+			if p.skipDone.Value {
+				p.mu.Lock()
+				p.closed = true
+				p.mu.Unlock()
+			}
+		}
 		if p.open.Clicked(gtx) {
 			popupOpenDir(info.Dir, info.Filename, info.Status == engine.StatusDone)
 		}
@@ -478,8 +569,11 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 	case popRunning:
 		name, done, tot, status := "", int64(0), int64(-1), engine.StatusQueued
 		errMsg := ""
+		var segs []engine.Segment
+		resum := false
 		if info != nil {
 			name, done, tot, status, errMsg = info.Filename, info.Done, info.Size, info.Status, info.Err
+			segs, resum = info.Segs, info.Resumable
 		}
 		frac := float32(0)
 		if tot > 0 {
@@ -489,43 +583,150 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 			frac = 1
 		}
 		stText := map[engine.Status]string{
-			engine.StatusQueued: "في الانتظار", engine.StatusRunning: "جارٍ التحميل",
-			engine.StatusPaused: "متوقف مؤقتا", engine.StatusDone: "اكتمل التحميل ✓", engine.StatusError: "فشل التحميل",
+			engine.StatusQueued: "في الانتظار", engine.StatusRunning: "يستقبل البيانات...",
+			engine.StatusPaused: "متوقف مؤقتا", engine.StatusDone: "اكتمل التحميل", engine.StatusError: "فشل التحميل",
 		}[status]
-		line := stText
-		if status == engine.StatusRunning {
-			line += "  •  " + humanBytes(p.speed) + "/s"
-		}
-		sz := humanBytes(done)
+		sizeTxt := "غير معروف"
 		if tot > 0 {
-			sz += " / " + humanBytes(tot)
+			sizeTxt = humanBytes(tot)
 		}
-		pct := fmt.Sprintf("%d%%", int(frac*100))
-		pauseLbl := "إيقاف مؤقت"
-		if status != engine.StatusRunning {
-			pauseLbl = "استئناف"
+		rate, eta := "-", "-"
+		if status == engine.StatusRunning {
+			rate = humanBytes(p.speed) + "/s"
+			if p.speed > 0 && tot > done {
+				eta = fmtETA((tot - done) / p.speed)
+			}
 		}
+		yn := "لا"
+		if resum {
+			yn = "نعم"
+		}
+		row2 := func(k, v string) layout.FlexChild {
+			return layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx,
+					layout.Flexed(1, pu.lbl(12, pal.text, v, text.Start, 1)),
+					layout.Rigid(pu.lbl(12, pal.muted, k, text.End, 1)))
+			})
+		}
+		tabs := []string{"حالة التحميل", "محدد السرعة", "الخيارات عند الاكتمال"}
+		tabRow := []layout.FlexChild{}
+		for i, tl := range tabs {
+			bg, fg := pal.cardHi, pal.text
+			if i == p.tabIdx {
+				bg, fg = pal.accent, pal.onAccent
+			}
+			if i > 0 {
+				tabRow = append(tabRow, gap)
+			}
+			tabRow = append(tabRow, layout.Rigid(pu.smallBtn(&p.tabBtn[i], tl, bg, fg)))
+		}
+		if status == engine.StatusDone {
+			// IDM's separate "download complete" window: size, address, saved path.
+			savedAt := ""
+			if info != nil {
+				savedAt = filepath.Join(info.Dir, info.Filename)
+			}
+			kids = kids[:0]
+			kids = append(kids,
+				layout.Rigid(pu.lbl(15, pal.green, "تم التحميل", text.End, 1)),
+				layout.Rigid(pu.lbl(12, pal.text, "حجم الملف: "+humanBytes(done), text.End, 1)), sp(8),
+				lab("العنوان"),
+				layout.Rigid(pu.lbl(11, pal.muted, url, text.End, 2)), sp(8),
+				lab("تم حفظ الملف في"),
+				layout.Rigid(pu.lbl(12, pal.text, savedAt, text.End, 3)), sp(14),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					return layout.Flex{Axis: layout.Horizontal}.Layout(gtx,
+						btn(&p.closeB, "إغلاق", false), gap,
+						btn(&p.open, "فتح المجلد", false), gap,
+						btn(&p.openWith, "فتح بواسطة...", false), gap,
+						btn(&p.openFile, "فتح", true))
+				}), sp(12),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx,
+						layout.Rigid(pu.lbl(12, pal.text, "لا تعرض هذه النافذة ثانية", text.End, 1)),
+						layout.Rigid(layout.Spacer{Width: unit.Dp(8)}.Layout),
+						layout.Rigid(material.CheckBox(pu.Th, &p.skipDone, "").Layout))
+				}),
+			)
+			break
+		}
+		kids = kids[:0]
 		kids = append(kids,
-			layout.Rigid(pu.lbl(13, pal.text, name, text.End, 2)), sp(8),
-			layout.Rigid(progressBar(pal, frac, status == engine.StatusDone)), sp(5),
-			layout.Rigid(pu.lbl(12, pal.text, pct+"   "+sz, text.End, 1)),
-			layout.Rigid(pu.lbl(12, pal.muted, line, text.End, 1)),
-		)
-		if info != nil {
-			kids = append(kids, layout.Rigid(pu.lbl(11, pal.muted, "المحفوظ في: "+filepath.Join(info.Dir, info.Filename), text.End, 2)))
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				return layout.Flex{Axis: layout.Horizontal}.Layout(gtx, tabRow...)
+			}), sp(8))
+		switch p.tabIdx {
+		case 1:
+			kids = append(kids,
+				layout.Rigid(pu.lbl(12, pal.muted, "الحد الأقصى لسرعة كل التحميلات (KB/s)، صفر = بلا حد", text.End, 2)), sp(4),
+				layout.Rigid(edit(&p.limitEd, "0")), sp(6),
+				layout.Rigid(pu.smallBtn(&p.limitApply, "تطبيق", pal.accent, pal.onAccent)),
+				layout.Rigid(pu.lbl(12, pal.text, p.limitMsg, text.End, 2)))
+		case 2:
+			opts := []string{"لا شيء", "فتح المجلد", "فتح الملف"}
+			kids = append(kids, layout.Rigid(pu.lbl(12, pal.muted, "عند اكتمال هذا التحميل:", text.End, 1)), sp(4))
+			for i, ol := range opts {
+				bg, fg := pal.cardHi, pal.text
+				mark := "○ "
+				if i == p.afterSel {
+					bg, fg = pal.accent, pal.onAccent
+					mark = "● "
+				}
+				kids = append(kids, layout.Rigid(pu.smallBtn(&p.afterBtn[i], mark+ol, bg, fg)), sp(4))
+			}
+			kids = append(kids, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx,
+					layout.Rigid(pu.lbl(12, pal.text, "لا تعرض نافذة الاكتمال", text.End, 1)),
+					layout.Rigid(layout.Spacer{Width: unit.Dp(8)}.Layout),
+					layout.Rigid(material.CheckBox(pu.Th, &p.skipDone, "").Layout))
+			}))
+		default:
+			kids = append(kids,
+				layout.Rigid(pu.lbl(13, pal.text, name, text.End, 1)),
+				layout.Rigid(pu.lbl(11, pal.muted, url, text.End, 2)), sp(4),
+				row2("الحالة", stText),
+				row2("حجم الملف", sizeTxt),
+				row2("المحمّل", fmt.Sprintf("%s ( %d%% )", humanBytes(done), int(frac*100))),
+				row2("معدل النقل", rate),
+				row2("الوقت المتبقي", eta),
+				row2("إمكانية الاستئناف", yn),
+				sp(6), layout.Rigid(progressBar(pal, frac, false)))
 		}
 		if status == engine.StatusError && errMsg != "" {
 			kids = append(kids, layout.Rigid(pu.lbl(11, pal.red, pu.friendlyErr(errMsg), text.End, 2)))
 		}
-		row := []layout.FlexChild{btn(&p.closeB, "إغلاق", false), gap, btn(&p.open, "فتح المجلد", false)}
-		if status != engine.StatusDone {
-			row = append(row, gap, btn(&p.pause, pauseLbl, false))
-		} else {
-			row = append(row, gap, btn(&p.openFile, "فتح الملف", true))
+		pauseLbl := "إيقاف"
+		if status != engine.StatusRunning {
+			pauseLbl = "استئناف"
+		}
+		detLbl := "إخفاء التفاصيل"
+		if p.hideDet {
+			detLbl = "إظهار التفاصيل"
 		}
 		kids = append(kids, sp(10), layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return layout.Flex{Axis: layout.Horizontal}.Layout(gtx, row...)
+			return layout.Flex{Axis: layout.Horizontal}.Layout(gtx,
+				btn(&p.detBtn, detLbl, false), gap,
+				btn(&p.pause, pauseLbl, false), gap,
+				btn(&p.cancelRun, "إلغاء الأمر", false))
 		}))
+		if !p.hideDet {
+			kids = append(kids, sp(8),
+				layout.Rigid(pu.lbl(11, pal.muted, "نقاط البداية لكل اتصال وحالة تقدمه", text.End, 1)),
+				layout.Rigid(segmentBar(pal, segs)), sp(6),
+				layout.Rigid(pu.lbl(11, pal.muted, "رقم   المحمّل   معلومات", text.End, 1)))
+			for i, sg := range segs {
+				inf := "يستقبل البيانات..."
+				if sg.Done >= sg.End-sg.Start+1 {
+					inf = "اكتمل"
+				} else if status != engine.StatusRunning {
+					inf = "متوقف"
+				}
+				kids = append(kids, layout.Rigid(pu.lbl(11, pal.text, fmt.Sprintf("%d     %s     %s", i+1, humanBytes(sg.Done), inf), text.End, 1)))
+			}
+			if len(segs) == 0 {
+				kids = append(kids, layout.Rigid(pu.lbl(11, pal.text, "اتصال واحد", text.End, 1)))
+			}
+		}
 	}
 	// RTL: buttons and rows align to the right edge.
 	gtx.Locale.Direction = system.RTL
@@ -597,4 +798,52 @@ func popupOpenDir(dir, name string, done bool) {
 		cmd = exec.Command("xdg-open", dir)
 	}
 	_ = cmd.Start()
+}
+
+func fmtETA(sec int64) string {
+	switch {
+	case sec >= 3600:
+		return fmt.Sprintf("%d س %d د", sec/3600, sec%3600/60)
+	case sec >= 60:
+		return fmt.Sprintf("%d د %d ث", sec/60, sec%60)
+	}
+	return fmt.Sprintf("%d ثانية", sec)
+}
+
+// segmentBar draws one block per connection: filled part = bytes received.
+func segmentBar(pal palette, segs []engine.Segment) layout.Widget {
+	return func(gtx layout.Context) layout.Dimensions {
+		w := gtx.Constraints.Max.X
+		h := gtx.Dp(14)
+		paint.FillShape(gtx.Ops, pal.track, clip.Rect(image.Rectangle{Max: image.Pt(w, h)}).Op())
+		n := len(segs)
+		if n == 0 {
+			return layout.Dimensions{Size: image.Pt(w, h)}
+		}
+		gap := gtx.Dp(2)
+		bw := (w - gap*(n-1)) / n
+		for i, sg := range segs {
+			x := i * (bw + gap)
+			l := sg.End - sg.Start + 1
+			fw := 0
+			if l > 0 {
+				fw = int(int64(bw) * sg.Done / l)
+			}
+			if fw > bw {
+				fw = bw
+			}
+			if fw > 0 {
+				paint.FillShape(gtx.Ops, pal.accent, clip.Rect(image.Rect(x, 0, x+fw, h)).Op())
+			}
+		}
+		return layout.Dimensions{Size: image.Pt(w, h)}
+	}
+}
+
+func popupOpenWith(path string) {
+	if runtime.GOOS == "windows" {
+		_ = exec.Command("rundll32", "shell32.dll,OpenAs_RunDLL", path).Start()
+		return
+	}
+	popupOpenFile(path)
 }

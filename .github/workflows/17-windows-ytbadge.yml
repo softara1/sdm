@@ -19,6 +19,10 @@ jobs:
       ALLOW_Y: '409'
       START_X: '188'
       START_Y: '410'
+      TAB0_X: '0'
+      TAB1_X: '0'
+      TAB2_X: '0'
+      TAB_Y: '0'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -79,13 +83,13 @@ jobs:
           New-Item -ItemType Directory -Force $appdata | Out-Null
           $cfgDir=Join-Path $appdata 'Munazzil'
           $srvDir=Join-Path $sandbox 'srv'; New-Item -ItemType Directory -Force $srvDir | Out-Null
-          $b=New-Object byte[] 20000; (New-Object Random 7).NextBytes($b); [System.IO.File]::WriteAllBytes((Join-Path $srvDir 'video-send.mp4'),$b)
+          $b=New-Object byte[] 20000000; (New-Object Random 7).NextBytes($b); [System.IO.File]::WriteAllBytes((Join-Path $srvDir 'slow-video.mp4'),$b)
           $node=Start-Process -FilePath node -ArgumentList '.github/scripts/test-server.js',$srvDir,'8125',(Join-Path $sandbox 'srv-log.txt'),(Join-Path $sandbox 'prog.txt') -PassThru -WindowStyle Hidden
           Start-Sleep -Seconds 2
           # the app resolves video pages through the stub, whose JSON points
           # at the local test server
           $env:MNZ_YTDLP=(Join-Path $env:RUNNER_TEMP 'yt-dlp-stub.exe')
-          $env:MNZ_STUB_URL='http://127.0.0.1:8125/video-send.mp4'
+          $env:MNZ_STUB_URL='http://127.0.0.1:8125/slow-video.mp4'
           $script:p=Start-Process -FilePath $exe -PassThru
           $dl=(Get-Date).AddSeconds(25)
           do{ Start-Sleep -Milliseconds 300; $script:p.Refresh() } until($script:p.HasExited -or $script:p.MainWindowHandle -ne 0 -or (Get-Date) -gt $dl)
@@ -133,7 +137,7 @@ jobs:
           $bs=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $fi=New-Object System.Drawing.Bitmap($bs.Width,$bs.Height); $fg=[System.Drawing.Graphics]::FromImage($fi); $fg.CopyFromScreen(0,0,0,0,$fi.Size); $fi.Save((Join-Path $pwd 'capture/screen.png'))
           function PShot($name){ $r=New-Object Win+RECT; [void][Win]::GetWindowRect($ph,[ref]$r); $im=New-Object System.Drawing.Bitmap(($r.Right-$r.Left-16),($r.Bottom-$r.Top-8)); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen($r.Left+8,$r.Top,0,0,$im.Size); $im.Save((Join-Path $pwd "capture/$name.png")); $g.Dispose(); $im.Dispose() }
           if($ph -ne [IntPtr]::Zero){
-            [void][Win]::MoveWindow($ph,$area.Left+20,$area.Top+20,476,548,$true)
+            [void][Win]::MoveWindow($ph,$area.Left+20,$area.Top+20,476,608,$true)
             [void][Win]::SetForegroundWindow($ph)
             Start-Sleep -Seconds 3
             PShot 'popup-1-ready'
@@ -142,22 +146,27 @@ jobs:
             if([int]$env:START_X -gt 0){
               [void][Win]::SetCursorPos($r.Left+8+[int]$env:START_X,$r.Top+[int]$env:START_Y); Start-Sleep -Milliseconds 400
               [Win]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 120; [Win]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
-              Start-Sleep -Seconds 4
-              PShot 'popup-2-after-start'
-              Start-Sleep -Seconds 3
-              PShot 'popup-3-later'
+              Start-Sleep -Seconds 2
+              PShot 'popup-2-progress'
+              foreach($t in @(@(1,'popup-2b-speed-tab'),@(2,'popup-2c-after-tab'),@(0,'popup-2d-status-tab'))){
+                $tx=[int][Environment]::GetEnvironmentVariable("TAB$($t[0])_X"); $ty=[int]$env:TAB_Y
+                if($tx -gt 0){ [void][Win]::SetCursorPos($r.Left+8+$tx,$r.Top+$ty); Start-Sleep -Milliseconds 300; [Win]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 100; [Win]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 800; PShot $t[1] }
+              }
+              for($i=0;$i -lt 60;$i++){ $f=Get-ChildItem -Recurse -Path $sandbox -Filter 'Test Clip.mp4' -ErrorAction SilentlyContinue | Select-Object -First 1; if($f -and $f.Length -eq 20000000 -and -not (Get-ChildItem -Recurse -Path $sandbox -Filter '*.mnz.part' -ErrorAction SilentlyContinue)){ break }; Start-Sleep -Seconds 1 }
+              Start-Sleep -Seconds 2
+              PShot 'popup-3-done'
             }
           }
           [void]$script:p.CloseMainWindow(); [void]$script:p.WaitForExit(10000)
           $queue=Get-Content (Join-Path $cfgDir 'queue.json') -Raw -ErrorAction SilentlyContinue
-          "queue has the resolved clip name: $($queue -match 'Test Clip.mp4'); queue has the resolved url: $($queue -match 'video-send.mp4')" | Out-File capture/queue-check.txt
+          "queue has the resolved clip name: $($queue -match 'Test Clip.mp4'); queue has the resolved url: $($queue -match 'slow-video.mp4')" | Out-File capture/queue-check.txt
           Get-Content capture/queue-check.txt
           Get-Content capture/popup-check.txt
           if($queue -notmatch 'Test Clip.mp4'){ throw 'resolved video was not queued (see popup screenshots)' }
           $dlf=Get-ChildItem -Recurse -Path $sandbox -Filter 'Test Clip.mp4' -ErrorAction SilentlyContinue | Select-Object -First 1
           "downloaded file on disk: $([bool]$dlf) size=$($dlf.Length)" | Out-File -Append capture/queue-check.txt
           Get-Content capture/queue-check.txt
-          if(-not $dlf -or $dlf.Length -ne 20000){ throw 'file was not downloaded after Start' }
+          if(-not $dlf -or $dlf.Length -ne 20000000){ throw 'file was not downloaded after Start' }
           try{ $script:p.Kill() }catch{}; try{ $node.Kill() }catch{}
           if(-not $okp){ throw 'youtube badge e2e did not pass (see yt-badge-log.txt)' }
       - uses: actions/upload-artifact@v4

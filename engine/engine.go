@@ -107,6 +107,7 @@ type Info struct {
 	Status    Status
 	Err       string
 	Resumable bool
+	Segs      []Segment // copy of the byte ranges, for per-connection display
 }
 
 // errResourceChanged marks the server answering a ranged resume with a
@@ -298,6 +299,7 @@ func (m *Manager) Snapshot() []Info {
 			ID: d.ID, URL: d.URL, Filename: d.Filename, Dir: d.Dir,
 			Size: d.Size, Done: atomic.LoadInt64(&d.done),
 			Status: d.Status, Err: d.Err, Resumable: d.Resumable,
+			Segs: append([]Segment(nil), d.Segments...),
 		})
 		d.mu.Unlock()
 	}

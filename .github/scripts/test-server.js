@@ -18,7 +18,7 @@ http.createServer((req, res) => {
   if (code === 206) h['Content-Range'] = `bytes ${start}-${end}/${size}`;
   res.writeHead(code, h);
   if (req.method === 'HEAD') return res.end();
-  const slow = name === 'big.bin';
+  const slow = name === 'big.bin' || name === 'slow-video.mp4';
   const fd = fs.openSync(f, 'r');
   let pos = start, sent = 0, stopped = false;
   res.on('close', () => {
