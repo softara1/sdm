@@ -69,11 +69,14 @@ jobs:
           # Properties from the row menu (last item)
           RightClickAt 470 265; Snap 'l-6-ar-rowmenu'
           # English
-          ClickAt 735 53; Start-Sleep -Milliseconds 500; ClickAt 690 176; Start-Sleep -Seconds 1; Snap 'l-7-en-main'
+          ClickAt 735 53; Start-Sleep -Milliseconds 500; ClickAt 690 149; Start-Sleep -Seconds 1; Snap 'l-7-en-main'
           RightClickAt 470 215; Snap 'l-8-en-rowmenu'
           ClickAt 700 500
           ClickAt 200 53; Snap 'l-9-en-topmenu'
           ClickAt 700 560
+          # settings as its own window (English menu: File is second from left)
+          ClickAt 255 53; ClickAt 250 82; Start-Sleep -Seconds 2; Snap 'l-10-en-settings-window'
+          [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Seconds 1; Snap 'l-11-en-settings-closed'
           [void]$p.CloseMainWindow(); if(-not $p.WaitForExit(8000)){ $p.Kill() }
           'look pass part 1 done' | Out-File capture/done1.txt
       - name: Popup screenshots (file-info dialog)
@@ -114,3 +117,5 @@ jobs:
 # build 4
 # build settings-window
 # build 3
+
+# build 4
