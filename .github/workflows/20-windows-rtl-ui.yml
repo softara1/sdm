@@ -39,7 +39,10 @@ jobs:
           Snap 'r-1-main-arabic'
           # toolbar hover: raised tile + delayed tooltip (IDM-style)
           MoveTo 737 100; Start-Sleep -Milliseconds 700; Snap 'r-1b-hover-add-tooltip'
+          $cur=[System.Windows.Forms.Cursor]::Position; "after MoveTo 737 100 -> $($cur.X),$($cur.Y)" | Out-File capture/cursor.txt
           MoveTo 325 100; Start-Sleep -Milliseconds 1400; Snap 'r-1c-hover-sched-tooltip'
+          ClickAt 737 100; Snap 'r-1d-add-click'
+          ClickAt 640 300; Snap 'r-1e-add-closed'
           MoveTo 450 400
           # menus: hover alone must open nothing
           MoveTo 925 53; Snap 'r-2-hover-only'
