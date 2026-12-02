@@ -13,6 +13,7 @@ import (
 	"gioui.org/op"
 	"gioui.org/op/clip"
 	"gioui.org/op/paint"
+	"gioui.org/text"
 	"gioui.org/unit"
 	"gioui.org/widget"
 	"gioui.org/widget/material"
@@ -58,9 +59,12 @@ func (u *UI) pictBtn(tb *tipBtn, kind int, label, tip string) layout.Widget {
 			// clamped so the tip never runs off the window edge (the
 			// toolbar's end buttons sit flush against it).
 			mac := op.Record(gtx.Ops)
-			td := fillRounded(gtx, 5, color.NRGBA{0x22, 0x2A, 0x35, 0xF2}, func(gtx layout.Context) layout.Dimensions {
-				return layout.Inset{Top: unit.Dp(4), Bottom: unit.Dp(4), Left: unit.Dp(8), Right: unit.Dp(8)}.Layout(gtx,
-					u.lbl(11, color.NRGBA{0xFF, 0xFF, 0xFF, 0xFF}, showTip, 1, 1))
+			// Sized to its text, never the row width.
+			gtx.Constraints.Min = image.Point{}
+			gtx.Constraints.Max.X = gtx.Dp(unit.Dp(240))
+			td := fillRounded(gtx, 4, color.NRGBA{0x22, 0x2A, 0x35, 0xF2}, func(gtx layout.Context) layout.Dimensions {
+				return layout.Inset{Top: unit.Dp(3), Bottom: unit.Dp(3), Left: unit.Dp(7), Right: unit.Dp(7)}.Layout(gtx,
+					u.lbl(11, color.NRGBA{0xFF, 0xFF, 0xFF, 0xFF}, showTip, text.Start, 1))
 			})
 			call := mac.Stop()
 			// Inside a Flex row, the constraints a child sees shrink by what

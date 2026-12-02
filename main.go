@@ -136,8 +136,8 @@ func runPopupWindow(p *ui.Popup, mgr *engine.Manager) {
 	w.Option(
 		app.Title(ui.PopupTitle),
 		app.Decorated(false),
-		app.Size(unit.Dp(700), unit.Dp(500)),
-		app.MinSize(unit.Dp(560), unit.Dp(300)),
+		app.Size(unit.Dp(560), unit.Dp(300)),
+		app.MinSize(unit.Dp(480), unit.Dp(260)),
 	)
 	ui.RaisePopups()
 	p.SetInvalidate(w.Invalidate)
@@ -152,12 +152,17 @@ func runPopupWindow(p *ui.Popup, mgr *engine.Manager) {
 	}()
 	var ops op.Ops
 	var tb ui.TitleBar
+	lastW, lastH := 560, 300
 	for {
 		switch e := w.Event().(type) {
 		case app.DestroyEvent:
 			return
 		case app.FrameEvent:
 			gtx := app.NewContext(&ops, e)
+			if ww, hh := p.WantSize(); ww != lastW || hh != lastH {
+				lastW, lastH = ww, hh
+				w.Option(app.Size(unit.Dp(ww), unit.Dp(hh)))
+			}
 			for _, a := range splitActions(p.LayoutWithBar(gtx, mgr.Snapshot(), &tb)) {
 				w.Perform(a)
 			}

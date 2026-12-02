@@ -61,7 +61,7 @@ type Download struct {
 	Status    Status    `json:"status"`
 	Err       string    `json:"err,omitempty"`
 	Created   time.Time `json:"created"`
-	Desc      string    `json:"desc,omitempty"`    // free note typed in the file-info popup
+	Desc      string    `json:"desc,omitempty"`     // free note typed in the file-info popup
 	LastTry   time.Time `json:"last_try,omitempty"` // last start attempt
 
 	done       int64 // atomic: bytes written so far (includes resumed progress)
@@ -561,7 +561,35 @@ func (m *Manager) ReDownload(ctx context.Context, id string) (*Download, error) 
 	return m.Add(ctx, url)
 }
 
+// ErrWebPage means the link answered with a web page, not a file.
+var ErrWebPage = errors.New("web_page: the link opens a web page, not a file")
+
+// probe wraps probeRaw and refuses links that answer with an HTML page
+// (a sign-in wall, an error page or a "click here" landing page), unless
+// the user clearly asked for an .html file.
 func (m *Manager) probe(ctx context.Context, rawurl string) (size int64, filename, etag, lastmod string, resumable bool, err error) {
+	size, filename, etag, lastmod, resumable, err = m.probeRaw(ctx, rawurl)
+	if err != nil {
+		return
+	}
+	low := strings.ToLower(filename)
+	if strings.HasSuffix(low, ".html") || strings.HasSuffix(low, ".htm") {
+		// Only trust an explicit .html name when the server says it is a download.
+		if _, ct, perr := m.ProbeInfo(ctx, rawurl); perr != nil || ct != "text/html" {
+			return
+		}
+		if !strings.Contains(strings.ToLower(rawurl), ".htm") {
+			return size, filename, etag, lastmod, resumable, ErrWebPage
+		}
+		return
+	}
+	if _, ct, perr := m.ProbeInfo(ctx, rawurl); perr == nil && (ct == "text/html" || ct == "application/xhtml+xml") {
+		return size, filename, etag, lastmod, resumable, ErrWebPage
+	}
+	return
+}
+
+func (m *Manager) probeRaw(ctx context.Context, rawurl string) (size int64, filename, etag, lastmod string, resumable bool, err error) {
 	size = -1
 	// A hung HEAD must not eat the whole probe budget: some servers
 	// drip-feed even HEAD responses, delaying response headers past

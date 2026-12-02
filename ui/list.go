@@ -3,11 +3,8 @@ package ui
 import (
 	"fmt"
 	"image"
-	"io"
-	"strings"
 	"time"
 
-	"gioui.org/io/clipboard"
 	"gioui.org/io/event"
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
@@ -126,6 +123,7 @@ func (u *UI) downloadRow(gtx layout.Context, rtl bool, in engine.Info, speeds ma
 			u.lastClickID = ""
 			u.rowMenuID = in.ID
 			u.rowMenuPos = image.Pt(int(e.Position.X), int(e.Position.Y)+gtx.Dp(rowH)/2)
+			u.rowMenuAbs = u.absPress
 			u.openMenu = -1
 			gtx.Execute(op.InvalidateCmd{})
 		}
@@ -270,70 +268,20 @@ func (u *UI) deferRowMenu(gtx layout.Context, in engine.Info) {
 	}
 	m := op.Record(gtx.Ops)
 	gtx.Constraints.Min = image.Point{}
-	off := op.Offset(u.rowMenuPos).Push(gtx.Ops)
-	u.rowContextMenu(gtx, in)
+	mm := op.Record(gtx.Ops)
+	md := u.rowContextMenu(gtx, in)
+	mc := mm.Stop()
+	pos := u.rowMenuPos
+	// Keep the whole menu inside the window (IDM's never spills out).
+	if ox := u.rowMenuAbs.X + md.Size.X - (u.winW - gtx.Dp(4)); ox > 0 {
+		pos.X -= ox
+	}
+	if oy := u.rowMenuAbs.Y + md.Size.Y - (u.winH - gtx.Dp(4)); oy > 0 {
+		pos.Y -= oy
+	}
+	off := op.Offset(pos).Push(gtx.Ops)
+	mc.Add(gtx.Ops)
 	off.Pop()
 	c := m.Stop()
 	op.Defer(gtx.Ops, c)
-}
-
-// rowContextMenu is the row's right-click menu: the actions IDM offers on a
-// download, limited to what Munazzil really does. Running rows get Pause,
-// finished rows get Open file, everything gets Open folder, Copy link and
-// Remove. There is no Properties dialog in Munazzil, so none is offered.
-func (u *UI) rowContextMenu(gtx layout.Context, in engine.Info) layout.Dimensions {
-	b := u.btns(in.ID)
-	type item struct {
-		key string
-		run func(gtx layout.Context)
-	}
-	var items []item
-	switch in.Status {
-	case engine.StatusRunning:
-		items = append(items,
-			item{"ctxStop", func(gtx layout.Context) { u.mgr.Pause(in.ID) }},
-			item{"ctxOpenDir", func(gtx layout.Context) { openDir(in.Dir, in.Filename, false) }})
-	case engine.StatusDone:
-		items = append(items,
-			item{"ctxOpen", func(gtx layout.Context) { openDir(in.Dir, in.Filename, true) }},
-			item{"ctxOpenDir", func(gtx layout.Context) { openDir(in.Dir, in.Filename, false) }})
-	default: // paused, queued, error: (re)start it
-		items = append(items,
-			item{"ctxResume", func(gtx layout.Context) { _ = u.mgr.Start(in.ID) }},
-			item{"ctxOpenDir", func(gtx layout.Context) { openDir(in.Dir, in.Filename, false) }})
-	}
-	items = append(items,
-		item{"ctxCopyLink", func(gtx layout.Context) {
-			gtx.Execute(clipboard.WriteCmd{Type: "application/text", Data: io.NopCloser(strings.NewReader(in.URL))})
-		}},
-		item{"ctxDelete", func(gtx layout.Context) { u.mgr.Remove(in.ID, false) }})
-
-	for i, it := range items {
-		it := it
-		if b.ctx[i].Clicked(gtx) {
-			it.run(gtx)
-			u.rowMenuID = ""
-			gtx.Execute(op.InvalidateCmd{})
-		}
-	}
-	gtx.Constraints.Min.X = gtx.Dp(170)
-	return fillRounded(gtx, 6, u.pal.cardHi, func(gtx layout.Context) layout.Dimensions {
-		return layout.UniformInset(unit.Dp(1)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-			return fillRounded(gtx, 5, u.pal.card, func(gtx layout.Context) layout.Dimensions {
-				return layout.UniformInset(unit.Dp(4)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-					var kids []layout.FlexChild
-					for i, it := range items {
-						i, it := i, it
-						kids = append(kids, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-							return material.Clickable(gtx, &b.ctx[i], func(gtx layout.Context) layout.Dimensions {
-								return layout.Inset{Top: unit.Dp(6), Bottom: unit.Dp(6), Left: unit.Dp(12), Right: unit.Dp(12)}.Layout(gtx,
-									u.lbl(13, u.pal.text, u.t(it.key), u.align(), 1))
-							})
-						}))
-					}
-					return layout.Flex{Axis: layout.Vertical}.Layout(gtx, kids...)
-				})
-			})
-		})
-	})
 }

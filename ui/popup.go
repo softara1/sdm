@@ -195,6 +195,18 @@ func (u *UI) OpenMediaPopup(pageURL, quality, formatID string) {
 func (p *Popup) SetInvalidate(f func()) { p.inv = f }
 
 // Closed reports that the window should be destroyed.
+// WantSize is the window size (dp) the popup wants right now: a compact
+// IDM-style file-info dialog first, the roomy progress window afterwards.
+func (p *Popup) WantSize() (int, int) {
+	p.mu.Lock()
+	st := p.stage
+	p.mu.Unlock()
+	if st == popRunning {
+		return 700, 500
+	}
+	return 560, 300
+}
+
 func (p *Popup) Closed() bool {
 	p.mu.Lock()
 	defer p.mu.Unlock()
@@ -330,6 +342,8 @@ func (p *Popup) begin(startNow bool) {
 func popupErrText(e string, media bool) string {
 	l := strings.ToLower(e)
 	switch {
+	case strings.Contains(l, "web_page"):
+		return "هذا الرابط يفتح صفحة ويب وليس ملفا. افتح الصفحة في المتصفح واضغط رابط التحميل الحقيقي (أو سجّل الدخول أولا)"
 	case strings.Contains(l, "tool_missing"):
 		return "أداة الفيديو غير موجودة: ضع مجلد bin بجوار munazzil.exe"
 	case strings.Contains(l, "needs_merge"):
@@ -560,47 +574,150 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 			}
 			kids = append(kids, sp(6))
 		}
+		ar := p.u.Lang == "ar"
+		tx := func(a, e string) string {
+			if ar {
+				return a
+			}
+			return e
+		}
+		al := text.Start
+		if ar {
+			al = text.End
+		}
 		nm := strings.TrimSpace(p.nameEd.Text())
-		sizeText := "غير معروف"
+		sizeText := tx("غير معروف", "Unknown")
 		if size >= 0 {
 			sizeText = humanBytes(size)
 		}
-		kids = append(kids,
-			lab("حفظ باسم"), sp(3), layout.Rigid(edit(&p.nameEd, "")), sp(5),
-			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				cn := catArabic(nm)
-				if p.catIdx >= 0 {
-					cn = catArabic("x" + map[engine.Category]string{engine.CatArchives: ".zip", engine.CatDocuments: ".pdf", engine.CatMusic: ".mp3", engine.CatPrograms: ".exe", engine.CatVideo: ".mp4"}[popCats[p.catIdx]])
-				}
-				return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx,
-					layout.Rigid(pu.smallBtn(&p.catBtn, "تغيير الفئة", pal.cardHi, pal.text)),
-					layout.Rigid(layout.Spacer{Width: unit.Dp(8)}.Layout),
-					layout.Flexed(1, pu.lbl(12, pal.text, "الفئة: "+cn+"    الحجم: "+sizeText, text.End, 1)))
-			}), sp(5),
-			lab("حفظ في"), sp(3),
-			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx,
-					layout.Rigid(pu.smallBtn(&p.browse, "استعراض…", pal.cardHi, pal.text)),
-					gap,
-					layout.Flexed(1, edit(&p.dirEd, "")),
-				)
-			}),
-			sp(4),
-			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				c := material.CheckBox(pu.Th, &p.remember, "تذكر هذا المجلد للتحميلات القادمة")
-				c.Color = pal.text
-				c.TextSize = unit.Sp(12)
-				return c.Layout(gtx)
-			}),
-			sp(4), lab("وصف (اختياري)"), sp(3), layout.Rigid(edit(&p.descEd, "")), sp(10),
-		)
-		row := []layout.FlexChild{btn(&p.cancel, "إلغاء", false), gap, btn(&p.later, "تحميل لاحقا", false), gap}
-		if !(errS != "" && p.media) {
-			row = append(row, btn(&p.start, "بدء التحميل", true))
+		cn := catArabic(nm)
+		if p.catIdx >= 0 {
+			cn = catArabic("x" + map[engine.Category]string{engine.CatArchives: ".zip", engine.CatDocuments: ".pdf", engine.CatMusic: ".mp3", engine.CatPrograms: ".exe", engine.CatVideo: ".mp4"}[popCats[p.catIdx]])
 		}
-		kids = append(kids, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return layout.Flex{Axis: layout.Horizontal, Spacing: layout.SpaceStart}.Layout(gtx, row...)
-		}))
+		if !ar {
+			cn = map[string]string{"مضغوطة": "Compressed", "مستندات": "Documents", "موسيقى": "Music", "برامج": "Programs", "فيديو": "Video"}[cn]
+			if cn == "" {
+				cn = "General"
+			}
+		}
+		cedit := func(ed *widget.Editor) layout.Widget {
+			return func(gtx layout.Context) layout.Dimensions {
+				gtx.Constraints.Min.X = gtx.Constraints.Max.X
+				return fillRounded(gtx, 3, pal.sep, func(gtx layout.Context) layout.Dimensions {
+					return layout.UniformInset(unit.Dp(1)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+						return fillRounded(gtx, 2, pal.bg, func(gtx layout.Context) layout.Dimensions {
+							gtx.Constraints.Min.X = gtx.Constraints.Max.X
+							return layout.Inset{Top: unit.Dp(3), Bottom: unit.Dp(3), Left: unit.Dp(6), Right: unit.Dp(6)}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+								e := material.Editor(pu.Th, ed, "")
+								e.Color = pal.text
+								e.HintColor = pal.muted
+								e.TextSize = unit.Sp(12)
+								return e.Layout(gtx)
+							})
+						})
+					})
+				})
+			}
+		}
+		mini := func(b *widget.Clickable, s string) layout.Widget {
+			return func(gtx layout.Context) layout.Dimensions {
+				return p.u.dlgBtn(b, s, 30)(gtx)
+			}
+		}
+		frow := func(label string, field layout.Widget, extra layout.Widget) layout.FlexChild {
+			return layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				lw := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					gtx.Constraints.Min.X = gtx.Dp(64)
+					gtx.Constraints.Max.X = gtx.Dp(64)
+					return pu.lbl(12, pal.text, label, al, 1)(gtx)
+				})
+				kids := []layout.FlexChild{lw, layout.Flexed(1, field)}
+				if extra != nil {
+					kids = append(kids, layout.Rigid(layout.Spacer{Width: unit.Dp(4)}.Layout), layout.Rigid(extra))
+				}
+				return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, kids...)
+			})
+		}
+		sp4 := layout.Rigid(layout.Spacer{Height: unit.Dp(4)}.Layout)
+		catField := func(gtx layout.Context) layout.Dimensions {
+			gtx.Constraints.Min.X = gtx.Constraints.Max.X
+			return p.catBtn.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				return fillRounded(gtx, 3, pal.sep, func(gtx layout.Context) layout.Dimensions {
+					return layout.UniformInset(unit.Dp(1)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+						return fillRounded(gtx, 2, pal.bg, func(gtx layout.Context) layout.Dimensions {
+							gtx.Constraints.Min.X = gtx.Constraints.Max.X
+							return layout.Inset{Top: unit.Dp(4), Bottom: unit.Dp(4), Left: unit.Dp(6), Right: unit.Dp(6)}.Layout(gtx,
+								pu.lbl(12, pal.text, cn+"  ▾", al, 1))
+						})
+					})
+				})
+			})
+		}
+		urlShown := url
+		urlBox := func(gtx layout.Context) layout.Dimensions {
+			gtx.Constraints.Min.X = gtx.Constraints.Max.X
+			return fillRounded(gtx, 3, pal.sep, func(gtx layout.Context) layout.Dimensions {
+				return layout.UniformInset(unit.Dp(1)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+					return fillRounded(gtx, 2, pal.bg, func(gtx layout.Context) layout.Dimensions {
+						gtx.Constraints.Min.X = gtx.Constraints.Max.X
+						return layout.Inset{Top: unit.Dp(4), Bottom: unit.Dp(4), Left: unit.Dp(6), Right: unit.Dp(6)}.Layout(gtx,
+							pu.ltrLabel(11, pal.muted, urlShown))
+					})
+				})
+			})
+		}
+		fields := layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+			return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+				frow("URL", urlBox, nil), sp4,
+				frow(tx("الفئة", "Category"), catField, nil), sp4,
+				frow(tx("حفظ باسم", "Save as"), cedit(&p.nameEd), nil), sp4,
+				frow(tx("حفظ في", "Save to"), cedit(&p.dirEd), mini(&p.browse, "...")), sp4,
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					c := material.CheckBox(pu.Th, &p.remember, tx("تذكر هذا المسار للتحميلات القادمة", "Remember this path for the next downloads"))
+					c.Color = pal.text
+					c.TextSize = unit.Sp(11)
+					c.Size = unit.Dp(16)
+					return c.Layout(gtx)
+				}), sp4,
+				frow(tx("وصف", "Description"), cedit(&p.descEd), nil),
+			)
+		})
+		side := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+			gtx.Constraints.Min.X = gtx.Dp(84)
+			gtx.Constraints.Max.X = gtx.Dp(84)
+			return layout.Flex{Axis: layout.Vertical, Alignment: layout.Middle}.Layout(gtx,
+				layout.Rigid(layout.Spacer{Height: unit.Dp(26)}.Layout),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions { return drawPict(gtx, filePict(nm), 48) }),
+				sp4,
+				layout.Rigid(pu.lbl(12, pal.text, sizeText, text.Middle, 1)))
+		})
+		bw := 118
+		bt := func(b *widget.Clickable, label string, primary bool) layout.FlexChild {
+			return layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				if primary {
+					gtx.Constraints.Min.X = gtx.Dp(unit.Dp(bw))
+					gtx.Constraints.Max.X = gtx.Constraints.Min.X
+					return pu.smallBtn(b, label, pal.accent, pal.onAccent)(gtx)
+				}
+				return p.u.dlgBtn(b, label, bw)(gtx)
+			})
+		}
+		brow := []layout.FlexChild{}
+		if !(errS != "" && p.media) {
+			brow = append(brow, bt(&p.start, tx("بدء التحميل", "Start Download"), true), gap)
+		}
+		brow = append(brow, bt(&p.later, tx("التحميل لاحقا", "Download Later"), false), gap, bt(&p.cancel, tx("إلغاء الأمر", "Cancel"), false))
+		kids = kids[:0]
+		if errS != "" {
+			kids = append(kids, layout.Rigid(pu.lbl(11, pal.red, popupErrText(errS, p.media), al, 2)), sp(4))
+		}
+		kids = append(kids,
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				return layout.Flex{Axis: layout.Horizontal}.Layout(gtx, side, layout.Rigid(layout.Spacer{Width: unit.Dp(8)}.Layout), fields)
+			}), sp(8),
+			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				return layout.Flex{Axis: layout.Horizontal, Spacing: layout.SpaceEnd}.Layout(gtx, brow...)
+			}))
 	case popRunning:
 		name, done, tot, status := "", int64(0), int64(-1), engine.StatusQueued
 		errMsg := ""
@@ -776,8 +893,15 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 	}
 	// RTL: buttons and rows align to the right edge.
 	gtx.Locale.Direction = system.RTL
+	pad := unit.Dp(14)
+	if stage == popReady {
+		pad = unit.Dp(10)
+		if p.u.Lang != "ar" {
+			gtx.Locale.Direction = system.LTR
+		}
+	}
 	paint.Fill(gtx.Ops, pal.card)
-	return layout.UniformInset(unit.Dp(14)).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+	return layout.UniformInset(pad).Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 		return layout.Flex{Axis: layout.Vertical, Alignment: layout.End}.Layout(gtx, kids...)
 	})
 }
