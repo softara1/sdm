@@ -170,6 +170,12 @@ var tr = map[string]map[string]string{
 		"resumeAll":          "استئناف الكل",
 		"pause":              "إيقاف",
 		"resume":             "استئناف",
+		"ctxResume":          "استئناف",
+		"ctxStop":            "إيقاف مؤقت",
+		"ctxOpen":            "فتح الملف",
+		"ctxOpenDir":         "فتح المجلد",
+		"ctxCopyLink":        "نسخ الرابط",
+		"ctxDelete":          "حذف من القائمة",
 		"remove":             "إزالة",
 		"openDir":            "المجلد",
 		"stRunning":          "يُحمّل الآن",
@@ -346,6 +352,12 @@ var tr = map[string]map[string]string{
 		"resumeAll":          "Resume all",
 		"pause":              "Pause",
 		"resume":             "Resume",
+		"ctxResume":          "Resume",
+		"ctxStop":            "Pause",
+		"ctxOpen":            "Open file",
+		"ctxOpenDir":         "Open folder",
+		"ctxCopyLink":        "Copy link",
+		"ctxDelete":          "Remove from list",
 		"remove":             "Remove",
 		"openDir":            "Folder",
 		"stRunning":          "Downloading",
@@ -532,6 +544,8 @@ type UI struct {
 	refreshID   string
 	checksum    checksumUI
 	selectedID  string
+	rowMenuID  string      // download whose right-click menu is open ("" = closed)
+	rowMenuPos image.Point // menu anchor, relative to the row's top-left
 	lastClickID string
 	lastClickAt time.Time
 	lastSnap    []engine.Info
@@ -661,7 +675,9 @@ type UI struct {
 }
 
 type rowBtns struct {
-	sel widget.Clickable
+	sel    widget.Clickable
+	rclick struct{ identity byte } // right-click hit region (opens the row menu)
+	ctx    [6]widget.Clickable     // context menu items (max 6)
 }
 
 // Clipboard routing actions for the dialog's own tag (see handleClip).
@@ -2546,6 +2562,7 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 			if e, ok := ev.(pointer.Event); ok {
 				u.traceMenu(fmt.Sprintf("dismiss event=%v pos=%v", e.Kind, e.Position))
 				u.openMenu = -1
+				u.rowMenuID = ""
 				gtx.Execute(op.InvalidateCmd{})
 			}
 		}
@@ -2644,8 +2661,17 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 func (u *UI) menuOverlay(rtl bool) layout.Widget {
 	return func(gtx layout.Context) layout.Dimensions {
 		defs := u.menuDefs()
-		if u.openMenu < 0 {
+		if u.openMenu < 0 && u.rowMenuID == "" {
 			return layout.Dimensions{}
+		}
+		if u.openMenu < 0 {
+			// A row's right-click menu is open (drawn deferred from the
+			// row itself): the overlay only adds the full-window scrim
+			// that dismisses it on an outside press.
+			area := clip.Rect{Max: gtx.Constraints.Max}.Push(gtx.Ops)
+			event.Op(gtx.Ops, &u.scrimTag)
+			area.Pop()
+			return layout.Dimensions{Size: gtx.Constraints.Max}
 		}
 		{
 			// Leave menu titles interactive while a dropdown is open.

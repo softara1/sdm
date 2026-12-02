@@ -152,3 +152,43 @@ func TestListSortVisibleRowsFollowDirection(t *testing.T) {
 		}
 	}
 }
+
+func TestRowRightClickOpensContextMenu(t *testing.T) {
+	u, e := New(nil)
+	if e != nil {
+		t.Fatal(e)
+	}
+	u.Lang = "ar"
+	u.catsHidden = true
+	items := []engine.Info{{ID: "a", Filename: "a.zip", Size: 10, Status: engine.StatusPaused}}
+	var r input.Router
+	var ops op.Ops
+	frame := func() {
+		ops.Reset()
+		u.Layout(layout.Context{Ops: &ops, Source: r.Source(), Metric: unit.Metric{PxPerDp: 1, PxPerSp: 1}, Constraints: layout.Exact(image.Pt(784, 500)), Now: time.Now()}, items, nil)
+		r.Frame(&ops)
+	}
+	frame()
+	frame()
+	p := f32.Pt(400, 160)
+	// Right-click selects the row and opens its menu.
+	r.Queue(pointer.Event{Kind: pointer.Move, Source: pointer.Mouse, Position: p},
+		pointer.Event{Kind: pointer.Press, Source: pointer.Mouse, Buttons: pointer.ButtonSecondary, Position: p},
+		pointer.Event{Kind: pointer.Release, Source: pointer.Mouse, Position: p})
+	frame()
+	frame()
+	if u.rowMenuID != "a" {
+		t.Fatalf("right-click did not open the row menu, rowMenuID=%q", u.rowMenuID)
+	}
+	if u.selectedID != "a" {
+		t.Fatalf("right-click did not select the row, selectedID=%q", u.selectedID)
+	}
+	// A left click on the row closes the menu again.
+	r.Queue(pointer.Event{Kind: pointer.Press, Source: pointer.Mouse, Buttons: pointer.ButtonPrimary, Position: p},
+		pointer.Event{Kind: pointer.Release, Source: pointer.Mouse, Position: p})
+	frame()
+	frame()
+	if u.rowMenuID != "" {
+		t.Fatalf("left click did not close the row menu, rowMenuID=%q", u.rowMenuID)
+	}
+}
