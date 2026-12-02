@@ -1,7 +1,7 @@
 // YouTube badge end-to-end: real Chromium + the unpacked extension pair by
 // themselves (the workflow clicks Allow in the app), then a real YouTube
-// watch page must show the Munazzil badge, its quality menu, and picking
-// 360p must queue the resolved file in the app. The app's resolver runs a
+// watch page must show the Munazzil badge, its format panel, and picking
+// the 360p row must queue the resolved file in the app. The app's resolver runs a
 // stub yt-dlp (MNZ_YTDLP) whose JSON points at the local test server, so
 // the run does not depend on YouTube's network answers, only on its page.
 const { chromium } = require('playwright');
@@ -61,21 +61,25 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     if (!shown) throw new Error('badge not shown');
 
     await pg.click('#munazzil-page-btn');
-    await sleep(700);
-    const menuShown = await pg.locator('#munazzil-page-menu').isVisible();
+    let rows = 0;
+    for (let i = 0; i < 30 && rows === 0; i++) {
+      await sleep(1000);
+      rows = await pg.locator('#munazzil-page-menu button[data-fmt]').count();
+    }
+    const menuShown = rows > 0 && await pg.locator('#munazzil-page-menu').isVisible();
     const menuText = ((await pg.textContent('#munazzil-page-menu')) || '').replace(/\s+/g, ' ').trim();
-    log('menu visible: ' + menuShown + ' | ' + menuText);
+    log('panel visible: ' + menuShown + ' rows=' + rows + ' | ' + menuText);
     await pg.screenshot({ path: path.join(CAP, 'yt-2-menu.png') });
-    if (!menuShown) throw new Error('menu not shown');
+    if (!menuShown) throw new Error('panel not shown');
 
-    await pg.click('#munazzil-page-menu button[data-q="360"]');
+    await pg.click('#munazzil-page-menu button[data-fmt="18"]');
     let sent = '';
     for (let i = 0; i < 30; i++) {
       await sleep(1000);
       sent = ((await pg.textContent('#munazzil-page-btn')) || '').trim();
       if (/✓|✗/.test(sent)) break;
     }
-    log('badge after picking 360p: ' + sent);
+    log('badge after picking the 360p row: ' + sent);
     await pg.screenshot({ path: path.join(CAP, 'yt-3-sent.png') });
     if (!/✓/.test(sent)) throw new Error('media send failed: ' + sent);
 

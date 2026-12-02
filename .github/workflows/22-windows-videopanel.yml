@@ -1,0 +1,114 @@
+name: windows-videopanel
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/22-windows-videopanel.yml'
+      - '.github/scripts/yt-panel.js'
+jobs:
+  videopanel:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      ALLOW_X: '331'
+      ALLOW_Y: '409'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Tests
+        shell: pwsh
+        run: |
+          go test ./bridge ./ui ./mediapage -count=1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build exe and the yt-dlp stub
+        shell: pwsh
+        run: |
+          bash ./build-windows.sh
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go build -o "$env:RUNNER_TEMP\yt-dlp-stub.exe" ./.github/scripts/yt-dlp-stub
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Playwright Chromium
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture | Out-Null
+          npm init -y | Out-Null
+          npm install playwright@1.49.1 --no-audit --no-fund
+          npx playwright install chromium
+      - name: Arabic phase - pair, panel rows, pick one, download all
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class Win{[DllImport("user32.dll")]public static extern bool SetProcessDPIAware();[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);[DllImport("user32.dll")]public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int ht,bool r);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e);[StructLayout(LayoutKind.Sequential)]public struct RECT{public int Left,Top,Right,Bottom;}}'
+          [void][Win]::SetProcessDPIAware()
+          function ClickAt($x,$y){ [void][Win]::SetCursorPos([int]$x,[int]$y); Start-Sleep -Milliseconds 300; [Win]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 100; [Win]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 900 }
+          $exe=(Resolve-Path dist/munazzil.exe).Path
+          $sandbox=Join-Path $env:RUNNER_TEMP ('vp-'+[guid]::NewGuid().ToString('N').Substring(0,8))
+          $appdata=Join-Path $sandbox 'profile'
+          $env:APPDATA=$appdata; $env:LOCALAPPDATA=$appdata; $env:USERPROFILE=$sandbox
+          New-Item -ItemType Directory -Force $appdata | Out-Null
+          $cfgDir=Join-Path $appdata 'Munazzil'
+          $srvDir=Join-Path $sandbox 'srv'; New-Item -ItemType Directory -Force $srvDir | Out-Null
+          $b=New-Object byte[] 2000000; (New-Object Random 7).NextBytes($b); [System.IO.File]::WriteAllBytes((Join-Path $srvDir 'slow-video.mp4'),$b)
+          $node=Start-Process -FilePath node -ArgumentList '.github/scripts/test-server.js',$srvDir,'8125',(Join-Path $sandbox 'srv-log.txt') -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 2
+          $env:MNZ_YTDLP=(Join-Path $env:RUNNER_TEMP 'yt-dlp-stub.exe')
+          $env:MNZ_STUB_URL='http://127.0.0.1:8125/slow-video.mp4'
+          $env:MNZ_NO_POPUP='1'
+          New-Item -ItemType Directory -Force $cfgDir | Out-Null
+          $script:p=Start-Process -FilePath $exe -PassThru
+          $dl=(Get-Date).AddSeconds(25)
+          do{ Start-Sleep -Milliseconds 300; $script:p.Refresh() } until($script:p.HasExited -or $script:p.MainWindowHandle -ne 0 -or (Get-Date) -gt $dl)
+          if($script:p.HasExited){ throw 'app exited' }
+          $area=[System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+          [void][Win]::MoveWindow($script:p.MainWindowHandle,$area.Left+20,$area.Top+20,900,700,$true)
+          [void][Win]::SetForegroundWindow($script:p.MainWindowHandle)
+          Start-Sleep -Seconds 2
+          $env:MNZ_EXT=(Resolve-Path extension).Path; $env:MNZ_CAP=(Resolve-Path capture).Path; $env:MNZ_PHASE='ar'
+          $bro=Start-Process -FilePath node -ArgumentList '.github/scripts/yt-panel.js' -PassThru -NoNewWindow -RedirectStandardOutput capture/node-ar-out.txt -RedirectStandardError capture/node-ar-err.txt
+          Start-Sleep -Seconds 9
+          [void][Win]::SetForegroundWindow($script:p.MainWindowHandle)
+          Start-Sleep -Seconds 1
+          $r=New-Object Win+RECT; [void][Win]::GetWindowRect($script:p.MainWindowHandle,[ref]$r)
+          [void][Win]::SetCursorPos($r.Left+8+[int]$env:ALLOW_X,$r.Top+[int]$env:ALLOW_Y); Start-Sleep -Milliseconds 400
+          [Win]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 120; [Win]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+          [void]$bro.WaitForExit(240000)
+          Get-Content capture/node-ar-out.txt
+          $okp = (Get-Content capture/yt-panel-ar-log.txt -Raw) -match 'RESULT: PASS'
+          if(-not $okp){ throw 'arabic panel phase failed (see yt-panel-ar-log.txt)' }
+          # queue assertions: the picked row + download-all rows
+          Start-Sleep -Seconds 2
+          $queue=Get-Content (Join-Path $cfgDir 'queue.json') -Raw -ErrorAction SilentlyContinue
+          foreach($n in @('Test Clip 22','Test Clip 18','Test Clip 91','Test Clip 140')){
+            "queue has ${n}: $($queue -match [regex]::Escape($n))" | Out-File -Append capture/queue-check.txt
+          }
+          Get-Content capture/queue-check.txt
+          foreach($n in @('Test Clip 22','Test Clip 18','Test Clip 91','Test Clip 140')){
+            if($queue -notmatch [regex]::Escape($n)){ throw "missing queued row: $n" }
+          }
+          # English phase: window to the proven 942x640 at 0,0, View > English, re-run panel
+          [void][Win]::MoveWindow($script:p.MainWindowHandle,0,0,942,640,$true)
+          [void][Win]::SetForegroundWindow($script:p.MainWindowHandle)
+          Start-Sleep -Seconds 2
+          ClickAt 735 53; ClickAt 690 176; Start-Sleep -Seconds 1
+          $env:MNZ_PHASE='en'
+          $bro2=Start-Process -FilePath node -ArgumentList '.github/scripts/yt-panel.js' -PassThru -NoNewWindow -RedirectStandardOutput capture/node-en-out.txt -RedirectStandardError capture/node-en-err.txt
+          [void]$bro2.WaitForExit(180000)
+          Get-Content capture/node-en-out.txt
+          $oke = (Get-Content capture/yt-panel-en-log.txt -Raw) -match 'RESULT: PASS'
+          if(-not $oke){ throw 'english panel phase failed (see yt-panel-en-log.txt)' }
+          [void]$script:p.CloseMainWindow(); [void]$script:p.WaitForExit(8000)
+          try{ $node.Kill() }catch{}
+          'videopanel e2e done' | Out-File capture/done.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: videopanel
+          path: capture/
+          retention-days: 60
+# build 1

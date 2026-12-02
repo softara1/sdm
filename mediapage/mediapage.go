@@ -24,7 +24,6 @@ import (
 	"errors"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -170,7 +169,7 @@ func SanitizeName(s string) string {
 
 // Resolve asks yt-dlp for the direct address of a video page. toolPath
 // empty means the binary was not found. The context is capped inside at
-// two minutes so a stuck site cannot hold the bridge handler forever.
+// four minutes so a stuck site cannot hold the bridge handler forever.
 func Resolve(ctx context.Context, toolPath, pageURL, quality string) (Result, error) {
 	if toolPath == "" {
 		return Result{}, fmt.Errorf("tool_missing")
@@ -181,47 +180,14 @@ func Resolve(ctx context.Context, toolPath, pageURL, quality string) (Result, er
 	}
 	ctx, cancel := context.WithTimeout(ctx, 4*time.Minute)
 	defer cancel()
-	base := []string{
-		"--no-playlist", "--no-warnings",
-		"--socket-timeout", "20", "--retries", "2",
-	}
-	// YouTube needs a small JavaScript runtime to solve its player
-	// challenges; the package ships QuickJS next to yt-dlp. Without one,
-	// many formats silently disappear.
-	if rt := FindJSRuntime(toolPath); rt != "" {
-		base = append(base, "--js-runtimes", "quickjs:"+rt, "--remote-components", "ejs:github")
-	}
-	run := func(extra ...string) (Result, error) {
-		args := append(append([]string{}, base...), extra...)
-		args = append(args, "-J", "-f", expr, "--", pageURL)
-		cmd := exec.CommandContext(ctx, toolPath, args...)
-		hideConsole(cmd)
-		out, err := cmd.Output()
+	return withCookies(ctx, func(extra ...string) (Result, error) {
+		args := append(extra, "-J", "-f", expr, "--", pageURL)
+		out, err := runDump(ctx, toolPath, args...)
 		if err != nil {
-			var ee *exec.ExitError
-			if errors.As(err, &ee) {
-				return Result{}, fmt.Errorf("tool_failed: %s", lastErrorLine(string(ee.Stderr)))
-			}
-			return Result{}, fmt.Errorf("tool_failed: %v", err)
+			return Result{}, err
 		}
 		return parseInfo(out)
-	}
-	res, err := run()
-	if err == nil || !NeedsSignIn(err.Error()) {
-		return res, err
-	}
-	// YouTube asked for a signed-in browser: borrow the cookies of a browser
-	// the user already uses (free, local, nothing leaves the PC).
-	firstErr := err
-	for _, br := range []string{"edge", "chrome", "firefox", "brave"} {
-		if ctx.Err() != nil {
-			break
-		}
-		if r2, e2 := run("--cookies-from-browser", br); e2 == nil {
-			return r2, nil
-		}
-	}
-	return Result{}, firstErr
+	})
 }
 
 // lastErrorLine returns the last ERROR line yt-dlp printed (or its last

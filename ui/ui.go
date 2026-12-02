@@ -944,6 +944,7 @@ func (u *UI) startBridge() {
 	}
 	s := bridge.New(u.BridgePort, u.BridgeToken, add)
 	s.AddMedia = u.addMediaPage
+	s.ListMedia = u.listMediaPage
 	s.OnPair = func(origin string) {
 		u.pairOpen = true
 		if u.inv != nil {

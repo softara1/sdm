@@ -359,9 +359,9 @@ func TestExtensionCORSOnlyForExtensions(t *testing.T) {
 func TestAddMediaEndpoint(t *testing.T) {
 	s, base := startTestServer(t, func(context.Context, string, string, string, bool) error { return nil })
 	tok := s.Token
-	var gotURL, gotQ, gotRef string
-	s.AddMedia = func(_ context.Context, u, q, ref string) error {
-		gotURL, gotQ, gotRef = u, q, ref
+	var gotURL, gotQ, gotF, gotRef string
+	s.AddMedia = func(_ context.Context, u, q, f, ref string) error {
+		gotURL, gotQ, gotF, gotRef = u, q, f, ref
 		return nil
 	}
 	post := func(body string, auth bool) (int, map[string]any) {
@@ -398,6 +398,68 @@ func TestAddMediaEndpoint(t *testing.T) {
 	if gotURL != "https://www.youtube.com/watch?v=jNQXAC9IVRw" || gotQ != "360" || gotRef != "https://www.youtube.com/" {
 		t.Fatalf("func got %q %q %q", gotURL, gotQ, gotRef)
 	}
+	// A panel pick sends a format id, which must reach the resolver.
+	code, j = post(`{"url":"https://www.youtube.com/watch?v=jNQXAC9IVRw","format":"22"}`, true)
+	if code != http.StatusOK || j["ok"] != true || gotF != "22" {
+		t.Fatalf("format case: %d %v format=%q", code, j, gotF)
+	}
+}
+
+func TestListMediaEndpoint(t *testing.T) {
+	s, base := startTestServer(t, func(context.Context, string, string, string, bool) error { return nil })
+	var gotURL string
+	s.ListMedia = func(_ context.Context, u string) (ListMediaResult, error) {
+		gotURL = u
+		return ListMediaResult{Lang: "ar", Title: "Test Clip", Rows: []MediaRow{
+			{ID: "22", Ext: "mp4", Height: 720, Tbr: 2015, Size: 19000000},
+			{ID: "137", Ext: "mp4", Height: 1080, Tbr: 3047, Merge: true},
+			{ID: "140", Ext: "m4a", Tbr: 128, Audio: true},
+		}}, nil
+	}
+	post := func(body string, auth bool) (int, map[string]any) {
+		req, err := http.NewRequest(http.MethodPost, base+"/api/list-media", strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Content-Type", "application/json")
+		if auth {
+			req.Header.Set("Authorization", "Bearer "+s.Token)
+		}
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer res.Body.Close()
+		var j map[string]any
+		_ = json.NewDecoder(res.Body).Decode(&j)
+		return res.StatusCode, j
+	}
+	if code, _ := post(`{"url":"https://www.youtube.com/watch?v=jNQXAC9IVRw"}`, false); code != http.StatusUnauthorized {
+		t.Fatalf("no token: got %d", code)
+	}
+	if code, _ := post(`{"url":"not a url"}`, true); code != http.StatusBadRequest {
+		t.Fatalf("bad url: got %d", code)
+	}
+	code, j := post(`{"url":"https://www.youtube.com/watch?v=jNQXAC9IVRw"}`, true)
+	if code != http.StatusOK || j["ok"] != true || j["lang"] != "ar" || j["title"] != "Test Clip" {
+		t.Fatalf("ok case: %d %v", code, j)
+	}
+	rows, _ := j["rows"].([]any)
+	if len(rows) != 3 {
+		t.Fatalf("rows: %v", j["rows"])
+	}
+	r1, _ := rows[1].(map[string]any)
+	if r1["id"] != "137" || r1["merge"] != true {
+		t.Fatalf("merge row: %v", r1)
+	}
+	if gotURL != "https://www.youtube.com/watch?v=jNQXAC9IVRw" {
+		t.Fatalf("func got %q", gotURL)
+	}
+	// Without a handler the endpoint reports media unavailable.
+	s.ListMedia = nil
+	if code, _ := post(`{"url":"https://www.youtube.com/watch?v=jNQXAC9IVRw"}`, true); code != http.StatusServiceUnavailable {
+		t.Fatalf("no handler: got %d", code)
+	}
 }
 
 func TestAddMediaErrorMapping(t *testing.T) {
@@ -407,7 +469,7 @@ func TestAddMediaErrorMapping(t *testing.T) {
 		"needs_merge":              "needs_merge",
 		"tool_failed: some reason": "resolve_failed",
 	} {
-		s.AddMedia = func(context.Context, string, string, string) error { return errors.New(in) }
+		s.AddMedia = func(context.Context, string, string, string, string) error { return errors.New(in) }
 		req, _ := http.NewRequest(http.MethodPost, base+"/api/add-media", strings.NewReader(`{"url":"https://youtu.be/x","quality":"best"}`))
 		req.Header.Set("Authorization", "Bearer "+s.Token)
 		req.Header.Set("Content-Type", "application/json")

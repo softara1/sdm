@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"munazzil/bridge"
 	"munazzil/mediapage"
 )
 
@@ -17,12 +18,12 @@ import (
 // (autostart off, the user starts it from the queue). Failures go to
 // media-error.log in the config folder so a user can send that file back,
 // and travel to the badge as a short error key it can show.
-func (u *UI) addMediaPage(ctx context.Context, pageURL, quality, referrer string) error {
+func (u *UI) addMediaPage(ctx context.Context, pageURL, quality, format, referrer string) error {
 	if u.mgr == nil {
 		return fmt.Errorf("engine unavailable")
 	}
 	if u.popupHost != nil && os.Getenv("MNZ_NO_POPUP") != "1" {
-		u.OpenMediaPopup(pageURL, quality)
+		u.OpenMediaPopup(pageURL, quality, format)
 		return nil
 	}
 	tool := mediapage.FindTool()
@@ -30,7 +31,13 @@ func (u *UI) addMediaPage(ctx context.Context, pageURL, quality, referrer string
 		u.logMediaError(pageURL, quality, fmt.Errorf("tool_missing"))
 		return fmt.Errorf("tool_missing")
 	}
-	res, err := mediapage.Resolve(ctx, tool, pageURL, quality)
+	var res mediapage.Result
+	var err error
+	if format != "" {
+		res, err = mediapage.ResolveFormat(ctx, tool, pageURL, format)
+	} else {
+		res, err = mediapage.Resolve(ctx, tool, pageURL, quality)
+	}
 	if err != nil {
 		u.logMediaError(pageURL, quality, err)
 		return err
@@ -65,4 +72,30 @@ func (u *UI) logMediaError(pageURL, quality string, err error) {
 		line = line[:1500] + "\n"
 	}
 	_, _ = f.WriteString(strings.ReplaceAll(line, "\n\n", "\n"))
+}
+
+// listMediaPage backs the bridge's /api/list-media endpoint: the badge
+// asked which formats its page offers, for the IDM-style panel. Rows are
+// raw facts (ext, height, bitrate); the extension renders them in the
+// app's language, which is why Lang travels with the answer.
+func (u *UI) listMediaPage(ctx context.Context, pageURL string) (bridge.ListMediaResult, error) {
+	tool := mediapage.FindTool()
+	if tool == "" {
+		err := fmt.Errorf("tool_missing")
+		u.logMediaError(pageURL, "list", err)
+		return bridge.ListMediaResult{}, err
+	}
+	res, err := mediapage.ListFormats(ctx, tool, pageURL)
+	if err != nil {
+		u.logMediaError(pageURL, "list", err)
+		return bridge.ListMediaResult{}, err
+	}
+	out := bridge.ListMediaResult{Lang: u.Lang, Title: res.Title}
+	for _, f := range res.Formats {
+		out.Rows = append(out.Rows, bridge.MediaRow{
+			ID: f.ID, Ext: f.Ext, Height: f.Height, Tbr: f.Tbr,
+			Size: f.Size, Audio: f.Audio, Merge: f.Merge,
+		})
+	}
+	return out, nil
 }

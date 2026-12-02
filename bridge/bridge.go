@@ -45,16 +45,40 @@ type ProbeFunc func(ctx context.Context, rawurl string) (ProbeResult, error)
 // AddMediaFunc resolves a video page address (YouTube watch page and
 // similar) through the bundled yt-dlp tool and queues the direct file.
 // quality is one of the badge's choices (best, 720, 480, 360, audio),
-// already validated by the handler.
-type AddMediaFunc func(ctx context.Context, pageURL, quality, referrer string) error
+// already validated by the handler. format is a yt-dlp format id picked
+// from the panel's list; when set it wins over quality.
+type AddMediaFunc func(ctx context.Context, pageURL, quality, format, referrer string) error
+
+// MediaRow is one format row for the video-page panel.
+type MediaRow struct {
+	ID     string  `json:"id"`
+	Ext    string  `json:"ext"`
+	Height int     `json:"height"`
+	Tbr    float64 `json:"tbr"`
+	Size   int64   `json:"size"`
+	Audio  bool    `json:"audio"`
+	Merge  bool    `json:"merge"`
+}
+
+// ListMediaResult is /api/list-media's answer: the page title, the app's
+// language for row labels, and the format rows.
+type ListMediaResult struct {
+	Lang  string
+	Title string
+	Rows  []MediaRow
+}
+
+// ListMediaFunc lists every format a video page offers (the panel's rows).
+type ListMediaFunc func(ctx context.Context, pageURL string) (ListMediaResult, error)
 
 // Server is the local API server. Construct with New, then Start.
 type Server struct {
 	Port     int
 	Token    string
-	Add      AddFunc
-	AddMedia AddMediaFunc
-	Probe    ProbeFunc
+	Add       AddFunc
+	AddMedia  AddMediaFunc
+	ListMedia ListMediaFunc
+	Probe     ProbeFunc
 	// OnPair is called (from the HTTP goroutine) when a browser extension asks
 	// to pair. The app shows a confirm dialog and then calls ApprovePair or
 	// DenyPair. Nothing is handed out without that click.
@@ -121,6 +145,7 @@ func (s *Server) Start() error {
 	mux.HandleFunc("/api/ping", s.withAuth(s.handlePing))
 	mux.HandleFunc("/api/add", s.withAuth(s.handleAdd))
 	mux.HandleFunc("/api/add-media", s.withAuth(s.handleAddMedia))
+	mux.HandleFunc("/api/list-media", s.withAuth(s.handleListMedia))
 	mux.HandleFunc("/api/probe", s.withAuth(s.handleProbe))
 	mux.HandleFunc("/api/pair", s.handlePair)
 	s.http = &http.Server{
@@ -268,6 +293,7 @@ var mediaQualities = map[string]bool{
 type addMediaRequest struct {
 	URL      string `json:"url"`
 	Quality  string `json:"quality"`
+	Format   string `json:"format"`
 	Referrer string `json:"referrer"`
 }
 
@@ -292,8 +318,12 @@ func (s *Server) handleAddMedia(w http.ResponseWriter, r *http.Request) {
 		writeErr(w, http.StatusBadRequest, err.Error())
 		return
 	}
-	if !mediaQualities[req.Quality] {
+	if req.Format == "" && !mediaQualities[req.Quality] {
 		writeErr(w, http.StatusBadRequest, "bad_quality")
+		return
+	}
+	if len(req.Format) > 64 {
+		writeErr(w, http.StatusBadRequest, "bad_format")
 		return
 	}
 	if len(req.Referrer) > 2048 {
@@ -306,7 +336,7 @@ func (s *Server) handleAddMedia(w http.ResponseWriter, r *http.Request) {
 	}
 	ctx, cancel := context.WithTimeout(r.Context(), 120*time.Second)
 	defer cancel()
-	if err := s.AddMedia(ctx, norm, req.Quality, strings.TrimSpace(req.Referrer)); err != nil {
+	if err := s.AddMedia(ctx, norm, req.Quality, strings.TrimSpace(req.Format), strings.TrimSpace(req.Referrer)); err != nil {
 		msg := "resolve_failed"
 		switch {
 		case strings.Contains(err.Error(), "tool_missing"):
@@ -318,6 +348,51 @@ func (s *Server) handleAddMedia(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "queued": true})
+}
+
+type listMediaRequest struct {
+	URL string `json:"url"`
+}
+
+// handleListMedia answers the badge's "what formats does this page have"
+// with the rows for its panel. Resolution is slow, so like /api/add-media
+// this handler gets a longer budget.
+func (s *Server) handleListMedia(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeErr(w, http.StatusMethodNotAllowed, "method_not_allowed")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxBody)
+	var req listMediaRequest
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil {
+		writeErr(w, http.StatusBadRequest, "bad_json")
+		return
+	}
+	norm, err := normalizeURL(strings.TrimSpace(req.URL))
+	if err != nil {
+		writeErr(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if s.ListMedia == nil {
+		writeErr(w, http.StatusServiceUnavailable, "media_unavailable")
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 120*time.Second)
+	defer cancel()
+	res, err := s.ListMedia(ctx, norm)
+	if err != nil {
+		msg := "resolve_failed"
+		if strings.Contains(err.Error(), "tool_missing") {
+			msg = "tool_missing"
+		}
+		writeErr(w, http.StatusBadGateway, msg)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{
+		"ok": true, "lang": res.Lang, "title": res.Title, "rows": res.Rows,
+	})
 }
 
 // normalizeURL accepts absolute http/https URLs, adding https:// when the

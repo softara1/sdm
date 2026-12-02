@@ -101,7 +101,31 @@ async function sendToMunazzil(url, pageUrl, start) {
   }
 }
 
-async function sendMediaToMunazzil(url, quality, pageUrl) {
+async function listMediaFromMunazzil(url) {
+  const c = await cfg();
+  if (!c.token) return { ok: false, error: "no_token" };
+  try {
+    const r = await fetch(`${base(c.port)}/api/list-media`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${c.token}`,
+      },
+      body: JSON.stringify({ url }),
+    });
+    if (r.ok) {
+      const j = await r.json();
+      return { ok: true, lang: j.lang === "en" ? "en" : "ar", title: String(j.title || ""), rows: Array.isArray(j.rows) ? j.rows : [] };
+    }
+    let err = "status_" + r.status;
+    try { err = (await r.json()).error || err; } catch (_) {}
+    return { ok: false, error: err };
+  } catch (e) {
+    return { ok: false, error: "no_app" };
+  }
+}
+
+async function sendMediaToMunazzil(url, quality, pageUrl, format) {
   const c = await cfg();
   if (!c.token) return { ok: false, error: "no_token" };
   try {
@@ -111,7 +135,7 @@ async function sendMediaToMunazzil(url, quality, pageUrl) {
         "Content-Type": "application/json",
         Authorization: `Bearer ${c.token}`,
       },
-      body: JSON.stringify({ url, quality, referrer: pageUrl || "" }),
+      body: JSON.stringify({ url, quality, format: format || "", referrer: pageUrl || "" }),
     });
     if (r.ok) return { ok: true };
     let err = "status_" + r.status;
@@ -193,7 +217,11 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     return true;
   }
   if (msg && msg.type === "mnz-send-media" && typeof msg.url === "string" && /^https?:\/\//i.test(msg.url)) {
-    sendMediaToMunazzil(msg.url, String(msg.quality || "best"), msg.page || "").then(sendResponse);
+    sendMediaToMunazzil(msg.url, String(msg.quality || "best"), msg.page || "", typeof msg.format === "string" ? msg.format : "").then(sendResponse);
+    return true;
+  }
+  if (msg && msg.type === "mnz-list-media" && typeof msg.url === "string" && /^https?:\/\//i.test(msg.url)) {
+    listMediaFromMunazzil(msg.url).then(sendResponse);
     return true;
   }
   return false;

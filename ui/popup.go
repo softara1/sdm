@@ -45,6 +45,7 @@ type Popup struct {
 	url      string
 	page     string
 	quality  string
+	formatID string // panel row picked; wins over quality when set
 	name     string
 	size     int64
 	err      string
@@ -179,11 +180,12 @@ func (u *UI) OpenLinkPopup(rawurl, name string) {
 
 // OpenMediaPopup shows the popup for a video page (badge); the bundled tool
 // turns the page into a file first.
-func (u *UI) OpenMediaPopup(pageURL, quality string) {
+func (u *UI) OpenMediaPopup(pageURL, quality, formatID string) {
 	p := u.newPopup(true)
 	p.page = pageURL
 	p.url = pageURL
 	p.quality = quality
+	p.formatID = formatID
 	p.stage = popResolving
 	u.popupHost(p)
 	go p.resolve()
@@ -236,7 +238,11 @@ func (p *Popup) resolve() {
 	} else {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 		defer cancel()
-		res, err = mediapage.Resolve(ctx, tool, p.page, p.quality)
+		if p.formatID != "" {
+			res, err = mediapage.ResolveFormat(ctx, tool, p.page, p.formatID)
+		} else {
+			res, err = mediapage.Resolve(ctx, tool, p.page, p.quality)
+		}
 	}
 	p.mu.Lock()
 	if err != nil {
