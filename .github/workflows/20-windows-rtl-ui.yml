@@ -64,3 +64,4 @@ jobs:
           name: rtl
           path: capture/
           retention-days: 7
+# icons run
