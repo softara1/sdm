@@ -37,22 +37,26 @@ jobs:
           if($p.HasExited){ throw 'app exited' }
           [void][W]::MoveWindow($p.MainWindowHandle,0,0,942,640,$true); [void][W]::SetForegroundWindow($p.MainWindowHandle); Start-Sleep -Seconds 3
           Snap 'r-1-main-arabic'
+          # toolbar hover: raised tile + delayed tooltip (IDM-style)
+          MoveTo 737 100; Start-Sleep -Milliseconds 700; Snap 'r-1b-hover-add-tooltip'
+          MoveTo 325 100; Start-Sleep -Milliseconds 1400; Snap 'r-1c-hover-sched-tooltip'
+          MoveTo 450 400
           # menus: hover alone must open nothing
-          MoveTo 900 53; Snap 'r-2-hover-only'
-          ClickAt 900 53; Snap 'r-3-tasks-open'
-          ClickAt 830 53; Snap 'r-4-switched-to-downloads'
-          MoveTo 780 53; Snap 'r-5-hover-switch-view'
-          MoveTo 730 53; Snap 'r-6-hover-switch-help'
+          MoveTo 925 53; Snap 'r-2-hover-only'
+          ClickAt 925 53; Snap 'r-3-tasks-open'
+          ClickAt 810 53; Snap 'r-4-switched-to-downloads'
+          MoveTo 770 53; Snap 'r-5-hover-switch-view'
+          MoveTo 720 53; Snap 'r-6-hover-switch-help'
           ClickAt 450 400; Snap 'r-7-click-away-closed'
-          MoveTo 900 53; Snap 'r-8-hover-after-close'
-          ClickAt 900 53; ClickAt 900 53; Snap 'r-9-second-click-closes'
+          MoveTo 925 53; Snap 'r-8-hover-after-close'
+          ClickAt 925 53; ClickAt 925 53; Snap 'r-9-second-click-closes'
           # language flip through View > language
-          ClickAt 780 53; Snap 'r-10-view-open'
+          ClickAt 770 53; Snap 'r-10-view-open'
           ClickAt 780 176; Start-Sleep -Seconds 1; Snap 'r-11-english-main'
-          ClickAt 60 53; Snap 'r-12-english-first-menu'
-          ClickAt 130 53; Snap 'r-13-english-second-menu'
+          ClickAt 35 53; Snap 'r-12-english-first-menu'
+          ClickAt 88 53; Snap 'r-13-english-second-menu'
           ClickAt 450 400
-          ClickAt 48 96; Snap 'r-14-english-settings'
+          ClickAt 373 96; Snap 'r-14-english-settings'
           # title bar buttons (English: right side)
           ClickAt 884 16; Start-Sleep -Seconds 1; Snap 'r-15-english-maximize-click'
           ClickAt 884 16; Start-Sleep -Seconds 1; Snap 'r-16-english-restore-click'

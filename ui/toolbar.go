@@ -21,9 +21,11 @@ import (
 // tipBtn is a toolbar button with hover feedback and a delayed tooltip,
 // like the classic download-manager bar.
 type tipBtn struct {
-	btn   widget.Clickable
-	hov   bool
-	since time.Time
+	btn        widget.Clickable
+	hov        bool
+	since      time.Time
+	flashTip   string
+	flashUntil time.Time
 }
 
 // pictBtn lays out one big colorful toolbar command: pictogram over a short
@@ -31,16 +33,38 @@ type tipBtn struct {
 // and arms a tooltip; moving away cancels both.
 func (u *UI) pictBtn(tb *tipBtn, kind int, label, tip string) layout.Widget {
 	return func(gtx layout.Context) layout.Dimensions {
-		if tb.btn.Hovered() {
+		showTip := ""
+		if time.Now().Before(tb.flashUntil) {
+			showTip = tb.flashTip
+			gtx.Execute(op.InvalidateCmd{})
+		} else if tb.btn.Hovered() {
 			if !tb.hov {
 				tb.hov = true
 				tb.since = time.Now()
-			} else if time.Since(tb.since) > 450*time.Millisecond {
-				u.tip = tip
+			}
+			if time.Since(tb.since) > 450*time.Millisecond {
+				showTip = tip
+			} else {
+				// Keep frames coming until the tooltip delay elapses.
 				gtx.Execute(op.InvalidateCmd{})
 			}
 		} else {
 			tb.hov = false
+		}
+		if showTip != "" {
+			// op.Defer replays this after all other ops, at the button's
+			// own position: the tooltip floats over the window like the
+			// classic managers' hover hints.
+			mac := op.Record(gtx.Ops)
+			func() {
+				defer op.Offset(image.Pt(0, gtx.Dp(unit.Dp(64)))).Push(gtx.Ops).Pop()
+				_ = fillRounded(gtx, 5, color.NRGBA{0x22, 0x2A, 0x35, 0xF2}, func(gtx layout.Context) layout.Dimensions {
+					return layout.Inset{Top: unit.Dp(4), Bottom: unit.Dp(4), Left: unit.Dp(8), Right: unit.Dp(8)}.Layout(gtx,
+						u.lbl(11, color.NRGBA{0xFF, 0xFF, 0xFF, 0xFF}, showTip, 1, 1))
+				})
+			}()
+			call := mac.Stop()
+			op.Defer(gtx.Ops, call)
 		}
 		return material.Clickable(gtx, &tb.btn, func(gtx layout.Context) layout.Dimensions {
 			hov := tb.btn.Hovered() || tb.btn.Pressed()
@@ -114,7 +138,8 @@ func (u *UI) toolbar(rtl bool) layout.Widget {
 		}
 		if u.tbFriend.btn.Clicked(gtx) {
 			gtx.Execute(clipboard.WriteCmd{Type: "text/plain", Data: io.NopCloser(strings.NewReader(u.t("friendText")))})
-			u.tip = u.t("friendCopied")
+			u.tbFriend.flashTip = u.t("friendCopied")
+			u.tbFriend.flashUntil = time.Now().Add(1500 * time.Millisecond)
 		}
 		if u.tbStartQDD.Clicked(gtx) {
 			if u.qDD == 1 {
@@ -262,19 +287,4 @@ func (u *UI) queueDropdown(rtl bool) layout.Widget {
 			return layout.Flex{Axis: layout.Vertical}.Layout(gtx, rows...)
 		})
 	}
-}
-
-// tooltipLayer paints the armed toolbar tooltip near the cursor, on top of
-// everything else.
-func (u *UI) tooltipLayer(gtx layout.Context) layout.Dimensions {
-	if u.tip == "" {
-		return layout.Dimensions{}
-	}
-	return layout.Stack{}.Layout(gtx, layout.Stacked(func(gtx layout.Context) layout.Dimensions {
-		defer op.Offset(image.Pt(int(u.mouseX)+14, int(u.mouseY)+22)).Push(gtx.Ops).Pop()
-		return fillRounded(gtx, 5, color.NRGBA{0x22, 0x2A, 0x35, 0xF2}, func(gtx layout.Context) layout.Dimensions {
-			return layout.Inset{Top: unit.Dp(4), Bottom: unit.Dp(4), Left: unit.Dp(8), Right: unit.Dp(8)}.Layout(gtx,
-				u.lbl(11, color.NRGBA{0xFF, 0xFF, 0xFF, 0xFF}, u.tip, 1, 1))
-		})
-	}))
 }

@@ -527,9 +527,6 @@ type UI struct {
 	tbStopQDD  widget.Clickable
 	qDD        int // 0 none, 1 start-queue dropdown, 2 stop-queue dropdown
 	qDDBtns    map[string]*widget.Clickable
-	tip        string
-	mouseX     float32
-	mouseY     float32
 	refreshID   string
 	checksum    checksumUI
 	selectedID  string
@@ -1022,17 +1019,6 @@ func (u *UI) Layout(gtx layout.Context, snap []engine.Info, speeds map[string]in
 			gtx.Execute(key.FocusCmd{Tag: &u.searchEd})
 		}
 	}
-	for {
-		ev, ok := gtx.Source.Event(pointer.Filter{Target: &u.rootTag, Kinds: pointer.Move})
-		if !ok {
-			break
-		}
-		if pe, ok := ev.(pointer.Event); ok {
-			u.mouseX = pe.Position.X
-			u.mouseY = pe.Position.Y
-		}
-	}
-	u.tip = ""
 	event.Op(gtx.Ops, &u.rootTag)
 
 	u.lastSnap = snap
@@ -1109,7 +1095,6 @@ func (u *UI) Layout(gtx layout.Context, snap []engine.Info, speeds map[string]in
 				})
 		}))
 	}
-	layers = append(layers, layout.Stacked(u.tooltipLayer))
 	return layout.Stack{}.Layout(gtx, layers...)
 }
 
@@ -3492,7 +3477,7 @@ func openDir(dir, name string, done bool) {
 	switch runtime.GOOS {
 	case "windows":
 		if done {
-			cmd = exec.Command("explorer", "/select,", filepath.Join(dir, name))
+			cmd = exec.Command("explorer", "/select,"+filepath.Join(dir, name))
 		} else {
 			cmd = exec.Command("explorer", dir)
 		}
