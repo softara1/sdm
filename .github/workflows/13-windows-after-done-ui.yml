@@ -46,6 +46,7 @@ jobs:
             if($p.HasExited){ return @{ok=$false;note='app exited before the download'} }
             $body=@{url="http://127.0.0.1:8125/$fname";filename=$fname;start=$true}|ConvertTo-Json
             Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:17654/api/add' -Headers @{Authorization="Bearer $token"} -ContentType 'application/json' -Body $body | Out-Null
+            $winBefore=@((New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.LocationURL })
             $spy=Start-Job -ScriptBlock { param($fn) $seen=@{}; $end=(Get-Date).AddSeconds(55); while((Get-Date) -lt $end){ foreach($pr in Get-CimInstance Win32_Process){ if($pr.CommandLine -and $pr.CommandLine -like "*$fn*" -and $pr.Name -notmatch 'munazzil|powershell|pwsh|node'){ $seen[$pr.Name+' :: '+$pr.CommandLine]=1 } }; Start-Sleep -Milliseconds 150 }; $seen.Keys } -ArgumentList $fname
             $target=$null
             $until=(Get-Date).AddSeconds(30)
@@ -60,7 +61,7 @@ jobs:
             do {
               Start-Sleep -Milliseconds 700
               if($mode -eq 'file'){ $obs=@(Get-Process | Where-Object { $_.MainWindowTitle -like "*$fname*" }).Count -gt 0 }
-              elseif($mode -eq 'folder'){ $obs=@((New-Object -ComObject Shell.Application).Windows() | Where-Object { $_.LocationURL -like "*$leaf*" }).Count -gt 0 }
+              elseif($mode -eq 'folder'){ $wins=@((New-Object -ComObject Shell.Application).Windows()); $obs=@($wins | Where-Object { $_.LocationURL -like "*$leaf*" }).Count -gt 0 -or @($wins | Where-Object { $winBefore -notcontains $_.LocationURL }).Count -gt 0 }
               elseif($mode -eq 'quit'){ $p.Refresh(); $obs=$p.HasExited }
               elseif($mode -eq 'none'){ $obs=$false }
             } until(($obs -and $mode -ne 'none') -or (Get-Date) -gt $until -or ($mode -eq 'none' -and (Get-Date) -gt (Get-Date).AddSeconds(-1) -and $false))

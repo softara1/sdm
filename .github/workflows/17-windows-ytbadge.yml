@@ -19,12 +19,12 @@ jobs:
       ALLOW_Y: '409'
       START_X: '648'
       START_Y: '413'
-      TAB0_X: '55'
-      TAB1_X: '138'
-      TAB2_X: '252'
-      TAB_Y: '61'
-      CLOSE_X: '37'
-      CLOSE_Y: '234'
+      TAB0_X: '370'
+      TAB1_X: '449'
+      TAB2_X: '529'
+      TAB_Y: '52'
+      CLOSE_X: '666'
+      CLOSE_Y: '240'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
