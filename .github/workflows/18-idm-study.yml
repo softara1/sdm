@@ -42,23 +42,44 @@ jobs:
           foreach($n in 'clip.mp4','movie.mkv','song.mp3','pack.zip','setup.exe','doc.pdf','other.xyz'){ [System.IO.File]::WriteAllBytes("$srv\$n",$b) }
           $node=Start-Process node -ArgumentList '.github/scripts/test-server.js',$srv,'8125',"$env:RUNNER_TEMP\l.txt","$env:RUNNER_TEMP\pg.txt" -PassThru -WindowStyle Hidden
           Start-Sleep -Seconds 2
+          Add-Type -AssemblyName UIAutomationClient
+          function Dump($tag){
+            $root=[System.Windows.Automation.AutomationElement]::RootElement
+            $tops=$root.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)
+            "=== $tag : top-level windows" | Out-File -Append capture/uia.txt
+            foreach($t in $tops){ $n=$t.Current.Name; if($n -match 'IDM|Download|Internet'){ "WINDOW: $n" | Out-File -Append capture/uia.txt
+              $all=$t.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)
+              foreach($e in $all){ $v=''; try{ $v=$e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value }catch{}; "  [$($e.Current.ControlType.ProgrammaticName)] name='$($e.Current.Name)' value='$v'" | Out-File -Append capture/uia.txt } } }
+          }
+          $ws=New-Object -ComObject WScript.Shell
           if(Test-Path $idm){
             Start-Process $idm
             Start-Sleep -Seconds 8
+            [void]$ws.AppActivate('Internet Download Manager'); $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
             Snap 'idm-1-main'
+            Dump 'main'
             $i=2
             foreach($n in 'clip.mp4','pack.zip','setup.exe','song.mp3','doc.pdf','other.xyz'){
               Start-Process $idm -ArgumentList '/d',"http://127.0.0.1:8125/$n"
               Start-Sleep -Seconds 5
+              [void]$ws.AppActivate('Download File Info'); $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 1
+              Start-Process $idm -ArgumentList '/d',"http://127.0.0.1:8125/$n"
+              Start-Sleep -Seconds 4
               Snap ("idm-$i-dialog-$n"); $i++
-              Start-Sleep -Seconds 3
-              Snap ("idm-$i-after-$n"); $i++
+              Dump ("dialog-$n")
+              [void]$ws.AppActivate('Download File Info'); $ws.SendKeys('{ENTER}')
+              Start-Sleep -Seconds 2
+              Snap ("idm-$i-progress-$n"); $i++
+              Dump ("after-start-$n")
+              Start-Sleep -Seconds 4
+              Snap ("idm-$i-done-$n"); $i++
+              Dump ("done-$n")
+              $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
             }
             "--- Downloads after test downloads (recursive):" | Out-File -Append capture/notes.txt
             Get-ChildItem "$env:USERPROFILE\Downloads" -Recurse -Force -ErrorAction SilentlyContinue | Select-Object FullName,Length | Out-File -Append capture/notes.txt
             "--- registry again:" | Out-File -Append capture/notes.txt
             reg query "HKCU\Software\DownloadManager" 2>&1 | Out-File -Append capture/notes.txt
-            Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object ProcessName,MainWindowTitle | Out-File -Append capture/notes.txt
           }
           Get-Content capture/notes.txt
       - uses: actions/upload-artifact@v4
