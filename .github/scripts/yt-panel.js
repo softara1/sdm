@@ -13,7 +13,7 @@ const out = [];
 const log = (m) => { out.push(m); console.log(m); fs.writeFileSync(path.join(CAP, 'yt-panel-' + PHASE + '-log.txt'), out.join('\n')); };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
-  const profile = fs.mkdtempSync(path.join(process.env.RUNNER_TEMP || require('os').tmpdir(), 'chrome-'));
+  const profile = path.join(process.env.RUNNER_TEMP || require('os').tmpdir(), 'chrome-panel-profile'); fs.mkdirSync(profile, { recursive: true });
   const ctx = await chromium.launchPersistentContext(profile, {
     channel: 'chromium', ignoreDefaultArgs: ['--disable-extensions'], timeout: 60000,
     args: [`--disable-extensions-except=${EXT}`, `--load-extension=${EXT}`],
@@ -101,6 +101,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       log('badge after download all: ' + all);
       await pg.screenshot({ path: path.join(CAP, 'panel-4-ar-all.png') });
       if (!/✓/.test(all)) throw new Error('download all failed: ' + all);
+      // the X dismisses the capture button for this video
+      await sleep(1500);
+      await pg.screenshot({ path: path.join(CAP, 'panel-5-ar-with-x.png') });
+      await pg.click('#munazzil-yt-close');
+      await sleep(1200);
+      const vis = await pg.evaluate(() => { const b = document.getElementById('munazzil-page-btn'); const x = document.getElementById('munazzil-yt-close'); return [b && getComputedStyle(b).display, x && getComputedStyle(x).display]; });
+      log('after X: button=' + vis[0] + ' x=' + vis[1]);
+      if (vis[0] !== 'none' || vis[1] !== 'none') throw new Error('X did not hide the button');
+      await pg.screenshot({ path: path.join(CAP, 'panel-6-ar-dismissed.png') });
     } else {
       if (!/Download all \(4\)/.test(menuText)) throw new Error('no english download-all: ' + menuText);
       if (!/MP4 file, 720p, 2015 kbps/.test(menuText)) throw new Error('english 720p row missing: ' + menuText);

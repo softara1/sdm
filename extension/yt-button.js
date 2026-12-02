@@ -83,6 +83,33 @@
     return best;
   }
 
+  // The little X next to the button hides it for the current video, like
+  // IDM's capture button. A new video shows it again.
+  let xBtn = null, dismissedKey = "";
+  function videoKey() { return location.pathname + location.search; }
+  function ensureX() {
+    if (xBtn) return xBtn;
+    xBtn = document.createElement("button");
+    xBtn.id = "munazzil-yt-close";
+    xBtn.textContent = "\u00d7";
+    xBtn.title = lang === "ar" ? "إخفاء الزر" : "Hide the button";
+    xBtn.setAttribute("style", [
+      "all:initial", "position:fixed", "z-index:2147483647", "display:none",
+      "font:700 14px/18px 'Segoe UI',Tahoma,sans-serif", "color:#fff", "background:#444",
+      "width:20px", "height:20px", "text-align:center", "border-radius:10px", "cursor:pointer",
+      "box-shadow:0 2px 8px rgba(0,0,0,.45)",
+    ].join(";"));
+    xBtn.addEventListener("click", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      dismissedKey = videoKey();
+      xBtn.style.display = "none";
+      if (btn) btn.style.display = "none";
+      if (menu) menu.style.display = "none";
+    }, true);
+    (document.documentElement || document.body).appendChild(xBtn);
+    return xBtn;
+  }
+
   function ensureBtn() {
     if (btn) return btn;
     btn = document.createElement("button");
@@ -305,6 +332,7 @@
   setInterval(() => {
     if (!isWatchPage()) {
       if (btn) btn.style.display = "none";
+      if (xBtn) xBtn.style.display = "none";
       if (menu) menu.style.display = "none";
       return;
     }
@@ -313,10 +341,19 @@
       if (btn) btn.style.display = "none";
       return;
     }
+    if (dismissedKey === videoKey()) {
+      if (btn) btn.style.display = "none";
+      if (xBtn) xBtn.style.display = "none";
+      return;
+    }
     const b = ensureBtn();
+    const x = ensureX();
     if (b.style.display === "none" && !busy) b.style.display = "block";
+    x.style.display = b.style.display;
     b.style.top = Math.max(4, r.top + 10) + "px";
     const bw = b.offsetWidth || 150;
-    b.style.left = Math.max(4, r.right - bw - 12) + "px";
+    b.style.left = Math.max(4, r.right - bw - 12 - 26) + "px";
+    x.style.top = (Math.max(4, r.top + 10) + 4) + "px";
+    x.style.left = (Math.max(4, r.right - 12 - 20)) + "px";
   }, 800);
 })();

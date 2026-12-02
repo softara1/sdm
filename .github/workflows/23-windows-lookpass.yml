@@ -57,7 +57,7 @@ jobs:
           Snap 'l-1-seeded'
           RightClickAt 470 290; Snap 'l-2-ar-menu-bottom-row'
           ClickAt 700 500
-          RightClickAt 900 215; Snap 'l-3-ar-menu-right-edge'
+          RightClickAt 690 215; Snap 'l-3-ar-menu-right-edge'
           ClickAt 700 500
           # top menus (Arabic, bar hugs the right): tasks, file, downloads, view, help, about
           $xs=@(910,855,800,735,670,615)
@@ -111,4 +111,4 @@ jobs:
           path: capture/
           retention-days: 60
 # build 2
-# build 3
+# build 4

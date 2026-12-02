@@ -273,10 +273,10 @@ func (u *UI) deferRowMenu(gtx layout.Context, in engine.Info) {
 	mc := mm.Stop()
 	pos := u.rowMenuPos
 	// Keep the whole menu inside the window (IDM's never spills out).
-	if ox := u.rowMenuAbs.X + md.Size.X - (u.winW - gtx.Dp(4)); ox > 0 {
+	if ox := u.rowMenuAbs.X + md.Size.X - (u.winW - gtx.Dp(12)); ox > 0 {
 		pos.X -= ox
 	}
-	if oy := u.rowMenuAbs.Y + md.Size.Y - (u.winH - gtx.Dp(4)); oy > 0 {
+	if oy := u.rowMenuAbs.Y + md.Size.Y - (u.winH - gtx.Dp(14)); oy > 0 {
 		pos.Y -= oy
 	}
 	off := op.Offset(pos).Push(gtx.Ops)

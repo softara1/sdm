@@ -635,6 +635,11 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 				if extra != nil {
 					kids = append(kids, layout.Rigid(layout.Spacer{Width: unit.Dp(4)}.Layout), layout.Rigid(extra))
 				}
+				if ar { // real right-to-left: label on the right edge, extra button on the left
+					for i, j := 0, len(kids)-1; i < j; i, j = i+1, j-1 {
+						kids[i], kids[j] = kids[j], kids[i]
+					}
+				}
 				return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, kids...)
 			})
 		}
@@ -673,6 +678,16 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 				frow(tx("حفظ باسم", "Save as"), cedit(&p.nameEd), nil), sp4,
 				frow(tx("حفظ في", "Save to"), cedit(&p.dirEd), mini(&p.browse, "...")), sp4,
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					if ar {
+						gtx.Constraints.Min.X = gtx.Constraints.Max.X
+						return layout.E.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+							c := material.CheckBox(pu.Th, &p.remember, tx("تذكر هذا المسار للتحميلات القادمة", "Remember this path for the next downloads"))
+							c.Color = pal.text
+							c.TextSize = unit.Sp(11)
+							c.Size = unit.Dp(16)
+							return c.Layout(gtx)
+						})
+					}
 					c := material.CheckBox(pu.Th, &p.remember, tx("تذكر هذا المسار للتحميلات القادمة", "Remember this path for the next downloads"))
 					c.Color = pal.text
 					c.TextSize = unit.Sp(11)
@@ -713,9 +728,18 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 		}
 		kids = append(kids,
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				if ar {
+					return layout.Flex{Axis: layout.Horizontal}.Layout(gtx, fields, layout.Rigid(layout.Spacer{Width: unit.Dp(8)}.Layout), side)
+				}
 				return layout.Flex{Axis: layout.Horizontal}.Layout(gtx, side, layout.Rigid(layout.Spacer{Width: unit.Dp(8)}.Layout), fields)
 			}), sp(8),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+				if ar { // Start Download is the right-most button, like IDM in Arabic
+					for i, j := 0, len(brow)-1; i < j; i, j = i+1, j-1 {
+						brow[i], brow[j] = brow[j], brow[i]
+					}
+					return layout.Flex{Axis: layout.Horizontal, Spacing: layout.SpaceStart}.Layout(gtx, brow...)
+				}
 				return layout.Flex{Axis: layout.Horizontal, Spacing: layout.SpaceEnd}.Layout(gtx, brow...)
 			}))
 	case popRunning:
