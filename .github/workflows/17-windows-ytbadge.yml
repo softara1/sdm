@@ -168,9 +168,11 @@ jobs:
                 if($k.Current.Name -match 'Munazzil' -and $k.Current.NativeWindowHandle -ne 0){ $mh=[IntPtr]$k.Current.NativeWindowHandle; break }
               }
               if($mh){
-                [void][Win]::MoveWindow($mh,0,0,942,700,$true); [void][Win]::SetForegroundWindow($mh); Start-Sleep -Seconds 2
+                [void][Win]::MoveWindow($mh,0,0,942,640,$true); [void][Win]::SetForegroundWindow($mh); Start-Sleep -Seconds 2
                 $mr=New-Object Win+RECT; [void][Win]::GetWindowRect($mh,[ref]$mr)
                 $im=New-Object System.Drawing.Bitmap(($mr.Right-$mr.Left),($mr.Bottom-$mr.Top)); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen($mr.Left,$mr.Top,0,0,$im.Size); $im.Save((Join-Path $pwd 'capture/main-1.png')); $g.Dispose(); $im.Dispose()
+                [void][Win]::SetCursorPos($mr.Left+50,$mr.Top+93); Start-Sleep -Milliseconds 300; [Win]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 100; [Win]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Seconds 2
+                $im=New-Object System.Drawing.Bitmap(($mr.Right-$mr.Left),($mr.Bottom-$mr.Top)); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen($mr.Left,$mr.Top,0,0,$im.Size); $im.Save((Join-Path $pwd 'capture/main-3-settings.png')); $g.Dispose(); $im.Dispose()
                 [void][Win]::SetCursorPos($mr.Right-110,$mr.Top+62); Start-Sleep -Milliseconds 300; [Win]::mouse_event(1,1,0,0,[UIntPtr]::Zero); Start-Sleep -Seconds 1
                 $im=New-Object System.Drawing.Bitmap(($mr.Right-$mr.Left),($mr.Bottom-$mr.Top)); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen($mr.Left,$mr.Top,0,0,$im.Size); $im.Save((Join-Path $pwd 'capture/main-2-menu.png')); $g.Dispose(); $im.Dispose()
               }

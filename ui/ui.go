@@ -495,12 +495,13 @@ type UI struct {
 	infoAdded    bool
 
 	// Anchors recorded by menuBar for the menuOverlay layer.
-	menuXPos   int
-	menuBarH   int
-	menuDDW    int
-	menuWidths [4]int
-	menuStart  int // x of the first displayed title (RTL bars hug the right edge)
-	menuRTL    bool
+	menuXPos       int
+	menuBarH       int
+	menuDDW        int
+	menuWidths     [4]int
+	settingsScroll widget.List
+	menuStart      int // x of the first displayed title (RTL bars hug the right edge)
+	menuRTL        bool
 
 	// OnExit is wired by main to close the window (خروج menu item).
 	OnExit func()
@@ -2859,7 +2860,26 @@ func (u *UI) queueButton() layout.Widget {
 
 // settingsPanel holds the dark-mode switch, the speed limiter and the
 // about section with the clickable team link.
+// settingsPanel wraps the settings card so it never takes more than about
+// half of the window: taller content scrolls, and the download list below
+// always keeps its room (a small window used to push the list off screen).
 func (u *UI) settingsPanel(rtl bool) layout.Widget {
+	inner := u.settingsPanelInner(rtl)
+	return func(gtx layout.Context) layout.Dimensions {
+		if !u.settingsOpen {
+			return layout.Dimensions{}
+		}
+		if mx := gtx.Constraints.Max.Y * 52 / 100; mx > 0 {
+			gtx.Constraints.Max.Y = mx
+		}
+		u.settingsScroll.Axis = layout.Vertical
+		return material.List(u.Th, &u.settingsScroll).Layout(gtx, 1, func(gtx layout.Context, _ int) layout.Dimensions {
+			return inner(gtx)
+		})
+	}
+}
+
+func (u *UI) settingsPanelInner(rtl bool) layout.Widget {
 	return func(gtx layout.Context) layout.Dimensions {
 		if !u.settingsOpen {
 			return layout.Dimensions{}
