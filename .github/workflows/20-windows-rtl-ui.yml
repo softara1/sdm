@@ -37,10 +37,25 @@ jobs:
           if($p.HasExited){ throw 'app exited' }
           [void][W]::MoveWindow($p.MainWindowHandle,0,0,942,640,$true); [void][W]::SetForegroundWindow($p.MainWindowHandle); Start-Sleep -Seconds 3
           Snap 'r-1-main-arabic'
-          # sweep: hover only on right side of menu bar row (must open nothing)
-          MoveTo 900 49; Snap 'r-2-hover-right'
-          foreach($x in 930,880,830,780){ ClickAt $x 49; Snap "r-3-click-$x"; ClickAt 450 400; }
-          ClickAt 48 96; Snap "r-4-settings"
+          # menus: hover alone must open nothing
+          MoveTo 900 53; Snap 'r-2-hover-only'
+          ClickAt 900 53; Snap 'r-3-tasks-open'
+          ClickAt 830 53; Snap 'r-4-switched-to-downloads'
+          MoveTo 780 53; Snap 'r-5-hover-switch-view'
+          MoveTo 730 53; Snap 'r-6-hover-switch-help'
+          ClickAt 450 400; Snap 'r-7-click-away-closed'
+          MoveTo 900 53; Snap 'r-8-hover-after-close'
+          ClickAt 900 53; ClickAt 900 53; Snap 'r-9-second-click-closes'
+          # language flip through View > language
+          ClickAt 780 53; Snap 'r-10-view-open'
+          ClickAt 780 176; Start-Sleep -Seconds 1; Snap 'r-11-english-main'
+          ClickAt 60 53; Snap 'r-12-english-first-menu'
+          ClickAt 130 53; Snap 'r-13-english-second-menu'
+          ClickAt 450 400
+          ClickAt 48 96; Snap 'r-14-english-settings'
+          # title bar buttons (English: right side)
+          ClickAt 884 16; Start-Sleep -Seconds 1; Snap 'r-15-english-maximize-click'
+          ClickAt 884 16; Start-Sleep -Seconds 1; Snap 'r-16-english-restore-click'
           Get-Content (Join-Path $appdata 'Munazzil/munazzil-startup.log') -ErrorAction SilentlyContinue | Select-Object -Last 5
           try{ $p.Kill() }catch{}
       - uses: actions/upload-artifact@v4
