@@ -71,7 +71,7 @@ func (u *UI) pictBtn(tb *tipBtn, kind int, label, tip string) layout.Widget {
 			// earlier children used, so the button's absolute x is the row
 			// width (window minus the bar's insets) minus Max.X.
 			dx := 0
-			absX := (u.winW - gtx.Dp(16)) - gtx.Constraints.Max.X
+			absX := (u.winW - gtx.Dp(16)) - gtx.Constraints.Max.X + u.tbShift
 			if right := u.winW - gtx.Dp(8); absX+td.Size.X > right {
 				dx = right - absX - td.Size.X
 			}
@@ -259,7 +259,22 @@ func (u *UI) toolbar(rtl bool) layout.Widget {
 		return boxed(gtx, 0, u.pal.card, u.pal.sep, func(gtx layout.Context) layout.Dimensions {
 			return layout.Inset{Top: unit.Dp(2), Bottom: unit.Dp(2), Left: unit.Dp(8), Right: unit.Dp(8)}.Layout(gtx,
 				func(gtx layout.Context) layout.Dimensions {
-					return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, kids...)
+					gtx.Constraints.Min.X = gtx.Constraints.Max.X
+					flex := func(gtx layout.Context) layout.Dimensions {
+						return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, kids...)
+					}
+					if !rtl {
+						u.tbShift = 0
+						return flex(gtx)
+					}
+					// Arabic: the buttons pack against the right edge, under
+					// the right-most menu title (add link first from the right).
+					full := gtx.Constraints.Max.X
+					return layout.E.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+						d := flex(gtx)
+						u.tbShift = full - d.Size.X
+						return d
+					})
 				})
 		})
 	}

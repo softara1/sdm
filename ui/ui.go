@@ -542,6 +542,7 @@ type UI struct {
 	absPress        image.Point
 	rowMenuAbs      image.Point
 	winH            int
+	tbShift         int
 	aboutTag        struct{ identity byte }
 	pal             palette
 	settingsFile    string

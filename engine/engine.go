@@ -566,30 +566,22 @@ var ErrWebPage = errors.New("web_page: the link opens a web page, not a file")
 
 // probe wraps probeRaw and refuses links that answer with an HTML page
 // (a sign-in wall, an error page or a "click here" landing page), unless
-// the user clearly asked for an .html file.
+// the user clearly asked for an .html file. It reuses the probe's own
+// response: no extra request.
 func (m *Manager) probe(ctx context.Context, rawurl string) (size int64, filename, etag, lastmod string, resumable bool, err error) {
-	size, filename, etag, lastmod, resumable, err = m.probeRaw(ctx, rawurl)
+	var ct string
+	size, filename, etag, lastmod, resumable, err = m.probeRaw(ctx, rawurl, &ct)
 	if err != nil {
 		return
 	}
 	low := strings.ToLower(filename)
-	if strings.HasSuffix(low, ".html") || strings.HasSuffix(low, ".htm") {
-		// Only trust an explicit .html name when the server says it is a download.
-		if _, ct, perr := m.ProbeInfo(ctx, rawurl); perr != nil || ct != "text/html" {
-			return
-		}
-		if !strings.Contains(strings.ToLower(rawurl), ".htm") {
-			return size, filename, etag, lastmod, resumable, ErrWebPage
-		}
-		return
-	}
-	if _, ct, perr := m.ProbeInfo(ctx, rawurl); perr == nil && (ct == "text/html" || ct == "application/xhtml+xml") {
+	if (ct == "text/html" || ct == "application/xhtml+xml") && !strings.HasSuffix(low, ".html") && !strings.HasSuffix(low, ".htm") {
 		return size, filename, etag, lastmod, resumable, ErrWebPage
 	}
 	return
 }
 
-func (m *Manager) probeRaw(ctx context.Context, rawurl string) (size int64, filename, etag, lastmod string, resumable bool, err error) {
+func (m *Manager) probeRaw(ctx context.Context, rawurl string, ctOut *string) (size int64, filename, etag, lastmod string, resumable bool, err error) {
 	size = -1
 	// A hung HEAD must not eat the whole probe budget: some servers
 	// drip-feed even HEAD responses, delaying response headers past
@@ -606,6 +598,7 @@ func (m *Manager) probeRaw(ctx context.Context, rawurl string) (size int64, file
 	if herr == nil {
 		defer resp.Body.Close()
 		if resp.StatusCode < 400 {
+			*ctOut = strings.ToLower(strings.TrimSpace(strings.SplitN(resp.Header.Get("Content-Type"), ";", 2)[0]))
 			size = resp.ContentLength
 			etag = resp.Header.Get("ETag")
 			lastmod = resp.Header.Get("Last-Modified")
@@ -636,6 +629,7 @@ func (m *Manager) probeRaw(ctx context.Context, rawurl string) (size int64, file
 		return
 	}
 	defer resp2.Body.Close()
+	*ctOut = strings.ToLower(strings.TrimSpace(strings.SplitN(resp2.Header.Get("Content-Type"), ";", 2)[0]))
 	if resp2.StatusCode == http.StatusPartialContent {
 		resumable = true
 		var a, b int64
