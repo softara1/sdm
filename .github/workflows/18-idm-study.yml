@@ -9,23 +9,61 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - name: Download the official IDM trial installer
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Install the official IDM trial and study its behavior
         shell: pwsh
         run: |
+          $ErrorActionPreference='Continue'
           New-Item -ItemType Directory -Force capture | Out-Null
-          try {
-            Invoke-WebRequest 'https://mirror2.internetdownloadmanager.com/idman642build42.exe' -OutFile idm.exe -UserAgent 'Mozilla/5.0'
-          } catch { "mirror failed: $_" | Out-File capture/dl-note.txt }
-          if (-not (Test-Path idm.exe)) {
-            $html = (Invoke-WebRequest 'https://www.internetdownloadmanager.com/download.html' -UserAgent 'Mozilla/5.0').Content
-            $html | Out-File capture/download-page.html
-            [regex]::Matches($html,'https?://[^"''\s]*idman[^"''\s]*\.exe') | ForEach-Object { $_.Value } | Out-File capture/links.txt
-            Get-Content capture/links.txt
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class W{[DllImport("user32.dll")]public static extern bool SetProcessDPIAware();}'
+          [void][W]::SetProcessDPIAware()
+          function Snap($n){ $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save((Join-Path $pwd "capture/$n.png")); $g.Dispose(); $im.Dispose() }
+          Invoke-WebRequest 'https://mirror2.internetdownloadmanager.com/idman642build42.exe' -OutFile idm.exe -UserAgent 'Mozilla/5.0'
+          $sig=(Get-AuthenticodeSignature idm.exe); "installer signature: $($sig.Status) $($sig.SignerCertificate.Subject)" | Out-File capture/notes.txt
+          $p=Start-Process -FilePath idm.exe -ArgumentList '/skipdlgs' -PassThru
+          [void]$p.WaitForExit(240000)
+          "installer exit: $($p.ExitCode)" | Out-File -Append capture/notes.txt
+          Start-Sleep -Seconds 8
+          Snap 'idm-0-after-install'
+          $idm="${env:ProgramFiles(x86)}\Internet Download Manager\IDMan.exe"
+          "IDMan exists: $(Test-Path $idm)" | Out-File -Append capture/notes.txt
+          Get-ChildItem "${env:ProgramFiles(x86)}\Internet Download Manager" -ErrorAction SilentlyContinue | Select-Object Name,Length | Out-File -Append capture/notes.txt
+          "--- Downloads after install:" | Out-File -Append capture/notes.txt
+          Get-ChildItem "$env:USERPROFILE\Downloads" -Force -ErrorAction SilentlyContinue | Select-Object Name,Mode | Out-File -Append capture/notes.txt
+          "--- registry HKCU\Software\DownloadManager:" | Out-File -Append capture/notes.txt
+          reg query "HKCU\Software\DownloadManager" 2>&1 | Out-File -Append capture/notes.txt
+          # local test server with different file types
+          $srv="$env:RUNNER_TEMP\srv"; New-Item -ItemType Directory -Force $srv | Out-Null
+          $b=New-Object byte[] 3000000; (New-Object Random 3).NextBytes($b)
+          foreach($n in 'clip.mp4','movie.mkv','song.mp3','pack.zip','setup.exe','doc.pdf','other.xyz'){ [System.IO.File]::WriteAllBytes("$srv\$n",$b) }
+          $node=Start-Process node -ArgumentList '.github/scripts/test-server.js',$srv,'8125',"$env:RUNNER_TEMP\l.txt","$env:RUNNER_TEMP\pg.txt" -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 2
+          if(Test-Path $idm){
+            Start-Process $idm
+            Start-Sleep -Seconds 8
+            Snap 'idm-1-main'
+            $i=2
+            foreach($n in 'clip.mp4','pack.zip','setup.exe','song.mp3','doc.pdf','other.xyz'){
+              Start-Process $idm -ArgumentList '/d',"http://127.0.0.1:8125/$n"
+              Start-Sleep -Seconds 5
+              Snap ("idm-$i-dialog-$n"); $i++
+              Start-Sleep -Seconds 3
+              Snap ("idm-$i-after-$n"); $i++
+            }
+            "--- Downloads after test downloads (recursive):" | Out-File -Append capture/notes.txt
+            Get-ChildItem "$env:USERPROFILE\Downloads" -Recurse -Force -ErrorAction SilentlyContinue | Select-Object FullName,Length | Out-File -Append capture/notes.txt
+            "--- registry again:" | Out-File -Append capture/notes.txt
+            reg query "HKCU\Software\DownloadManager" 2>&1 | Out-File -Append capture/notes.txt
+            Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object ProcessName,MainWindowTitle | Out-File -Append capture/notes.txt
           }
-          if (Test-Path idm.exe) { (Get-Item idm.exe).Length; (Get-AuthenticodeSignature idm.exe) | Format-List Status,SignerCertificate | Out-File capture/sig.txt; Get-Content capture/sig.txt }
+          Get-Content capture/notes.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: idm-dl
+          name: idm-study
           path: capture/
           retention-days: 7
