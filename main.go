@@ -129,7 +129,7 @@ func runPopupWindow(p *ui.Popup, mgr *engine.Manager) {
 	w := new(app.Window)
 	w.Option(
 		app.Title(ui.PopupTitle),
-		app.Size(unit.Dp(460), unit.Dp(430)),
+		app.Size(unit.Dp(460), unit.Dp(540)),
 		app.MinSize(unit.Dp(420), unit.Dp(300)),
 	)
 	p.SetInvalidate(w.Invalidate)
