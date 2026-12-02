@@ -17,8 +17,8 @@ jobs:
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}\pw-browsers
       ALLOW_X: '331'
       ALLOW_Y: '409'
-      START_X: '0'
-      START_Y: '0'
+      START_X: '188'
+      START_Y: '410'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
