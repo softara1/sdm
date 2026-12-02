@@ -66,8 +66,8 @@ var palLight = palette{
 	muted:    color.NRGBA{0x5B, 0x6B, 0x7C, 0xFF},
 	track:    color.NRGBA{0xDC, 0xE1, 0xE9, 0xFF},
 	sep:      color.NRGBA{0xC3, 0xCB, 0xD7, 0xFF},
-	accent:   color.NRGBA{0xD9, 0xA6, 0x2E, 0xFF},
-	onAccent: color.NRGBA{0x0B, 0x1F, 0x3A, 0xFF},
+	accent:   color.NRGBA{0x1F, 0x6F, 0xD6, 0xFF},
+	onAccent: color.NRGBA{0xFF, 0xFF, 0xFF, 0xFF},
 	green:    color.NRGBA{0x1B, 0x9E, 0x67, 0xFF},
 	red:      color.NRGBA{0xD4, 0x3D, 0x42, 0xFF},
 	sky:      color.NRGBA{0x0B, 0x7F, 0xC2, 0xFF},
@@ -81,8 +81,8 @@ var palDark = palette{
 	muted:    color.NRGBA{0x9F, 0xB3, 0xC8, 0xFF},
 	track:    color.NRGBA{0x1E, 0x3A, 0x5F, 0xFF},
 	sep:      color.NRGBA{0x2E, 0x4A, 0x74, 0xFF},
-	accent:   color.NRGBA{0xE3, 0xB2, 0x3C, 0xFF},
-	onAccent: color.NRGBA{0x0B, 0x1F, 0x3A, 0xFF},
+	accent:   color.NRGBA{0x3B, 0x8E, 0xF0, 0xFF},
+	onAccent: color.NRGBA{0xFF, 0xFF, 0xFF, 0xFF},
 	green:    color.NRGBA{0x34, 0xD3, 0x99, 0xFF},
 	red:      color.NRGBA{0xE5, 0x48, 0x4D, 0xFF},
 	sky:      color.NRGBA{0x19, 0xC2, 0xFF, 0xFF},
@@ -499,6 +499,8 @@ type UI struct {
 	menuBarH   int
 	menuDDW    int
 	menuWidths [4]int
+	menuStart  int // x of the first displayed title (RTL bars hug the right edge)
+	menuRTL    bool
 
 	// OnExit is wired by main to close the window (خروج menu item).
 	OnExit func()
@@ -2471,8 +2473,9 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 			}
 			if e, ok := ev.(pointer.Event); ok {
 				u.traceMenu(fmt.Sprintf("title event=%v pos=%v widths=%v", e.Kind, e.Position, u.menuWidths))
-				x := int(e.Position.X)
-				for i, w := range u.menuWidths {
+				x := int(e.Position.X) - u.menuStart
+				for _, i := range menuOrder(u.menuRTL) {
+					w := u.menuWidths[i]
 					if x >= 0 && x < w {
 						u.openMenu = i
 						gtx.Execute(op.InvalidateCmd{})
@@ -2525,7 +2528,7 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 		// Display order: logical [المهام التحميل عرض تعليمات], anchored to
 		// the left edge in both languages, matching the reference UI whose
 		// Arabic menu bar starts with المهام at the far left.
-		order := [4]int{0, 1, 2, 3}
+		order := menuOrder(rtl)
 		var kids []layout.FlexChild
 		for _, i := range order {
 			i := i
@@ -2536,6 +2539,19 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 			}))
 		}
 		gtx.Constraints.Min.X = gtx.Constraints.Max.X
+		u.menuRTL = rtl
+		u.menuStart = 0
+		if rtl {
+			// Arabic: the menu bar hugs the right edge, المهام first from the right.
+			tot := 0
+			for _, w := range widths {
+				tot += w
+			}
+			u.menuStart = gtx.Constraints.Max.X - tot
+			if u.menuStart < 0 {
+				u.menuStart = 0
+			}
+		}
 		dims := layout.Stack{}.Layout(gtx,
 			layout.Expanded(func(gtx layout.Context) layout.Dimensions {
 				sz := image.Pt(gtx.Constraints.Max.X, barH)
@@ -2545,6 +2561,9 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 			}),
 			layout.Stacked(func(gtx layout.Context) layout.Dimensions {
 				f := layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}
+				if rtl {
+					f.Spacing = layout.SpaceStart
+				}
 				return f.Layout(gtx, kids...)
 			}),
 		)
@@ -2640,8 +2659,21 @@ func (u *UI) menuX(widths [4]int, open, ddW, maxX int, rtl bool) int {
 	// edge aligns with the open title's right edge (Arabic menus extend
 	// left under the title, like the reference).
 	x := 0
-	for j := 0; j <= open; j++ {
+	if rtl {
+		tot := 0
+		for _, w := range widths {
+			tot += w
+		}
+		x = maxX - tot
+		if x < 0 {
+			x = 0
+		}
+	}
+	for _, j := range menuOrder(rtl) {
 		x += widths[j]
+		if j == open {
+			break
+		}
 	}
 	x -= ddW
 	if x < 0 {
@@ -2651,6 +2683,15 @@ func (u *UI) menuX(widths [4]int, open, ddW, maxX int, rtl bool) int {
 		x = maxX - ddW
 	}
 	return x
+}
+
+// menuOrder is the left-to-right display order of the menu titles: Arabic
+// reads from the right, so المهام (index 0) is the right-most title.
+func menuOrder(rtl bool) [4]int {
+	if rtl {
+		return [4]int{3, 2, 1, 0}
+	}
+	return [4]int{0, 1, 2, 3}
 }
 
 // menuDropdown renders the open menu's items as a palette-true column.

@@ -42,23 +42,34 @@ func TestTopMenuPointerRouting(t *testing.T) {
 	if &u.titleTags[0] == &u.scrimTag {
 		t.Fatal("menu tags alias")
 	}
-	move(20, 15)
+	// centre of title i in the displayed bar (Arabic bars hug the right edge)
+	c := func(i int) float32 {
+		x := u.menuStart
+		for _, j := range menuOrder(u.menuRTL) {
+			if j == i {
+				return float32(x + u.menuWidths[j]/2)
+			}
+			x += u.menuWidths[j]
+		}
+		return 0
+	}
+	move(c(0), 15)
 	if u.openMenu != 0 {
 		t.Fatalf("tasks hover: %d", u.openMenu)
 	}
-	click(20, 15)
+	click(c(0), 15)
 	if u.openMenu != 0 {
 		t.Fatalf("click closed hover-open menu: %d", u.openMenu)
 	}
-	move(110, 15)
+	move(c(1), 15)
 	if u.openMenu != 1 {
 		t.Fatalf("downloads switch: %d", u.openMenu)
 	}
-	move(180, 15)
+	move(c(2), 15)
 	if u.openMenu != 2 {
 		t.Fatalf("view switch: %d", u.openMenu)
 	}
-	move(240, 15)
+	move(c(3), 15)
 	if u.openMenu != 3 {
 		t.Fatalf("help switch: %d", u.openMenu)
 	}
@@ -71,7 +82,7 @@ func TestTopMenuPointerRouting(t *testing.T) {
 		t.Fatalf("outside click: %d", u.openMenu)
 	}
 	// The View first entry is a visible, real command. Click its dropdown.
-	move(180, 15)
+	move(c(2), 15)
 	before := u.catsHidden
 	click(float32(u.menuXPos+30), float32(u.menuBarH+18))
 	if u.catsHidden == before {

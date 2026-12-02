@@ -137,7 +137,7 @@ jobs:
           $bs=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $fi=New-Object System.Drawing.Bitmap($bs.Width,$bs.Height); $fg=[System.Drawing.Graphics]::FromImage($fi); $fg.CopyFromScreen(0,0,0,0,$fi.Size); $fi.Save((Join-Path $pwd 'capture/screen.png'))
           function PShot($name){ $r=New-Object Win+RECT; [void][Win]::GetWindowRect($ph,[ref]$r); $im=New-Object System.Drawing.Bitmap(($r.Right-$r.Left-16),($r.Bottom-$r.Top-8)); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen($r.Left+8,$r.Top,0,0,$im.Size); $im.Save((Join-Path $pwd "capture/$name.png")); $g.Dispose(); $im.Dispose() }
           if($ph -ne [IntPtr]::Zero){
-            [void][Win]::MoveWindow($ph,$area.Left+20,$area.Top+20,476,608,$true)
+            [void][Win]::MoveWindow($ph,$area.Left+20,$area.Top+20,716,540,$true)
             [void][Win]::SetForegroundWindow($ph)
             Start-Sleep -Seconds 3
             PShot 'popup-1-ready'

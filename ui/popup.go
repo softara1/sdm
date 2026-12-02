@@ -234,7 +234,7 @@ func (p *Popup) resolve() {
 	if tool == "" {
 		err = fmt.Errorf("tool_missing")
 	} else {
-		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 		defer cancel()
 		res, err = mediapage.Resolve(ctx, tool, p.page, p.quality)
 	}
@@ -328,6 +328,14 @@ func popupErrText(e string, media bool) string {
 		return "أداة الفيديو غير موجودة: ضع مجلد bin بجوار munazzil.exe"
 	case strings.Contains(l, "needs_merge"):
 		return "هذه الجودة تحتاج دمج صوت وصورة وهو غير متوفر. اختر جودة أقل"
+	case mediapage.NeedsSignIn(e):
+		return "يوتيوب يطلب تأكيد أنك لست روبوتا. افتح يوتيوب في متصفحك (إيدج أو كروم أو فايرفوكس) وسجّل الدخول ثم أعد المحاولة"
+	case strings.Contains(l, "requested format is not available"), strings.Contains(l, "no_direct_url"):
+		return "هذه الجودة غير متوفرة كملف واحد. جرّب جودة أخرى (360p) أو صوت فقط"
+	case strings.Contains(l, "private"), strings.Contains(l, "unavailable"), strings.Contains(l, "removed"):
+		return "الفيديو خاص أو غير متاح في بلدك أو محذوف"
+	case strings.Contains(l, "urlopen"), strings.Contains(l, "getaddrinfo"), strings.Contains(l, "timed out"), strings.Contains(l, "connection"):
+		return "تعذر الاتصال بالموقع. تأكد من الإنترنت وأعد المحاولة"
 	case media:
 		return "تعذر تحويل الفيديو. جرّب جودة أخرى أو لاحقا. السبب في الملف media-error.log"
 	case strings.Contains(l, "403"), strings.Contains(l, "forbidden"):
@@ -536,7 +544,15 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 			}))
 	case popReady:
 		if errS != "" {
-			kids = append(kids, layout.Rigid(pu.lbl(12, pal.red, popupErrText(errS, p.media), text.End, 3)), sp(6))
+			kids = append(kids, layout.Rigid(pu.lbl(12, pal.red, popupErrText(errS, p.media), text.End, 3)))
+			if p.media {
+				raw := errS
+				if len(raw) > 140 {
+					raw = raw[:140]
+				}
+				kids = append(kids, layout.Rigid(pu.lbl(10, pal.muted, raw, text.Start, 2)))
+			}
+			kids = append(kids, sp(6))
 		}
 		nm := strings.TrimSpace(p.nameEd.Text())
 		sizeText := "غير معروف"
@@ -727,14 +743,25 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 				layout.Rigid(pu.lbl(11, pal.muted, "نقاط البداية لكل اتصال وحالة تقدمه", text.End, 1)),
 				layout.Rigid(segmentBar(pal, segs)), sp(6),
 				layout.Rigid(pu.lbl(11, pal.muted, "رقم   المحمّل   معلومات", text.End, 1)))
-			for i, sg := range segs {
+			cell := func(i int) layout.Widget {
+				sg := segs[i]
 				inf := "يستقبل البيانات..."
 				if sg.Done >= sg.End-sg.Start+1 {
 					inf = "اكتمل"
 				} else if status != engine.StatusRunning {
 					inf = "متوقف"
 				}
-				kids = append(kids, layout.Rigid(pu.lbl(11, pal.text, fmt.Sprintf("%d     %s     %s", i+1, humanBytes(sg.Done), inf), text.End, 1)))
+				return pu.lbl(11, pal.text, fmt.Sprintf("%d   %s   %s", i+1, humanBytes(sg.Done), inf), text.End, 1)
+			}
+			for i := 0; i < len(segs); i += 2 {
+				i := i
+				kids = append(kids, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					if i+1 >= len(segs) {
+						return cell(i)(gtx)
+					}
+					return layout.Flex{Axis: layout.Horizontal}.Layout(gtx,
+						layout.Flexed(1, cell(i)), layout.Flexed(1, cell(i+1)))
+				}))
 			}
 			if len(segs) == 0 {
 				kids = append(kids, layout.Rigid(pu.lbl(11, pal.text, "اتصال واحد", text.End, 1)))

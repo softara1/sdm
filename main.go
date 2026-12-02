@@ -129,9 +129,10 @@ func runPopupWindow(p *ui.Popup, mgr *engine.Manager) {
 	w := new(app.Window)
 	w.Option(
 		app.Title(ui.PopupTitle),
-		app.Size(unit.Dp(460), unit.Dp(600)),
-		app.MinSize(unit.Dp(420), unit.Dp(300)),
+		app.Size(unit.Dp(700), unit.Dp(500)),
+		app.MinSize(unit.Dp(560), unit.Dp(300)),
 	)
+	ui.RaisePopups()
 	p.SetInvalidate(w.Invalidate)
 	go func() {
 		for range time.Tick(250 * time.Millisecond) {

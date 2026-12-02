@@ -179,29 +179,91 @@ func Resolve(ctx context.Context, toolPath, pageURL, quality string) (Result, er
 	if err != nil {
 		return Result{}, err
 	}
-	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
+	ctx, cancel := context.WithTimeout(ctx, 4*time.Minute)
 	defer cancel()
-	args := []string{
-		"--no-playlist", "--no-warnings", "--no-call-home",
+	base := []string{
+		"--no-playlist", "--no-warnings",
 		"--socket-timeout", "20", "--retries", "2",
-		"-J", "-f", expr, "--", pageURL,
 	}
-	cmd := exec.CommandContext(ctx, toolPath, args...)
-	hideConsole(cmd)
-	out, err := cmd.Output()
-	if err != nil {
-		var ee *exec.ExitError
-		if errors.As(err, &ee) {
-			msg := strings.TrimSpace(string(ee.Stderr))
-			if i := strings.LastIndex(msg, "\n"); i >= 0 {
-				msg = msg[i+1:]
+	// YouTube needs a small JavaScript runtime to solve its player
+	// challenges; the package ships QuickJS next to yt-dlp. Without one,
+	// many formats silently disappear.
+	if rt := FindJSRuntime(toolPath); rt != "" {
+		base = append(base, "--js-runtimes", "quickjs:"+rt, "--remote-components", "ejs:github")
+	}
+	run := func(extra ...string) (Result, error) {
+		args := append(append([]string{}, base...), extra...)
+		args = append(args, "-J", "-f", expr, "--", pageURL)
+		cmd := exec.CommandContext(ctx, toolPath, args...)
+		hideConsole(cmd)
+		out, err := cmd.Output()
+		if err != nil {
+			var ee *exec.ExitError
+			if errors.As(err, &ee) {
+				return Result{}, fmt.Errorf("tool_failed: %s", lastErrorLine(string(ee.Stderr)))
 			}
-			if len(msg) > 160 {
-				msg = msg[:160]
-			}
-			return Result{}, fmt.Errorf("tool_failed: %s", msg)
+			return Result{}, fmt.Errorf("tool_failed: %v", err)
 		}
-		return Result{}, fmt.Errorf("tool_failed")
+		return parseInfo(out)
 	}
-	return parseInfo(out)
+	res, err := run()
+	if err == nil || !NeedsSignIn(err.Error()) {
+		return res, err
+	}
+	// YouTube asked for a signed-in browser: borrow the cookies of a browser
+	// the user already uses (free, local, nothing leaves the PC).
+	firstErr := err
+	for _, br := range []string{"edge", "chrome", "firefox", "brave"} {
+		if ctx.Err() != nil {
+			break
+		}
+		if r2, e2 := run("--cookies-from-browser", br); e2 == nil {
+			return r2, nil
+		}
+	}
+	return Result{}, firstErr
+}
+
+// lastErrorLine returns the last ERROR line yt-dlp printed (or its last
+// line), trimmed for logs and the popup.
+func lastErrorLine(stderr string) string {
+	msg := ""
+	for _, ln := range strings.Split(strings.ReplaceAll(stderr, "\r", ""), "\n") {
+		ln = strings.TrimSpace(ln)
+		if strings.HasPrefix(ln, "ERROR:") {
+			msg = ln
+		}
+	}
+	if msg == "" {
+		t := strings.TrimSpace(stderr)
+		if i := strings.LastIndex(t, "\n"); i >= 0 {
+			t = t[i+1:]
+		}
+		msg = t
+	}
+	if len(msg) > 400 {
+		msg = msg[:400]
+	}
+	return msg
+}
+
+// NeedsSignIn reports a yt-dlp message that asks for a signed-in browser.
+func NeedsSignIn(msg string) bool {
+	l := strings.ToLower(msg)
+	return strings.Contains(l, "sign in") || strings.Contains(l, "not a bot") ||
+		strings.Contains(l, "confirm you") || strings.Contains(l, "cookies")
+}
+
+// FindJSRuntime finds the QuickJS binary shipped beside yt-dlp (qjs.exe).
+func FindJSRuntime(toolPath string) string {
+	dir := filepath.Dir(toolPath)
+	for _, n := range []string{"qjs.exe", "qjs"} {
+		for _, d := range []string{dir, filepath.Join(dir, "bin")} {
+			c := filepath.Join(d, n)
+			if st, err := os.Stat(c); err == nil && !st.IsDir() {
+				return c
+			}
+		}
+	}
+	return ""
 }

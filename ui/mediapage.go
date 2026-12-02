@@ -61,8 +61,8 @@ func (u *UI) logMediaError(pageURL, quality string, err error) {
 	defer f.Close()
 	line := fmt.Sprintf("%s quality=%s url=%s error=%v\n",
 		time.Now().Format(time.RFC3339), quality, pageURL, err)
-	if len(line) > 500 {
-		line = line[:500] + "\n"
+	if len(line) > 1500 {
+		line = line[:1500] + "\n"
 	}
 	_, _ = f.WriteString(strings.ReplaceAll(line, "\n\n", "\n"))
 }
