@@ -23,7 +23,7 @@ func TestQueueLimitsFocusedEditorText(t *testing.T) {
 		n++
 		ops.Reset()
 		g := layout.Context{Ops: &ops, Source: r.Source(), Metric: unit.Metric{PxPerDp: 1, PxPerSp: 1}, Constraints: layout.Exact(image.Pt(906, 580)), Now: time.Unix(0, int64(n)*1e7)}
-		u.Layout(g, nil, nil)
+		u.LayoutPanelWindow(g, "sched", &TitleBar{})
 		r.Frame(&ops)
 	}
 	frame()
