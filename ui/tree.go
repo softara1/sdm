@@ -154,9 +154,9 @@ func (u *UI) sidebar(rtl bool, snap []engine.Info) layout.Widget {
 					}
 					return fillRounded(gtx, 6, bg, func(gtx layout.Context) layout.Dimensions {
 						ind := unit.Dp(8 + 18*r.depth)
-						in := layout.Inset{Top: unit.Dp(5), Bottom: unit.Dp(5), Left: ind, Right: unit.Dp(8)}
+						in := layout.Inset{Top: unit.Dp(2), Bottom: unit.Dp(2), Left: ind, Right: unit.Dp(8)}
 						if rtl {
-							in = layout.Inset{Top: unit.Dp(5), Bottom: unit.Dp(5), Left: unit.Dp(8), Right: ind}
+							in = layout.Inset{Top: unit.Dp(2), Bottom: unit.Dp(2), Left: unit.Dp(8), Right: ind}
 						}
 						return in.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
 							lc := u.pal.text

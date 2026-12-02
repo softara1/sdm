@@ -297,7 +297,7 @@ var tr = map[string]map[string]string{
 		"catAll":             "All downloads",
 		"catDone":            "Completed",
 		"catPending":         "Incomplete",
-		"cat_archives":       "Archives",
+		"cat_archives":       "Compressed",
 		"cat_documents":      "Documents",
 		"cat_music":          "Music",
 		"cat_programs":       "Programs",
