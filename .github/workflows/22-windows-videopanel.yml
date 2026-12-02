@@ -96,7 +96,7 @@ jobs:
           [void][Win]::MoveWindow($script:p.MainWindowHandle,0,0,942,640,$true)
           [void][Win]::SetForegroundWindow($script:p.MainWindowHandle)
           Start-Sleep -Seconds 2
-          ClickAt 735 53; ClickAt 690 176; Start-Sleep -Seconds 1
+          ClickAt 735 53; Snap 'panel-en-0-menu'; ClickAt 690 176; Start-Sleep -Seconds 1; Snap 'panel-en-1-after'
           $env:MNZ_PHASE='en'
           $bro2=Start-Process -FilePath node -ArgumentList '.github/scripts/yt-panel.js' -PassThru -NoNewWindow -RedirectStandardOutput capture/node-en-out.txt -RedirectStandardError capture/node-en-err.txt
           [void]$bro2.WaitForExit(180000)
