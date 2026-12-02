@@ -188,15 +188,15 @@ func (u *UI) toolbar(rtl bool) layout.Widget {
 				return material.Clickable(gtx, b, func(gtx layout.Context) layout.Dimensions {
 					return layout.Inset{Left: unit.Dp(2), Right: unit.Dp(2), Top: unit.Dp(4)}.Layout(gtx,
 						func(gtx layout.Context) layout.Dimensions {
-											var p clip.Path
-											s := gtx.Dp(unit.Dp(9))
-											p.Begin(gtx.Ops)
-											p.MoveTo(f32.Pt(0, float32(s)*0.25))
-											p.LineTo(f32.Pt(float32(s), float32(s)*0.25))
-											p.LineTo(f32.Pt(float32(s)/2, float32(s)*0.85))
-											p.Close()
-											paint.FillShape(gtx.Ops, u.pal.text, clip.Stroke{Path: p.End(), Width: 1}.Op())
-											return layout.Dimensions{Size: image.Pt(s, s)}
+							var p clip.Path
+							s := gtx.Dp(unit.Dp(9))
+							p.Begin(gtx.Ops)
+							p.MoveTo(f32.Pt(0, float32(s)*0.25))
+							p.LineTo(f32.Pt(float32(s), float32(s)*0.25))
+							p.LineTo(f32.Pt(float32(s)/2, float32(s)*0.85))
+							p.Close()
+							paint.FillShape(gtx.Ops, u.pal.text, clip.Stroke{Path: p.End(), Width: 1}.Op())
+							return layout.Dimensions{Size: image.Pt(s, s)}
 						})
 				})
 			}
@@ -252,7 +252,7 @@ func (u *UI) toolbar(rtl bool) layout.Widget {
 		if rtl {
 			kids = reversed(kids)
 		}
-		return fillRounded(gtx, 0, u.pal.card, func(gtx layout.Context) layout.Dimensions {
+		return boxed(gtx, 0, u.pal.card, u.pal.sep, func(gtx layout.Context) layout.Dimensions {
 			return layout.Inset{Top: unit.Dp(2), Bottom: unit.Dp(2), Left: unit.Dp(8), Right: unit.Dp(8)}.Layout(gtx,
 				func(gtx layout.Context) layout.Dimensions {
 					return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, kids...)

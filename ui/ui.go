@@ -207,44 +207,44 @@ var tr = map[string]map[string]string{
 		"menuDl":             "التحميل",
 		"menuView":           "عرض",
 		"menuHelp":           "تعليمات",
-		"catGrabber":          "مشاريع أداة الإمساك",
-		"catQueues":           "الملفات المنتظرة",
-		"colQ":                 "ق",
-		"colLeft":             "الوقت المتبقي",
-		"colRate":             "معدل النقل",
-		"colTry":              "تاريخ آخر محاولة",
-		"colDesc":             "الوصف",
-		"menuFile":             "ملف",
-		"menuAbout":            "حول",
-		"licenseFree":          "منزّل مجاني ومفتوح المصدر، بلا تسجيل",
+		"catGrabber":         "مشاريع أداة الإمساك",
+		"catQueues":          "الملفات المنتظرة",
+		"colQ":               "ق",
+		"colLeft":            "الوقت المتبقي",
+		"colRate":            "معدل النقل",
+		"colTry":             "تاريخ آخر محاولة",
+		"colDesc":            "الوصف",
+		"menuFile":           "ملف",
+		"menuAbout":          "حول",
+		"licenseFree":        "منزّل مجاني ومفتوح المصدر، بلا تسجيل",
 		"mAddLink":           "إضافة رابط جديد",
-		"tbAddURL":            "إضافة رابط",
-		"tbResume":             "استئناف",
-		"tbStop":               "إيقاف",
-		"tbStopAll":            "إيقاف الكل",
-		"tbDelete":             "حذف",
-		"tbDelDone":            "حذف المكتمل",
-		"tbOptions":            "خيارات",
-		"tbSched":              "الجدولة",
-		"tbStartQ":             "بدء الملف",
-		"tbStopQ":              "إيقاف الملف",
-		"tbGrabber":            "أداة الإمساك",
-		"tbFriend":             "أخبر صديق",
-		"tipAddURL":            "إضافة رابط تحميل جديد",
-		"tipResume":            "استئناف التحميل المحدد",
-		"tipStop":              "إيقاف التحميل المحدد مؤقتاً",
-		"tipStopAll":           "إيقاف كل التحميلات مؤقتاً",
-		"tipDelete":            "حذف التحميل المحدد من القائمة",
-		"tipDelDone":           "حذف كل التحميلات المكتملة من القائمة",
-		"tipOptions":           "خيارات البرنامج",
-		"tipSched":             "إظهار أو إخفاء جدولة الملفات",
-		"tipStartQ":            "بدء الملف المنتظر",
-		"tipStopQ":             "إيقاف الملف المنتظر",
-		"tipGrabber":           "إضافة مجموعة روابط دفعة واحدة",
-		"tipFriend":            "نسخ دعوة لمشاركة منزّل مع صديق",
-		"friendText":           "جرّب منزّل: مدير تحميل مجاني ومفتوح المصدر، تقسيم متوازٍ واستكمال بعد الانقطاع، من فريق سودان نت.",
-		"friendCopied":         "نُسخت الدعوة، ألصقها لصديقك",
-		"noQueues":             "لا توجد ملفات منتظرة",
+		"tbAddURL":           "إضافة رابط",
+		"tbResume":           "استئناف",
+		"tbStop":             "إيقاف",
+		"tbStopAll":          "إيقاف الكل",
+		"tbDelete":           "حذف",
+		"tbDelDone":          "حذف المكتمل",
+		"tbOptions":          "خيارات",
+		"tbSched":            "الجدولة",
+		"tbStartQ":           "بدء الملف",
+		"tbStopQ":            "إيقاف الملف",
+		"tbGrabber":          "أداة الإمساك",
+		"tbFriend":           "أخبر صديق",
+		"tipAddURL":          "إضافة رابط تحميل جديد",
+		"tipResume":          "استئناف التحميل المحدد",
+		"tipStop":            "إيقاف التحميل المحدد مؤقتاً",
+		"tipStopAll":         "إيقاف كل التحميلات مؤقتاً",
+		"tipDelete":          "حذف التحميل المحدد من القائمة",
+		"tipDelDone":         "حذف كل التحميلات المكتملة من القائمة",
+		"tipOptions":         "خيارات البرنامج",
+		"tipSched":           "إظهار أو إخفاء جدولة الملفات",
+		"tipStartQ":          "بدء الملف المنتظر",
+		"tipStopQ":           "إيقاف الملف المنتظر",
+		"tipGrabber":         "إضافة مجموعة روابط دفعة واحدة",
+		"tipFriend":          "نسخ دعوة لمشاركة منزّل مع صديق",
+		"friendText":         "جرّب منزّل: مدير تحميل مجاني ومفتوح المصدر، تقسيم متوازٍ واستكمال بعد الانقطاع، من فريق سودان نت.",
+		"friendCopied":       "نُسخت الدعوة، ألصقها لصديقك",
+		"noQueues":           "لا توجد ملفات منتظرة",
 		"mAddBatch":          "إضافة روابط متعددة",
 		"mAddClip":           "إضافة من الحافظة",
 		"mExit":              "خروج",
@@ -383,44 +383,44 @@ var tr = map[string]map[string]string{
 		"menuDl":             "Downloads",
 		"menuView":           "View",
 		"menuHelp":           "Help",
-		"catGrabber":          "Grabber Projects",
-		"catQueues":           "Queues",
-		"colQ":                 "Q",
-		"colLeft":             "Time left",
-		"colRate":             "Transfer rate",
-		"colTry":              "Last Try",
-		"colDesc":             "Description",
-		"menuFile":             "File",
-		"menuAbout":            "About",
-		"licenseFree":          "Munazzil is free and open source, no registration",
+		"catGrabber":         "Grabber Projects",
+		"catQueues":          "Queues",
+		"colQ":               "Q",
+		"colLeft":            "Time left",
+		"colRate":            "Transfer rate",
+		"colTry":             "Last Try",
+		"colDesc":            "Description",
+		"menuFile":           "File",
+		"menuAbout":          "About",
+		"licenseFree":        "Munazzil is free and open source, no registration",
 		"mAddLink":           "Add new link",
-		"tbAddURL":            "Add URL",
-		"tbResume":             "Resume",
-		"tbStop":               "Stop",
-		"tbStopAll":            "Stop All",
-		"tbDelete":             "Delete",
-		"tbDelDone":            "Delete Completed",
-		"tbOptions":            "Options",
-		"tbSched":              "Scheduler",
-		"tbStartQ":             "Start Queue",
-		"tbStopQ":              "Stop Queue",
-		"tbGrabber":            "Grabber",
-		"tbFriend":             "Tell a Friend",
-		"tipAddURL":            "Add a new download link",
-		"tipResume":            "Resume the selected download",
-		"tipStop":              "Pause the selected download",
-		"tipStopAll":           "Pause all downloads",
-		"tipDelete":            "Remove the selected download from the list",
-		"tipDelDone":           "Remove all completed downloads from the list",
-		"tipOptions":           "Program options",
-		"tipSched":             "Show or hide the queue scheduler",
-		"tipStartQ":            "Start the download queue",
-		"tipStopQ":             "Stop the download queue",
-		"tipGrabber":           "Add a batch of links at once",
-		"tipFriend":            "Copy an invitation to share Munazzil",
-		"friendText":           "Try Munazzil: a free open-source download manager with parallel segments and resume, from Sudan Net Team.",
-		"friendCopied":         "Invitation copied, paste it to your friend",
-		"noQueues":             "No queues yet",
+		"tbAddURL":           "Add URL",
+		"tbResume":           "Resume",
+		"tbStop":             "Stop",
+		"tbStopAll":          "Stop All",
+		"tbDelete":           "Delete",
+		"tbDelDone":          "Delete Completed",
+		"tbOptions":          "Options",
+		"tbSched":            "Scheduler",
+		"tbStartQ":           "Start Queue",
+		"tbStopQ":            "Stop Queue",
+		"tbGrabber":          "Grabber",
+		"tbFriend":           "Tell a Friend",
+		"tipAddURL":          "Add a new download link",
+		"tipResume":          "Resume the selected download",
+		"tipStop":            "Pause the selected download",
+		"tipStopAll":         "Pause all downloads",
+		"tipDelete":          "Remove the selected download from the list",
+		"tipDelDone":         "Remove all completed downloads from the list",
+		"tipOptions":         "Program options",
+		"tipSched":           "Show or hide the queue scheduler",
+		"tipStartQ":          "Start the download queue",
+		"tipStopQ":           "Stop the download queue",
+		"tipGrabber":         "Add a batch of links at once",
+		"tipFriend":          "Copy an invitation to share Munazzil",
+		"friendText":         "Try Munazzil: a free open-source download manager with parallel segments and resume, from Sudan Net Team.",
+		"friendCopied":       "Invitation copied, paste it to your friend",
+		"noQueues":           "No queues yet",
 		"mAddBatch":          "Add multiple links",
 		"mAddClip":           "Add from clipboard",
 		"mExit":              "Exit",
@@ -513,22 +513,22 @@ type UI struct {
 
 	// Big illustrated toolbar (classic download-manager layout). The
 	// first button adds a link; row commands act on the selection.
-	tbAdd      tipBtn
-	tbResume   tipBtn
-	tbStop     tipBtn
-	tbStopAll  tipBtn
-	tbDelete   tipBtn
-	tbDelDone  tipBtn
-	tbOptions  tipBtn
-	tbSched    tipBtn
-	tbStartQ   tipBtn
-	tbStopQ    tipBtn
-	tbGrab     tipBtn
-	tbFriend   tipBtn
-	tbStartQDD widget.Clickable
-	tbStopQDD  widget.Clickable
-	qDD        int // 0 none, 1 start-queue dropdown, 2 stop-queue dropdown
-	qDDBtns    map[string]*widget.Clickable
+	tbAdd       tipBtn
+	tbResume    tipBtn
+	tbStop      tipBtn
+	tbStopAll   tipBtn
+	tbDelete    tipBtn
+	tbDelDone   tipBtn
+	tbOptions   tipBtn
+	tbSched     tipBtn
+	tbStartQ    tipBtn
+	tbStopQ     tipBtn
+	tbGrab      tipBtn
+	tbFriend    tipBtn
+	tbStartQDD  widget.Clickable
+	tbStopQDD   widget.Clickable
+	qDD         int // 0 none, 1 start-queue dropdown, 2 stop-queue dropdown
+	qDDBtns     map[string]*widget.Clickable
 	refreshID   string
 	checksum    checksumUI
 	selectedID  string
@@ -1053,10 +1053,12 @@ func (u *UI) Layout(gtx layout.Context, snap []engine.Info, speeds map[string]in
 	content := func(gtx layout.Context) layout.Dimensions {
 		return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 			layout.Rigid(u.menuBar(rtl)),
+			layout.Rigid(u.sepLine),
 			layout.Rigid(u.toolbar(rtl)),
 			layout.Rigid(u.settingsPanel(rtl)),
 			layout.Rigid(u.queueRow(rtl)),
 			body,
+			layout.Rigid(u.sepLine),
 			layout.Rigid(u.footer),
 		)
 	}
@@ -3082,31 +3084,35 @@ const (
 func (u *UI) listArea(rtl bool, snap []engine.Info, speeds map[string]int64) layout.Widget {
 	return func(gtx layout.Context) layout.Dimensions {
 		if len(snap) == 0 {
-			return layout.Inset{Left: unit.Dp(16), Right: unit.Dp(16)}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-				return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
-					// Arabic center-aligned text needs the actual available paragraph
-					// width, not a glyph-width box whose bidi origin can lie off-screen.
-					gtx.Constraints.Min.X = gtx.Constraints.Max.X
-					return u.lbl(13, u.pal.muted, u.t("empty"), text.Middle, 3)(gtx)
+			return boxed(gtx, 6, u.pal.card, u.pal.sep, func(gtx layout.Context) layout.Dimensions {
+				return layout.Inset{Left: unit.Dp(16), Right: unit.Dp(16)}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+					return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+						// Arabic center-aligned text needs the actual available paragraph
+						// width, not a glyph-width box whose bidi origin can lie off-screen.
+						gtx.Constraints.Min.X = gtx.Constraints.Max.X
+						return u.lbl(13, u.pal.muted, u.t("empty"), text.Middle, 3)(gtx)
+					})
 				})
 			})
 		}
-		return layout.Inset{Top: unit.Dp(2), Bottom: unit.Dp(2), Left: unit.Dp(8), Right: unit.Dp(8)}.Layout(gtx,
-			func(gtx layout.Context) layout.Dimensions {
-				return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
-					layout.Rigid(u.tableHeader(rtl)),
-					layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
-						return u.list.Layout(gtx, len(snap), func(gtx layout.Context, i int) layout.Dimensions {
-							index := i
-							if u.sorting.column == sortOriginal {
-								index = len(snap) - 1 - i // default: newest on top
-							}
-							in := snap[index]
-							return u.downloadRow(gtx, rtl, in, speeds)
-						})
-					}),
-				)
-			})
+		return boxed(gtx, 6, u.pal.card, u.pal.sep, func(gtx layout.Context) layout.Dimensions {
+			return layout.Inset{Top: unit.Dp(2), Bottom: unit.Dp(2), Left: unit.Dp(8), Right: unit.Dp(8)}.Layout(gtx,
+				func(gtx layout.Context) layout.Dimensions {
+					return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+						layout.Rigid(u.tableHeader(rtl)),
+						layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+							return u.list.Layout(gtx, len(snap), func(gtx layout.Context, i int) layout.Dimensions {
+								index := i
+								if u.sorting.column == sortOriginal {
+									index = len(snap) - 1 - i // default: newest on top
+								}
+								in := snap[index]
+								return u.downloadRow(gtx, rtl, in, speeds)
+							})
+						}),
+					)
+				})
+		})
 	}
 }
 
@@ -3223,9 +3229,20 @@ func (u *UI) footer(gtx layout.Context) layout.Dimensions {
 			}
 			kids = append(kids, layout.Rigid(u.lbl(10, u.pal.muted, p, text.Start, 1)))
 		}
-		return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		row := func(gtx layout.Context) layout.Dimensions {
 			return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, kids...)
-		})
+		}
+		// Status line hugs the trailing edge: right in Arabic, left in English.
+		if u.Lang == "ar" {
+			return layout.Flex{Axis: layout.Horizontal}.Layout(gtx,
+				layout.Flexed(1, layout.Spacer{Width: unit.Dp(1)}.Layout),
+				layout.Rigid(row),
+			)
+		}
+		return layout.Flex{Axis: layout.Horizontal}.Layout(gtx,
+			layout.Rigid(row),
+			layout.Flexed(1, layout.Spacer{Width: unit.Dp(1)}.Layout),
+		)
 	})
 }
 
@@ -3437,6 +3454,37 @@ func fillRounded(gtx layout.Context, radius int, c color.NRGBA, w layout.Widget)
 		}),
 		layout.Stacked(w),
 	)
+}
+
+// boxed is fillRounded plus a 1px outline: the classic managers draw each
+// region (menu bar, toolbar, tree, list) as its own bordered panel.
+func boxed(gtx layout.Context, radius int, bg, border color.NRGBA, w layout.Widget) layout.Dimensions {
+	return layout.Stack{}.Layout(gtx,
+		layout.Expanded(func(gtx layout.Context) layout.Dimensions {
+			sz := gtx.Constraints.Min
+			sz.X = gtx.Constraints.Max.X
+			if sz.X <= 0 {
+				sz.X = 1
+			}
+			if sz.Y <= 0 {
+				sz.Y = 1
+			}
+			rr := clip.UniformRRect(image.Rectangle{Max: sz}, gtx.Dp(unit.Dp(radius)))
+			paint.FillShape(gtx.Ops, bg, rr.Op(gtx.Ops))
+			paint.FillShape(gtx.Ops, border, clip.Stroke{Path: rr.Path(gtx.Ops), Width: float32(gtx.Dp(1))}.Op())
+			return layout.Dimensions{Size: sz}
+		}),
+		layout.Stacked(w),
+	)
+}
+
+// sepLine is a full-width hairline separating the menu bar from the toolbar
+// and the status bar from the list, like the classic managers' band lines.
+func (u *UI) sepLine(gtx layout.Context) layout.Dimensions {
+	h := gtx.Dp(1)
+	defer clip.Rect(image.Rectangle{Max: image.Pt(gtx.Constraints.Max.X, h)}).Push(gtx.Ops).Pop()
+	paint.Fill(gtx.Ops, u.pal.sep)
+	return layout.Dimensions{Size: image.Pt(gtx.Constraints.Max.X, h)}
 }
 
 func reversed(kids []layout.FlexChild) []layout.FlexChild {

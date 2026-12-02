@@ -96,6 +96,17 @@ jobs:
           # at the local test server
           $env:MNZ_YTDLP=(Join-Path $env:RUNNER_TEMP 'yt-dlp-stub.exe')
           $env:MNZ_STUB_URL='http://127.0.0.1:8125/slow-video.mp4'
+          New-Item -ItemType Directory -Force $cfgDir | Out-Null
+          $seedDir=Join-Path $sandbox 'Downloads'; New-Item -ItemType Directory -Force $seedDir | Out-Null
+          $now=(Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+          $seed=@(
+            [ordered]@{id='seed-pdf'; url='http://seed.local/Project-Report.pdf'; filename='Project-Report.pdf'; dir=$seedDir; size=5242880; etag=''; resumable=$true; status='done'; created=$now; desc=''; last_try=$now},
+            [ordered]@{id='seed-zip'; url='http://seed.local/Photos-Trip.zip'; filename='Photos-Trip.zip'; dir=$seedDir; size=50659942; etag=''; resumable=$true; status='done'; created=$now; desc=''; last_try=$now},
+            [ordered]@{id='seed-mp3'; url='http://seed.local/Song-Fairouz.mp3'; filename='Song-Fairouz.mp3'; dir=$seedDir; size=9856614; etag=''; resumable=$true; segments=@([ordered]@{start=0; end=9856613; done=2956984}); status='paused'; created=$now; desc=''; last_try=$now},
+            [ordered]@{id='seed-exe'; url='http://seed.local/Setup-Tool.exe'; filename='Setup-Tool.exe'; dir=$seedDir; size=128345722; etag=''; resumable=$true; segments=@([ordered]@{start=0; end=128345721; done=86031634}); status='paused'; created=$now; desc=''; last_try=$now},
+            [ordered]@{id='seed-doc'; url='http://seed.local/Lecture-Notes.docx'; filename='Lecture-Notes.docx'; dir=$seedDir; size=1835008; etag=''; resumable=$true; status='done'; created=$now; desc=''; last_try=$now}
+          )
+          [System.IO.File]::WriteAllText((Join-Path $cfgDir 'queue.json'), ($seed | ConvertTo-Json -Depth 5))
           $script:p=Start-Process -FilePath $exe -PassThru
           $dl=(Get-Date).AddSeconds(25)
           do{ Start-Sleep -Milliseconds 300; $script:p.Refresh() } until($script:p.HasExited -or $script:p.MainWindowHandle -ne 0 -or (Get-Date) -gt $dl)
@@ -157,6 +168,16 @@ jobs:
               foreach($t in @(@(1,'popup-2b-speed-tab'),@(2,'popup-2c-after-tab'),@(0,'popup-2d-status-tab'))){
                 $tx=[int][Environment]::GetEnvironmentVariable("TAB$($t[0])_X"); $ty=[int]$env:TAB_Y
                 if($tx -gt 0){ [void][Win]::SetCursorPos($r.Left+8+$tx,$r.Top+$ty); Start-Sleep -Milliseconds 300; [Win]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 100; [Win]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 800; PShot $t[1] }
+              }
+              $rt0=[System.Windows.Automation.AutomationElement]::RootElement
+              foreach($k in $rt0.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)){
+                if($k.Current.Name -match 'Munazzil' -and $k.Current.NativeWindowHandle -ne 0){ $mh0=[IntPtr]$k.Current.NativeWindowHandle; break }
+              }
+              if($mh0){
+                [void][Win]::SetForegroundWindow($mh0); Start-Sleep -Milliseconds 900
+                $mr0=New-Object Win+RECT; [void][Win]::GetWindowRect($mh0,[ref]$mr0)
+                $im0=New-Object System.Drawing.Bitmap(($mr0.Right-$mr0.Left),($mr0.Bottom-$mr0.Top)); $g0=[System.Drawing.Graphics]::FromImage($im0); $g0.CopyFromScreen($mr0.Left,$mr0.Top,0,0,$im0.Size); $im0.Save((Join-Path $pwd 'capture/main-0-running.png')); $g0.Dispose(); $im0.Dispose()
+                [void][Win]::SetForegroundWindow($ph); Start-Sleep -Milliseconds 500
               }
               for($i=0;$i -lt 90;$i++){ $f=Get-ChildItem -Recurse -Path $sandbox -Filter 'Test Clip.mp4' -ErrorAction SilentlyContinue | Select-Object -First 1; if($f -and $f.Length -eq 20000000 -and -not (Get-ChildItem -Recurse -Path $sandbox -Filter '*.mnz.part' -ErrorAction SilentlyContinue)){ break }; Start-Sleep -Seconds 1 }
               Start-Sleep -Seconds 2

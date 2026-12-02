@@ -178,12 +178,12 @@ func (u *UI) sidebar(rtl bool, snap []engine.Info) layout.Widget {
 								layout.Rigid(func(gtx layout.Context) layout.Dimensions { return drawPict(gtx, r.icon, 17) }),
 								layout.Rigid(layout.Spacer{Width: unit.Dp(6)}.Layout),
 								layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-								label := r.label
-								if label == "" {
-									label = u.t(r.key)
-								}
-								return u.lbl(12, lc, label, u.align(), 1)(gtx)
-							}),
+									label := r.label
+									if label == "" {
+										label = u.t(r.key)
+									}
+									return u.lbl(12, lc, label, u.align(), 1)(gtx)
+								}),
 								layout.Flexed(1, layout.Spacer{}.Layout),
 								layout.Rigid(u.lbl(10, u.pal.muted, fmt.Sprintf("%d", r.count), text.End, 1)),
 							)
@@ -209,7 +209,7 @@ func (u *UI) sidebar(rtl bool, snap []engine.Info) layout.Widget {
 		gtx.Constraints.Max.X = gtx.Dp(210)
 		return layout.Inset{Top: unit.Dp(8), Bottom: unit.Dp(6), Left: unit.Dp(10), Right: unit.Dp(4)}.Layout(gtx,
 			func(gtx layout.Context) layout.Dimensions {
-				return fillRounded(gtx, 10, u.pal.card, func(gtx layout.Context) layout.Dimensions {
+				return boxed(gtx, 6, u.pal.card, u.pal.sep, func(gtx layout.Context) layout.Dimensions {
 					return layout.Inset{Top: unit.Dp(2), Bottom: unit.Dp(2), Left: unit.Dp(4), Right: unit.Dp(4)}.Layout(gtx,
 						func(gtx layout.Context) layout.Dimensions {
 							return layout.Flex{Axis: layout.Vertical}.Layout(gtx, items...)
