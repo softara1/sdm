@@ -66,6 +66,10 @@ jobs:
               elseif($mode -eq 'none'){ $obs=$false }
             } until(($obs -and $mode -ne 'none') -or (Get-Date) -gt $until -or ($mode -eq 'none' -and (Get-Date) -gt (Get-Date).AddSeconds(-1) -and $false))
             Shot "after-$mode"
+            if($mode -eq 'folder'){
+              $wins2=@((New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.LocationURL })
+              "folder-mode shell windows after wait: $($wins2 -join ' | ')" | Out-File capture/diag-folder.txt
+            }
             $spied=@(Receive-Job $spy -Wait -AutoRemoveJob -ErrorAction SilentlyContinue)
             $launched=@($spied | Where-Object { $_ -match 'rundll32|notepad|explorer' })
             $note0="; processes started with this file's path: $(($launched | ForEach-Object { $_ -replace '\\[^ ]*\\','\\...\\' }) -join ' || ')"
@@ -88,6 +92,14 @@ jobs:
             return @{ok=$ok;note=$note}
           }
           try {
+            # Diagnostic: does explorer /select open a window at all on this runner?
+            $diagFile=Join-Path $dl 'diag-select.txt'; Set-Content $diagFile 'diag'
+            Start-Process explorer -ArgumentList '/select,',"`"$diagFile`""
+            Start-Sleep -Seconds 6
+            $wins=@((New-Object -ComObject Shell.Application).Windows() | ForEach-Object { $_.LocationURL })
+            $exps=@(Get-CimInstance Win32_Process -Filter "Name='explorer.exe'" | ForEach-Object { $_.ProcessId })
+            "diag shell windows: $($wins -join ' | '); explorer pids: $($exps -join ',')" | Out-File capture/diag-explorer.txt
+            (New-Object -ComObject Shell.Application).Windows() | ForEach-Object { try{ $_.Quit() }catch{} }
             foreach($m in 'none','file','folder','quit'){
               $r=Run-Scenario $m
               $res += "after_done=$m : $(if($r.ok){'PASS'}else{'FAIL'}) ($($r.note))"
