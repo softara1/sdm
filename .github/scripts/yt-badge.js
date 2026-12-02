@@ -47,6 +47,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       shown = await pg.locator('#munazzil-page-btn').isVisible().catch(() => false);
     }
     log('badge visible on the watch page: ' + shown);
+    const geom = await pg.evaluate(() => {
+      const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(','); };
+      return {
+        badge: box(document.getElementById('munazzil-page-btn')),
+        moviePlayer: box(document.querySelector('#movie_player')),
+        ytdPlayer: box(document.querySelector('ytd-player')),
+        videos: [...document.querySelectorAll('video')].slice(0, 5).map(box),
+      };
+    }).catch((e) => String(e));
+    log('geometry: ' + JSON.stringify(geom));
     await pg.screenshot({ path: path.join(CAP, 'yt-1-badge.png') });
     if (!shown) throw new Error('badge not shown');
 

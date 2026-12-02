@@ -25,13 +25,20 @@
   }
 
   function findPlayer() {
-    const all = [...document.querySelectorAll("video")];
-    // Prefer the site's real player element; pages carry other <video>
-    // nodes (previews, ads, hidden ones) whose boxes misplace the badge.
-    const inPlayer = all.filter((v) => v.closest("#movie_player, ytd-player, .html5-video-player, #player"));
-    const cands = inPlayer.length ? inPlayer : all;
+    // Anchor to the site's player container, not the <video> node: the
+    // node's own box can be collapsed or transformed (YouTube's bot-check
+    // player does this) while the container still frames the video area.
+    for (const sel of ["#movie_player", "ytd-player", ".html5-video-player"]) {
+      const el = document.querySelector(sel);
+      if (!el) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width >= 240 && r.height >= 135 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth) {
+        return r;
+      }
+    }
+    // Other sites (Facebook): the largest on-screen video.
     let best = null, bestArea = 0;
-    for (const v of cands) {
+    for (const v of document.querySelectorAll("video")) {
       const r = v.getBoundingClientRect();
       if (r.width < 240 || r.height < 135) continue;
       if (r.bottom < 0 || r.top > innerHeight || r.right < 0 || r.left > innerWidth) continue;
