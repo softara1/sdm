@@ -50,6 +50,7 @@ type Popup struct {
 	err      string
 	dlID     string
 	needFill bool
+	probedOK bool
 	fillName string
 	fillDir  string
 
@@ -248,6 +249,17 @@ func (p *Popup) resolve() {
 	}
 	p.url = res.URL
 	p.fillName = res.Filename
+	p.mu.Unlock()
+	// Ask the file host for size and range support so the download can use
+	// several connections like IDM; if it refuses, fall back to one stream.
+	pctx, pcancel := context.WithTimeout(context.Background(), 15*time.Second)
+	pr, perr := p.u.mgr.ProbeURL(pctx, res.URL)
+	pcancel()
+	p.mu.Lock()
+	if perr == nil {
+		p.probedOK = true
+		p.size = pr.Size
+	}
 	p.needFill = true
 	p.stage = popReady
 	p.mu.Unlock()
@@ -264,6 +276,7 @@ func (p *Popup) begin(startNow bool) {
 	}
 	raw := p.url
 	media := p.media
+	probedOK := p.probedOK
 	p.mu.Unlock()
 	name := strings.TrimSpace(p.nameEd.Text())
 	dir := strings.TrimSpace(p.dirEd.Text())
@@ -274,7 +287,7 @@ func (p *Popup) begin(startNow bool) {
 		defer cancel()
 		var d *engine.Download
 		var err error
-		if media {
+		if media && !probedOK {
 			d, err = p.u.mgr.AddDirect(ctx, raw, dir, name)
 		} else {
 			d, err = p.u.mgr.AddWithOptions(ctx, raw, dir, name, false)

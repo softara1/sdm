@@ -19,10 +19,10 @@ jobs:
       ALLOW_Y: '409'
       START_X: '188'
       START_Y: '410'
-      TAB0_X: '0'
-      TAB1_X: '0'
-      TAB2_X: '0'
-      TAB_Y: '0'
+      TAB0_X: '55'
+      TAB1_X: '138'
+      TAB2_X: '252'
+      TAB_Y: '61'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -152,7 +152,7 @@ jobs:
                 $tx=[int][Environment]::GetEnvironmentVariable("TAB$($t[0])_X"); $ty=[int]$env:TAB_Y
                 if($tx -gt 0){ [void][Win]::SetCursorPos($r.Left+8+$tx,$r.Top+$ty); Start-Sleep -Milliseconds 300; [Win]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 100; [Win]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 800; PShot $t[1] }
               }
-              for($i=0;$i -lt 60;$i++){ $f=Get-ChildItem -Recurse -Path $sandbox -Filter 'Test Clip.mp4' -ErrorAction SilentlyContinue | Select-Object -First 1; if($f -and $f.Length -eq 20000000 -and -not (Get-ChildItem -Recurse -Path $sandbox -Filter '*.mnz.part' -ErrorAction SilentlyContinue)){ break }; Start-Sleep -Seconds 1 }
+              for($i=0;$i -lt 90;$i++){ $f=Get-ChildItem -Recurse -Path $sandbox -Filter 'Test Clip.mp4' -ErrorAction SilentlyContinue | Select-Object -First 1; if($f -and $f.Length -eq 20000000 -and -not (Get-ChildItem -Recurse -Path $sandbox -Filter '*.mnz.part' -ErrorAction SilentlyContinue)){ break }; Start-Sleep -Seconds 1 }
               Start-Sleep -Seconds 2
               PShot 'popup-3-done'
             }
