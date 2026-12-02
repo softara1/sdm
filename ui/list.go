@@ -17,7 +17,7 @@ import (
 
 // rowH is the fixed table row height: uniform rows keep the vertical
 // column rules unbroken, like the reference grid.
-const rowH = unit.Dp(28)
+const rowH = unit.Dp(24)
 
 // Column widths of the download table (the file column takes the rest).
 const (
