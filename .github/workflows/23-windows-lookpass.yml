@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - '.github/workflows/21-windows-lookpass.yml'
+      - '.github/workflows/23-windows-lookpass.yml'
 jobs:
   rowmenu:
     runs-on: windows-latest
