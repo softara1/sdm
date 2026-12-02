@@ -1,0 +1,102 @@
+name: windows-ytbadge
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/17-windows-ytbadge.yml'
+      - '.github/scripts/yt-badge.js'
+      - '.github/scripts/yt-dlp-stub/**'
+      - 'extension/yt-button.js'
+      - 'extension/background.js'
+      - 'mediapage/**'
+jobs:
+  ytbadge:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}\pw-browsers
+      ALLOW_X: '331'
+      ALLOW_Y: '409'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Tests
+        shell: pwsh
+        run: |
+          go test ./bridge ./ui ./mediapage -count=1
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build exe and the yt-dlp stub
+        shell: pwsh
+        run: |
+          bash ./build-windows.sh
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          go build -o "$env:RUNNER_TEMP\yt-dlp-stub.exe" ./.github/scripts/yt-dlp-stub
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Playwright Chromium
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture | Out-Null
+          npm init -y | Out-Null
+          npm install playwright@1.49.1 --no-audit --no-fund
+          npx playwright install chromium
+      - name: Pair, then the YouTube badge queues a video page
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class Win{[DllImport("user32.dll")]public static extern bool SetProcessDPIAware();[DllImport("user32.dll")]public static extern bool GetWindowRect(IntPtr h,out RECT r);[DllImport("user32.dll")]public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int ht,bool r);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e);[StructLayout(LayoutKind.Sequential)]public struct RECT{public int Left,Top,Right,Bottom;}}'
+          [void][Win]::SetProcessDPIAware()
+          $exe=(Resolve-Path dist/munazzil.exe).Path
+          $sandbox=Join-Path $env:RUNNER_TEMP ('yt-'+[guid]::NewGuid().ToString('N').Substring(0,8))
+          $appdata=Join-Path $sandbox 'profile'
+          $env:APPDATA=$appdata; $env:LOCALAPPDATA=$appdata; $env:USERPROFILE=$sandbox
+          New-Item -ItemType Directory -Force $appdata | Out-Null
+          $cfgDir=Join-Path $appdata 'Munazzil'
+          $srvDir=Join-Path $sandbox 'srv'; New-Item -ItemType Directory -Force $srvDir | Out-Null
+          $b=New-Object byte[] 20000; (New-Object Random 7).NextBytes($b); [System.IO.File]::WriteAllBytes((Join-Path $srvDir 'video-send.mp4'),$b)
+          $node=Start-Process -FilePath node -ArgumentList '.github/scripts/test-server.js',$srvDir,'8125',(Join-Path $sandbox 'srv-log.txt'),(Join-Path $sandbox 'prog.txt') -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 2
+          # the app resolves video pages through the stub, whose JSON points
+          # at the local test server
+          $env:MNZ_YTDLP=(Join-Path $env:RUNNER_TEMP 'yt-dlp-stub.exe')
+          $env:MNZ_STUB_URL='http://127.0.0.1:8125/video-send.mp4'
+          $script:p=Start-Process -FilePath $exe -PassThru
+          $dl=(Get-Date).AddSeconds(25)
+          do{ Start-Sleep -Milliseconds 300; $script:p.Refresh() } until($script:p.HasExited -or $script:p.MainWindowHandle -ne 0 -or (Get-Date) -gt $dl)
+          if($script:p.HasExited){ throw 'app exited' }
+          $area=[System.Windows.Forms.Screen]::PrimaryScreen.WorkingArea
+          [void][Win]::MoveWindow($script:p.MainWindowHandle,$area.Left+20,$area.Top+20,900,700,$true)
+          [void][Win]::SetForegroundWindow($script:p.MainWindowHandle)
+          Start-Sleep -Seconds 2
+          $env:MNZ_EXT=(Resolve-Path extension).Path; $env:MNZ_CAP=(Resolve-Path capture).Path
+          $bro=Start-Process -FilePath node -ArgumentList '.github/scripts/yt-badge.js' -PassThru -NoNewWindow -RedirectStandardOutput capture/node-out.txt -RedirectStandardError capture/node-err.txt
+          Start-Sleep -Seconds 9
+          [void][Win]::SetForegroundWindow($script:p.MainWindowHandle)
+          Start-Sleep -Seconds 1
+          $r=New-Object Win+RECT; [void][Win]::GetWindowRect($script:p.MainWindowHandle,[ref]$r)
+          if([int]$env:ALLOW_X -gt 0){
+            [void][Win]::SetCursorPos($r.Left+8+[int]$env:ALLOW_X,$r.Top+[int]$env:ALLOW_Y); Start-Sleep -Milliseconds 400
+            [Win]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 120; [Win]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+            Start-Sleep -Seconds 1
+          }
+          [void]$bro.WaitForExit(300000)
+          Get-Content capture/node-out.txt
+          $okp = (Get-Content capture/yt-badge-log.txt -Raw) -match 'RESULT: PASS'
+          [void]$script:p.CloseMainWindow(); [void]$script:p.WaitForExit(10000)
+          $queue=Get-Content (Join-Path $cfgDir 'queue.json') -Raw -ErrorAction SilentlyContinue
+          "queue has the resolved clip name: $($queue -match 'Test Clip.mp4'); queue has the resolved url: $($queue -match 'video-send.mp4')" | Out-File capture/queue-check.txt
+          Get-Content capture/queue-check.txt
+          if($queue -notmatch 'Test Clip.mp4'){ throw 'resolved video was not queued (see queue.json check)' }
+          try{ $script:p.Kill() }catch{}; try{ $node.Kill() }catch{}
+          if(-not $okp){ throw 'youtube badge e2e did not pass (see yt-badge-log.txt)' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ytbadge
+          path: capture/
+          retention-days: 7

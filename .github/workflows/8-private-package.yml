@@ -30,14 +30,27 @@ jobs:
           ./build-windows.sh
           cmp dist/munazzil.exe /tmp/build1.exe && echo "two builds from this commit are byte-identical" > build-repro.txt
           cat build-repro.txt
+      - name: Fetch yt-dlp (free, public domain) for video pages
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          New-Item -ItemType Directory -Force ytdlp | Out-Null
+          Invoke-WebRequest 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe' -OutFile ytdlp/yt-dlp.exe
+          $v = (& .\ytdlp\yt-dlp.exe --version)
+          $h = (Get-FileHash ytdlp/yt-dlp.exe -Algorithm SHA256).Hash.ToLower()
+          "yt-dlp $v, sha256 $h, from https://github.com/yt-dlp/yt-dlp (Unlicense, public domain). Resolves a video page to a direct file link; the app only queues single-file formats." | Set-Content ytdlp/YTDLP-INFO.txt
+          Get-Content ytdlp/YTDLP-INFO.txt
       - name: Assemble the package
         shell: pwsh
         run: |
           $ErrorActionPreference='Stop'
           $d='pkg/Munazzil-private'
           New-Item -ItemType Directory -Force "$d/extension" | Out-Null
+          New-Item -ItemType Directory -Force "$d/bin" | Out-Null
           Copy-Item dist/munazzil.exe "$d/munazzil.exe"
           Copy-Item -Recurse extension/* "$d/extension/"
+          Copy-Item ytdlp/yt-dlp.exe "$d/bin/yt-dlp.exe"
+          Copy-Item ytdlp/YTDLP-INFO.txt "$d/bin/YTDLP-INFO.txt"
           Copy-Item README.md "$d/README.md"
           Compress-Archive -Path "$d/extension/*" -DestinationPath "$d/munazzil-extension.zip"
           $commit=(git rev-parse HEAD).Trim()
@@ -45,9 +58,10 @@ jobs:
           Munazzil private package. Private repository softara1/munazzil, no public release.
           Source commit: $commit
           Built on GitHub Actions windows-latest from that commit: go vet and full race tests passed, two builds were byte-identical.
-          Contents: munazzil.exe (portable, unsigned), extension/ (folder to load unpacked), munazzil-extension.zip (same folder zipped), README.md, README-AR.txt, SHA256SUMS.txt.
+          Contents: munazzil.exe (portable, unsigned), extension/ (folder to load unpacked), munazzil-extension.zip (same folder zipped), bin/yt-dlp.exe (video page resolver, see bin/YTDLP-INFO.txt), README.md, README-AR.txt, SHA256SUMS.txt.
           Extension: auto-pairs with one Allow click in the app (no token typing); send via right-click menu, popup link box, or the button over videos with a direct file link. It has no downloads permission and never touches the browser's own downloads.
-          Tested on Windows runners (private evidence runs in softara1/munazzil, Dec 1 2026): the right-click menu entry in real headed Chromium and Firefox 160 (real mouse clicks, link queued in the app); the Sudan Net footer link click; the after-download action (none, open file, open folder, quit) with real downloads; speed limit (300 KB/s gave about 307 KB/s, no limit was 8x faster); link refresh (dead link swapped for the same file, finished from the partial file, a different file refused) in engine tests; pairing and wrong token; resume after a real mid-transfer kill.
+          Video-page badge: on YouTube watch pages and Facebook video pages a small badge over the player offers best (up to 720p), 480p, 360p or audio-only; the app resolves the page with the bundled yt-dlp and queues the single file. Limits, by design: only single-file formats (usually max 720p, sometimes 360p), no DRM, and resolution can break when a site changes until yt-dlp catches up. What may be saved is still governed by each site's terms. Delete bin/yt-dlp.exe and the badge answers tool_missing instead of failing oddly.
+          Tested on Windows runners (private evidence runs in softara1/munazzil, Dec 1 2026): the right-click menu entry in real headed Chromium and Firefox 160 (real mouse clicks, link queued in the app); the Sudan Net footer link click; the after-download action (none, open file, open folder, quit) with real downloads; speed limit (300 KB/s gave about 307 KB/s, no limit was 8x faster); link refresh (dead link swapped for the same file, finished from the partial file, a different file refused) in engine tests; pairing and wrong token; resume after a real mid-transfer kill. Dec 2 2026: the video-page badge on a real YouTube watch page in real Chromium (badge shown over the player, quality menu, 360p pick queued the resolved file; resolver stubbed so the run does not depend on YouTube network answers; badge hides off watch pages).
           Firefox: the extension needs its own manifest (not in this package yet), so use Chromium or Edge for now.
           Not tested or not claimed: Edge right-click menu, Chrome stable, real websites, cookie/login equivalence, the link-refresh toolbar button by hand (only its engine part is tested), automatic interception (removed).
           The exe is not code-signed. Windows SmartScreen may warn. Defender result for this exact file is in the package workflow run.
@@ -68,7 +82,10 @@ jobs:
           2) ستظهر في برنامج منزّل نافذة صغيرة فيها زر «سماح». اضغط «سماح» مرة واحدة فقط، وتتحول الإضافة إلى «متصل بالبرنامج».
           طريقة أسهل للتركيب: من الإعدادات في البرنامج اضغط «تجهيز الإضافة وفتح كروم» أو «... إيدج»: يفك الإضافة في %AppData%\Munazzil\extension وينسخ المسار ويفتح صفحة الإضافات، وأنت تفعّل «وضع المطور» ثم «تحميل غير مضغوط» وتلصق المسار.
           مجلد الإعدادات: %AppData%\Munazzil (فيه settings.json و queue.json).
-          زر التحميل فوق الفيديو: يظهر عند تمرير الفأرة على أي فيديو له رابط ملف مباشر، وبضغطة يُضاف إلى منزّل. لا يظهر على يوتيوب ونتفلكس والفيديوهات المحمية (blob/DRM).
+          زر التحميل فوق الفيديو: يظهر عند تمرير الفأرة على أي فيديو له رابط ملف مباشر، وبضغطة يُضاف إلى منزّل. لا يظهر على نتفلكس والفيديوهات المحمية (blob/DRM).
+          زر التحميل على يوتيوب وفيسبوك: فوق مشغل الفيديو في صفحة المشاهدة يظهر زر أحمر صغير «⬇ منزّل». اضغطه واختر الجودة: أفضل جودة (حتى 720p)، أو 480p، أو 360p، أو صوت فقط. يُضاف الفيديو إلى قائمة الانتظار في منزّل باسم الفيديو.
+          حدود هذه الميزة بصراحة: أعلى جودة متوفرة بملف واحد مع الصوت هي 720p غالبا، وبعض الفيديوهات 360p فقط؛ الجودات الأعلى تأتي بملفين يحتاجان دمجا غير مرفق. الفيديوهات المحمية (DRM) لا تُحمّل أبدا. المواقع تغيّر أنظمتها فقد تتعطل الميزة حتى تتحدث أداة yt-dlp المرفقة في مجلد bin (لا تحذفها). حمّل فقط ما يسمح الموقع بتحميله وما لك حق فيه.
+          إن لم تعمل أداة الفيديو يظهر على الزر «أداة الفيديو غير موجودة»: تأكد أن ملف bin/yt-dlp.exe موجود بجوار munazzil.exe.
           الإرسال اليدوي: زر الفأرة الأيمن على الرابط ثم «تحميل بواسطة منزّل»، أو الصق الرابط في نافذة الإضافة. فايرفوكس غير مدعوم في هذه الحزمة.
           
           تم اختباره على ويندوز حقيقي (خادم GitHub): القائمة اليمنى في كروم وفايرفوكس، إجراء ما بعد التنزيل (فتح الملف/المجلد/إغلاق)، تحديد السرعة (300KB/s أعطى حوالي 307KB/s)، الاستئناف بعد قطع حقيقي، تحديث الرابط (في محرك البرنامج).
@@ -107,6 +124,11 @@ jobs:
           $b=[System.IO.File]::ReadAllBytes("$d/munazzil.exe"); $pe=[BitConverter]::ToInt32($b,60); $sub=[BitConverter]::ToUInt16($b,$pe+92)
           if($sub -ne 2){ throw "PE subsystem $sub" }
           $v+='PE subsystem is WINDOWS_GUI'
+          # 5b) bundled yt-dlp is the downloaded binary and runs
+          if((Get-FileHash "$d/bin/yt-dlp.exe").Hash -ne (Get-FileHash ytdlp/yt-dlp.exe).Hash){ throw 'yt-dlp differs from download' }
+          $yv = (& "$d/bin/yt-dlp.exe" --version)
+          if(-not $yv){ throw 'yt-dlp --version failed' }
+          $v+="bin/yt-dlp.exe is the downloaded binary, version $yv"
           $v | Out-File capture/package-verify.txt
           # 6) the packaged exe starts and shows a window, then closes normally
           $p=Start-Process -FilePath "$d/munazzil.exe" -PassThru
