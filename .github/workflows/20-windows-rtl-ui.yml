@@ -52,7 +52,7 @@ jobs:
           MoveTo 925 53; Snap 'r-8-hover-after-close'
           ClickAt 925 53; ClickAt 925 53; Snap 'r-9-second-click-closes'
           # language flip through View > language
-          ClickAt 770 53; Snap 'r-10-view-open'
+          ClickAt 735 53; Snap 'r-10-view-open'
           ClickAt 780 176; Start-Sleep -Seconds 1; Snap 'r-11-english-main'
           ClickAt 35 53; Snap 'r-12-english-first-menu'
           ClickAt 88 53; Snap 'r-13-english-second-menu'
