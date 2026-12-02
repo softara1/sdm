@@ -53,6 +53,7 @@ func main() {
 	if sub, err := fs.Sub(extensionFiles, "extension"); err == nil {
 		u.SetExtensionFS(sub)
 	}
+	u.SetPopupHost(func(p *ui.Popup) { go runPopupWindow(p, mgr) })
 	u.EnableBridgeFirstRun()
 	if os.Getenv("MUNAZZIL_OPEN_SETTINGS") == "1" {
 		u.OpenSettingsForTest()
@@ -111,6 +112,43 @@ func run(w *app.Window, u *ui.UI, mgr *engine.Manager) error {
 			ui.TrackSpeeds(prev, speeds, snap, now.Sub(prevT).Seconds())
 			prevT = now
 			u.Layout(gtx, snap, speeds)
+			e.Frame(gtx.Ops)
+		}
+	}
+}
+
+// runPopupWindow shows one small file-info/progress window (its own OS
+// window) for a browser-sent download and returns when it closes.
+func runPopupWindow(p *ui.Popup, mgr *engine.Manager) {
+	defer func() {
+		if r := recover(); r != nil {
+			startlogCrash("popup-window", r)
+		}
+	}()
+	w := new(app.Window)
+	w.Option(
+		app.Title(ui.PopupTitle),
+		app.Size(unit.Dp(460), unit.Dp(430)),
+		app.MinSize(unit.Dp(420), unit.Dp(300)),
+	)
+	p.SetInvalidate(w.Invalidate)
+	go func() {
+		for range time.Tick(250 * time.Millisecond) {
+			if p.Closed() {
+				w.Perform(system.ActionClose)
+				return
+			}
+			w.Invalidate()
+		}
+	}()
+	var ops op.Ops
+	for {
+		switch e := w.Event().(type) {
+		case app.DestroyEvent:
+			return
+		case app.FrameEvent:
+			gtx := app.NewContext(&ops, e)
+			p.Layout(gtx, mgr.Snapshot())
 			e.Frame(gtx.Ops)
 		}
 	}

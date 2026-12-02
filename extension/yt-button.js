@@ -127,7 +127,7 @@
       (res) => {
         busy = false;
         if (res && res.ok) {
-          setBtn("✓ أُضيف إلى منزّل", "#1f6f3f");
+          setBtn("✓ افتح نافذة منزّل الصغيرة", "#1f6f3f");
         } else {
           const err = res && res.error;
           const msg = err === "no_app" ? "شغّل برنامج منزّل ثم أعد المحاولة"

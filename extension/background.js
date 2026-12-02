@@ -153,7 +153,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!url) return;
   const res = await sendToMunazzil(url, tab ? tab.url : "");
   if (res.ok) {
-    notify("منزّل · Munazzil", "أُضيف الرابط إلى قائمة الانتظار · Added to the queue");
+    notify("منزّل · Munazzil", "فُتحت نافذة التحميل في منزّل · Download window opened");
   } else {
     notify(
       "منزّل · Munazzil",

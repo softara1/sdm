@@ -404,6 +404,7 @@ type UI struct {
 	bridgeAuto      bool
 	// Pairing: a browser extension asked to connect and waits for Allow/Deny.
 	pairOpen      bool
+	popupHost     PopupHost
 	pairTag       struct{ identity byte }
 	pairAllow     widget.Clickable
 	pairDeny      widget.Clickable
@@ -817,6 +818,12 @@ func (u *UI) startBridge() {
 	add := func(ctx context.Context, rawurl, dir, name string, autostart bool) error {
 		if u.mgr == nil {
 			return fmt.Errorf("engine unavailable")
+		}
+		if u.popupHost != nil && os.Getenv("MNZ_NO_POPUP") != "1" {
+			// Browser link: show the small file-info window instead of
+			// queueing silently behind the main window.
+			u.OpenLinkPopup(rawurl, name)
+			return nil
 		}
 		if dir == "" {
 			dir = u.mgr.DownloadDir()

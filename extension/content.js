@@ -36,7 +36,7 @@
       if (!url) return;
       btn.textContent = "… جارٍ الإرسال";
       chrome.runtime.sendMessage({ type: "mnz-send", url, page: location.href }, (res) => {
-        btn.textContent = res && res.ok ? "✓ أُضيف إلى منزّل" : "تعذر الإرسال: افتح نافذة الإضافة";
+        btn.textContent = res && res.ok ? "✓ فُتحت نافذة منزّل" : "تعذر الإرسال: افتح نافذة الإضافة";
         setTimeout(() => { btn.textContent = "⬇ تحميل بواسطة منزّل"; }, 2500);
       });
     }, true);

@@ -21,6 +21,10 @@ func (u *UI) addMediaPage(ctx context.Context, pageURL, quality, referrer string
 	if u.mgr == nil {
 		return fmt.Errorf("engine unavailable")
 	}
+	if u.popupHost != nil && os.Getenv("MNZ_NO_POPUP") != "1" {
+		u.OpenMediaPopup(pageURL, quality)
+		return nil
+	}
 	tool := mediapage.FindTool()
 	if tool == "" {
 		u.logMediaError(pageURL, quality, fmt.Errorf("tool_missing"))

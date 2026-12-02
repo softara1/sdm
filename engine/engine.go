@@ -61,6 +61,7 @@ type Download struct {
 	Status    Status    `json:"status"`
 	Err       string    `json:"err,omitempty"`
 	Created   time.Time `json:"created"`
+	Desc      string    `json:"desc,omitempty"` // free note typed in the file-info popup
 
 	done       int64 // atomic: bytes written so far (includes resumed progress)
 	mu         sync.Mutex
@@ -206,6 +207,16 @@ func (m *Manager) ResumeInterrupted() {
 
 // DownloadDir returns the directory new downloads are saved to.
 func (m *Manager) DownloadDir() string { return m.dlDir }
+
+// SetDescription stores the note typed in the file-info popup.
+func (m *Manager) SetDescription(id, desc string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if d := m.byID[id]; d != nil {
+		d.Desc = desc
+		m.saveQueueLocked()
+	}
+}
 
 // ConfigDir reports the app's config directory (queue and settings live
 // there); the media resolver writes its error log alongside.

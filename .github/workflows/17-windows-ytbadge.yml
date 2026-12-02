@@ -17,6 +17,8 @@ jobs:
       PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}\pw-browsers
       ALLOW_X: '331'
       ALLOW_Y: '409'
+      START_X: '0'
+      START_Y: '0'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
@@ -106,11 +108,39 @@ jobs:
           [void]$bro.WaitForExit(300000)
           Get-Content capture/node-out.txt
           $okp = (Get-Content capture/yt-badge-log.txt -Raw) -match 'RESULT: PASS'
+          # the small file-info window must have opened by itself (main window untouched)
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class PW{[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern IntPtr FindWindow(string c,string t);}'
+          $ptitle=[string]::Concat([char]0x0645,[char]0x0646,[char]0x0632,[char]0x0651,[char]0x0644,' - ',[char]0x0645,[char]0x0639,[char]0x0644,[char]0x0648,[char]0x0645,[char]0x0627,[char]0x062a,' ',[char]0x0627,[char]0x0644,[char]0x062a,[char]0x062d,[char]0x0645,[char]0x064a,[char]0x0644)
+          $ph=[IntPtr]::Zero
+          for($i=0;$i -lt 20 -and $ph -eq [IntPtr]::Zero;$i++){ $ph=[PW]::FindWindow($null,$ptitle); if($ph -eq [IntPtr]::Zero){ Start-Sleep -Milliseconds 500 } }
+          "popup window found: $($ph -ne [IntPtr]::Zero)" | Out-File capture/popup-check.txt
+          function PShot($name){ $r=New-Object Win+RECT; [void][Win]::GetWindowRect($ph,[ref]$r); $im=New-Object System.Drawing.Bitmap(($r.Right-$r.Left-16),($r.Bottom-$r.Top-8)); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen($r.Left+8,$r.Top,0,0,$im.Size); $im.Save((Join-Path $pwd "capture/$name.png")); $g.Dispose(); $im.Dispose() }
+          if($ph -ne [IntPtr]::Zero){
+            [void][Win]::MoveWindow($ph,$area.Left+20,$area.Top+20,460,430,$true)
+            [void][Win]::SetForegroundWindow($ph)
+            Start-Sleep -Seconds 3
+            PShot 'popup-1-ready'
+            $r=New-Object Win+RECT; [void][Win]::GetWindowRect($ph,[ref]$r)
+            "popup rect $($r.Left),$($r.Top),$($r.Right),$($r.Bottom)" | Out-File -Append capture/popup-check.txt
+            if([int]$env:START_X -gt 0){
+              [void][Win]::SetCursorPos($r.Left+8+[int]$env:START_X,$r.Top+[int]$env:START_Y); Start-Sleep -Milliseconds 400
+              [Win]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 120; [Win]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+              Start-Sleep -Seconds 4
+              PShot 'popup-2-after-start'
+              Start-Sleep -Seconds 3
+              PShot 'popup-3-later'
+            }
+          }
           [void]$script:p.CloseMainWindow(); [void]$script:p.WaitForExit(10000)
           $queue=Get-Content (Join-Path $cfgDir 'queue.json') -Raw -ErrorAction SilentlyContinue
           "queue has the resolved clip name: $($queue -match 'Test Clip.mp4'); queue has the resolved url: $($queue -match 'video-send.mp4')" | Out-File capture/queue-check.txt
           Get-Content capture/queue-check.txt
-          if($queue -notmatch 'Test Clip.mp4'){ throw 'resolved video was not queued (see queue.json check)' }
+          Get-Content capture/popup-check.txt
+          if($queue -notmatch 'Test Clip.mp4'){ throw 'resolved video was not queued (see popup screenshots)' }
+          $dlf=Get-ChildItem -Recurse -Path $sandbox -Filter 'Test Clip.mp4' -ErrorAction SilentlyContinue | Select-Object -First 1
+          "downloaded file on disk: $([bool]$dlf) size=$($dlf.Length)" | Out-File -Append capture/queue-check.txt
+          Get-Content capture/queue-check.txt
+          if(-not $dlf -or $dlf.Length -ne 20000){ throw 'file was not downloaded after Start' }
           try{ $script:p.Kill() }catch{}; try{ $node.Kill() }catch{}
           if(-not $okp){ throw 'youtube badge e2e did not pass (see yt-badge-log.txt)' }
       - uses: actions/upload-artifact@v4
