@@ -130,7 +130,7 @@ func (u *UI) checksumDialog() layout.Widget {
 			}),
 			layout.Stacked(func(gtx layout.Context) layout.Dimensions {
 				gtx.Constraints.Min = gtx.Constraints.Max
-				return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				return u.movableCenter(gtx, "checksum", func(gtx layout.Context) layout.Dimensions {
 					width := min(gtx.Constraints.Max.X-gtx.Dp(32), gtx.Dp(620))
 					gtx.Constraints.Min.X, gtx.Constraints.Max.X = width, width
 					return fillRounded(gtx, 10, u.pal.card, func(gtx layout.Context) layout.Dimensions {

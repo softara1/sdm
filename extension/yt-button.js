@@ -30,6 +30,13 @@
       noToken: "افتح نافذة الإضافة واضغط سماح أولا",
       retry: "أعد المحاولة",
       none: "لا صيغ قابلة للتحميل في هذه الصفحة",
+      infoTitle: "لوحة تحميل منزّل",
+      infoBody1: "هذه لوحة تحميل منزّل.",
+      infoBody2: "يمكن تخصيصها أو إيقافها من «منزّل ← الإعدادات».",
+      infoBody3: "يمكن تحريك هذه اللوحة بسحبها بمؤشر الفأرة، والنقر المزدوج على سطحها يعيد موضعها الأصلي.",
+      ok: "موافق",
+      help: "ما هذه اللوحة؟",
+      close: "إغلاق",
     },
     en: {
       btn: "⬇ Download this video",
@@ -48,6 +55,13 @@
       noToken: "Open the extension popup and press Allow first",
       retry: "Retry",
       none: "No downloadable formats on this page",
+      infoTitle: "Munazzil Download Panel",
+      infoBody1: "This is the Munazzil download panel.",
+      infoBody2: "It can be customized or turned off in Munazzil > Settings.",
+      infoBody3: "This panel can be moved around by dragging it with the mouse pointer, and double click on its surface restores the initial position.",
+      ok: "OK",
+      help: "What is this panel?",
+      close: "Close",
     },
   };
   const t = (k) => (T[lang] || T.ar)[k];
@@ -105,24 +119,130 @@
       xBtn.style.display = "none";
       if (btn) btn.style.display = "none";
       if (menu) menu.style.display = "none";
+      if (qBtn) qBtn.style.display = "none";
     }, true);
     (document.documentElement || document.body).appendChild(xBtn);
     return xBtn;
+  }
+
+
+  // ---- label, drag, and the "?" info dialog -------------------------
+  let flashUntil = 0;
+  const goff = { x: 0, y: 0 }; // the button group's drag offset
+  function cleanTitle() {
+    return (document.title || "").replace(/^\(\d+\)\s*/, "").replace(/\s*[-\u2013|]\s*(YouTube|Facebook).*$/i, "").trim();
+  }
+  function btnLabel() {
+    const s = cleanTitle();
+    if (!s || /^(YouTube|Facebook)$/i.test(s)) return t("btn");
+    return "\u2b07 " + (s.length > 30 ? s.slice(0, 30) + "\u2026" : s);
+  }
+  // Moves el with the mouse by grabbing handle. A move under 4px stays a
+  // click. A double click on the handle calls reset (original position).
+  function makeDraggable(handle, apply, reset) {
+    let drag = null;
+    handle.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      drag = { sx: e.clientX, sy: e.clientY, moved: false, base: apply(null) };
+      e.preventDefault();
+    }, true);
+    document.addEventListener("mousemove", (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
+      if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+      drag.moved = true;
+      apply({ x: drag.base.x + dx, y: drag.base.y + dy });
+    }, true);
+    document.addEventListener("mouseup", () => {
+      if (drag && drag.moved) { handle.__mnzMoved = Date.now(); }
+      drag = null;
+    }, true);
+    handle.addEventListener("dblclick", (e) => { e.preventDefault(); e.stopPropagation(); reset(); }, true);
+  }
+
+  let qBtn = null, info = null;
+  function ensureQ() {
+    if (qBtn) return qBtn;
+    qBtn = document.createElement("button");
+    qBtn.id = "munazzil-yt-help";
+    qBtn.textContent = "?";
+    qBtn.title = t("help");
+    qBtn.setAttribute("style", [
+      "all:initial", "position:fixed", "z-index:2147483647", "display:none",
+      "font:700 13px/20px 'Segoe UI',Tahoma,sans-serif", "color:#fff", "background:#2b6cb0",
+      "width:20px", "height:20px", "text-align:center", "border-radius:10px", "cursor:pointer",
+      "box-shadow:0 2px 8px rgba(0,0,0,.45)",
+    ].join(";"));
+    qBtn.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); toggleInfo(); }, true);
+    (document.documentElement || document.body).appendChild(qBtn);
+    return qBtn;
+  }
+
+  const infoOff = { x: 0, y: 0 };
+  function placeInfo() {
+    if (!info) return;
+    const w = info.offsetWidth || 380, h = info.offsetHeight || 190;
+    info.style.left = Math.round((innerWidth - w) / 2 + infoOff.x) + "px";
+    info.style.top = Math.round((innerHeight - h) / 2 + infoOff.y) + "px";
+  }
+  function toggleInfo() {
+    if (info) { info.remove(); info = null; return; }
+    const rtl = lang === "ar";
+    info = document.createElement("div");
+    info.id = "munazzil-yt-info";
+    info.setAttribute("style", [
+      "all:initial", "position:fixed", "z-index:2147483647", "width:380px", "box-sizing:border-box",
+      "background:#fff", "border:1px solid #888", "border-radius:6px", "box-shadow:0 8px 28px rgba(0,0,0,.5)",
+      "font:13px 'Segoe UI',Tahoma,sans-serif", "color:#111", "direction:" + (rtl ? "rtl" : "ltr"),
+    ].join(";"));
+    const bar = document.createElement("div");
+    bar.id = "munazzil-yt-info-title";
+    bar.setAttribute("style", "display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:#f0f0f0;border-bottom:1px solid #ccc;border-radius:6px 6px 0 0;cursor:move;user-select:none;font:600 13px 'Segoe UI',Tahoma,sans-serif");
+    const ttl = document.createElement("span"); ttl.textContent = t("infoTitle");
+    const cx = document.createElement("button"); cx.textContent = "\u00d7"; cx.title = t("close");
+    cx.setAttribute("style", "all:initial;font:700 16px/18px 'Segoe UI',sans-serif;cursor:pointer;color:#333;padding:0 6px");
+    cx.addEventListener("mousedown", (e) => e.stopPropagation(), true);
+    cx.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); toggleInfo(); }, true);
+    bar.appendChild(ttl); bar.appendChild(cx);
+    const body = document.createElement("div");
+    body.setAttribute("style", "padding:14px 16px;line-height:1.6;text-align:" + (rtl ? "right" : "left"));
+    body.innerHTML = "";
+    for (const k of ["infoBody1", "infoBody2"]) { const d = document.createElement("div"); d.textContent = t(k); body.appendChild(d); }
+    const sp = document.createElement("div"); sp.setAttribute("style", "height:8px"); body.appendChild(sp);
+    const d3 = document.createElement("div"); d3.textContent = t("infoBody3"); body.appendChild(d3);
+    const foot = document.createElement("div");
+    foot.setAttribute("style", "padding:8px 14px 12px;text-align:" + (rtl ? "left" : "right"));
+    const ok = document.createElement("button"); ok.textContent = t("ok");
+    ok.setAttribute("style", "all:initial;font:13px 'Segoe UI',Tahoma,sans-serif;padding:5px 26px;border:1px solid #888;border-radius:4px;background:#e8e8e8;cursor:pointer");
+    ok.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); toggleInfo(); }, true);
+    foot.appendChild(ok);
+    info.appendChild(bar); info.appendChild(body); info.appendChild(foot);
+    (document.documentElement || document.body).appendChild(info);
+    infoOff.x = 0; infoOff.y = 0; placeInfo();
+    makeDraggable(bar, (o) => {
+      if (o) { infoOff.x = o.x; infoOff.y = o.y; placeInfo(); }
+      return { x: infoOff.x, y: infoOff.y };
+    }, () => { infoOff.x = 0; infoOff.y = 0; placeInfo(); });
   }
 
   function ensureBtn() {
     if (btn) return btn;
     btn = document.createElement("button");
     btn.id = BTN_ID;
-    btn.textContent = t("btn");
+    btn.textContent = btnLabel();
     btn.setAttribute("style", [
       "all:initial", "position:fixed", "z-index:2147483647", "display:none",
       "font:600 13px 'Segoe UI',Tahoma,sans-serif", "color:#fff", "background:#b03030",
       "padding:6px 11px", "border-radius:6px", "cursor:pointer",
       "box-shadow:0 2px 8px rgba(0,0,0,.45)", "direction:" + (lang === "ar" ? "rtl" : "ltr"),
     ].join(";"));
+    makeDraggable(btn, (o) => {
+      if (o) { goff.x = o.x; goff.y = o.y; }
+      return { x: goff.x, y: goff.y };
+    }, () => { goff.x = 0; goff.y = 0; });
     btn.addEventListener("click", (e) => {
       e.preventDefault(); e.stopPropagation();
+      if (btn.__mnzMoved && Date.now() - btn.__mnzMoved < 400) return;
       if (busy) return;
       toggleMenu();
     }, true);
@@ -252,7 +372,7 @@
           lang = res.lang;
           menu.style.direction = lang === "ar" ? "rtl" : "ltr";
           btn.style.direction = menu.style.direction;
-          if (!busy) btn.textContent = t("btn");
+          if (!busy) btn.textContent = btnLabel();
         }
         if (!res.rows || res.rows.length === 0) {
           clearMenu(); infoRow(t("none")); return;
@@ -302,7 +422,7 @@
       busy = false;
       if (ans === true) setBtn(t("openApp"), "#1f6f3f");
       else setBtn("✗ " + errText(ans), "#8a8a8a");
-      setTimeout(() => setBtn(t("btn"), "#b03030"), 3500);
+      flashUntil = Date.now() + 3500; setTimeout(() => setBtn(btnLabel(), "#b03030"), 3500);
     });
   }
 
@@ -318,7 +438,7 @@
     }
     busy = false;
     setBtn(ok === usable.length ? t("sent") + " (" + ok + ")" : "✗ " + ok + "/" + usable.length, ok ? "#1f6f3f" : "#8a8a8a");
-    setTimeout(() => setBtn(t("btn"), "#b03030"), 4000);
+    flashUntil = Date.now() + 4000; setTimeout(() => setBtn(btnLabel(), "#b03030"), 4000);
   }
 
   document.addEventListener("click", (e) => {
@@ -333,6 +453,7 @@
     if (!isWatchPage()) {
       if (btn) btn.style.display = "none";
       if (xBtn) xBtn.style.display = "none";
+      if (qBtn) qBtn.style.display = "none";
       if (menu) menu.style.display = "none";
       return;
     }
@@ -344,16 +465,27 @@
     if (dismissedKey === videoKey()) {
       if (btn) btn.style.display = "none";
       if (xBtn) xBtn.style.display = "none";
+      if (qBtn) qBtn.style.display = "none";
       return;
     }
     const b = ensureBtn();
     const x = ensureX();
+    const q = ensureQ();
     if (b.style.display === "none" && !busy) b.style.display = "block";
+    if (!busy && Date.now() > flashUntil) {
+      const lbl = btnLabel();
+      if (b.textContent !== lbl) b.textContent = lbl;
+    }
     x.style.display = b.style.display;
-    b.style.top = Math.max(4, r.top + 10) + "px";
+    q.style.display = b.style.display;
+    const top = Math.max(4, r.top + 10) + goff.y;
     const bw = b.offsetWidth || 150;
-    b.style.left = Math.max(4, r.right - bw - 12 - 26) + "px";
-    x.style.top = (Math.max(4, r.top + 10) + 4) + "px";
-    x.style.left = (Math.max(4, r.right - 12 - 20)) + "px";
+    const left = Math.max(4, r.right - bw - 12 - 50) + goff.x;
+    b.style.top = top + "px";
+    b.style.left = left + "px";
+    q.style.top = (top + 4) + "px";
+    q.style.left = (left + bw + 6) + "px";
+    x.style.top = (top + 4) + "px";
+    x.style.left = (left + bw + 30) + "px";
   }, 800);
 })();

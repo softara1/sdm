@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"gioui.org/f32"
+	"gioui.org/gesture"
 	"gioui.org/io/clipboard"
 	"gioui.org/io/event"
 	"gioui.org/io/key"
@@ -145,6 +146,66 @@ func (u *UI) rowContextMenu(gtx layout.Context, in engine.Info) layout.Dimension
 	})
 }
 
+// dlgDrag is the move state of one overlay dialog: the user can drag it
+// anywhere by its background, title and dead space (controls keep clicks).
+type dlgDrag struct {
+	g     gesture.Drag
+	off   image.Point
+	start f32.Point
+}
+
+// movableCenter centers a dialog and lets the user drag it anywhere by its
+// background, title and dead space (the controls on it keep their clicks).
+// key names the dialog so each one remembers where it was left.
+func (u *UI) movableCenter(gtx layout.Context, key string, inner layout.Widget) layout.Dimensions {
+	if u.dlgDrags == nil {
+		u.dlgDrags = map[string]*dlgDrag{}
+	}
+	dd := u.dlgDrags[key]
+	if dd == nil {
+		dd = &dlgDrag{}
+		u.dlgDrags[key] = dd
+	}
+	var last *pointer.Event
+	for {
+		ev, ok := dd.g.Update(gtx.Metric, gtx.Source, gesture.Both)
+		if !ok {
+			break
+		}
+		e := ev
+		switch ev.Kind {
+		case pointer.Press:
+			dd.start = ev.Position
+		case pointer.Drag:
+			last = &e
+		}
+	}
+	if last != nil {
+		dd.off = dd.off.Add(image.Pt(int(last.Position.X-dd.start.X), int(last.Position.Y-dd.start.Y)))
+	}
+	maxX, maxY := gtx.Constraints.Max.X, gtx.Constraints.Max.Y
+	return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+		m := op.Record(gtx.Ops)
+		dims := layout.Stack{}.Layout(gtx,
+			layout.Expanded(func(gtx layout.Context) layout.Dimensions {
+				defer clip.Rect{Max: gtx.Constraints.Min}.Push(gtx.Ops).Pop()
+				dd.g.Add(gtx.Ops)
+				return layout.Dimensions{Size: gtx.Constraints.Min}
+			}),
+			layout.Stacked(inner),
+		)
+		c := m.Stop()
+		// keep part of the dialog on screen
+		lx, ly := (maxX-dims.Size.X)/2, (maxY-dims.Size.Y)/2
+		hx, hy := lx+dims.Size.X/2, ly+dims.Size.Y/2
+		dd.off.X = max(-hx, min(dd.off.X, hx))
+		dd.off.Y = max(-ly, min(dd.off.Y, hy))
+		defer op.Offset(dd.off).Push(gtx.Ops).Pop()
+		c.Add(gtx.Ops)
+		return dims
+	})
+}
+
 // modalFrame centers a bordered dialog of width dp over a dimmed backdrop.
 func (u *UI) modalFrame(gtx layout.Context, tag event.Tag, dp int, body layout.Widget) layout.Dimensions {
 	return layout.Stack{}.Layout(gtx,
@@ -156,7 +217,7 @@ func (u *UI) modalFrame(gtx layout.Context, tag event.Tag, dp int, body layout.W
 		}),
 		layout.Stacked(func(gtx layout.Context) layout.Dimensions {
 			gtx.Constraints.Min = gtx.Constraints.Max
-			return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+			return u.movableCenter(gtx, fmt.Sprintf("%p", tag), func(gtx layout.Context) layout.Dimensions {
 				w := min(gtx.Dp(unit.Dp(dp)), gtx.Constraints.Max.X-gtx.Dp(24))
 				gtx.Constraints.Min.X = w
 				gtx.Constraints.Max.X = w

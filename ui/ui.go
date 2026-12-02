@@ -564,6 +564,7 @@ type UI struct {
 	// Pairing: a browser extension asked to connect and waits for Allow/Deny.
 	pairOpen      bool
 	popupHost     PopupHost
+	dlgDrags      map[string]*dlgDrag
 	panelHost     func(kind string)
 	pairTag       struct{ identity byte }
 	pairAllow     widget.Clickable
@@ -1425,7 +1426,7 @@ func (u *UI) batchOverlay(rtl bool) layout.Widget {
 				// Stack clears Min for Stacked children, so restore the full
 				// area as Min for real centering.
 				gtx.Constraints.Min = gtx.Constraints.Max
-				return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				return u.movableCenter(gtx, "batch", func(gtx layout.Context) layout.Dimensions {
 					gtx.Constraints.Min.X = gtx.Dp(420)
 					gtx.Constraints.Max.X = min(gtx.Constraints.Max.X-gtx.Dp(32), gtx.Dp(560))
 					return fillRounded(gtx, 10, u.pal.card, func(gtx layout.Context) layout.Dimensions {
@@ -1570,7 +1571,7 @@ func (u *UI) addDialog(rtl bool) layout.Widget {
 			}),
 			layout.Stacked(func(gtx layout.Context) layout.Dimensions {
 				gtx.Constraints.Min = gtx.Constraints.Max
-				return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				return u.movableCenter(gtx, "add", func(gtx layout.Context) layout.Dimensions {
 					gtx.Constraints.Min.X = gtx.Dp(420)
 					gtx.Constraints.Max.X = min(gtx.Constraints.Max.X-gtx.Dp(32), gtx.Dp(560))
 					return fillRounded(gtx, 10, u.pal.card, func(gtx layout.Context) layout.Dimensions {
@@ -1807,7 +1808,7 @@ func (u *UI) infoDialog(rtl bool) layout.Widget {
 			}),
 			layout.Stacked(func(gtx layout.Context) layout.Dimensions {
 				gtx.Constraints.Min = gtx.Constraints.Max
-				return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				return u.movableCenter(gtx, "info", func(gtx layout.Context) layout.Dimensions {
 					gtx.Constraints.Min.X = gtx.Dp(440)
 					gtx.Constraints.Max.X = min(gtx.Constraints.Max.X-gtx.Dp(32), gtx.Dp(600))
 					return fillRounded(gtx, 10, u.pal.card, func(gtx layout.Context) layout.Dimensions {
@@ -3841,7 +3842,7 @@ func (u *UI) pairDialog() layout.Widget {
 			}),
 			layout.Stacked(func(gtx layout.Context) layout.Dimensions {
 				gtx.Constraints.Min = gtx.Constraints.Max
-				return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				return u.movableCenter(gtx, "pair", func(gtx layout.Context) layout.Dimensions {
 					w := min(gtx.Dp(420), gtx.Constraints.Max.X-gtx.Dp(32))
 					gtx.Constraints.Min.X = w
 					gtx.Constraints.Max.X = w

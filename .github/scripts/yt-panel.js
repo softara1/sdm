@@ -101,6 +101,45 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       log('badge after download all: ' + all);
       await pg.screenshot({ path: path.join(CAP, 'panel-4-ar-all.png') });
       if (!/✓/.test(all)) throw new Error('download all failed: ' + all);
+      // the "?" opens the info dialog; it drags, double click restores, X closes
+      await pg.click('#munazzil-yt-help');
+      await sleep(600);
+      const box0 = await pg.locator('#munazzil-yt-info').boundingBox();
+      if (!box0) throw new Error('info dialog did not open');
+      await pg.screenshot({ path: path.join(CAP, 'panel-7-ar-info.png') });
+      const tb = await pg.locator('#munazzil-yt-info-title').boundingBox();
+      await pg.mouse.move(tb.x + 80, tb.y + 10);
+      await pg.mouse.down();
+      await pg.mouse.move(tb.x + 80 - 200, tb.y + 10 + 120, { steps: 8 });
+      await pg.mouse.up();
+      await sleep(400);
+      const box1 = await pg.locator('#munazzil-yt-info').boundingBox();
+      log('info dialog moved by: ' + Math.round(box1.x - box0.x) + ',' + Math.round(box1.y - box0.y));
+      if (Math.abs((box1.x - box0.x) + 200) > 6 || Math.abs((box1.y - box0.y) - 120) > 6) throw new Error('info dialog did not follow the mouse');
+      await pg.screenshot({ path: path.join(CAP, 'panel-8-ar-info-dragged.png') });
+      const tb1 = await pg.locator('#munazzil-yt-info-title').boundingBox();
+      await pg.mouse.dblclick(tb1.x + 80, tb1.y + 10);
+      await sleep(400);
+      const box2 = await pg.locator('#munazzil-yt-info').boundingBox();
+      log('info dialog after double click: ' + Math.round(box2.x - box0.x) + ',' + Math.round(box2.y - box0.y));
+      if (Math.abs(box2.x - box0.x) > 4 || Math.abs(box2.y - box0.y) > 4) throw new Error('double click did not restore position');
+      await pg.click('#munazzil-yt-info-title button');
+      await sleep(400);
+      if (await pg.locator('#munazzil-yt-info').count() !== 0) throw new Error('info dialog X did not close it');
+      // drag the capture button itself
+      const bb = await pg.locator('#munazzil-page-btn').boundingBox();
+      await pg.mouse.move(bb.x + 20, bb.y + 8);
+      await pg.mouse.down();
+      await pg.mouse.move(bb.x + 20 - 160, bb.y + 8 + 90, { steps: 8 });
+      await pg.mouse.up();
+      await sleep(1200);
+      const bb2 = await pg.locator('#munazzil-page-btn').boundingBox();
+      log('capture button moved by: ' + Math.round(bb2.x - bb.x) + ',' + Math.round(bb2.y - bb.y));
+      if (Math.abs((bb2.x - bb.x) + 160) > 8 || Math.abs((bb2.y - bb.y) - 90) > 8) throw new Error('capture button did not drag');
+      await pg.screenshot({ path: path.join(CAP, 'panel-9-ar-button-dragged.png') });
+      await pg.mouse.dblclick(bb2.x + 20, bb2.y + 8);
+      await sleep(1200);
+      await pg.keyboard.press('Escape');
       // the X dismisses the capture button for this video
       await sleep(1500);
       await pg.screenshot({ path: path.join(CAP, 'panel-5-ar-with-x.png') });
@@ -117,7 +156,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       if (!/M4A audio only, 128 kbps/.test(menuText)) throw new Error('english audio row missing: ' + menuText);
       const btnText = ((await pg.textContent('#munazzil-page-btn')) || '').trim();
       log('english badge text: ' + btnText);
-      if (!/Download this video/.test(btnText)) throw new Error('badge not in English: ' + btnText);
+      if (!/Me at the zoo/.test(btnText)) throw new Error('badge not in English: ' + btnText);
     }
     log('RESULT: PASS');
   } catch (e) {

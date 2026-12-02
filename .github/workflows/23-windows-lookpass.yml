@@ -64,7 +64,11 @@ jobs:
           for($i=0;$i -lt 6;$i++){ ClickAt $xs[$i] 53; Snap ("l-4-ar-topmenu-$i"); ClickAt 400 560 }
           # About via the help title, first item
           ClickAt 670 53; ClickAt 650 82; Start-Sleep -Seconds 1; Snap 'l-5-ar-about'
-          ClickAt 471 520; Start-Sleep -Milliseconds 500
+          # drag the About dialog by its title strip (must move, not stay fixed)
+          [void][W]::SetCursorPos(350,102); Start-Sleep -Milliseconds 300; [W]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 200
+          foreach($k in 1..10){ [void][W]::SetCursorPos(350-($k*12),102+($k*3)); Start-Sleep -Milliseconds 60 }
+          [W]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 800; Snap 'l-5b-ar-about-dragged'
+          ClickAt 351 550; Start-Sleep -Milliseconds 500
           [System.Windows.Forms.SendKeys]::SendWait('{ESC}'); Start-Sleep -Milliseconds 600
           # Properties from the row menu (last item)
           RightClickAt 470 265; Snap 'l-6-ar-rowmenu'
@@ -131,3 +135,4 @@ jobs:
 # build 6
 # build 7
 # build 8
+# build 9

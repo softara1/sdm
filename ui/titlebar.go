@@ -2,8 +2,8 @@ package ui
 
 import (
 	"image"
-	"time"
 	"image/color"
+	"time"
 
 	"gioui.org/f32"
 	"gioui.org/io/event"

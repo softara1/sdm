@@ -185,7 +185,7 @@ func (u *UI) linkListDialog() layout.Widget {
 			}),
 			layout.Stacked(func(gtx layout.Context) layout.Dimensions {
 				gtx.Constraints.Min = gtx.Constraints.Max
-				return layout.Center.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
+				return u.movableCenter(gtx, "linklist", func(gtx layout.Context) layout.Dimensions {
 					w := min(gtx.Constraints.Max.X-gtx.Dp(32), gtx.Dp(650))
 					gtx.Constraints.Min.X = w
 					gtx.Constraints.Max.X = w
