@@ -35,42 +35,21 @@ jobs:
           Note "Languages dir:"; Get-ChildItem "$dir\Languages" -ErrorAction SilentlyContinue | Select-Object -First 80 Name | Out-String | Out-File -Append -Encoding utf8 capture/notes.txt
           Start-Sleep -Seconds 6
           $ws=New-Object -ComObject WScript.Shell
-          Start-Process $idm; Start-Sleep -Seconds 9
-          [void]$ws.AppActivate('Internet Download Manager'); $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
-          Snap 'a-1-main-english'
-          Note "main items: $((Items) -join ' ;; ')"
-          # open View menu by click
-          $v=Find 'View' 'x'; if($v){ $c=Center $v; ClickAt $c[0] $c[1]; Snap 'a-2-view-menu'; Note "after View click, items: $((Items) -join ' ;; ')" } else { Note 'View menu item not found via UIA' }
-          $l=Find 'Language' 'x'; if(-not $l){ $l=Find 'Languages' 'x' }
-          if($l){ $c=Center $l; ClickAt $c[0] $c[1]; Snap 'a-3-language-sub'; Note "language items: $((Items) -join ' ;; ')"
-            $a=Find 'Arabic' 'x'; if($a){ $c=Center $a; ClickAt $c[0] $c[1]; Snap 'a-4-arabic-picked'; Note 'Arabic clicked' } else { Note 'Arabic entry not found' } } else { Note 'Language entry not found' }
-          Start-Sleep -Seconds 3; [void]$ws.AppActivate('Internet Download Manager'); $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
-          Snap 'a-5-after-language'
-          # restart to be sure the language applies
-          Get-Process IDMan -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Seconds 3
-          Start-Process $idm; Start-Sleep -Seconds 9; $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
-          Snap 'b-1-main-arabic'
-          $its=Items; Note "arabic main items: $($its -join ' ;; ')"
-          $bar=@($its | ForEach-Object { $f=$_ -split '\|'; [pscustomobject]@{n=$f[0];x=[int]$f[1];y=[int]$f[2];w=[int]$f[3]} } | Where-Object { $_.y -lt 140 } | Sort-Object x)
-          Note ("menu bar by x: " + (($bar | ForEach-Object { "$($_.n)@$($_.x)" }) -join ' | '))
-          $k=0
-          foreach($it in $bar){ $k++; ClickAt ($it.x+$it.w/2) ($it.y+8); Snap ("b-2-menu-$k"); Note "menu $k '$($it.n)' items: $((Items) -join ' ;; ')"
-            if($k -lt $bar.Count){ $nx=$bar[$k]; MoveTo ($nx.x+$nx.w/2) ($nx.y+8); Snap ("b-3-hover-next-$k") } }
-          # click on empty area closes the menu
-          ClickAt 500 600; Snap 'b-4-clicked-away'
-          # hover alone with no menu open
-          MoveTo ($bar[0].x+$bar[0].w/2) ($bar[0].y+8); Snap 'b-5-hover-closed-bar'
-          # downloads
-          $srv="$env:RUNNER_TEMP\srv"; New-Item -ItemType Directory -Force $srv | Out-Null
-          $b=New-Object byte[] 30000000; (New-Object Random 3).NextBytes($b); [System.IO.File]::WriteAllBytes("$srv\clip.mp4",$b)
-          $node=Start-Process node -ArgumentList '.github/scripts/test-server.js',$srv,'8125',"$env:RUNNER_TEMP\l.txt","$env:RUNNER_TEMP\pg.txt" -PassThru -WindowStyle Hidden; Start-Sleep -Seconds 2
-          Start-Process $idm -ArgumentList '/d','http://127.0.0.1:8125/clip.mp4'; Start-Sleep -Seconds 5
-          Note "foreground after new download: '$(FG)'"
-          Snap 'c-1-dialog'
-          $r=@(); foreach($t in [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)){ $q=$t.Current.BoundingRectangle; if($t.Current.Name){ $r += "{0} @ {1},{2} {3}x{4}" -f $t.Current.Name,[int]$q.Left,[int]$q.Top,[int]$q.Width,[int]$q.Height } }
-          Note "top windows: $($r -join ' ;; ')"
-          $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2; Snap 'c-2-progress'; Note "foreground in progress: '$(FG)'"
-          Start-Sleep -Seconds 20; Snap 'c-3-done'; Note "foreground at done: '$(FG)'"
+          function Tops(){ $r=@(); foreach($t in [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)){ $q=$t.Current.BoundingRectangle; if($t.Current.Name){ $r += "{0} @ {1},{2} {3}x{4}" -f $t.Current.Name,[int]$q.Left,[int]$q.Top,[int]$q.Width,[int]$q.Height } }; return ($r -join ' ;; ') }
+          function DumpWin($pat,$file){ foreach($t in [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)){ if($t.Current.Name -match $pat){ "WINDOW $($t.Current.Name)" | Out-File -Append -Encoding utf8 $file; foreach($e in $t.FindAll([System.Windows.Automation.TreeScope]::Descendants,[System.Windows.Automation.Condition]::TrueCondition)){ $b=$e.Current.BoundingRectangle; "  [$($e.Current.ControlType.ProgrammaticName)] '$($e.Current.Name)' $([int]$b.Left),$([int]$b.Top) $([int]$b.Width)x$([int]$b.Height)" | Out-File -Append -Encoding utf8 $file } } } }
+          Start-Process $idm; Start-Sleep -Seconds 8
+          Snap 'a-0-start'; Note "tops after start: $(Tops)"
+          [void]$ws.AppActivate('IDM'); $ws.SendKeys('{TAB}{TAB}{ENTER}'); Start-Sleep -Seconds 2
+          Start-Process $idm; Start-Sleep -Seconds 5
+          Snap 'a-1-second-launch'; Note "tops after 2nd launch: $(Tops)"
+          DumpWin 'Internet Download Manager' 'capture/uia-main.txt'
+          # try Options via keyboard
+          [void]$ws.AppActivate('Internet Download Manager'); $ws.SendKeys('%d'); Start-Sleep -Seconds 1; Snap 'a-2-alt-d'
+          $ws.SendKeys('o'); Start-Sleep -Seconds 3; Snap 'a-3-options'; Note "tops options: $(Tops)"
+          DumpWin 'Options|Internet Download Manager' 'capture/uia-options.txt'
+          $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
+          Get-ChildItem $dir -Recurse -Include *.lng,*.dll,*.ini -ErrorAction SilentlyContinue | Select-Object -First 60 FullName | Out-String | Out-File -Append -Encoding utf8 capture/notes.txt
+          reg query "HKCU\Software\DownloadManager" 2>&1 | Out-File -Append -Encoding utf8 capture/notes.txt
           Get-Content capture/notes.txt
       - uses: actions/upload-artifact@v4
         if: always()
