@@ -543,6 +543,11 @@ type UI struct {
 	rowMenuAbs      image.Point
 	winH            int
 	tbShift         int
+	settingsTag     struct{ identity byte }
+	schedTag        struct{ identity byte }
+	settingsOK      widget.Clickable
+	schedOK         widget.Clickable
+	schedScroll     widget.List
 	aboutTag        struct{ identity byte }
 	pal             palette
 	settingsFile    string
@@ -1127,8 +1132,6 @@ func (u *UI) Layout(gtx layout.Context, snap []engine.Info, speeds map[string]in
 			layout.Rigid(u.menuBar(rtl)),
 			layout.Rigid(u.sepLine),
 			layout.Rigid(u.toolbar(rtl)),
-			layout.Rigid(u.settingsPanel(rtl)),
-			layout.Rigid(u.queueRow(rtl)),
 			body,
 			layout.Rigid(u.sepLine),
 			layout.Rigid(u.footer),
@@ -1157,6 +1160,12 @@ func (u *UI) Layout(gtx layout.Context, snap []engine.Info, speeds map[string]in
 	}
 	if u.propsID != "" {
 		layers = append(layers, layout.Stacked(u.propsDialog(snap)))
+	}
+	if u.settingsOpen {
+		layers = append(layers, layout.Expanded(u.panelModal(&u.settingsTag, &u.settingsOK, &u.settingsOpen, u.t("settings"), 560, &u.settingsScroll, u.settingsPanelInner(rtl))))
+	}
+	if u.schedVisible {
+		layers = append(layers, layout.Expanded(u.panelModal(&u.schedTag, &u.schedOK, &u.schedVisible, u.t("mSchedRow"), 560, &u.schedScroll, u.queueRow(rtl))))
 	}
 	if u.pairOpen {
 		layers = append(layers, layout.Expanded(u.pairDialog()))

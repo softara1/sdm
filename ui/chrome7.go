@@ -21,6 +21,7 @@ import (
 	"gioui.org/text"
 	"gioui.org/unit"
 	"gioui.org/widget"
+	"gioui.org/widget/material"
 
 	"munazzil/engine"
 )
@@ -412,6 +413,61 @@ func (u *UI) propsDialog(snap []engine.Info) layout.Widget {
 					return layout.Center.Layout(gtx, u.dlgBtn(&u.propsClose, u.t("abClose"), 110))
 				}),
 				layout.Rigid(layout.Spacer{Height: unit.Dp(10)}.Layout),
+			)
+		})
+	}
+}
+
+// panelModal shows a page (settings, scheduler) as a modal dialog over the
+// main window, like IDM's Options: a title, the page, and an OK button. The
+// main window behind it keeps only menus, toolbar, views and footer.
+func (u *UI) panelModal(tag event.Tag, ok *widget.Clickable, open *bool, title string, wdp int, scroll *widget.List, page layout.Widget) layout.Widget {
+	return func(gtx layout.Context) layout.Dimensions {
+		if ok.Clicked(gtx) {
+			*open = false
+		}
+		for {
+			ev, evok := gtx.Event(key.Filter{Name: key.NameEscape})
+			if !evok {
+				break
+			}
+			if e, k := ev.(key.Event); k && e.State == key.Press {
+				*open = false
+			}
+		}
+		for {
+			_, evok := gtx.Event(pointer.Filter{Target: tag, Kinds: pointer.Press | pointer.Release | pointer.Move | pointer.Scroll})
+			if !evok {
+				break
+			}
+		}
+		if !*open {
+			return layout.Dimensions{}
+		}
+		maxH := gtx.Constraints.Max.Y * 72 / 100
+		return u.modalFrame(gtx, tag, wdp, func(gtx layout.Context) layout.Dimensions {
+			gtx.Constraints.Min.X = gtx.Constraints.Max.X
+			scroll.Axis = layout.Vertical
+			return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					return layout.Inset{Top: unit.Dp(7), Bottom: unit.Dp(7), Left: unit.Dp(12), Right: unit.Dp(12)}.Layout(gtx,
+						u.lbl(13, u.pal.text, title, u.align(), 1))
+				}),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions { return u.hairline(gtx, u.pal.sep) }),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					if maxH > 0 && gtx.Constraints.Max.Y > maxH {
+						gtx.Constraints.Max.Y = maxH
+					}
+					return material.List(u.Th, scroll).Layout(gtx, 1, func(gtx layout.Context, _ int) layout.Dimensions {
+						return layout.UniformInset(unit.Dp(6)).Layout(gtx, page)
+					})
+				}),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions { return u.hairline(gtx, u.pal.sep) }),
+				layout.Rigid(layout.Spacer{Height: unit.Dp(8)}.Layout),
+				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+					return layout.Center.Layout(gtx, u.dlgBtn(ok, u.t("ok"), 110))
+				}),
+				layout.Rigid(layout.Spacer{Height: unit.Dp(8)}.Layout),
 			)
 		})
 	}
