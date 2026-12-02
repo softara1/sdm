@@ -40,6 +40,7 @@ jobs:
           # sweep: hover only on right side of menu bar row (must open nothing)
           MoveTo 900 49; Snap 'r-2-hover-right'
           foreach($x in 930,880,830,780){ ClickAt $x 49; Snap "r-3-click-$x"; ClickAt 450 400; }
+          ClickAt 48 96; Snap "r-4-settings"
           Get-Content (Join-Path $appdata 'Munazzil/munazzil-startup.log') -ErrorAction SilentlyContinue | Select-Object -Last 5
           try{ $p.Kill() }catch{}
       - uses: actions/upload-artifact@v4

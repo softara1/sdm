@@ -175,6 +175,7 @@ func (u *UI) LayoutWithBar(gtx layout.Context, snap []engine.Info, speeds map[st
 			return d
 		}),
 		layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+			defer clip.Rect{Max: gtx.Constraints.Max}.Push(gtx.Ops).Pop()
 			return u.Layout(gtx, snap, speeds)
 		}),
 	)
@@ -191,6 +192,7 @@ func (p *Popup) LayoutWithBar(gtx layout.Context, snap []engine.Info, tb *TitleB
 			return d
 		}),
 		layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+			defer clip.Rect{Max: gtx.Constraints.Max}.Push(gtx.Ops).Pop()
 			return p.Layout(gtx, snap)
 		}),
 	)
