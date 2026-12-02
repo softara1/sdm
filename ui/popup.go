@@ -199,10 +199,13 @@ func (p *Popup) SetInvalidate(f func()) { p.inv = f }
 // IDM-style file-info dialog first, the roomy progress window afterwards.
 func (p *Popup) WantSize() (int, int) {
 	p.mu.Lock()
-	st := p.stage
+	st, hasErr := p.stage, p.err != ""
 	p.mu.Unlock()
 	if st == popRunning {
 		return 700, 500
+	}
+	if hasErr {
+		return 560, 340
 	}
 	return 560, 300
 }
