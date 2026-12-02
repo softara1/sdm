@@ -101,6 +101,27 @@ async function sendToMunazzil(url, pageUrl, start) {
   }
 }
 
+async function sendMediaToMunazzil(url, quality, pageUrl) {
+  const c = await cfg();
+  if (!c.token) return { ok: false, error: "no_token" };
+  try {
+    const r = await fetch(`${base(c.port)}/api/add-media`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${c.token}`,
+      },
+      body: JSON.stringify({ url, quality, referrer: pageUrl || "" }),
+    });
+    if (r.ok) return { ok: true };
+    let err = "status_" + r.status;
+    try { err = (await r.json()).error || err; } catch (_) {}
+    return { ok: false, error: err };
+  } catch (e) {
+    return { ok: false, error: String(e) };
+  }
+}
+
 function notify(title, message) {
   chrome.notifications.create({
     type: "basic",
@@ -167,6 +188,10 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (msg && msg.type === "mnz-send" && typeof msg.url === "string" && /^https?:\/\//i.test(msg.url)) {
     sendToMunazzil(msg.url, msg.page || "", false).then(sendResponse);
+    return true;
+  }
+  if (msg && msg.type === "mnz-send-media" && typeof msg.url === "string" && /^https?:\/\//i.test(msg.url)) {
+    sendMediaToMunazzil(msg.url, String(msg.quality || "best"), msg.page || "").then(sendResponse);
     return true;
   }
   return false;

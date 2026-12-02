@@ -42,12 +42,19 @@ type ProbeResult struct {
 // when the server refuses. Nothing is queued or written.
 type ProbeFunc func(ctx context.Context, rawurl string) (ProbeResult, error)
 
+// AddMediaFunc resolves a video page address (YouTube watch page and
+// similar) through the bundled yt-dlp tool and queues the direct file.
+// quality is one of the badge's choices (best, 720, 480, 360, audio),
+// already validated by the handler.
+type AddMediaFunc func(ctx context.Context, pageURL, quality, referrer string) error
+
 // Server is the local API server. Construct with New, then Start.
 type Server struct {
-	Port  int
-	Token string
-	Add   AddFunc
-	Probe ProbeFunc
+	Port     int
+	Token    string
+	Add      AddFunc
+	AddMedia AddMediaFunc
+	Probe    ProbeFunc
 	// OnPair is called (from the HTTP goroutine) when a browser extension asks
 	// to pair. The app shows a confirm dialog and then calls ApprovePair or
 	// DenyPair. Nothing is handed out without that click.
@@ -113,14 +120,17 @@ func (s *Server) Start() error {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/ping", s.withAuth(s.handlePing))
 	mux.HandleFunc("/api/add", s.withAuth(s.handleAdd))
+	mux.HandleFunc("/api/add-media", s.withAuth(s.handleAddMedia))
 	mux.HandleFunc("/api/probe", s.withAuth(s.handleProbe))
 	mux.HandleFunc("/api/pair", s.handlePair)
 	s.http = &http.Server{
 		Handler:           extensionCORS(mux),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      10 * time.Second,
-		IdleTimeout:       30 * time.Second,
+		// WriteTimeout must outlive the slowest handler: resolving a video
+		// page through yt-dlp can take a minute on a slow line.
+		WriteTimeout: 150 * time.Second,
+		IdleTimeout:  30 * time.Second,
 	}
 	s.ln = ln
 	h := s.http
@@ -248,6 +258,66 @@ func (s *Server) handleAdd(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "queued": true, "started": req.Start})
+}
+
+// mediaQualities are the quality keys the browser badge may send.
+var mediaQualities = map[string]bool{
+	"best": true, "720": true, "480": true, "360": true, "audio": true,
+}
+
+type addMediaRequest struct {
+	URL      string `json:"url"`
+	Quality  string `json:"quality"`
+	Referrer string `json:"referrer"`
+}
+
+// handleAddMedia queues a video page (YouTube and similar) after the app
+// resolves it to a direct file with the bundled tool. Resolution is slow,
+// so this handler gets a longer budget than /api/add.
+func (s *Server) handleAddMedia(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		writeErr(w, http.StatusMethodNotAllowed, "method_not_allowed")
+		return
+	}
+	r.Body = http.MaxBytesReader(w, r.Body, maxBody)
+	var req addMediaRequest
+	dec := json.NewDecoder(r.Body)
+	dec.DisallowUnknownFields()
+	if err := dec.Decode(&req); err != nil {
+		writeErr(w, http.StatusBadRequest, "bad_json")
+		return
+	}
+	norm, err := normalizeURL(strings.TrimSpace(req.URL))
+	if err != nil {
+		writeErr(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if !mediaQualities[req.Quality] {
+		writeErr(w, http.StatusBadRequest, "bad_quality")
+		return
+	}
+	if len(req.Referrer) > 2048 {
+		writeErr(w, http.StatusBadRequest, "bad_referrer")
+		return
+	}
+	if s.AddMedia == nil {
+		writeErr(w, http.StatusServiceUnavailable, "media_unavailable")
+		return
+	}
+	ctx, cancel := context.WithTimeout(r.Context(), 120*time.Second)
+	defer cancel()
+	if err := s.AddMedia(ctx, norm, req.Quality, strings.TrimSpace(req.Referrer)); err != nil {
+		msg := "resolve_failed"
+		switch {
+		case strings.Contains(err.Error(), "tool_missing"):
+			msg = "tool_missing"
+		case strings.Contains(err.Error(), "needs_merge"):
+			msg = "needs_merge"
+		}
+		writeErr(w, http.StatusBadGateway, msg)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "queued": true})
 }
 
 // normalizeURL accepts absolute http/https URLs, adding https:// when the
