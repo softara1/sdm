@@ -220,6 +220,8 @@ var tr = map[string]map[string]string{
 		"settings":           "الإعدادات",
 		"darkMode":           "الوضع الداكن",
 		"doneSound":          "صوت عند اكتمال التحميل",
+		"popupOpt":           "إظهار نافذة منزّل الصغيرة عند التقاط تحميل من المتصفح",
+		"popupHint":          "هذه هي لوحة التحميل العائمة: تظهر عند التقاط رابط من المتصفح، ويمكن سحبها من شريط عنوانها، وتُقفل من زر X. عند إيقافها يبدأ التحميل مباشرة دون نافذة.",
 		"bridge":             "تكامل المتصفح (خادم محلي)",
 		"bridgeTok":          "رمز الاتصال (للصقه في إضافة المتصفح)",
 		"bridgeCopy":         "نسخ الرمز",
@@ -426,6 +428,8 @@ var tr = map[string]map[string]string{
 		"settings":           "Settings",
 		"darkMode":           "Dark mode",
 		"doneSound":          "Sound on download completion",
+		"popupOpt":           "Show the small Munazzil window when a browser download is captured",
+		"popupHint":          "This is the floating download panel: it appears when a link is captured from the browser, can be moved by dragging its title bar, and closed with X. When off, the download starts directly with no window.",
 		"bridge":             "Browser integration (local server)",
 		"bridgeTok":          "Connection token (paste it into the browser extension)",
 		"bridgeCopy":         "Copy token",
@@ -525,6 +529,8 @@ type UI struct {
 	darkSwitch      widget.Bool
 	catDirsSwitch   widget.Bool
 	doneSoundSwitch widget.Bool
+	popupSwitch     widget.Bool
+	PopupOff        bool
 	bridgeSwitch    widget.Bool
 	bridgeCopyBtn   widget.Clickable
 	bridgeDirBtn    widget.Clickable
@@ -781,6 +787,7 @@ func NewWithFont(fontTTF []byte, mgr *engine.Manager) (*UI, error) {
 		BridgePort: bridge.DefaultPort,
 	}
 	u.doneSoundSwitch.Value = true
+	u.popupSwitch.Value = true
 	u.activeQueue = "main"
 	u.openMenu = -1
 	u.queueClicks = map[string]*widget.Clickable{}
@@ -922,6 +929,7 @@ func (u *UI) LoadSettings(dir string) {
 		BridgePort  int    `json:"bridge_port"`
 		BridgeAuto  bool   `json:"bridge_auto"`
 		AfterDone   string `json:"after_done"`
+		PopupOff    bool   `json:"popup_off"`
 	}
 	var v settings
 	b, err := os.ReadFile(u.settingsFile)
@@ -930,6 +938,8 @@ func (u *UI) LoadSettings(dir string) {
 			u.SetDarkForTest(true)
 		}
 		u.LimitKBs = int(v.LimitKBs)
+		u.PopupOff = v.PopupOff
+		u.popupSwitch.Value = !v.PopupOff
 		if validAfter(v.AfterDone) {
 			u.AfterDone = v.AfterDone
 		}
@@ -982,7 +992,8 @@ func (u *UI) saveSettings() {
 		BridgePort  int    `json:"bridge_port"`
 		BridgeAuto  bool   `json:"bridge_auto"`
 		AfterDone   string `json:"after_done"`
-	}{u.Dark, u.LimitKBs, int(u.sorting.column), u.sorting.descending, u.SoundDone, u.BridgeOn, u.BridgeToken, u.BridgePort, u.bridgeAuto, u.AfterDone})
+		PopupOff    bool   `json:"popup_off"`
+	}{u.Dark, u.LimitKBs, int(u.sorting.column), u.sorting.descending, u.SoundDone, u.BridgeOn, u.BridgeToken, u.BridgePort, u.bridgeAuto, u.AfterDone, u.PopupOff})
 	_ = os.WriteFile(u.settingsFile, b, 0o644)
 }
 
@@ -1044,7 +1055,7 @@ func (u *UI) startBridge() {
 		if u.mgr == nil {
 			return fmt.Errorf("engine unavailable")
 		}
-		if u.popupHost != nil && os.Getenv("MNZ_NO_POPUP") != "1" {
+		if u.popupHost != nil && !u.PopupOff && os.Getenv("MNZ_NO_POPUP") != "1" {
 			// Browser link: show the small file-info window instead of
 			// queueing silently behind the main window.
 			u.OpenLinkPopup(rawurl, name)
@@ -2953,6 +2964,10 @@ func (u *UI) settingsPanelInner(rtl bool) layout.Widget {
 			u.SoundDone = u.doneSoundSwitch.Value
 			u.saveSettings()
 		}
+		if u.popupSwitch.Update(gtx) {
+			u.PopupOff = !u.popupSwitch.Value
+			u.saveSettings()
+		}
 		if u.bridgeSwitch.Update(gtx) {
 			u.BridgeOn = u.bridgeSwitch.Value
 			if u.BridgeOn {
@@ -3019,6 +3034,23 @@ func (u *UI) settingsPanelInner(rtl bool) layout.Widget {
 						sndRow := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 							return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, sndKids...)
 						})
+						popKids := []layout.FlexChild{
+							layout.Rigid(u.lbl(13, u.pal.text, u.t("popupOpt"), u.align(), 1)),
+							layout.Flexed(1, layout.Spacer{}.Layout),
+							layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+								s := material.Switch(u.Th, &u.popupSwitch, "")
+								s.Color.Enabled = u.pal.accent
+								s.Color.Disabled = u.pal.track
+								return s.Layout(gtx)
+							}),
+						}
+						if rtl {
+							popKids = reversed(popKids)
+						}
+						popRow := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
+							return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx, popKids...)
+						})
+						popHint := layout.Rigid(u.lbl(11, u.pal.muted, u.t("popupHint"), u.align(), 2))
 						brgLbl := layout.Rigid(u.lbl(13, u.pal.text, u.t("bridge"), u.align(), 1))
 						brgGap := layout.Flexed(1, layout.Spacer{}.Layout)
 						brgSw := layout.Rigid(func(gtx layout.Context) layout.Dimensions {
@@ -3140,6 +3172,9 @@ func (u *UI) settingsPanelInner(rtl bool) layout.Widget {
 							catRow,
 							catHint,
 							sndRow,
+							layout.Rigid(layout.Spacer{Height: unit.Dp(8)}.Layout),
+							popRow,
+							popHint,
 							afterRow,
 							brgRow,
 							brgTok,
