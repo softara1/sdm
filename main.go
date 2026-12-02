@@ -55,6 +55,7 @@ func main() {
 		u.SetExtensionFS(sub)
 	}
 	u.SetPopupHost(func(p *ui.Popup) { go runPopupWindow(p, mgr) })
+	u.SetPanelHost(func(kind string) { go runPanelWindow(u, kind) })
 	u.EnableBridgeFirstRun()
 	if v := os.Getenv("MNZ_DEMO_POPUP"); v != "" { // CI screenshots of the file-info dialog
 		go func() {
@@ -187,4 +188,45 @@ func splitActions(a system.Action) []system.Action {
 		}
 	}
 	return out
+}
+
+// runPanelWindow shows the settings or scheduler dialog as its own window
+// (draggable title bar, close X) and returns when it closes.
+func runPanelWindow(u *ui.UI, kind string) {
+	defer func() {
+		if r := recover(); r != nil {
+			startlogCrash("panel-window", r)
+		}
+		u.ClosePanel(kind)
+	}()
+	w := new(app.Window)
+	w.Option(
+		app.Title(u.PanelTitle(kind)),
+		app.Decorated(false),
+		app.Size(unit.Dp(600), unit.Dp(520)),
+		app.MinSize(unit.Dp(460), unit.Dp(320)),
+	)
+	go func() {
+		for range time.Tick(150 * time.Millisecond) {
+			if !u.PanelOpen(kind) {
+				w.Perform(system.ActionClose)
+				return
+			}
+			w.Invalidate()
+		}
+	}()
+	var ops op.Ops
+	var tb ui.TitleBar
+	for {
+		switch e := w.Event().(type) {
+		case app.DestroyEvent:
+			return
+		case app.FrameEvent:
+			gtx := app.NewContext(&ops, e)
+			for _, a := range splitActions(u.LayoutPanelWindow(gtx, kind, &tb)) {
+				w.Perform(a)
+			}
+			e.Frame(gtx.Ops)
+		}
+	}
 }

@@ -165,6 +165,10 @@ const WindowActions = system.ActionMinimize | system.ActionMaximize | system.Act
 // PopupActions are the buttons of the small download windows.
 const PopupActions = system.ActionMinimize | system.ActionClose
 
+// PanelActions are the buttons of the dialog windows (settings, scheduler):
+// a close X only, like IDM's Options dialog.
+const PanelActions = system.ActionClose
+
 // LayoutWithBar draws the title bar above the whole UI.
 func (u *UI) LayoutWithBar(gtx layout.Context, snap []engine.Info, speeds map[string]int64, tb *TitleBar, title string) system.Action {
 	var acts system.Action

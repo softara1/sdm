@@ -546,7 +546,9 @@ type UI struct {
 	settingsTag     struct{ identity byte }
 	schedTag        struct{ identity byte }
 	settingsOK      widget.Clickable
+	settingsCancel  widget.Clickable
 	schedOK         widget.Clickable
+	schedCancel     widget.Clickable
 	schedScroll     widget.List
 	aboutTag        struct{ identity byte }
 	pal             palette
@@ -556,6 +558,7 @@ type UI struct {
 	// Pairing: a browser extension asked to connect and waits for Allow/Deny.
 	pairOpen      bool
 	popupHost     PopupHost
+	panelHost     func(kind string)
 	pairTag       struct{ identity byte }
 	pairAllow     widget.Clickable
 	pairDeny      widget.Clickable
@@ -813,6 +816,57 @@ func (u *UI) SetDarkForTest(dark bool) {
 
 // OpenSettingsForTest opens the settings panel (screenshot harness only).
 func (u *UI) OpenSettingsForTest() { u.settingsOpen = true }
+
+// SetPanelHost registers the opener for the standalone dialog windows
+// (settings, scheduler). kind is "settings" or "sched".
+func (u *UI) SetPanelHost(f func(kind string)) { u.panelHost = f }
+
+// OpenPanel opens the settings or scheduler dialog as its own window, like
+// IDM's Options. A second click while it is open does nothing.
+func (u *UI) OpenPanel(kind string) {
+	switch kind {
+	case "settings":
+		if u.settingsOpen {
+			return
+		}
+		u.settingsOpen = true
+	case "sched":
+		if u.schedVisible {
+			return
+		}
+		u.schedVisible = true
+	default:
+		return
+	}
+	if u.panelHost != nil {
+		u.panelHost(kind)
+	}
+}
+
+// PanelOpen reports whether the dialog window should stay open.
+func (u *UI) PanelOpen(kind string) bool {
+	if kind == "sched" {
+		return u.schedVisible
+	}
+	return u.settingsOpen
+}
+
+// ClosePanel marks the dialog closed (its window closed or OK/Cancel/Esc).
+func (u *UI) ClosePanel(kind string) {
+	if kind == "sched" {
+		u.schedVisible = false
+		return
+	}
+	u.settingsOpen = false
+}
+
+// PanelTitle is the dialog window's title.
+func (u *UI) PanelTitle(kind string) string {
+	if kind == "sched" {
+		return u.t("mSchedRow")
+	}
+	return u.t("settings")
+}
 
 // OpenInfoDialogForTest opens the file-info dialog with the given
 // synthetic values (no network in the harness); the caller must label
@@ -1160,12 +1214,6 @@ func (u *UI) Layout(gtx layout.Context, snap []engine.Info, speeds map[string]in
 	}
 	if u.propsID != "" {
 		layers = append(layers, layout.Stacked(u.propsDialog(snap)))
-	}
-	if u.settingsOpen {
-		layers = append(layers, layout.Expanded(u.panelModal(&u.settingsTag, &u.settingsOK, &u.settingsOpen, u.t("settings"), 560, &u.settingsScroll, u.settingsPanelInner(rtl))))
-	}
-	if u.schedVisible {
-		layers = append(layers, layout.Expanded(u.panelModal(&u.schedTag, &u.schedOK, &u.schedVisible, u.t("mSchedRow"), 560, &u.schedScroll, u.queueRow(rtl))))
 	}
 	if u.pairOpen {
 		layers = append(layers, layout.Expanded(u.pairDialog()))
@@ -2433,7 +2481,7 @@ func (u *UI) runMenuItem(gtx layout.Context, i, j int) {
 			u.clipAction = clipAddFromClip
 			gtx.Execute(clipboard.ReadCmd{Tag: &u.dlgTag})
 		case 3:
-			u.settingsOpen = !u.settingsOpen
+			u.OpenPanel("settings")
 		case 4:
 			if u.OnExit != nil {
 				u.OnExit()
@@ -2447,7 +2495,7 @@ func (u *UI) runMenuItem(gtx layout.Context, i, j int) {
 	case 1: // ملف
 		switch j {
 		case 0:
-			u.settingsOpen = !u.settingsOpen
+			u.OpenPanel("settings")
 		case 1:
 			if u.OnExit != nil {
 				u.OnExit()
@@ -2472,7 +2520,7 @@ func (u *UI) runMenuItem(gtx layout.Context, i, j int) {
 				_ = u.mgr.StartQueue(u.activeQueue)
 			}
 		case 4:
-			u.schedVisible = !u.schedVisible
+			u.OpenPanel("sched")
 		case 5:
 			u.openChecksum()
 		}
@@ -2889,25 +2937,6 @@ func (u *UI) queueButton() layout.Widget {
 
 // settingsPanel holds the dark-mode switch, the speed limiter and the
 // about section with the clickable team link.
-// settingsPanel wraps the settings card so it never takes more than about
-// half of the window: taller content scrolls, and the download list below
-// always keeps its room (a small window used to push the list off screen).
-func (u *UI) settingsPanel(rtl bool) layout.Widget {
-	inner := u.settingsPanelInner(rtl)
-	return func(gtx layout.Context) layout.Dimensions {
-		if !u.settingsOpen {
-			return layout.Dimensions{}
-		}
-		if mx := gtx.Constraints.Max.Y * 52 / 100; mx > 0 {
-			gtx.Constraints.Max.Y = mx
-		}
-		u.settingsScroll.Axis = layout.Vertical
-		return material.List(u.Th, &u.settingsScroll).Layout(gtx, 1, func(gtx layout.Context, _ int) layout.Dimensions {
-			return inner(gtx)
-		})
-	}
-}
-
 func (u *UI) settingsPanelInner(rtl bool) layout.Widget {
 	return func(gtx layout.Context) layout.Dimensions {
 		if !u.settingsOpen {
