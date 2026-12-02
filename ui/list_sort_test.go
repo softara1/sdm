@@ -86,9 +86,9 @@ func TestListSortHeaderPointerKeepsSelectedIDAndFilter(t *testing.T) {
 		frame()
 		frame()
 		click := func() {
-			pos := f32.Pt(700, 94)
+			pos := f32.Pt(700, 118)
 			if lang == "en" {
-				pos = f32.Pt(80, 94)
+				pos = f32.Pt(80, 118)
 			}
 			r.Queue(pointer.Event{Kind: pointer.Move, Source: pointer.Mouse, Position: pos}, pointer.Event{Kind: pointer.Press, Source: pointer.Mouse, Buttons: pointer.ButtonPrimary, Position: pos}, pointer.Event{Kind: pointer.Release, Source: pointer.Mouse, Position: pos})
 			frame()
