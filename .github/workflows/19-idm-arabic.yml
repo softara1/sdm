@@ -43,12 +43,11 @@ jobs:
           Start-Process $idm; Start-Sleep -Seconds 8
           for($k=0;$k -lt 6;$k++){ $t=Tops; Note "tops[$k]: $t"; foreach($n in 'IDM browser integration','IDM'){ if($t -match [regex]::Escape($n+' @')){ [void]$ws.AppActivate($n); $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 1 } }; if($t -match 'Internet Download Manager @'){break}; Start-Process $idm; Start-Sleep -Seconds 4 }
           function Dismiss(){ for($q=0;$q -lt 5;$q++){ $t=Tops; foreach($n in 'Tip of the Day','IDM','IDM browser integration'){ if($t -match [regex]::Escape($n+' @')){ [void]$ws.AppActivate($n); $ws.SendKeys('{ENTER}'); Start-Sleep -Milliseconds 700 } } } }
-          ClickAt 531 354; ClickAt 361 412; ClickAt 510 386; Snap 'a-0-dismissed'; Dismiss; Snap 'a-1-main'; Note "tops main: $(Tops)"
-          ClickAt 118 41; Snap 'a-2-downloads-menu'
-          $its=Items; Note "downloads menu items: $($its -join ' ;; ')"
-          $o=$its | Where-Object { $_ -match '^Options' } | Select-Object -First 1
-          if($o){ $f=$o -split '\|'; ClickAt ($f[1]+30) ($f[2]+8) } else { $ws.SendKeys('o') }
-          Start-Sleep -Seconds 2; Snap 'a-3-options'; $ws.SendKeys('{TAB}'); ; Note "tops options: $(Tops)"
+          function ClickIn($win,$name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $wc=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$win); $w=$root.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$wc); if(-not $w){ return $false }; $nc=New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name); $e=$w.FindFirst([System.Windows.Automation.TreeScope]::Descendants,$nc); if(-not $e){ return $false }; $c=Center $e; ClickAt $c[0] $c[1]; return $true }
+          [void](ClickIn 'Tip of the Day' 'Close'); [void](ClickIn 'IDM' 'OK'); Snap 'a-0-dismissed'; Note "tops after dismiss: $(Tops)"
+          $its=Items; $d=$its | Where-Object { $_ -match '^Downloads\|' } | Select-Object -First 1; $f=$d -split '\|'; ClickAt ([int]$f[1]+[int]$f[3]/2) ([int]$f[2]+8); Snap 'a-2-downloads-menu'
+          Note "downloads items: $((Items) -join ' ;; ')"
+          $ws.SendKeys('o'); Start-Sleep -Seconds 3; Snap 'a-3-options'; Note "tops options: $(Tops)"
           DumpWin 'Options' 'capture/uia-options.txt'
           reg query "HKCU\Software\DownloadManager" 2>&1 | Out-File -Append -Encoding utf8 capture/notes.txt
       - uses: actions/upload-artifact@v4
