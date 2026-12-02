@@ -947,6 +947,13 @@ func (u *UI) Layout(gtx layout.Context, snap []engine.Info, speeds map[string]in
 	body := layout.Flexed(1, u.listArea(rtl, filtered, speeds))
 	if !u.catsHidden && gtx.Constraints.Max.X >= gtx.Dp(820) {
 		body = layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
+			if rtl {
+				// Arabic: the category panel sits at the visual right.
+				return layout.Flex{Axis: layout.Horizontal}.Layout(gtx,
+					layout.Flexed(1, u.listArea(rtl, filtered, speeds)),
+					layout.Rigid(u.sidebar(rtl, snap)),
+				)
+			}
 			return layout.Flex{Axis: layout.Horizontal}.Layout(gtx,
 				layout.Rigid(u.sidebar(rtl, snap)),
 				layout.Flexed(1, u.listArea(rtl, filtered, speeds)),
@@ -2478,7 +2485,20 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 				for _, i := range menuOrder(u.menuRTL) {
 					w := u.menuWidths[i]
 					if x >= 0 && x < w {
-						u.openMenu = i
+						switch {
+						case e.Kind == pointer.Press:
+							// A click opens the menu, or closes it when it is already open.
+							if u.openMenu == i {
+								u.openMenu = -1
+							} else {
+								u.openMenu = i
+							}
+						case u.openMenu >= 0:
+							// Menu already open by a click: moving to the next
+							// title switches to it (Windows behaviour). Hover
+							// alone never opens a menu.
+							u.openMenu = i
+						}
 						gtx.Execute(op.InvalidateCmd{})
 						break
 					}
@@ -2561,6 +2581,7 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 				return layout.Dimensions{Size: sz}
 			}),
 			layout.Stacked(func(gtx layout.Context) layout.Dimensions {
+				gtx.Constraints.Min.X = gtx.Constraints.Max.X
 				f := layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}
 				if rtl {
 					f.Spacing = layout.SpaceStart

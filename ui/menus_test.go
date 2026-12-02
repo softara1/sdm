@@ -54,13 +54,18 @@ func TestTopMenuPointerRouting(t *testing.T) {
 		return 0
 	}
 	move(c(0), 15)
-	if u.openMenu != 0 {
-		t.Fatalf("tasks hover: %d", u.openMenu)
+	if u.openMenu != -1 {
+		t.Fatalf("hover alone opened a menu: %d", u.openMenu)
 	}
 	click(c(0), 15)
 	if u.openMenu != 0 {
-		t.Fatalf("click closed hover-open menu: %d", u.openMenu)
+		t.Fatalf("click did not open tasks: %d", u.openMenu)
 	}
+	click(c(0), 15)
+	if u.openMenu != -1 {
+		t.Fatalf("second click did not close: %d", u.openMenu)
+	}
+	click(c(0), 15)
 	move(c(1), 15)
 	if u.openMenu != 1 {
 		t.Fatalf("downloads switch: %d", u.openMenu)
@@ -82,7 +87,7 @@ func TestTopMenuPointerRouting(t *testing.T) {
 		t.Fatalf("outside click: %d", u.openMenu)
 	}
 	// The View first entry is a visible, real command. Click its dropdown.
-	move(c(2), 15)
+	click(c(2), 15)
 	before := u.catsHidden
 	click(float32(u.menuXPos+30), float32(u.menuBarH+18))
 	if u.catsHidden == before {

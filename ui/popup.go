@@ -593,7 +593,7 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 			row = append(row, btn(&p.start, "بدء التحميل", true))
 		}
 		kids = append(kids, layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return layout.Flex{Axis: layout.Horizontal}.Layout(gtx, row...)
+			return layout.Flex{Axis: layout.Horizontal, Spacing: layout.SpaceStart}.Layout(gtx, row...)
 		}))
 	case popRunning:
 		name, done, tot, status := "", int64(0), int64(-1), engine.StatusQueued
@@ -664,11 +664,11 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 				lab("تم حفظ الملف في"),
 				layout.Rigid(pu.lbl(12, pal.text, savedAt, text.End, 3)), sp(14),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-					return layout.Flex{Axis: layout.Horizontal}.Layout(gtx,
-						btn(&p.closeB, "إغلاق", false), gap,
-						btn(&p.open, "فتح المجلد", false), gap,
+					return layout.Flex{Axis: layout.Horizontal, Spacing: layout.SpaceStart}.Layout(gtx,
+						btn(&p.openFile, "فتح", true), gap,
 						btn(&p.openWith, "فتح بواسطة...", false), gap,
-						btn(&p.openFile, "فتح", true))
+						btn(&p.open, "فتح المجلد", false), gap,
+						btn(&p.closeB, "إغلاق", false))
 				}), sp(12),
 				layout.Rigid(func(gtx layout.Context) layout.Dimensions {
 					return layout.Flex{Axis: layout.Horizontal, Alignment: layout.Middle}.Layout(gtx,
@@ -682,7 +682,7 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 		kids = kids[:0]
 		kids = append(kids,
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-				return layout.Flex{Axis: layout.Horizontal}.Layout(gtx, tabRow...)
+				return layout.Flex{Axis: layout.Horizontal, Spacing: layout.SpaceStart}.Layout(gtx, tabRow...)
 			}), sp(8))
 		switch p.tabIdx {
 		case 1:
@@ -733,7 +733,7 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 			detLbl = "إظهار التفاصيل"
 		}
 		kids = append(kids, sp(10), layout.Rigid(func(gtx layout.Context) layout.Dimensions {
-			return layout.Flex{Axis: layout.Horizontal}.Layout(gtx,
+			return layout.Flex{Axis: layout.Horizontal, Spacing: layout.SpaceStart}.Layout(gtx,
 				btn(&p.detBtn, detLbl, false), gap,
 				btn(&p.pause, pauseLbl, false), gap,
 				btn(&p.cancelRun, "إلغاء الأمر", false))

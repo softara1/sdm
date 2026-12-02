@@ -70,6 +70,7 @@ func main() {
 		ws, hs, mw, mh := fitWindowSize()
 		w.Option(
 			app.Title(ui.AppTitle),
+			app.Decorated(false),
 			app.Size(unit.Dp(ws), unit.Dp(hs)),
 			app.MinSize(unit.Dp(mw), unit.Dp(mh)),
 		)
@@ -97,8 +98,11 @@ func run(w *app.Window, u *ui.UI, mgr *engine.Manager) error {
 	prev := map[string]int64{}
 	speeds := map[string]int64{}
 	prevT := time.Now()
+	var tb ui.TitleBar
 	for {
 		switch e := w.Event().(type) {
+		case app.ConfigEvent:
+			tb.SetMaximized(e.Config.Mode == app.Maximized)
 		case app.DestroyEvent:
 			mgr.Close() // pause everything and flush state before exit
 			return e.Err
@@ -112,7 +116,9 @@ func run(w *app.Window, u *ui.UI, mgr *engine.Manager) error {
 			now := time.Now()
 			ui.TrackSpeeds(prev, speeds, snap, now.Sub(prevT).Seconds())
 			prevT = now
-			u.Layout(gtx, snap, speeds)
+			for _, a := range splitActions(u.LayoutWithBar(gtx, snap, speeds, &tb, ui.AppTitle)) {
+				w.Perform(a)
+			}
 			e.Frame(gtx.Ops)
 		}
 	}
@@ -129,6 +135,7 @@ func runPopupWindow(p *ui.Popup, mgr *engine.Manager) {
 	w := new(app.Window)
 	w.Option(
 		app.Title(ui.PopupTitle),
+		app.Decorated(false),
 		app.Size(unit.Dp(700), unit.Dp(500)),
 		app.MinSize(unit.Dp(560), unit.Dp(300)),
 	)
@@ -144,14 +151,29 @@ func runPopupWindow(p *ui.Popup, mgr *engine.Manager) {
 		}
 	}()
 	var ops op.Ops
+	var tb ui.TitleBar
 	for {
 		switch e := w.Event().(type) {
 		case app.DestroyEvent:
 			return
 		case app.FrameEvent:
 			gtx := app.NewContext(&ops, e)
-			p.Layout(gtx, mgr.Snapshot())
+			for _, a := range splitActions(p.LayoutWithBar(gtx, mgr.Snapshot(), &tb)) {
+				w.Perform(a)
+			}
 			e.Frame(gtx.Ops)
 		}
 	}
+}
+
+// splitActions lists the single window actions set in a bit mask.
+func splitActions(a system.Action) []system.Action {
+	var out []system.Action
+	for b := system.Action(1); a != 0; b <<= 1 {
+		if a&b != 0 {
+			out = append(out, b)
+			a &^= b
+		}
+	}
+	return out
 }
