@@ -2407,7 +2407,16 @@ func (u *UI) runMenuItem(gtx layout.Context, i, j int) {
 		case 6:
 			u.openLinkList(true)
 		}
-	case 1: // التحميل
+	case 1: // ملف
+		switch j {
+		case 0:
+			u.settingsOpen = !u.settingsOpen
+		case 1:
+			if u.OnExit != nil {
+				u.OnExit()
+			}
+		}
+	case 2: // التحميل
 		if u.mgr == nil {
 			return
 		}
@@ -2430,7 +2439,7 @@ func (u *UI) runMenuItem(gtx layout.Context, i, j int) {
 		case 5:
 			u.openChecksum()
 		}
-	case 2: // عرض
+	case 3: // عرض
 		switch j {
 		case 0:
 			u.catsHidden = !u.catsHidden
@@ -2443,7 +2452,9 @@ func (u *UI) runMenuItem(gtx layout.Context, i, j int) {
 				u.Lang = "ar"
 			}
 		}
-	case 3: // تعليمات
+	case 4: // تعليمات
+		u.aboutOpen = true
+	case 5: // حول
 		u.aboutOpen = true
 	}
 }
