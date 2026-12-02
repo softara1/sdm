@@ -63,6 +63,7 @@ jobs:
           Built on GitHub Actions windows-latest from that commit: go vet and full race tests passed, two builds were byte-identical.
           Contents: munazzil.exe (portable, unsigned), extension/ (folder to load unpacked), munazzil-extension.zip (same folder zipped), bin/yt-dlp.exe (video page resolver, see bin/YTDLP-INFO.txt), README.md, README-AR.txt, SHA256SUMS.txt.
           Extension: auto-pairs with one Allow click in the app (no token typing); send via right-click menu, popup link box, or the button over videos with a direct file link. It has no downloads permission and never touches the browser's own downloads.
+          Row menu: right-click any download in the list for an IDM-style menu at the cursor - Resume (paused) or Pause (running), Open file (completed), Open folder, Copy link (copies the URL), Remove from list. Verified on the runner Dec 2 2026 with real right-clicks on paused and completed rows; resume and copy-link were asserted (row state changed, URL on the clipboard). No Properties item: Munazzil has no properties dialog.
           Download window: every browser add opens a small IDM-style window (URL, category, save-as with browse, remember folder, description, Start Download / Download Later / Cancel); nothing starts until the user presses Start; progress and Open file / Open folder show in the same window. First run creates Compressed, Documents, Music, Programs, Video folders like IDM; unknown types go to the download folder itself. Tested on a Windows runner with real mouse click on Start (20000-byte file downloaded) on Dec 2 2026; not tested on a personal PC. Video-page badge: on YouTube watch pages and Facebook video pages a small badge over the player offers best (up to 720p), 480p, 360p or audio-only; the app resolves the page with the bundled yt-dlp and queues the single file. Limits, by design: only single-file formats (usually max 720p, sometimes 360p), no DRM, and resolution can break when a site changes until yt-dlp catches up. What may be saved is still governed by each site's terms. Delete bin/yt-dlp.exe and the badge answers tool_missing instead of failing oddly.
           Tested on Windows runners (private evidence runs in softara1/munazzil, Dec 1 2026): the right-click menu entry in real headed Chromium and Firefox 160 (real mouse clicks, link queued in the app); the Sudan Net footer link click; the after-download action (none, open file, open folder, quit) with real downloads; speed limit (300 KB/s gave about 307 KB/s, no limit was 8x faster); link refresh (dead link swapped for the same file, finished from the partial file, a different file refused) in engine tests; pairing and wrong token; resume after a real mid-transfer kill. Dec 2 2026: the video-page badge on a real YouTube watch page in real Chromium (badge shown over the player, quality menu, 360p pick queued the resolved file; resolver stubbed so the run does not depend on YouTube network answers; badge hides off watch pages).
           Firefox: the extension needs its own manifest (not in this package yet), so use Chromium or Edge for now.
@@ -92,6 +93,7 @@ jobs:
           عند أول تشغيل ينشئ البرنامج مجلدات حقيقية داخل مجلد التنزيلات مثل IDM: Compressed وDocuments وMusic وPrograms وVideo، والملفات غير المعروفة تُحفظ في مجلد التنزيلات نفسه. النافذة الرئيسية للإعدادات فقط.
           إن ظهر خطأ عند الإرسال من الفيديو: افتح %AppData%\Munazzil\media-error.log وأرسله لنا.
           إن لم تعمل أداة الفيديو يظهر على الزر «أداة الفيديو غير موجودة»: تأكد أن ملف bin/yt-dlp.exe موجود بجوار munazzil.exe.
+          قائمة التحميل: زر الفأرة الأيمن على أي تحميل في القائمة يفتح قائمة مثل IDM عند المؤشر: «استئناف» للمتوقف، «إيقاف مؤقت» للجاري، «فتح الملف» للمكتمل، «فتح المجلد»، «نسخ الرابط»، و«حذف من القائمة» (يحذف السطر فقط ولا يمسح الملف).
           الإرسال اليدوي: زر الفأرة الأيمن على الرابط ثم «تحميل بواسطة منزّل»، أو الصق الرابط في نافذة الإضافة. فايرفوكس غير مدعوم في هذه الحزمة.
           
           تم اختباره على ويندوز حقيقي (خادم GitHub): القائمة اليمنى في كروم وفايرفوكس، إجراء ما بعد التنزيل (فتح الملف/المجلد/إغلاق)، تحديد السرعة (300KB/s أعطى حوالي 307KB/s)، الاستئناف بعد قطع حقيقي، تحديث الرابط (في محرك البرنامج).
@@ -173,5 +175,5 @@ jobs:
           retention-days: 90
 # ytbadge 1796190781
 
-# rebuild 6
+# rebuild 7
 # v6.1 package build 1796219522

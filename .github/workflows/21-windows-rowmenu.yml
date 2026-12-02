@@ -73,7 +73,9 @@ jobs:
           ClickAt 700 500; Snap 'm-7-ar-dismissed'
           # 4) English: View > English, then right-click the paused row
           ClickAt 735 53; Start-Sleep -Milliseconds 500; ClickAt 690 176; Start-Sleep -Seconds 1; Snap 'm-8-en-main'
-          RightClickAt 470 215; Snap 'm-9-en-paused-menu'
+          RightClickAt 470 240; Snap 'm-9-en-paused-menu'
+          ClickAt 700 500
+          RightClickAt 470 215; Snap 'm-10-en-running-menu'
           [void]$p.CloseMainWindow(); if(-not $p.WaitForExit(8000)){ $p.Kill() }
           'row menu e2e done' | Out-File capture/done.txt
       - uses: actions/upload-artifact@v4
@@ -82,4 +84,4 @@ jobs:
           name: rowmenu
           path: capture/
           retention-days: 60
-# build 1
+# build 2

@@ -290,7 +290,9 @@ func (u *UI) rowContextMenu(gtx layout.Context, in engine.Info) layout.Dimension
 	var items []item
 	switch in.Status {
 	case engine.StatusRunning:
-		items = append(items, item{"ctxStop", func(gtx layout.Context) { u.mgr.Pause(in.ID) }})
+		items = append(items,
+			item{"ctxStop", func(gtx layout.Context) { u.mgr.Pause(in.ID) }},
+			item{"ctxOpenDir", func(gtx layout.Context) { openDir(in.Dir, in.Filename, false) }})
 	case engine.StatusDone:
 		items = append(items,
 			item{"ctxOpen", func(gtx layout.Context) { openDir(in.Dir, in.Filename, true) }},
