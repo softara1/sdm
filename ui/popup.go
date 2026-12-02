@@ -56,6 +56,7 @@ type Popup struct {
 	browse, start, later, cancel, pause, open widget.Clickable
 	closeB                                    widget.Clickable
 	remember                                  widget.Bool
+	autoDir                                   string // last folder the popup chose itself
 
 	lastDone int64
 	lastT    time.Time
@@ -119,6 +120,8 @@ func (p *Popup) defaultDir() string {
 	}
 	return p.u.mgr.DownloadDir()
 }
+
+func (p *Popup) hasSavedDir() bool { return p.defaultDir() != p.u.mgr.DownloadDir() }
 
 func (p *Popup) rememberDir(dir string) {
 	b, _ := json.Marshal(map[string]string{"dir": dir})
@@ -294,6 +297,21 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 	if p.needFill {
 		p.nameEd.SetText(p.fillName)
 		p.needFill = false
+	}
+	// IDM behavior: the folder follows the file type (an MP4 goes to the
+	// Video folder) until the user picks another folder by hand or ticks
+	// "remember this folder".
+	if p.u.mgr.CategoryDirs() && !p.hasSavedDir() {
+		if nm := strings.TrimSpace(p.nameEd.Text()); nm != "" {
+			want := p.u.mgr.CategoryDir(nm)
+			cur := strings.TrimSpace(p.dirEd.Text())
+			if cur == p.autoDir || cur == p.u.mgr.DownloadDir() {
+				if cur != want {
+					p.dirEd.SetText(want)
+				}
+				p.autoDir = want
+			}
+		}
 	}
 	p.mu.Unlock()
 

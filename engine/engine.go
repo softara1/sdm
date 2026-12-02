@@ -208,6 +208,32 @@ func (m *Manager) ResumeInterrupted() {
 // DownloadDir returns the directory new downloads are saved to.
 func (m *Manager) DownloadDir() string { return m.dlDir }
 
+// CategoryDir is the on-disk folder a file of this name belongs in under
+// the download directory (Video, Compressed, Programs, ... like IDM's).
+func (m *Manager) CategoryDir(filename string) string {
+	return filepath.Join(m.dlDir, Categorize(filename).FolderName())
+}
+
+// EnsureCategoryFolders creates the per-category folders on disk.
+func (m *Manager) EnsureCategoryFolders() {
+	for _, c := range []Category{CatArchives, CatDocuments, CatMusic, CatPrograms, CatVideo, CatOther} {
+		_ = os.MkdirAll(filepath.Join(m.dlDir, c.FolderName()), 0o755)
+	}
+}
+
+// FirstRunFolders does what IDM does at install: on the very first start
+// (no engine settings file yet) it turns per-category folders on and
+// creates them. Later starts only re-create missing folders when the user
+// kept the option on. Call from the app entry point, not from NewManager.
+func (m *Manager) FirstRunFolders() {
+	if _, err := os.Stat(engineSettingsFile(m.cfgDir)); err != nil {
+		m.SetCategoryDirs(true)
+	}
+	if m.CategoryDirs() {
+		m.EnsureCategoryFolders()
+	}
+}
+
 // SetDescription stores the note typed in the file-info popup.
 func (m *Manager) SetDescription(id, desc string) {
 	m.mu.Lock()

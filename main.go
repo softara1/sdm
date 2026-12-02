@@ -43,6 +43,7 @@ func main() {
 		startlogError("manager-init", err)
 	}
 	startlogStep("manager-ready")
+	mgr.FirstRunFolders()
 	mgr.ResumeInterrupted()
 	u, err := ui.New(mgr)
 	if err != nil {
