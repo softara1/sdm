@@ -201,6 +201,8 @@ const PanelActions = system.ActionClose
 
 // LayoutWithBar draws the title bar above the whole UI.
 func (u *UI) LayoutWithBar(gtx layout.Context, snap []engine.Info, speeds map[string]int64, tb *TitleBar, title string) system.Action {
+	u.layoutMu.Lock()
+	defer u.layoutMu.Unlock()
 	var acts system.Action
 	layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 		layout.Rigid(func(gtx layout.Context) layout.Dimensions {

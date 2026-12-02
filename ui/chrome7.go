@@ -484,6 +484,8 @@ func (u *UI) propsDialog(snap []engine.Info) layout.Widget {
 // its own OS window with the app title bar (draggable, with a close X), the
 // page in a scroll area and an OK/Cancel row, mirrored for Arabic.
 func (u *UI) LayoutPanelWindow(gtx layout.Context, kind string, tb *TitleBar) system.Action {
+	u.layoutMu.Lock()
+	defer u.layoutMu.Unlock()
 	rtl := u.Lang == "ar"
 	open := &u.settingsOpen
 	ok, cancel := &u.settingsOK, &u.settingsCancel

@@ -566,6 +566,7 @@ type UI struct {
 	popupHost     PopupHost
 	dlgDrags      map[string]*dlgDrag
 	panelHost     func(kind string)
+	layoutMu      sync.Mutex // the main window and the dialog windows share this state
 	pairTag       struct{ identity byte }
 	pairAllow     widget.Clickable
 	pairDeny      widget.Clickable
