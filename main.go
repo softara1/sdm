@@ -160,12 +160,31 @@ func runPopupWindow(p *ui.Popup, mgr *engine.Manager) {
 	var ops op.Ops
 	var tb ui.TitleBar
 	lastW, lastH := 560, 300
+	var hwnd uintptr
+	var homeX, homeY int32
+	haveHome := false
+	frames := 0
 	for {
-		switch e := w.Event().(type) {
+		ev := w.Event()
+		if h := winHandle(ev); h != 0 {
+			hwnd = h
+		}
+		switch e := ev.(type) {
 		case app.DestroyEvent:
 			return
 		case app.FrameEvent:
 			gtx := app.NewContext(&ops, e)
+			frames++
+			// remember where the popup first appeared; a double click on
+			// its title bar sends it back there, like IDM's panel
+			if hwnd != 0 && !haveHome && frames == 6 {
+				if x, y, ok := winRect(hwnd); ok {
+					homeX, homeY, haveHome = x, y, true
+				}
+			}
+			if tb.DoubleClicked && haveHome {
+				winMove(hwnd, homeX, homeY)
+			}
 			if ww, hh := p.WantSize(); ww != lastW || hh != lastH {
 				lastW, lastH = ww, hh
 				w.Option(app.Size(unit.Dp(ww), unit.Dp(hh)))

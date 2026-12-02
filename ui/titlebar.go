@@ -2,9 +2,12 @@ package ui
 
 import (
 	"image"
+	"time"
 	"image/color"
 
 	"gioui.org/f32"
+	"gioui.org/io/event"
+	"gioui.org/io/pointer"
 	"gioui.org/io/system"
 	"gioui.org/layout"
 	"gioui.org/op/clip"
@@ -23,6 +26,10 @@ import (
 // maximize / close at the visual left; in English it is the usual layout.
 type TitleBar struct {
 	Deco widget.Decorations
+	// DoubleClicked is set for one frame when the title area was double-clicked.
+	DoubleClicked bool
+	dbl           struct{ identity byte }
+	lastPress     time.Duration
 }
 
 const titleBarH = 34
@@ -35,6 +42,21 @@ func (t *TitleBar) Layout(gtx layout.Context, u *UI, title string, acts system.A
 	rtl := u.Lang == "ar"
 	pal := u.pal
 	got := t.Deco.Update(gtx)
+	t.DoubleClicked = false
+	for {
+		ev, ok := gtx.Event(pointer.Filter{Target: &t.dbl, Kinds: pointer.Press})
+		if !ok {
+			break
+		}
+		if e, k := ev.(pointer.Event); k && e.Kind == pointer.Press {
+			if t.lastPress != 0 && e.Time-t.lastPress < 450*time.Millisecond {
+				t.DoubleClicked = true
+				t.lastPress = 0
+			} else {
+				t.lastPress = e.Time
+			}
+		}
+	}
 	h := gtx.Dp(unit.Dp(titleBarH))
 	gtx.Constraints.Min.X = gtx.Constraints.Max.X
 	gtx.Constraints.Min.Y, gtx.Constraints.Max.Y = h, h
@@ -116,7 +138,7 @@ func (t *TitleBar) Layout(gtx layout.Context, u *UI, title string, acts system.A
 	})
 	sp := layout.Rigid(layout.Spacer{Width: unit.Dp(8)}.Layout)
 	titleW := func(gtx layout.Context) layout.Dimensions {
-		return t.Deco.LayoutMove(gtx, func(gtx layout.Context) layout.Dimensions {
+		mv := t.Deco.LayoutMove(gtx, func(gtx layout.Context) layout.Dimensions {
 			gtx.Constraints.Min.X = gtx.Constraints.Max.X
 			gtx.Constraints.Min.Y = h - 1
 			gtx.Constraints.Max.Y = h - 1
@@ -136,6 +158,14 @@ func (t *TitleBar) Layout(gtx layout.Context, u *UI, title string, acts system.A
 				})
 			})
 		})
+		// pass-through area: sees presses (for the double-click) while the
+		// drag handler underneath still gets them.
+		st := clip.Rect{Max: mv.Size}.Push(gtx.Ops)
+		ps := pointer.PassOp{}.Push(gtx.Ops)
+		event.Op(gtx.Ops, &t.dbl)
+		ps.Pop()
+		st.Pop()
+		return mv
 	}
 	btns := func(gtx layout.Context) layout.Dimensions {
 		order := []system.Action{system.ActionMinimize, system.ActionMaximize, system.ActionClose}
