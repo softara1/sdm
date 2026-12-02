@@ -47,8 +47,8 @@ jobs:
           [void](ClickIn 'Tip of the Day' 'Close'); [void](ClickIn 'IDM' 'OK'); Snap 'a-0-dismissed'; Note "tops after dismiss: $(Tops)"
           $its=Items; $d=$its | Where-Object { $_ -match '^Downloads\|' } | Select-Object -First 1; $f=$d -split '\|'; ClickAt ([int]$f[1]+[int]$f[3]/2) ([int]$f[2]+8); Snap 'a-2-downloads-menu'
           Note "downloads items: $((Items) -join ' ;; ')"
-          $ws.SendKeys('o'); Start-Sleep -Seconds 3; Snap 'a-3-options'; Note "tops options: $(Tops)"
-          DumpWin 'Options' 'capture/uia-options.txt'
+          $op=$its2=(Items) | Where-Object { $_ -match '^Options\|' } | Select-Object -First 1; $g=$op -split '\|'; ClickAt ([int]$g[1]+100) ([int]$g[2]+8); Start-Sleep -Seconds 3; Snap 'a-3-options'; Note "tops options: $(Tops)"
+          DumpWin 'Options|Internet Download Manager 6.43' 'capture/uia-options.txt'; $ws.SendKeys('{ESC}')
           reg query "HKCU\Software\DownloadManager" 2>&1 | Out-File -Append -Encoding utf8 capture/notes.txt
       - uses: actions/upload-artifact@v4
         if: always()
