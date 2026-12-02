@@ -182,6 +182,9 @@ func runPopupWindow(p *ui.Popup, mgr *engine.Manager) {
 					homeX, homeY, haveHome = x, y, true
 				}
 			}
+			if os.Getenv("MNZ_DEMO_POPUP_MOVE") == "1" && frames == 60 && haveHome {
+				winMove(hwnd, homeX, homeY+180) // screenshot harness: simulate a drag
+			}
 			if tb.DoubleClicked && haveHome {
 				winMove(hwnd, homeX, homeY)
 			}
