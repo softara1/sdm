@@ -214,6 +214,9 @@ var tr = map[string]map[string]string{
 		"colRate":             "معدل النقل",
 		"colTry":              "تاريخ آخر محاولة",
 		"colDesc":             "الوصف",
+		"menuFile":             "ملف",
+		"menuAbout":            "حول",
+		"licenseFree":          "منزّل مجاني ومفتوح المصدر، بلا تسجيل",
 		"mAddLink":           "إضافة رابط جديد",
 		"tbAddURL":            "إضافة رابط",
 		"tbResume":             "استئناف",
@@ -387,6 +390,9 @@ var tr = map[string]map[string]string{
 		"colRate":             "Transfer rate",
 		"colTry":              "Last Try",
 		"colDesc":             "Description",
+		"menuFile":             "File",
+		"menuAbout":            "About",
+		"licenseFree":          "Munazzil is free and open source, no registration",
 		"mAddLink":           "Add new link",
 		"tbAddURL":            "Add URL",
 		"tbResume":             "Resume",
@@ -501,7 +507,7 @@ type UI struct {
 	titleClicks [4]widget.Clickable
 	titleTags   [4]struct{ identity byte }
 	scrimTag    struct{ identity byte }
-	menuBtns    [4][7]widget.Clickable
+	menuBtns    [6][7]widget.Clickable
 
 	// Big illustrated toolbar (classic download-manager layout). The
 	// first button adds a link; row commands act on the selection.
@@ -582,7 +588,7 @@ type UI struct {
 	menuXPos       int
 	menuBarH       int
 	menuDDW        int
-	menuWidths     [4]int
+	menuWidths     [6]int
 	settingsScroll widget.List
 	menuStart      int // x of the first displayed title (RTL bars hug the right edge)
 	menuRTL        bool
@@ -2328,7 +2334,7 @@ type menuItemDef struct {
 
 // menuDefs defines the four top menus. Every entry is wired to a real,
 // working function of the program (runMenuItem).
-func (u *UI) menuDefs() [4]struct {
+func (u *UI) menuDefs() [6]struct {
 	titleKey string
 	items    []menuItemDef
 } {
@@ -2336,7 +2342,7 @@ func (u *UI) menuDefs() [4]struct {
 		titleKey string
 		items    []menuItemDef
 	}
-	return [4]md{
+	return [6]md{
 		{"menuTasks", []menuItemDef{
 			{label: func(u *UI) string { return u.t("mAddLink") }},
 			{label: func(u *UI) string { return u.t("mAddBatch") }},
@@ -2345,6 +2351,10 @@ func (u *UI) menuDefs() [4]struct {
 			{label: func(u *UI) string { return u.t("mExit") }},
 			{label: func(u *UI) string { return u.checkText("استيراد قائمة روابط", "Import link list") }},
 			{label: func(u *UI) string { return u.checkText("تصدير قائمة روابط", "Export link list") }},
+		}},
+		{"menuFile", []menuItemDef{
+			{label: func(u *UI) string { return u.t("settings") }},
+			{label: func(u *UI) string { return u.t("mExit") }},
 		}},
 		{"menuDl", []menuItemDef{
 			{label: func(u *UI) string { return u.t("resumeAll") }},
@@ -2375,6 +2385,10 @@ func (u *UI) menuDefs() [4]struct {
 		}},
 		{"menuHelp", []menuItemDef{
 			{label: func(u *UI) string { return u.t("about") }},
+		}},
+		{"menuAbout", []menuItemDef{
+			{label: func(u *UI) string { return u.t("about") }},
+			{label: func(u *UI) string { return u.t("licenseFree") }},
 		}},
 	}
 }
@@ -2548,7 +2562,7 @@ func (u *UI) menuBar(rtl bool) layout.Widget {
 		}
 
 		// Measure titles (fake-ops pass) for row height and dropdown anchors.
-		var widths [4]int
+		var widths [6]int
 		barH := 0
 		{
 			var fake op.Ops
@@ -2695,7 +2709,7 @@ func (u *UI) measureMenu(gtx layout.Context, items []menuItemDef) int {
 
 // menuX computes the dropdown's absolute x so it hugs its title and stays
 // inside the window.
-func (u *UI) menuX(widths [4]int, open, ddW, maxX int, rtl bool) int {
+func (u *UI) menuX(widths [6]int, open, ddW, maxX int, rtl bool) int {
 	// Titles lay from the left edge in order [0..3]; the dropdown's right
 	// edge aligns with the open title's right edge (Arabic menus extend
 	// left under the title, like the reference).
@@ -2728,11 +2742,11 @@ func (u *UI) menuX(widths [4]int, open, ddW, maxX int, rtl bool) int {
 
 // menuOrder is the left-to-right display order of the menu titles: Arabic
 // reads from the right, so المهام (index 0) is the right-most title.
-func menuOrder(rtl bool) [4]int {
+func menuOrder(rtl bool) [6]int {
 	if rtl {
-		return [4]int{3, 2, 1, 0}
+		return [6]int{5, 4, 3, 2, 1, 0}
 	}
-	return [4]int{0, 1, 2, 3}
+	return [6]int{0, 1, 2, 3, 4, 5}
 }
 
 // menuDropdown renders the open menu's items as a palette-true column.
