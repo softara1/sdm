@@ -138,7 +138,7 @@ func TestListSortVisibleRowsFollowDirection(t *testing.T) {
 			if lang == "ar" {
 				x = 700
 			}
-			p := f32.Pt(x, 138)
+			p := f32.Pt(x, 168)
 			r.Queue(pointer.Event{Kind: pointer.Move, Source: pointer.Mouse, Position: p}, pointer.Event{Kind: pointer.Press, Source: pointer.Mouse, Buttons: pointer.ButtonPrimary, Position: p}, pointer.Event{Kind: pointer.Release, Source: pointer.Mouse, Position: p})
 			frame()
 			frame()
