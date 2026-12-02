@@ -276,7 +276,7 @@ func (u *UI) deferRowMenu(gtx layout.Context, in engine.Info) {
 	if ox := u.rowMenuAbs.X + md.Size.X - (u.winW - gtx.Dp(12)); ox > 0 {
 		pos.X -= ox
 	}
-	if oy := u.rowMenuAbs.Y + md.Size.Y - (u.winH - gtx.Dp(14)); oy > 0 {
+	if oy := u.rowMenuAbs.Y + md.Size.Y - (u.winH - gtx.Dp(26)); oy > 0 {
 		pos.Y -= oy
 	}
 	off := op.Offset(pos).Push(gtx.Ops)

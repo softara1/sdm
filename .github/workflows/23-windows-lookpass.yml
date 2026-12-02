@@ -100,7 +100,7 @@ jobs:
           $p=Start-Process -FilePath $exe -PassThru
           Start-Sleep -Seconds 12; Snap 'p-1-ar-info-popup'
           # 2) web page link in a second app run
-          [void]$p.CloseMainWindow(); Start-Sleep -Seconds 2; Get-Process munazzil -ErrorAction SilentlyContinue | Stop-Process -Force
+          [void]$p.CloseMainWindow(); Start-Sleep -Seconds 2; Get-Process munazzil -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Seconds 4; Get-Process munazzil -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep -Seconds 2
           $env:MNZ_DEMO_POPUP='http://127.0.0.1:8126/landing.page'
           $p=Start-Process -FilePath $exe -PassThru
           Start-Sleep -Seconds 12; Snap 'p-2-ar-webpage-popup'
@@ -119,3 +119,4 @@ jobs:
 # build 3
 
 # build 4
+# build 5
