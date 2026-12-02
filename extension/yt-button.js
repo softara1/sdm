@@ -130,9 +130,11 @@
           setBtn("✓ أُضيف إلى منزّل", "#1f6f3f");
         } else {
           const err = res && res.error;
-          const msg = err === "tool_missing" ? "أداة الفيديو غير موجودة"
+          const msg = err === "no_app" ? "شغّل برنامج منزّل ثم أعد المحاولة"
+            : err === "tool_missing" ? "أداة الفيديو غير موجودة في مجلد bin"
             : err === "needs_merge" ? "هذه الجودة تحتاج دمجا غير متوفر"
-            : err === "no_token" ? "افتح نافذة الإضافة أولا"
+            : err === "no_token" ? "افتح نافذة الإضافة واضغط سماح أولا"
+            : err === "resolve_failed" ? "تعذر تحويل الفيديو؛ جرّب جودة أخرى أو لاحقا"
             : "تعذر الإرسال";
           setBtn("✗ " + msg, "#8a8a8a");
         }

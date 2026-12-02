@@ -207,6 +207,49 @@ func (m *Manager) ResumeInterrupted() {
 // DownloadDir returns the directory new downloads are saved to.
 func (m *Manager) DownloadDir() string { return m.dlDir }
 
+// ConfigDir reports the app's config directory (queue and settings live
+// there); the media resolver writes its error log alongside.
+func (m *Manager) ConfigDir() string { return m.cfgDir }
+
+// AddDirect queues a URL without probing it first. Used for media-page
+// addresses that yt-dlp has just resolved: a second probe would double the
+// requests against a signed, short-lived address and can be refused even
+// though the real download will succeed. The size is discovered when the
+// download starts; the file name comes from the video title. Always queued,
+// never autostarted.
+func (m *Manager) AddDirect(ctx context.Context, rawurl, destDir, wantName string) (*Download, error) {
+	u, err := url.Parse(strings.TrimSpace(rawurl))
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
+		return nil, errors.New("invalid URL: must start with http:// or https://")
+	}
+	filename := "video.mp4"
+	if wantName != "" {
+		filename = sanitizeFilename(wantName)
+	}
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	dir := m.dlDir
+	if m.catDirs {
+		dir = filepath.Join(m.dlDir, Categorize(filename).FolderName())
+	}
+	if destDir != "" {
+		dir = destDir
+	}
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return nil, err
+	}
+	filename = m.uniqueNameIn(dir, filename)
+	d := &Download{
+		ID: newID(), URL: rawurl, Filename: filename, Dir: dir,
+		Size: -1, Status: StatusQueued, Created: time.Now(),
+		limiter: m.Limiter,
+	}
+	m.list = append(m.list, d)
+	m.byID[d.ID] = d
+	m.saveQueueLocked()
+	return d, nil
+}
+
 // Snapshot returns the current state of every download.
 func (m *Manager) Snapshot() []Info {
 	m.mu.Lock()
@@ -1121,7 +1164,6 @@ func (m *Manager) CategoryDirs() bool {
 	defer m.mu.Unlock()
 	return m.catDirs
 }
-
 
 // ProbeInfo looks at a URL the way a plain download would (no cookies, no
 // login) and reports its size (-1 when unknown) and content type, without

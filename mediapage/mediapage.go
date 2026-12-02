@@ -187,6 +187,7 @@ func Resolve(ctx context.Context, toolPath, pageURL, quality string) (Result, er
 		"-J", "-f", expr, "--", pageURL,
 	}
 	cmd := exec.CommandContext(ctx, toolPath, args...)
+	hideConsole(cmd)
 	out, err := cmd.Output()
 	if err != nil {
 		var ee *exec.ExitError

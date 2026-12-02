@@ -118,7 +118,9 @@ async function sendMediaToMunazzil(url, quality, pageUrl) {
     try { err = (await r.json()).error || err; } catch (_) {}
     return { ok: false, error: err };
   } catch (e) {
-    return { ok: false, error: String(e) };
+    // fetch threw: nothing is listening on the bridge port, so the app is
+    // not running (or its browser integration is off).
+    return { ok: false, error: "no_app" };
   }
 }
 

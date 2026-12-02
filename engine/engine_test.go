@@ -976,3 +976,30 @@ func TestAddWithOptionsDoesNotOverwrite(t *testing.T) {
 		t.Fatalf("existing file touched: %q %v", got, err)
 	}
 }
+
+func TestAddDirectQueuesWithoutProbe(t *testing.T) {
+	cfg := t.TempDir()
+	dl := t.TempDir()
+	m, err := NewManager(cfg, dl)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer m.Close()
+	// An unroutable address proves no probe happens: a probed add would fail.
+	d, err := m.AddDirect(context.Background(), "https://10.255.255.1/v.mp4", "", "My Video Title.mp4")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if d.Size != -1 || d.Status != StatusQueued {
+		t.Fatalf("size=%d status=%v", d.Size, d.Status)
+	}
+	if d.Filename != "My Video Title.mp4" {
+		t.Fatalf("filename %q", d.Filename)
+	}
+	if got := m.ConfigDir(); got != cfg {
+		t.Fatalf("ConfigDir %q", got)
+	}
+	if _, err := m.AddDirect(context.Background(), "ftp://x/v.mp4", "", ""); err == nil {
+		t.Fatal("accepted a non-http url")
+	}
+}

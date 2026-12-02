@@ -44,6 +44,25 @@ jobs:
           npm init -y | Out-Null
           npm install playwright@1.49.1 --no-audit --no-fund
           npx playwright install chromium
+      - name: Diagnostic only - real yt-dlp against real YouTube from this runner
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture | Out-Null
+          try {
+            Invoke-WebRequest 'https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe' -OutFile "$env:RUNNER_TEMP\real-ytdlp.exe"
+            $v = (& "$env:RUNNER_TEMP\real-ytdlp.exe" --version 2>&1 | Out-String).Trim()
+            "yt-dlp version: $v" | Out-File capture/real-ytdlp.txt
+            $p = Start-Process -FilePath "$env:RUNNER_TEMP\real-ytdlp.exe" -ArgumentList '--no-playlist','--no-warnings','--no-call-home','--socket-timeout','20','--retries','2','-J','-f','best[height<=360][acodec!=none][vcodec!=none]/best[acodec!=none][vcodec!=none]/best','--','https://www.youtube.com/watch?v=jNQXAC9IVRw' -NoNewWindow -Wait -PassThru -RedirectStandardOutput capture/real-ytdlp-out.json -RedirectStandardError capture/real-ytdlp-err.txt
+            "exit code: $($p.ExitCode)" | Out-File -Append capture/real-ytdlp.txt
+            if ($p.ExitCode -eq 0) {
+              $j = Get-Content capture/real-ytdlp-out.json -Raw | ConvertFrom-Json
+              "RESOLVED: title=$($j.title) ext=$($j.ext) has_url=$([bool]$j.url)" | Out-File -Append capture/real-ytdlp.txt
+            } else {
+              "STDERR TAIL:" | Out-File -Append capture/real-ytdlp.txt
+              (Get-Content capture/real-ytdlp-err.txt -Tail 6) | Out-File -Append capture/real-ytdlp.txt
+            }
+          } catch { "diagnostic failed to run: $_" | Out-File -Append capture/real-ytdlp.txt }
+          Get-Content capture/real-ytdlp.txt
       - name: Pair, then the YouTube badge queues a video page
         shell: pwsh
         run: |
