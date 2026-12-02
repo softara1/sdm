@@ -42,13 +42,15 @@ jobs:
           foreach($rx in '[A-Za-z_]*[Ll]ang[A-Za-z_]*','[A-Za-z_]*[Ll]ng[A-Za-z_]*','idm_[a-z0-9]*\.lng'){ foreach($src in @($asc,$uni)){ ([regex]::Matches($src,$rx) | ForEach-Object { $_.Value } | Sort-Object -Unique | Select-Object -First 40) -join ',' | Out-File -Append -Encoding utf8 capture/strings.txt } }
           Start-Process $idm; Start-Sleep -Seconds 8
           for($k=0;$k -lt 6;$k++){ $t=Tops; Note "tops[$k]: $t"; foreach($n in 'IDM browser integration','IDM'){ if($t -match [regex]::Escape($n+' @')){ [void]$ws.AppActivate($n); $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 1 } }; if($t -match 'Internet Download Manager @'){break}; Start-Process $idm; Start-Sleep -Seconds 4 }
-          Snap 'a-1-main'; Note "tops main: $(Tops)"
-          DumpWin 'Internet Download Manager' 'capture/uia-main.txt'
-          [void]$ws.AppActivate('Internet Download Manager'); $ws.SendKeys('%d'); Start-Sleep -Seconds 1; Snap 'a-2-alt-d'
-          $ws.SendKeys('o'); Start-Sleep -Seconds 3; Snap 'a-3-options'; Note "tops options: $(Tops)"
+          function Dismiss(){ for($q=0;$q -lt 5;$q++){ $t=Tops; foreach($n in 'Tip of the Day','IDM','IDM browser integration'){ if($t -match [regex]::Escape($n+' @')){ [void]$ws.AppActivate($n); $ws.SendKeys('{ENTER}'); Start-Sleep -Milliseconds 700 } } } }
+          Dismiss; Snap 'a-1-main'; Note "tops main: $(Tops)"
+          ClickAt 118 41; Snap 'a-2-downloads-menu'
+          $its=Items; Note "downloads menu items: $($its -join ' ;; ')"
+          $o=$its | Where-Object { $_ -match '^Options' } | Select-Object -First 1
+          if($o){ $f=$o -split '\|'; ClickAt ($f[1]+30) ($f[2]+8) } else { $ws.SendKeys('o') }
+          Start-Sleep -Seconds 2; Snap 'a-3-options'; Note "tops options: $(Tops)"
           DumpWin 'Options' 'capture/uia-options.txt'
           reg query "HKCU\Software\DownloadManager" 2>&1 | Out-File -Append -Encoding utf8 capture/notes.txt
-          Get-Content capture/notes.txt | Select-Object -First 30
       - uses: actions/upload-artifact@v4
         if: always()
         with:
