@@ -2364,12 +2364,9 @@ func (u *UI) menuDefs() [6]struct {
 			{label: func(u *UI) string { return u.checkText("التحقق من SHA-256", "Verify SHA-256") }},
 		}},
 		{"menuView", []menuItemDef{
-			{label: func(u *UI) string {
-				if u.catsHidden {
-					return u.t("mShowCats")
-				}
-				return u.t("mHideCats")
-			}},
+			// Static label + check mark when hidden, like the classic
+			// manager's View menu.
+			{label: func(u *UI) string { return u.t("mHideCats") }, checked: func(u *UI) bool { return u.catsHidden }},
 			{label: func(u *UI) string { return u.t("darkMode") }, checked: func(u *UI) bool { return u.Dark }},
 			{label: func(u *UI) string { return u.t("lang") }},
 		}},
