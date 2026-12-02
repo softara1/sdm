@@ -1,0 +1,31 @@
+name: idm-study
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/18-idm-study.yml'
+jobs:
+  idm:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - name: Download the official IDM trial installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture | Out-Null
+          try {
+            Invoke-WebRequest 'https://mirror2.internetdownloadmanager.com/idman642build42.exe' -OutFile idm.exe -UserAgent 'Mozilla/5.0'
+          } catch { "mirror failed: $_" | Out-File capture/dl-note.txt }
+          if (-not (Test-Path idm.exe)) {
+            $html = (Invoke-WebRequest 'https://www.internetdownloadmanager.com/download.html' -UserAgent 'Mozilla/5.0').Content
+            $html | Out-File capture/download-page.html
+            [regex]::Matches($html,'https?://[^"''\s]*idman[^"''\s]*\.exe') | ForEach-Object { $_.Value } | Out-File capture/links.txt
+            Get-Content capture/links.txt
+          }
+          if (Test-Path idm.exe) { (Get-Item idm.exe).Length; (Get-AuthenticodeSignature idm.exe) | Format-List Status,SignerCertificate | Out-File capture/sig.txt; Get-Content capture/sig.txt }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: idm-dl
+          path: capture/
+          retention-days: 7
