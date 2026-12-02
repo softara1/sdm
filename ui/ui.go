@@ -445,6 +445,8 @@ var tr = map[string]map[string]string{
 
 // UI holds all widget state for the main window.
 type UI struct {
+	winW int
+
 	sorting listSortState
 
 	links         linkListUI
@@ -1005,6 +1007,7 @@ func TrackSpeeds(prev, speeds map[string]int64, snap []engine.Info, dt float64) 
 // Layout renders the whole window from a snapshot.
 func (u *UI) Layout(gtx layout.Context, snap []engine.Info, speeds map[string]int64) layout.Dimensions {
 	rtl := u.Lang == "ar"
+	u.winW = gtx.Constraints.Max.X
 	paint.Fill(gtx.Ops, u.pal.bg)
 
 	// Ctrl+F focuses the search box, matching the desktop managers this

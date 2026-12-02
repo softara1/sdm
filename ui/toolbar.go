@@ -54,17 +54,31 @@ func (u *UI) pictBtn(tb *tipBtn, kind int, label, tip string) layout.Widget {
 		if showTip != "" {
 			// op.Defer replays this after all other ops, at the button's
 			// own position: the tooltip floats over the window like the
-			// classic managers' hover hints.
+			// classic managers' hover hints. The horizontal offset is
+			// clamped so the tip never runs off the window edge (the
+			// toolbar's end buttons sit flush against it).
 			mac := op.Record(gtx.Ops)
-			func() {
-				defer op.Offset(image.Pt(0, gtx.Dp(unit.Dp(64)))).Push(gtx.Ops).Pop()
-				_ = fillRounded(gtx, 5, color.NRGBA{0x22, 0x2A, 0x35, 0xF2}, func(gtx layout.Context) layout.Dimensions {
-					return layout.Inset{Top: unit.Dp(4), Bottom: unit.Dp(4), Left: unit.Dp(8), Right: unit.Dp(8)}.Layout(gtx,
-						u.lbl(11, color.NRGBA{0xFF, 0xFF, 0xFF, 0xFF}, showTip, 1, 1))
-				})
-			}()
+			td := fillRounded(gtx, 5, color.NRGBA{0x22, 0x2A, 0x35, 0xF2}, func(gtx layout.Context) layout.Dimensions {
+				return layout.Inset{Top: unit.Dp(4), Bottom: unit.Dp(4), Left: unit.Dp(8), Right: unit.Dp(8)}.Layout(gtx,
+					u.lbl(11, color.NRGBA{0xFF, 0xFF, 0xFF, 0xFF}, showTip, 1, 1))
+			})
 			call := mac.Stop()
-			op.Defer(gtx.Ops, call)
+			// Inside a Flex row, the constraints a child sees shrink by what
+			// earlier children used, so the button's absolute x is the row
+			// width (window minus the bar's insets) minus Max.X.
+			dx := 0
+			absX := (u.winW - gtx.Dp(16)) - gtx.Constraints.Max.X
+			if right := u.winW - gtx.Dp(8); absX+td.Size.X > right {
+				dx = right - absX - td.Size.X
+			}
+			if left := gtx.Dp(4); absX+dx < left {
+				dx = left - absX
+			}
+			outer := op.Record(gtx.Ops)
+			st := op.Offset(image.Pt(dx, gtx.Dp(unit.Dp(64)))).Push(gtx.Ops)
+			call.Add(gtx.Ops)
+			st.Pop()
+			op.Defer(gtx.Ops, outer.Stop())
 		}
 		return material.Clickable(gtx, &tb.btn, func(gtx layout.Context) layout.Dimensions {
 			hov := tb.btn.Hovered() || tb.btn.Pressed()
