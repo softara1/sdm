@@ -1260,7 +1260,9 @@ func (u *UI) sidebar(rtl bool, snap []engine.Info) layout.Widget {
 								lbl := layout.Rigid(u.lbl(12, lc, u.t(d.key), u.align(), 1))
 								gap := layout.Flexed(1, layout.Spacer{}.Layout)
 								cnt := layout.Rigid(u.lbl(11, u.pal.muted, fmt.Sprintf("%d", counts[d.id]), text.End, 1))
-								kids := []layout.FlexChild{lbl, gap, cnt}
+								ico := layout.Rigid(func(gtx layout.Context) layout.Dimensions { return drawIcon(gtx, catIcons[d.id], 18, lc) })
+								isp := layout.Rigid(layout.Spacer{Width: unit.Dp(8)}.Layout)
+								kids := []layout.FlexChild{ico, isp, lbl, gap, cnt}
 								if rtl {
 									kids = reversed(kids)
 								}
@@ -2809,19 +2811,19 @@ func (u *UI) toolbar(rtl bool) layout.Widget {
 		}
 		gap := func(w unit.Dp) layout.FlexChild { return layout.Rigid(layout.Spacer{Width: w}.Layout) }
 		kids := []layout.FlexChild{
-			layout.Rigid(u.smallBtn(&u.tbAdd, u.t("mAddLink"), u.pal.accent, u.pal.onAccent)),
+			layout.Rigid(u.toolBtn(&u.tbAdd, icAdd, u.t("mAddLink"), true)),
 			gap(10),
-			layout.Rigid(u.smallBtn(&u.tbResume, u.t("resume"), u.pal.cardHi, u.pal.text)),
+			layout.Rigid(u.toolBtn(&u.tbResume, icResume, u.t("resume"), false)),
 			gap(6),
-			layout.Rigid(u.smallBtn(&u.tbPause, u.t("pause"), u.pal.cardHi, u.pal.text)),
+			layout.Rigid(u.toolBtn(&u.tbPause, icPause, u.t("pause"), false)),
 			gap(6),
-			layout.Rigid(u.smallBtn(&u.tbFolder, u.t("openDir"), u.pal.cardHi, u.pal.text)),
+			layout.Rigid(u.toolBtn(&u.tbFolder, icFolder, u.t("openDir"), false)),
 			gap(6),
-			layout.Rigid(u.smallBtn(&u.tbRedl, u.t("redownload"), u.pal.cardHi, u.pal.text)),
+			layout.Rigid(u.toolBtn(&u.tbRedl, icRedl, u.t("redownload"), false)),
 			gap(6),
-			layout.Rigid(u.smallBtn(&u.tbRefresh, u.t("refreshLink"), u.pal.cardHi, u.pal.text)),
+			layout.Rigid(u.toolBtn(&u.tbRefresh, icLink, u.t("refreshLink"), false)),
 			gap(6),
-			layout.Rigid(u.smallBtn(&u.tbRemove, u.t("remove"), u.pal.cardHi, u.pal.text)),
+			layout.Rigid(u.toolBtn(&u.tbRemove, icTrash, u.t("remove"), false)),
 			layout.Flexed(1, func(gtx layout.Context) layout.Dimensions {
 				// Compact search inside the toolbar (like the reference's
 				// toolbar search box); Ctrl+F still focuses it.
@@ -2838,7 +2840,7 @@ func (u *UI) toolbar(rtl bool) layout.Widget {
 				})
 			}),
 			gap(6),
-			layout.Rigid(u.smallBtn(&u.settingsBtn, u.t("settings"), u.pal.cardHi, u.pal.text)),
+			layout.Rigid(u.toolBtn(&u.settingsBtn, icGear, u.t("settings"), false)),
 		}
 		if rtl {
 			kids = reversed(kids)
