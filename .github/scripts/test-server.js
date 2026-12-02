@@ -14,7 +14,7 @@ http.createServer((req, res) => {
   let start = 0, end = size - 1, code = 200;
   const m = /bytes=(\d*)-(\d*)/.exec(req.headers.range || '');
   if (m) { if (m[1] !== '') start = parseInt(m[1], 10); if (m[2] !== '') end = Math.min(parseInt(m[2], 10), size - 1); code = 206; }
-  const h = { 'Accept-Ranges': 'bytes', 'Content-Type': 'application/octet-stream', 'Content-Length': end - start + 1 };
+  const h = { 'Accept-Ranges': 'bytes', 'Content-Type': name.endsWith('.page') ? 'text/html; charset=utf-8' : 'application/octet-stream', 'Content-Length': end - start + 1 };
   if (code === 206) h['Content-Range'] = `bytes ${start}-${end}/${size}`;
   res.writeHead(code, h);
   if (req.method === 'HEAD') return res.end();

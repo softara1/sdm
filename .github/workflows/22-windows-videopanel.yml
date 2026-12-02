@@ -10,6 +10,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 25
     env:
+      PLAYWRIGHT_BROWSERS_PATH: ${{ github.workspace }}\pw-browsers
       ALLOW_X: '331'
       ALLOW_Y: '409'
     steps:

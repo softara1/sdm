@@ -56,6 +56,12 @@ func main() {
 	}
 	u.SetPopupHost(func(p *ui.Popup) { go runPopupWindow(p, mgr) })
 	u.EnableBridgeFirstRun()
+	if v := os.Getenv("MNZ_DEMO_POPUP"); v != "" { // CI screenshots of the file-info dialog
+		go func() {
+			time.Sleep(3 * time.Second)
+			u.OpenLinkPopup(v, "")
+		}()
+	}
 	if os.Getenv("MUNAZZIL_OPEN_SETTINGS") == "1" {
 		u.OpenSettingsForTest()
 	}

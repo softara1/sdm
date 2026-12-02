@@ -73,8 +73,8 @@ type ListMediaFunc func(ctx context.Context, pageURL string) (ListMediaResult, e
 
 // Server is the local API server. Construct with New, then Start.
 type Server struct {
-	Port     int
-	Token    string
+	Port      int
+	Token     string
 	Add       AddFunc
 	AddMedia  AddMediaFunc
 	ListMedia ListMediaFunc
