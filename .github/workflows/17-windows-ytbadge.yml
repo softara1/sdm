@@ -112,7 +112,17 @@ jobs:
           Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class PW{[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern IntPtr FindWindow(string c,string t);}'
           $ptitle=[string]::Concat([char]0x0645,[char]0x0646,[char]0x0632,[char]0x0651,[char]0x0644,' - ',[char]0x0645,[char]0x0639,[char]0x0644,[char]0x0648,[char]0x0645,[char]0x0627,[char]0x062a,' ',[char]0x0627,[char]0x0644,[char]0x062a,[char]0x062d,[char]0x0645,[char]0x064a,[char]0x0644)
           $ph=[IntPtr]::Zero
-          for($i=0;$i -lt 20 -and $ph -eq [IntPtr]::Zero;$i++){ $ph=[PW]::FindWindow($null,$ptitle); if($ph -eq [IntPtr]::Zero){ Start-Sleep -Milliseconds 500 } }
+          Add-Type -AssemblyName UIAutomationClient
+          for($i=0;$i -lt 20 -and $ph -eq [IntPtr]::Zero;$i++){
+            $ph=[PW]::FindWindow($null,$ptitle)
+            if($ph -eq [IntPtr]::Zero){
+              $rt=[System.Windows.Automation.AutomationElement]::RootElement
+              foreach($k in $rt.FindAll([System.Windows.Automation.TreeScope]::Children,[System.Windows.Automation.Condition]::TrueCondition)){
+                if($k.Current.Name -match ' - ' -and $k.Current.Name -notmatch 'Munazzil' -and $k.Current.NativeWindowHandle -ne 0){ $ph=[IntPtr]$k.Current.NativeWindowHandle; break }
+              }
+            }
+            if($ph -eq [IntPtr]::Zero){ Start-Sleep -Milliseconds 500 }
+          }
           "popup window found: $($ph -ne [IntPtr]::Zero)" | Out-File capture/popup-check.txt
           Copy-Item (Join-Path $cfgDir 'munazzil-startup.log') capture/startup-log.txt -ErrorAction SilentlyContinue
           Get-Content capture/startup-log.txt -ErrorAction SilentlyContinue | Select-Object -Last 15
