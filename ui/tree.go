@@ -32,6 +32,8 @@ type treeRow struct {
 // expand/collapse boxes and per-node counts, like the classic managers.
 func (u *UI) sidebar(rtl bool, snap []engine.Info) layout.Widget {
 	return func(gtx layout.Context) layout.Dimensions {
+		// The category panel stretches from toolbar to status bar.
+		gtx.Constraints.Min.Y = gtx.Constraints.Max.Y
 		if u.catBtns == nil {
 			u.catBtns = map[string]*widget.Clickable{}
 		}

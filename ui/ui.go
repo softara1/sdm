@@ -3083,6 +3083,9 @@ const (
 // menu actions operate on the selection.
 func (u *UI) listArea(rtl bool, snap []engine.Info, speeds map[string]int64) layout.Widget {
 	return func(gtx layout.Context) layout.Dimensions {
+		// The list panel fills the space the window gives it, like the
+		// classic managers' sunken list pane.
+		gtx.Constraints.Min.Y = gtx.Constraints.Max.Y
 		if len(snap) == 0 {
 			return boxed(gtx, 6, u.pal.card, u.pal.sep, func(gtx layout.Context) layout.Dimensions {
 				return layout.Inset{Left: unit.Dp(16), Right: unit.Dp(16)}.Layout(gtx, func(gtx layout.Context) layout.Dimensions {
