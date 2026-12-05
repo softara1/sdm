@@ -3039,7 +3039,6 @@
 #. text in the Options window; text in the Scheduler window
 	Sunday	Sunday
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-	Support Munazzil on GitHub Sponsors	Support Munazzil on GitHub Sponsors
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Suriname	Suriname
@@ -4897,3 +4896,7 @@ unit	{n} MB	{n} MB
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 unit	{n} MB/sec	{n} MB/sec
+	Support Munazzil	Support Munazzil
+	Munazzil by the Softara team	Munazzil by the Softara team
+	Based on Mister Download Manager by Ahmed Nefzaoui (GPL-3.0-or-later)	Based on Mister Download Manager by Ahmed Nefzaoui (GPL-3.0-or-later)
+	Softara forum	Softara forum

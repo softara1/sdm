@@ -5,7 +5,7 @@
 const ext = globalThis.browser ?? globalThis.chrome;
 const HELP = "https://misterdownloadmanager.com/help/browser-help.html";
 // The creator's GitHub Sponsors page (the app's Help → Support Munazzil): a plain link, in a new tab.
-const SPONSORS = "https://github.com/sponsors/anefzaoui";
+const SPONSORS = "https://softara.yoo7.com/";
 const t = (key, ...subs) => ext.i18n.getMessage(key, subs) || key;
 const $ = (id) => document.getElementById(id);
 const ask = (m) => ext.runtime.sendMessage(m).catch(() => ({ ok: false }));

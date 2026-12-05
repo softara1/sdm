@@ -15,7 +15,9 @@ use crate::winui::{self, ButtonKind, r};
 pub const REPO: &str = "https://github.com/softara1/munazzil";
 /// The creator's GitHub Sponsors page: Help → Support Munazzil, About's last line. The website, the
 /// extension's popup and the repository's Sponsor button (.github/FUNDING.yml) point there too.
-pub const SPONSORS: &str = "https://almoatn.yoo7.com";
+pub const SPONSORS: &str = "https://softara.yoo7.com/";
+/// The Softara forum, About's link.
+pub const FORUM: &str = "https://softara.yoo7.com/";
 const LATEST: &str = "https://api.github.com/repos/softara1/munazzil/releases/latest";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const COMMIT: &str = env!("MDM_COMMIT");
@@ -73,8 +75,8 @@ pub fn page_url(doc: &str, lang: &str) -> String {
 pub fn open_page(doc: &str) {
     if !crate::offscreen() {
         if doc.is_empty() {
-            // Munazzil's own home is the Sudan Net Team's site.
-            crate::launch::open("https://almoatn.yoo7.com");
+            // Munazzil's own home is the Softara forum.
+            crate::launch::open("https://softara.yoo7.com/");
             return;
         }
         crate::launch::open(page_url(doc, crate::i18n::code()));
@@ -795,10 +797,26 @@ impl About {
                     &p,
                     o.x + 80.0,
                     y,
-                    "Support Munazzil on GitHub Sponsors",
+                    "Support Munazzil",
                     "support",
                 ) {
                     support();
+                }
+                // Credits Munazzil gives and owes: its own team, the program it is based on, and
+                // the team's forum.
+                y += 24.0;
+                winui::text(&p, o.x + 80.0, y, crate::i18n::t("Munazzil by the Softara team"), ink);
+                y += 16.0;
+                winui::text(
+                    &p,
+                    o.x + 80.0,
+                    y,
+                    crate::i18n::t("Based on Mister Download Manager by Ahmed Nefzaoui (GPL-3.0-or-later)"),
+                    winui::MUTED(),
+                );
+                y += 22.0;
+                if winui::link(ui, &p, o.x + 80.0, y, "Softara forum", "forum") {
+                    crate::launch::open(FORUM);
                 }
                 // The last row ends above OK (at 204 when it fits as planned).
                 crate::dialogs::grow_px(ui.ctx(), "about", y + 12.0 - (o.y + 194.0));
@@ -964,22 +982,6 @@ impl TellFriend {
         // The message's box grows with a long translation, the window with it.
         let extra = crate::dialogs::grow_extra(ctx, "tell-a-friend");
         window(
-                // Credits Munazzil owes and gives: its own team, and the program it is based on.
-                winui::text(
-                    &p,
-                    o.x + 80.0,
-                    below + 6.0,
-                    "Munazzil \u{b7} \u{641}\u{631}\u{64a}\u{642} \u{633}\u{648}\u{62f}\u{627}\u{646} \u{646}\u{62a} (Sudan Net Team)",
-                    ink,
-                );
-                winui::text(
-                    &p,
-                    o.x + 80.0,
-                    below + 22.0,
-                    "Based on Mister Download Manager by Ahmed Nefzaoui (GPL-3.0-or-later)",
-                    winui::MUTED(),
-                );
-                below += 38.0;
             ctx,
             "tell-a-friend",
             "Tell a friend",

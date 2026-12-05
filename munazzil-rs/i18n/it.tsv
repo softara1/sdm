@@ -3048,7 +3048,6 @@
 #. text in the Options window; text in the Scheduler window
 	Sunday	domenica
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-	Support Munazzil on GitHub Sponsors	Sostieni Munazzil su GitHub Sponsors
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Suriname	Suriname
@@ -4920,3 +4919,4 @@ unit	{n} MB	{n} MB
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 unit	{n} MB/sec	{n} MB/sec
+	Support Munazzil	Sostieni Munazzil

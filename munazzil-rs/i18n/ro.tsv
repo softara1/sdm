@@ -4113,7 +4113,6 @@
 	Sunday	Duminică
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Support Munazzil on GitHub Sponsors	Susține Munazzil pe GitHub Sponsors
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -6605,3 +6604,4 @@ unit	{n} MB	{n} MB
 #. {n} = a number (keep the braces as they are)
 #, machine
 unit	{n} MB/sec	{n} MB/s
+	Support Munazzil	Susține Munazzil

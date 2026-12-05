@@ -86,3 +86,4 @@ jobs:
           name: installer-rs
           path: capture/
           retention-days: 7
+# build 10 softara
