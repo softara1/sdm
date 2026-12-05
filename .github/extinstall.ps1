@@ -37,7 +37,7 @@ function Run($label,$exe,$vendor,$setup,$extra=@()){
   Clean 'Google\Chrome'; Clean 'Microsoft\Edge'; Clean 'BraveSoftware\Brave-Browser'
   & $setup
   $ud = Join-Path $env:RUNNER_TEMP "ud-$label"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
-  Start-Process $exe -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--window-position=0,0","--window-size=1100,750","chrome://extensions") + $extra 
+  Start-Process $exe -ArgumentList (@("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--window-position=0,0","--window-size=1100,750","chrome://extensions") + $extra) 
   Start-Sleep 40
   Snap "$label-extensions"
   Get-Process chrome,msedge,brave -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 3
