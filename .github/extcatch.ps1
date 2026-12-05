@@ -69,6 +69,13 @@ Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object ProcessName,Ma
 Get-Process chrome,msedge,notepad,explorer -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -ne 'explorer' } | Stop-Process -Force -ErrorAction SilentlyContinue
 # 2 catch a download from each Chromium browser with OUR extension loaded unpacked
 $chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+try {
+  $lk = Invoke-RestMethod 'https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json'
+  $u = ($lk.channels.Stable.downloads.chrome | Where-Object platform -eq 'win64').url
+  Invoke-WebRequest $u -OutFile "$env:RUNNER_TEMP\cft.zip"; Expand-Archive "$env:RUNNER_TEMP\cft.zip" "$env:RUNNER_TEMP\cft" -Force
+  $chrome = (Get-ChildItem "$env:RUNNER_TEMP\cft" -Recurse -Filter chrome.exe | Select-Object -First 1).FullName
+  L "chrome : Chrome for Testing $($lk.channels.Stable.version) (branded Chrome 137+ ignores --load-extension)"
+} catch { L "chrome for testing download failed: $_" }
 $edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
 foreach ($br in @(@('chrome',$chrome),@('edge',$edge))) {
   $name=$br[0]; $exep=$br[1]
@@ -83,6 +90,8 @@ foreach ($br in @(@('chrome',$chrome),@('edge',$edge))) {
   Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object ProcessName,MainWindowTitle | Out-File "$Out\$Pre-windows-$name.txt"
   $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out/$Pre-$name-FULL.png"); $g.Dispose(); $im.Dispose()
   $dlgs = Get-Process sdm -ErrorAction SilentlyContinue | ForEach-Object { $_.MainWindowTitle }
+  $seen = Get-ChildItem $data -Filter extension-seen -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName -Raw }
+  L "$name : extension-seen file in SDM data folder: [$seen]"
   L "$name : SDM windows after the browser opened the file: $($dlgs -join ' | ')"
   Get-Process chrome,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 }
@@ -103,18 +112,33 @@ foreach ($br in @(@('chrome',$chrome,'chrome://extensions/?id='+$extid),@('edge'
   SnapRect "$name-context-menu" $r.L $r.T ($r.Rt-$r.L) ($r.B-$r.T)
   Get-Process chrome,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 }
-# Firefox: our add-on on about:debugging
-$ff='C:\Program Files\Mozilla Firefox\firefox.exe'
-if (-not (Test-Path $ff)) { choco install firefox -y --no-progress 2>&1 | Select-Object -Last 3 | Out-File "$Out\$Pre-ffinstall.txt" }
-if (Test-Path $ff) {
+# Firefox Developer Edition (release Firefox refuses unsigned add-ons)
+choco install firefox-dev --pre -y --no-progress 2>&1 | Select-Object -Last 3 | Out-File "$Out\$Pre-ffinstall.txt"
+$ff = (Get-ChildItem 'C:\Program Files\Firefox Developer Edition\firefox.exe' -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+if ($ff) {
   $prof = Join-Path $env:RUNNER_TEMP "ffp-$Pre"; New-Item -ItemType Directory -Force $prof | Out-Null
-  'user_pref("xpinstall.signatures.required", false);' | Out-File "$prof\user.js" -Encoding ascii
-  Start-Process $ff -ArgumentList @('-profile',$prof,'-no-remote','about:debugging#/runtime/this-firefox'); Start-Sleep -Seconds 15
-  SnapFg 'firefox-debugging-empty'
-  # temporary add-on via the page's button is a file dialog; install the xpi directly instead
-  Start-Process $ff -ArgumentList @('-profile',$prof,'-no-remote',"$rel\extension\sdm-firefox.xpi"); Start-Sleep -Seconds 12; SnapFg 'firefox-install-prompt'
+  @'
+user_pref("xpinstall.signatures.required", false);
+user_pref("extensions.autoDisableScopes", 0);
+user_pref("extensions.enabledScopes", 15);
+user_pref("browser.aboutwelcome.enabled", false);
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);
+user_pref("browser.startup.homepage_override.mstone", "ignore");
+user_pref("startup.homepage_welcome_url", "");
+user_pref("browser.download.useDownloadDir", true);
+user_pref("browser.download.folderList", 1);
+'@ | Out-File "$prof\user.js" -Encoding ascii
+  New-Item -ItemType Directory -Force "$prof\extensions" | Out-Null
+  Copy-Item "$rel\extension\sdm-firefox.xpi" "$prof\extensions\integration@sdm.softara.xpi" -Force
+  Start-Process $ff -ArgumentList @('-profile',$prof,'-no-remote','about:debugging#/runtime/this-firefox'); Start-Sleep -Seconds 20
+  SnapFg 'firefox-debugging'
+  Start-Process $ff -ArgumentList @('-profile',$prof,'-no-remote','http://127.0.0.1:8123/catch-me.bin'); Start-Sleep -Seconds 12; SnapFg 'firefox-after-download-link'
+  $ws.AppActivate($script:p.Id) | Out-Null; Start-Sleep -Seconds 2; SnapFg 'firefox-sdm-side'
+  $seen = Get-ChildItem $data -Filter extension-seen -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName -Raw }
+  L "firefox : extension-seen file: [$seen]"
   Get-Process firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-} else { L 'firefox : not available on the runner' }
+} else { L 'firefox : Developer Edition not available on the runner' }
 & $Exe /show options:test; Start-Sleep -Seconds 4; $ws.AppActivate($script:p.Id) | Out-Null; SnapFg 'options-test-integration'
 Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue
 Stop-Process -Id $py.Id -Force -ErrorAction SilentlyContinue
