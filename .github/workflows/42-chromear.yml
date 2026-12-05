@@ -1,0 +1,20 @@
+name: chromear
+on:
+  push:
+    paths:
+      - '.github/workflows/42-chromear.yml'
+      - '.github/chromear.ps1'
+jobs:
+  shots:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chrome in Arabic
+        shell: pwsh
+        run: .\.github\chromear.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: chromear
+          path: capture
