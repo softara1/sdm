@@ -1,5 +1,5 @@
 name: installer-rs
-# rev: publisher Softara Team + full shortcut listing
+# rev: credit-click focus fix + browser titles
 # Builds Munazzil's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # next to the official 0.5.2 installer's.
 on:
@@ -118,9 +118,12 @@ jobs:
           foreach ($lg in @('', '/LANG=lang_ar')) {
             $tag = if ($lg) { 'ar' } else { 'en' }
             Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Get-Process | Where-Object { $_.ProcessName -match '^(sdm|munazzil|misterdownloadmanager|mdm)' } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
             $p = if ($lg) { Start-Process -FilePath $new -ArgumentList $lg -PassThru } else { Start-Process -FilePath $new -PassThru }
             Start-Sleep -Seconds 5; $ws.AppActivate($p.Id) | Out-Null
             $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
+            $ws.AppActivate($p.Id) | Out-Null; Start-Sleep -Seconds 1
             Snap "credit-$tag-before"
             $before = @(Get-Process msedge,chrome,firefox -ErrorAction SilentlyContinue).Count
             $xs = if ($lg) { 540,560,580,600 } else { 250,280,310,340 }
@@ -128,7 +131,8 @@ jobs:
             Start-Sleep -Seconds 6
             Snap "credit-$tag-after"
             $after = @(Get-Process msedge,chrome,firefox -ErrorAction SilentlyContinue).Count
-            "credit link $tag : browser processes before=$before after=$after" | Tee-Object -Append capture/credit-link.txt
+            $titles = (Get-Process msedge,chrome,firefox,iexplore -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -ne '' } | ForEach-Object { $_.MainWindowTitle }) -join ' | '
+            "credit link $tag : browser processes before=$before after=$after titles=[$titles]" | Tee-Object -Append capture/credit-link.txt
             Get-Process | Where-Object { $_.ProcessName -match 'setup|SDM|msedge' } | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 2
           }
