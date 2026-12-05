@@ -92,7 +92,7 @@ async function main() {
   };
   try {
     await until("Mister Download Manager", 20000, () => fs.existsSync(path.join(data, "ipc.json")));
-    const key = "HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\com.misterdownloadmanager.host";
+    const key = "HKCU\\Software\\Google\\Chrome\\NativeMessagingHosts\\com.softara.sdm.host";
     if (spawnSync("reg", ["query", key], { stdio: "ignore" }).status === 0) {
       throw new Error("Mister Download Manager's host is already registered (an installed copy): not touching it");
     }

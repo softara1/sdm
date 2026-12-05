@@ -25,9 +25,11 @@ pub const CHECK_EVERY: i64 = 24 * 3600;
 /// The check at start waits this long (the window, the list and the downloads first).
 pub const CHECK_AFTER_START: std::time::Duration = std::time::Duration::from_secs(5);
 
-/// The official website: the home page and the user guide, docs/*.md made into pages by
-/// tools/website/build.py. GitHub (REPO) keeps what is GitHub's: issues, releases, the source.
-pub const SITE: &str = "https://misterdownloadmanager.com";
+/// SDM's website base: the one place the help and guide pages' address is set. Until SDM has
+/// guide pages of its own (HELP_PAGES_LIVE), every guide link opens this address itself.
+pub const SITE: &str = "https://softara.yoo7.com";
+/// Set to true, and SITE to the guide pages' base, once SDM's guide pages are published.
+const HELP_PAGES_LIVE: bool = false;
 
 /// The website's languages besides English, its folders (`/de/help/`): tools/website/sitei18n.py's
 /// LANGS, which a test keeps this list equal to. English is at the root.
@@ -54,6 +56,9 @@ fn site_lang(code: &str) -> Option<&'static str> {
 /// `"README.md#tutorials"`; the guide's contents are README.md), `""` the home page. The mapping
 /// is build.py's: docs/README.md is /help/, docs/<page>.md /help/<page>.html.
 pub fn page_url(doc: &str, lang: &str) -> String {
+    if !HELP_PAGES_LIVE {
+        return format!("{SITE}/");
+    }
     let (file, anchor) = match doc.split_once('#') {
         Some((file, anchor)) => (file, format!("#{anchor}")),
         None => (doc, String::new()),
@@ -787,7 +792,15 @@ impl About {
                     "Licenses and credits",
                     "credits",
                 ) {
-                    crate::launch::open(format!("{REPO}/blob/main/ATTRIBUTION.md"));
+                    // The notices shipped next to the program; the repository's copy if absent.
+                    let local = std::env::current_exe()
+                        .ok()
+                        .and_then(|e| e.parent().map(|d| d.join("ATTRIBUTION.txt")))
+                        .filter(|f| f.exists());
+                    match local {
+                        Some(f) => crate::launch::open(f),
+                        None => crate::launch::open(format!("{REPO}/blob/main/ATTRIBUTION.md")),
+                    }
                 }
                 // Its own row under them: the owner's Ko-fi page (Help → Support SDM).
                 y += 22.0;
@@ -801,20 +814,10 @@ impl About {
                 ) {
                     support();
                 }
-                // Credits SDM gives and owes: its own team, the program it is based on, and
-                // the team's forum.
+                // The one visible credit: the team's name, itself the link. The program SDM is
+                // based on is credited in Licenses and credits and the shipped legal files.
                 y += 24.0;
-                winui::text(&p, o.x + 80.0, y, crate::i18n::t("SDM by the Softara team"), ink);
-                y += 16.0;
-                winui::text(
-                    &p,
-                    o.x + 80.0,
-                    y,
-                    crate::i18n::t("Based on Mister Download Manager by Ahmed Nefzaoui (GPL-3.0-or-later)"),
-                    winui::MUTED(),
-                );
-                y += 22.0;
-                if winui::link(ui, &p, o.x + 80.0, y, "Softara forum", "forum") {
+                if winui::link(ui, &p, o.x + 80.0, y, "SDM by the Softara team", "forum") {
                     crate::launch::open(FORUM);
                 }
                 // The last row ends above OK (at 204 when it fits as planned).

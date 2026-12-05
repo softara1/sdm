@@ -186,7 +186,8 @@ impl Extension {
         for (k, (name, program)) in self.browsers.iter().enumerate() {
             let y = BANNER + 16.0 + k as f32 * ROW;
             let page = if is_gecko(name) {
-                Some(mdm_ipc::extension::FIREFOX_PAGE.to_owned())
+                (!mdm_ipc::extension::FIREFOX_PAGE.is_empty())
+                    .then(|| mdm_ipc::extension::FIREFOX_PAGE.to_owned())
             } else {
                 store.clone()
             };
@@ -245,8 +246,34 @@ impl Extension {
             );
             if add.clicked() && safari {
                 *open_steps = true;
+            } else if add.clicked() && page.is_none() {
+                // No store listing of SDM's own yet: the extension's folder in Explorer, and the
+                // browser's own extensions page (Developer mode > Load unpacked, or Firefox's
+                // temporary add-on page), where it is added by hand.
+                if let Ok(exe) = std::env::current_exe() {
+                    if let Some(dir) = exe.parent() {
+                        let folder = if is_gecko(name) { dir.join("extension") } else { dir.join("extension").join("chromium") };
+                        crate::launch::open(folder);
+                    }
+                }
+                let page = if is_gecko(name) {
+                    "about:debugging#/runtime/this-firefox"
+                } else if name.contains("Edge") {
+                    "edge://extensions"
+                } else if name.contains("Brave") {
+                    "brave://extensions"
+                } else {
+                    "chrome://extensions"
+                };
+                match program {
+                    #[cfg(windows)]
+                    Some(program) => crate::win32::open_in(program, page),
+                    #[cfg(unix)]
+                    Some(program) => crate::unix::open_in(program, page),
+                    None => {}
+                }
             } else if add.clicked() {
-                // No store page: the tutorial on the website, in the interface language.
+                // A store page: opened in this browser.
                 let url = page.clone().unwrap_or_else(|| {
                     crate::help::page_url(mdm_ipc::extension::GUIDE_DOC, crate::i18n::code())
                 });
