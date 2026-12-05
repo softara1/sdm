@@ -65,7 +65,7 @@ jobs:
             $t = Get-Content $f.FullName -Raw
             if ($t -match '"language_asked"') {
               $j = $t | ConvertFrom-Json
-              $j | Add-Member -NotePropertyName language -NotePropertyValue 'ar' -Force; $j | Add-Member -NotePropertyName language_asked -NotePropertyValue $true -Force
+              $j.settings | Add-Member -NotePropertyName language -NotePropertyValue 'ar' -Force; $j.settings | Add-Member -NotePropertyName language_asked -NotePropertyValue $true -Force
               $j | ConvertTo-Json -Depth 50 | Set-Content $f.FullName -Encoding UTF8
               "patched $($f.Name)" | Out-File capture/patch.txt; $found = $true
             }
@@ -94,3 +94,4 @@ jobs:
 # build 3
 # build 4
 # build 5
+# build 6
