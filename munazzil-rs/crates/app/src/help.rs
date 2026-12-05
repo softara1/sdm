@@ -12,12 +12,12 @@ use crate::dialogs::{Outcome, window};
 use crate::winui::{self, ButtonKind, r};
 
 /// The repository: problem reports, releases, source, licences.
-pub const REPO: &str = "https://github.com/softara1/munazzil";
+pub const REPO: &str = "https://github.com/softara1/sdm";
 /// The owner's Ko-fi support page (his choice): Help → Support SDM, About's last line.
 pub const SPONSORS: &str = "https://ko-fi.com/almoatn";
 /// The Softara forum, About's link.
 pub const FORUM: &str = "https://softara.yoo7.com/";
-const LATEST: &str = "https://api.github.com/repos/softara1/munazzil/releases/latest";
+const LATEST: &str = "https://api.github.com/repos/softara1/sdm/releases/latest";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const COMMIT: &str = env!("SDM_COMMIT");
 /// While SDM runs, the automatic check comes again this often (it also checks at every start).
