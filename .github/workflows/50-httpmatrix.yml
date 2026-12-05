@@ -1,0 +1,42 @@
+name: httpmatrix
+on:
+  push:
+    paths:
+      - '.github/workflows/50-httpmatrix.yml'
+      - '.github/httpmatrix.ps1'
+      - '.github/httpsrv.py'
+jobs:
+  matrix:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sdm/target
+          key: rs-${{ runner.os }}-${{ hashFiles('sdm/Cargo.lock') }}
+          restore-keys: rs-${{ runner.os }}-
+      - name: Tools
+        shell: pwsh
+        run: |
+          choco install nasm -y --no-progress
+          rustup update stable
+      - name: Build CLI
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo build --release -p mdm-cli --no-default-features 2>&1 | Select-Object -Last 8
+      - name: Matrix
+        shell: pwsh
+        run: |
+          $cli = (Resolve-Path sdm/target/release/sdm-cli.exe).Path
+          .\.github\httpmatrix.ps1 -Cli $cli
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: httpmatrix
+          path: capture
