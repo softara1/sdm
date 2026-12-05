@@ -64,9 +64,53 @@ jobs:
           Snap 'ar-2-main'
           $ws.SendKeys('{F1}'); Start-Sleep -Seconds 2
           Snap 'ar-4-f1'
+      - name: Helpers flow (fresh data dir)
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          New-Item -ItemType Directory -Force capture | Out-Null
+          function Snap($n){ Start-Sleep -Milliseconds 500; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture/$n.png"); $g.Dispose(); $im.Dispose() }
+          $ws = New-Object -ComObject WScript.Shell
+          $exe = (Get-Content capture/exe.txt).Substring(4)
+          foreach ($lang in 'en','ar') {
+            $data = Join-Path $env:RUNNER_TEMP "data-$lang"
+            Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue
+            New-Item -ItemType Directory -Force $data | Out-Null
+            $env:MDM_DATA_DIR = $data
+            if ($lang -eq 'ar') {
+              # first run once to create the settings, then choose Arabic and ask the wizard again
+              $p0 = Start-Process -FilePath $exe -PassThru; Start-Sleep -Seconds 8
+              Stop-Process -Id $p0.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3
+              foreach ($f in Get-ChildItem $data -Recurse -File -Filter *.json) {
+                $t = Get-Content $f.FullName -Raw
+                if ($t -match '"language_asked"') {
+                  $j = $t | ConvertFrom-Json
+                  $j.settings | Add-Member -NotePropertyName language -NotePropertyValue 'ar' -Force
+                  $j.settings | Add-Member -NotePropertyName language_asked -NotePropertyValue $false -Force
+                  $j.settings | Add-Member -NotePropertyName helpers_asked -NotePropertyValue $false -Force
+                  $j | ConvertTo-Json -Depth 50 | Set-Content $f.FullName -Encoding UTF8
+                  "patched $($f.Name)" | Out-File capture/h-$lang-patch.txt
+                }
+              }
+            }
+            $p = Start-Process -FilePath $exe -PassThru
+            Start-Sleep -Seconds 8
+            $ws.AppActivate($p.Id) | Out-Null
+            Snap "h-$lang-1-start"
+            $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
+            Snap "h-$lang-2-step2"
+            $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
+            Snap "h-$lang-3-downloading"
+            foreach ($i in 1..8) { Start-Sleep -Seconds 12; Snap "h-$lang-4-wait$i" }
+            Get-ChildItem $data -Recurse -File | Select-Object FullName,Length | Out-File capture/h-$lang-files.txt
+            Get-ChildItem $env:LOCALAPPDATA,$env:APPDATA -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'yt-dlp|ffmpeg|qjs|quickjs' } | Select-Object FullName,Length | Out-File capture/h-$lang-tools.txt
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: original-0.5.2
           path: capture/
           retention-days: 7
+
+# build 9
