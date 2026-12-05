@@ -181,8 +181,10 @@ pub fn lang() -> Lang {
 
 /// Use `code` (a catalog's locale, e.g. `ar`, `pt-br`), or follow Windows again with `None`.
 pub fn set_lang(code: Option<&str>) {
+    // Munazzil's default is Arabic, not Windows' language.
     let l = code
         .and_then(|c| base().from_code(c))
+        .or_else(|| base().from_code("ar"))
         .unwrap_or_else(|| base().system_lang());
     use_lang(l);
 }

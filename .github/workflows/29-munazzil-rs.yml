@@ -52,3 +52,4 @@ jobs:
           name: munazzil-rs
           path: capture/
           retention-days: 7
+# build 2
