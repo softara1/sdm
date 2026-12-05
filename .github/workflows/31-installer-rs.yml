@@ -106,6 +106,23 @@ jobs:
           Steps 'official-setup.exe' '' 'off-en'
           Steps $new '/LANG=lang_ar' 'new-ar'
           Steps 'official-setup.exe' '/LANG=lang_ar' 'off-ar'
+          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class Mouse { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e); }'
+          foreach ($lg in @('', '/LANG=lang_ar')) {
+            $tag = if ($lg) { 'ar' } else { 'en' }
+            Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            $p = if ($lg) { Start-Process -FilePath $new -ArgumentList $lg -PassThru } else { Start-Process -FilePath $new -PassThru }
+            Start-Sleep -Seconds 5; $ws.AppActivate($p.Id) | Out-Null
+            $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
+            Snap "credit-$tag-before"
+            $before = @(Get-Process msedge,chrome,firefox -ErrorAction SilentlyContinue).Count
+            foreach ($x in 300,340,380,420) { [Mouse]::SetCursorPos($x,570) | Out-Null; Start-Sleep -Milliseconds 300; [Mouse]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Mouse]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 800 }
+            Start-Sleep -Seconds 6
+            Snap "credit-$tag-after"
+            $after = @(Get-Process msedge,chrome,firefox -ErrorAction SilentlyContinue).Count
+            "credit link $tag : browser processes before=$before after=$after" | Tee-Object -Append capture/credit-link.txt
+            Get-Process | Where-Object { $_.ProcessName -match 'setup|SDM|msedge' } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+          }
           ExitShot $new '/LANG=lang_ar' 'new-ar'
           ExitShot 'official-setup.exe' '/LANG=lang_ar' 'off-ar'
           ExitShot $new '' 'new-en'

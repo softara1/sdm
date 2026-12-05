@@ -79,6 +79,8 @@ lang_ar.PrivilegesRequiredOverrideText2=يمكن تثبيت منزّل سودا�
 
 [CustomMessages]
 lang_en.AppDisplayName={#AppName}
+lang_en.CreditBy=Developed by Softara Team
+lang_en.CreditLink=softara.yoo7.com
 lang_en.TaskBrowser=Set up &browser integration (Chrome, Edge, Brave, Firefox)
 lang_en.TaskTorrents=Open .&torrent files and magnet links with {#AppName}
 lang_en.TaskStartup=Start {#AppName} when &Windows starts
@@ -143,6 +145,36 @@ Filename: "{app}\{#HostExe}"; Parameters: "--unregister --all-users"; Flags: run
 Type: files; Name: "{app}\com.misterdownloadmanager.host*.json"
 
 [Code]
+
+{ The credit line on every page, bottom left on the button row: who made it, and a link to the forum. }
+procedure CreditLinkClick(Sender: TObject);
+var
+  Code: Integer;
+begin
+  ShellExec('open', 'https://softara.yoo7.com', '', '', SW_SHOWNORMAL, ewNoWait, Code);
+end;
+
+procedure InitializeWizard();
+var
+  By, Link: TNewStaticText;
+begin
+  By := TNewStaticText.Create(WizardForm);
+  By.Parent := WizardForm;
+  By.Caption := ExpandConstant('{cm:CreditBy}') + '  |';
+  By.AutoSize := True;
+  By.Left := ScaleX(20);
+  By.Top := WizardForm.CancelButton.Top + (WizardForm.CancelButton.Height - By.Height) div 2;
+  Link := TNewStaticText.Create(WizardForm);
+  Link.Parent := WizardForm;
+  Link.Caption := ExpandConstant('{cm:CreditLink}');
+  Link.AutoSize := True;
+  Link.Cursor := crHand;
+  Link.Font.Style := Link.Font.Style + [fsUnderline];
+  Link.Font.Color := clHotLight;
+  Link.Left := By.Left + By.Width + ScaleX(6);
+  Link.Top := By.Top;
+  Link.OnClick := @CreditLinkClick;
+end;
 const
   RunningMutex = 'SDM.Running';
 
