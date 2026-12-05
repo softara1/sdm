@@ -1,0 +1,34 @@
+name: armenu
+on:
+  push:
+    paths:
+      - '.github/workflows/36-armenu.yml'
+      - '.github/armenu.ps1'
+jobs:
+  tour:
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [ar]
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools and official installer
+        shell: pwsh
+        run: |
+          echo ok
+          Invoke-WebRequest 'https://github.com/anefzaoui/misterdownloadmanager/releases/download/v0.5.2/MisterDownloadManager-0.5.2-setup.exe' -OutFile setup.exe
+          Start-Process .\setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+      - name: Tour
+        shell: pwsh
+        run: |
+          $exe = (Get-ChildItem 'C:\Users\runneradmin\AppData\Local\Programs','C:\Program Files' -Recurse -Filter *.exe -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^(MisterDownloadManager|mdm|MDM)\.exe$' } | Select-Object -First 1).FullName
+          .\.github\armenu.ps1 -Exe $exe -Pre "am-${{ matrix.lang }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: armenu-${{ matrix.lang }}
+          path: capture
+# t2
+# t3
