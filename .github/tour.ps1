@@ -31,12 +31,19 @@ if (Get-Command ffmpeg -ErrorAction SilentlyContinue) {
 }
 Start-App
 Snap '01-start'
-# first-run: wizards/dialogs (language chooser, helpers)
-$ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2; Snap '02-step2'
-$ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3; Snap '03-helpers-start'
-foreach ($i in 1..10) { Start-Sleep -Seconds 12; Snap "04-helpers-wait$i" }
-$ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1; Ensure-App
+# first-run dialogs (browser integration, video helpers): shown, then closed with Esc
+Snap '02-after-start'
+$ws.SendKeys('{ESC}'); Start-Sleep -Seconds 3; Snap '03-after-esc1'
+$ws.SendKeys('{ESC}'); Start-Sleep -Seconds 3; Snap '04-after-esc2'
+$ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; Ensure-App
 Snap '05-main'
+# helpers dialog via Tasks > Download video from a page (installs yt-dlp and ffmpeg when asked)
+$ws.SendKeys("%$($key['t'])"); Start-Sleep -Seconds 1; $ws.SendKeys(('{DOWN}' * 7)); $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
+Snap '06-helpers-start'
+$ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2; Snap '07-helpers-step2'
+$ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3; Snap '08-helpers-downloading'
+foreach ($i in 1..10) { Start-Sleep -Seconds 12; Snap "09-helpers-wait$i" }
+$ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; Ensure-App
 # --- every menu, item by item (highlight), then each item's submenu ---
 foreach ($m in 't','f','d','v','h') {
   $k = $key[$m]
@@ -65,7 +72,7 @@ foreach ($m in 't','f','d','h') {
     $ws.SendKeys(('{DOWN}' * $i)); Start-Sleep -Milliseconds 300
     $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
     Snap ("win-$m-{0:D2}" -f $i)
-    $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 600; $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 600
+    $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 800; $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 800; $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 500
   }
 }
 Ensure-App
@@ -89,3 +96,4 @@ Get-ChildItem $env:USERPROFILE\Downloads -Recurse -File -ErrorAction SilentlyCon
 Get-ChildItem $data -Recurse -File | Select-Object FullName,Length | Out-File "$Out/$Pre-datafiles.txt"
 Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; KillApp
 if ($rec) { Stop-Process -Id $rec.Id -Force -ErrorAction SilentlyContinue }
+
