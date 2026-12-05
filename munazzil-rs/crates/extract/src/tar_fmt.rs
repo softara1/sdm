@@ -1,6 +1,5 @@
 //! Tar (#37), plain or in gzip or xz: read entry by entry (never `unpack_in`), so the same rules
-//! hold as for every format; links, hard links, devices and pipes are left out (counted, and any
-//! data they carry read under the same limits).
+//! hold as for every format; links, hard links, devices and pipes are left out.
 
 use std::io::Read;
 use std::path::Path;
@@ -37,9 +36,7 @@ pub fn extract(archive: &Path, format: Format, w: &mut Writer) -> Result<(), Err
         {
             // Read by the tar crate itself for the entries they describe.
         } else {
-            // Its data, if it says it has any, is read past here, counted like a file's.
-            let size = entry.size();
-            w.left_out(&name, "link or device", Some(size), &mut entry)?;
+            w.skip(&name, "link or device");
         }
     }
     Ok(())

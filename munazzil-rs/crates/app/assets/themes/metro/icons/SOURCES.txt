@@ -4,8 +4,7 @@ Fluent UI System Icons 1.1.345, Microsoft Corporation, MIT (LICENSE, beside this
 https://github.com/microsoft/fluentui-system-icons, commit 9eb184e96268d3293462f9d9d19225b4c7b07774.
 Each file is one of its "regular" icons at 16 or 24 pixels, renamed to the need Munazzil uses it for
 (crates/app/src/themeicons.rs lists them) and recoloured from #212121 to #ffffff, so the theme can
-tint it with its text colour. st-checking (a download being checked or joined) is its "Arrow Sync
-Circle".
+tint it with its text colour.
 
 Munazzil's own, drawn for Munazzil at Fluent's regular weight (GPL-3.0-or-later, as Munazzil): tb-add-torrent,
 cat-torrents (a magnet) and ft-torrent (Fluent's document with a small magnet), drawings as the

@@ -24,10 +24,10 @@ async fn the_real_service_answers_the_demo_key() {
     .await
     .expect("the account");
     eprintln!(
-        "account: {} premium={:?} left={:?}",
+        "account: {} premium={} left={:?}",
         info.user, info.premium, info.premium_left
     );
-    assert_eq!(info.premium, Some(true));
+    assert!(info.premium);
     let d = Debrid::default();
     d.set_accounts(
         vec![Account {
@@ -52,7 +52,7 @@ async fn the_real_service_answers_the_demo_key() {
             let got = u
                 .unlock(
                     &link,
-                    &|n, _| eprintln!("note: {n}"),
+                    &|n| eprintln!("note: {n}"),
                     &CancellationToken::new(),
                 )
                 .await;

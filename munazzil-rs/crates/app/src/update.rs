@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-use mdm_tools::update::{Arch, Install, Progress};
+use mdm_tools::update::{Install, Progress};
 
 /// The switch the updated copy starts with.
 pub const UPDATED: &str = "/updated";
@@ -19,35 +19,21 @@ pub const UPDATED: &str = "/updated";
 #[derive(Debug)]
 pub enum Next {
     /// Munazzil closes once this has started: the new copy (or the installer, which starts it).
-    /// Started on the worker, but only when not cancelled meanwhile ([`Job::drop`]: closing the
-    /// window starts nothing).
-    Restart,
+    /// Started by the window when it takes the result, so an update cancelled meanwhile starts
+    /// nothing.
+    Restart(Command),
     /// Handed to the system's package installer (a .deb or .rpm): Munazzil stays open.
     Opened,
 }
 
 /// The release file this copy updates from, when `assets` (name, address) has it (by either of
-/// its names, [`Install::assets`]: the one for this build's own processor, x64, ARM64 or 32-bit)
-/// and the signature of the release's checksum list.
+/// its names, [`Install::assets`]) and the signature of the release's checksum list.
 pub fn asset_for(install: Install, version: &str, assets: &[(String, String)]) -> Option<String> {
-    asset_on(install, Arch::THIS, version, assets)
-}
-
-/// [`asset_for`] for a copy built for `arch`.
-fn asset_on(
-    install: Install,
-    arch: Option<Arch>,
-    version: &str,
-    assets: &[(String, String)],
-) -> Option<String> {
     let has = |n: &str| assets.iter().any(|(a, _)| a == n);
     if !(has("SHA256SUMS.txt") && has("SHA256SUMS.txt.sig")) {
         return None;
     }
-    install
-        .assets_on(arch, version)
-        .into_iter()
-        .find(|n| has(n))
+    install.assets(version).into_iter().find(|n| has(n))
 }
 
 /// Where update files are kept until the next start.
@@ -62,13 +48,11 @@ pub struct Job {
     slot: Arc<Mutex<Option<Result<Next, String>>>>,
     /// The file is downloaded and being put in place (Cancel can't stop that).
     installing: Arc<AtomicBool>,
-    cancelled: Arc<AtomicBool>,
     task: tokio::task::JoinHandle<()>,
 }
 
 impl Drop for Job {
     fn drop(&mut self) {
-        self.cancelled.store(true, Ordering::Release);
         self.task.abort();
     }
 }
@@ -84,12 +68,10 @@ impl Job {
         let progress = Arc::new(Progress::default());
         let slot = Arc::new(Mutex::new(None));
         let installing = Arc::new(AtomicBool::new(false));
-        let cancelled = Arc::new(AtomicBool::new(false));
-        let (p, out, busy, canc, ctx) = (
+        let (p, out, busy, ctx) = (
             progress.clone(),
             slot.clone(),
             installing.clone(),
-            cancelled.clone(),
             ctx.clone(),
         );
         // Repaint while it runs, for the progress bar.
@@ -106,7 +88,7 @@ impl Job {
                 Ok(file) => {
                     busy.store(true, Ordering::Release);
                     ctx.request_repaint();
-                    tokio::task::spawn_blocking(move || apply(install, &file, &canc))
+                    tokio::task::spawn_blocking(move || apply(install, &file))
                         .await
                         .map_err(|e| e.to_string())
                         .and_then(|r| r)
@@ -121,7 +103,6 @@ impl Job {
             progress,
             slot,
             installing,
-            cancelled,
             task,
         }
     }
@@ -139,7 +120,7 @@ impl Job {
 
 /// Put `file` (checked) in place of this `install`. Long (unpacking, copying, programs waited
 /// for): never on the window's thread ([`Job`] runs it).
-fn apply(install: Install, file: &Path, cancelled: &AtomicBool) -> Result<Next, String> {
+fn apply(install: Install, file: &Path) -> Result<Next, String> {
     // Tests only (feature `test-update`): "Installing the update..." held this many seconds.
     #[cfg(feature = "test-update")]
     if let Some(secs) = std::env::var("MDM_TEST_UPDATE_HOLD")
@@ -157,21 +138,14 @@ fn apply(install: Install, file: &Path, cancelled: &AtomicBool) -> Result<Next, 
         Ok(d)
     };
     let restart = |program: &Path| -> Result<Next, String> {
-        if cancelled.load(Ordering::Acquire) {
-            return Err("cancelled".into());
-        }
         let mut cmd = Command::new(program);
         cmd.arg(UPDATED);
-        cmd.spawn().map_err(|e| e.to_string())?;
-        Ok(Next::Restart)
+        Ok(Next::Restart(cmd))
     };
     match install {
         // The installer closes Munazzil itself (/exit), installs where it was (the same install
         // mode), and starts it again (/relaunch, tools/installer/mdm.iss).
         Install::Installer => {
-            if cancelled.load(Ordering::Acquire) {
-                return Err("cancelled".into());
-            }
             let mut cmd = Command::new(file);
             cmd.args([
                 "/VERYSILENT",
@@ -179,8 +153,7 @@ fn apply(install: Install, file: &Path, cancelled: &AtomicBool) -> Result<Next, 
                 "/NORESTART",
                 "/relaunch=1",
             ]);
-            cmd.spawn().map_err(|e| e.to_string())?;
-            Ok(Next::Restart)
+            Ok(Next::Restart(cmd))
         }
         Install::PortableZip | Install::PlainZip => {
             let out = unpack_dir()?;
@@ -247,19 +220,12 @@ fn apply(install: Install, file: &Path, cancelled: &AtomicBool) -> Result<Next, 
             let _ = std::fs::remove_dir_all(&old);
             std::fs::rename(&bundle, &old).map_err(|e| e.to_string())?;
             std::fs::rename(&staged, &bundle).map_err(|e| e.to_string())?;
-            if cancelled.load(Ordering::Acquire) {
-                return Err("cancelled".into());
-            }
             let mut cmd = Command::new("open");
             cmd.arg("-n").arg(&bundle).args(["--args", UPDATED]);
-            cmd.spawn().map_err(|e| e.to_string())?;
-            Ok(Next::Restart)
+            Ok(Next::Restart(cmd))
         }
         // Installing a package needs the administrator: the system's installer asks.
         Install::Deb | Install::Rpm => {
-            if cancelled.load(Ordering::Acquire) {
-                return Err("cancelled".into());
-            }
             open::that_detached(file).map_err(|e| e.to_string())?;
             Ok(Next::Opened)
         }
@@ -306,8 +272,6 @@ pub fn tidy() {
 mod tests {
     use super::*;
 
-    const X64: Option<Arch> = Some(Arch::X64);
-
     #[test]
     fn only_a_signed_release_with_this_copys_file_updates_it() {
         let a = |names: &[&str]| -> Vec<(String, String)> {
@@ -322,14 +286,14 @@ mod tests {
             "SHA256SUMS.txt.sig",
         ]);
         assert_eq!(
-            asset_on(Install::Installer, X64, "0.2.2", &full).as_deref(),
+            asset_for(Install::Installer, "0.2.2", &full).as_deref(),
             Some("Munazzil-0.2.2-setup.exe")
         );
         // An unsigned release, another kind's file, a build from source: no.
         let unsigned = a(&["Munazzil-0.2.2-setup.exe", "SHA256SUMS.txt"]);
-        assert_eq!(asset_on(Install::Installer, X64, "0.2.2", &unsigned), None);
-        assert_eq!(asset_on(Install::PortableZip, X64, "0.2.2", &full), None);
-        assert_eq!(asset_on(Install::Source, X64, "0.2.2", &full), None);
+        assert_eq!(asset_for(Install::Installer, "0.2.2", &unsigned), None);
+        assert_eq!(asset_for(Install::PortableZip, "0.2.2", &full), None);
+        assert_eq!(asset_for(Install::Source, "0.2.2", &full), None);
     }
 
     /// Linux's and macOS's files lose "-experimental" in a release: a copy finds its file by
@@ -353,100 +317,17 @@ mod tests {
             (release(&[deb]), None),
         ] {
             assert_eq!(
-                asset_on(Install::AppImage, X64, "0.3.0", &assets).as_deref(),
+                asset_for(Install::AppImage, "0.3.0", &assets).as_deref(),
                 want,
                 "{assets:?}"
             );
         }
         assert_eq!(
-            asset_on(Install::Deb, X64, "0.3.0", &release(&[new, deb])).as_deref(),
+            asset_for(Install::Deb, "0.3.0", &release(&[new, deb])).as_deref(),
             Some(deb)
         );
         // Unsigned: neither.
         let unsigned = vec![(new.to_string(), format!("https://x/{new}"))];
-        assert_eq!(asset_on(Install::AppImage, X64, "0.3.0", &unsigned), None);
-    }
-
-    /// A release with every processor's files: each copy takes its own processor's, an x64 copy
-    /// run emulated on an ARM PC x64's (until the ARM build is installed).
-    #[test]
-    fn each_processor_takes_its_own_file() {
-        let names = [
-            "Munazzil-1.0.0-setup.exe",
-            "Munazzil-1.0.0-setup-arm64.exe",
-            "Munazzil-1.0.0-setup-x86.exe",
-            "Munazzil-1.0.0-portable.zip",
-            "Munazzil-1.0.0-portable-arm64.zip",
-            "Munazzil-1.0.0-portable-x86.zip",
-            "Munazzil-1.0.0-x64.zip",
-            "Munazzil-1.0.0-arm64.zip",
-            "Munazzil-1.0.0-x86.zip",
-            "Munazzil-1.0.0-linux-x86_64.AppImage",
-            "Munazzil-1.0.0-linux-arm64.AppImage",
-            "Munazzil-1.0.0-linux-x86_64.deb",
-            "Munazzil-1.0.0-linux-arm64.deb",
-            "SHA256SUMS.txt",
-            "SHA256SUMS.txt.sig",
-        ];
-        let assets: Vec<(String, String)> = names
-            .iter()
-            .map(|n| (n.to_string(), format!("https://x/{n}")))
-            .collect();
-        let (arm, x86) = (Some(Arch::Arm64), Some(Arch::X86));
-        for (install, arch, want) in [
-            (Install::Installer, X64, "setup.exe"),
-            (Install::Installer, arm, "setup-arm64.exe"),
-            (Install::Installer, x86, "setup-x86.exe"),
-            (Install::PortableZip, X64, "portable.zip"),
-            (Install::PortableZip, arm, "portable-arm64.zip"),
-            (Install::PortableZip, x86, "portable-x86.zip"),
-            (Install::PlainZip, X64, "x64.zip"),
-            (Install::PlainZip, arm, "arm64.zip"),
-            (Install::PlainZip, x86, "x86.zip"),
-            (Install::AppImage, X64, "linux-x86_64.AppImage"),
-            (Install::AppImage, arm, "linux-arm64.AppImage"),
-            (Install::Deb, arm, "linux-arm64.deb"),
-        ] {
-            assert_eq!(
-                asset_on(install, arch, "1.0.0", &assets).as_deref(),
-                Some(format!("Munazzil-1.0.0-{want}").as_str()),
-                "{install:?} {arch:?}"
-            );
-        }
-        // A release from before the ARM builds: an ARM copy finds nothing to update to (the
-        // release's page is offered), never x64's file.
-        let x64_only: Vec<(String, String)> = assets
-            .iter()
-            .filter(|(n, _)| !n.contains("arm64") && !n.contains("x86."))
-            .cloned()
-            .collect();
-        assert_eq!(asset_on(Install::Installer, arm, "1.0.0", &x64_only), None);
-        assert_eq!(asset_on(Install::AppImage, arm, "1.0.0", &x64_only), None);
-        // This build asks for its own processor's.
-        assert_eq!(
-            asset_for(Install::Installer, "1.0.0", &assets),
-            asset_on(Install::Installer, Arch::THIS, "1.0.0", &assets)
-        );
-    }
-
-    #[test]
-    fn dropped_before_apply_spawns_starts_nothing() {
-        let rt = tokio::runtime::Builder::new_current_thread()
-            .build()
-            .unwrap();
-        let cancelled = Arc::new(AtomicBool::new(false));
-        let job = Job {
-            progress: Arc::new(Progress::default()),
-            slot: Arc::new(Mutex::new(None)),
-            installing: Arc::new(AtomicBool::new(false)),
-            cancelled: cancelled.clone(),
-            task: rt.spawn(async {}),
-        };
-        assert!(!cancelled.load(Ordering::Acquire));
-        drop(job);
-        assert!(cancelled.load(Ordering::Acquire));
-
-        let res = apply(Install::Installer, Path::new("setup.exe"), &cancelled);
-        assert_eq!(res.unwrap_err(), "cancelled");
+        assert_eq!(asset_for(Install::AppImage, "0.3.0", &unsigned), None);
     }
 }

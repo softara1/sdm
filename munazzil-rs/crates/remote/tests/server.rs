@@ -43,15 +43,12 @@ fn start(
         rtl: false,
         texts: [("Pair".to_owned(), "Koppeln".to_owned())].into(),
     });
-    // Tests listen on 127.0.0.1 only: anything else makes Windows ask about its firewall.
-    mdm_remote::loopback_only(true);
     let remote = Remote::new(rt.handle().clone(), dir.path().join("remote"), sink, texts);
     remote.apply(Config {
         on: true,
         port: 0,
         listen: "127.0.0.1".into(),
         hosts: vec!["mdm.example".into()],
-        ..Default::default()
     });
     let Status::Listening(addrs) = remote.status() else {
         panic!("not listening: {:?}", remote.status());
@@ -62,9 +59,13 @@ fn start(
     (remote, base, seen, dir)
 }
 
-/// A client that trusts `remote`'s own certificate only (pinned, as a paired Munazzil's are).
-fn client(remote: &Remote) -> reqwest::Client {
-    mdm_remote::client::pinned_client(&remote.fingerprint().unwrap()).unwrap()
+fn client() -> reqwest::Client {
+    reqwest::Client::builder()
+        .danger_accept_invalid_certs(true)
+        .redirect(reqwest::redirect::Policy::none())
+        .timeout(Duration::from_secs(10))
+        .build()
+        .unwrap()
 }
 
 #[test]
@@ -72,7 +73,7 @@ fn pair_then_control() {
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (remote, base, seen, _dir) = start(&rt);
     rt.block_on(async {
-        let c = client(&remote);
+        let c = client();
         // The page, hardened.
         let page = c.get(&base).send().await.unwrap();
         assert_eq!(page.status(), 200);
@@ -271,7 +272,6 @@ fn pair_then_control() {
 
 #[test]
 fn never_every_address() {
-    mdm_remote::loopback_only(true);
     let rt = tokio::runtime::Runtime::new().unwrap();
     let (tx, _rx) = std::sync::mpsc::channel();
     let dir = tempfile::tempdir().unwrap();
@@ -288,7 +288,6 @@ fn never_every_address() {
             port: 0,
             listen: listen.into(),
             hosts: Vec::new(),
-            ..Default::default()
         });
         assert_eq!(remote.status(), Status::NoAddress, "{listen}");
     }
