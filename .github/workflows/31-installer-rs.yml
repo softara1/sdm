@@ -1,5 +1,5 @@
 name: installer-rs
-# rev: setup exe + helper exes version info
+# rev: credit is one clickable label
 # Builds Munazzil's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # next to the official 0.5.2 installer's.
 on:
@@ -133,8 +133,8 @@ jobs:
             $h = [W32F]::FindWindow('TWizardForm',$null)
             $r = New-Object RECT
             if ($h -ne [IntPtr]::Zero) { [W32F]::GetWindowRect($h,[ref]$r) | Out-Null } else { $r.Left=200; $r.Right=820; $r.Bottom=600 }
-            $y = $r.Bottom - 32
-            $xs = if ($lg) { ($r.Right-150),($r.Right-128),($r.Right-106) } else { ($r.Left+130),($r.Left+150),($r.Left+170) }
+            $y = $r.Bottom - 30
+            $xs = if ($lg) { ($r.Right-40),($r.Right-60),($r.Right-80) } else { ($r.Left+40),($r.Left+60),($r.Left+80) }
             foreach ($x in $xs) { [Mouse]::SetCursorPos($x,$y) | Out-Null; Start-Sleep -Milliseconds 300; [Mouse]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Mouse]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 800 }
             Start-Sleep -Seconds 6
             Snap "credit-$tag-after"

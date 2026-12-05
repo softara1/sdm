@@ -163,24 +163,19 @@ end;
 
 procedure InitializeWizard();
 var
-  By, Link: TNewStaticText;
+  By: TNewStaticText;
 begin
+  { Only the team's name shows; the name itself is the link. }
   By := TNewStaticText.Create(WizardForm);
   By.Parent := WizardForm;
-  By.Caption := ExpandConstant('{cm:CreditBy}') + '  |';
+  By.Caption := ExpandConstant('{cm:CreditBy}');
   By.AutoSize := True;
+  By.Cursor := crHand;
+  By.Font.Style := By.Font.Style + [fsUnderline];
+  By.Font.Color := clHotLight;
   By.Left := ScaleX(20);
   By.Top := WizardForm.CancelButton.Top + (WizardForm.CancelButton.Height - By.Height) div 2;
-  Link := TNewStaticText.Create(WizardForm);
-  Link.Parent := WizardForm;
-  Link.Caption := ExpandConstant('{cm:CreditLink}');
-  Link.AutoSize := True;
-  Link.Cursor := crHand;
-  Link.Font.Style := Link.Font.Style + [fsUnderline];
-  Link.Font.Color := clHotLight;
-  Link.Left := By.Left + By.Width + ScaleX(6);
-  Link.Top := By.Top;
-  Link.OnClick := @CreditLinkClick;
+  By.OnClick := @CreditLinkClick;
 end;
 const
   RunningMutex = 'SDM.Running';
