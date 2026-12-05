@@ -42,7 +42,7 @@ impl Picker {
     pub fn new(first: bool, current: Option<&str>) -> Self {
         let pick = |code: &str| crate::i18n::info(code).map(|i| i.code);
         let selected = if first {
-            pick(current.unwrap_or("ar")).or(Some("en"))
+            pick(current.unwrap_or_else(|| crate::i18n::system_code())).or(Some("en"))
         } else {
             current.and_then(pick)
         };

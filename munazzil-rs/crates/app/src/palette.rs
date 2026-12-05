@@ -188,10 +188,10 @@ palette! {
     reach_medium: "reach.medium", "A server at a medium round trip (60 to 150 ms)" = rgb(0xf7, 0xb0, 0x40), rgb(0x9d, 0x5d, 0x00);
     reach_far: "reach.far", "A server far by its round trip (over 150 ms)" = rgb(0xff, 0x99, 0xa4), rgb(0xc4, 0x2b, 0x1c);
     flag_edge: "flag.edge", "The thin edge around a country's flag" = rgba(0x00, 0x00, 0x00, 40), rgba(0x00, 0x00, 0x00, 40);
-    accent: "accent", "The accent: focus lines, open and default controls, filters, links' focus" = rgb(0x60, 0xcd, 0xff), rgb(0x1f, 0x6f, 0xd6);
+    accent: "accent", "The accent: focus lines, open and default controls, filters, links' focus" = rgb(0x60, 0xcd, 0xff), rgb(0x00, 0x78, 0xd4);
     focus_ring: "focus.ring", "The dotted keyboard focus rectangle" = grey(0xcc), grey(0x0d);
     // ---- selection ----
-    selection: "selection", "A selection's fill: rows, a chosen day, selected text" = rgb(0x1f, 0x6f, 0xd6), rgb(0x1f, 0x6f, 0xd6);
+    selection: "selection", "A selection's fill: rows, a chosen day, selected text" = rgb(0x00, 0x78, 0xd4), rgb(0x00, 0x78, 0xd4);
     selection_text: "selection.text", "Text on the selection" = grey(0xff), grey(0xff);
     selection_muted: "selection.muted", "Secondary text on the selection" = grey(0xe0), grey(0xe0);
     selection_inactive: "selection.inactive", "A selected row in a list without the focus" = grey(0x4a), grey(0xd9);
@@ -230,14 +230,14 @@ palette! {
     button_bottom: "button.bottom", "A button's bottom edge" = grey(0x4b), grey(0xba);
     button_text: "button.text", "A button's text" = grey(0xff), grey(0x00);
     button_text_pressed: "button.text.pressed", "A button's text pressed" = grey(0xc8), grey(0x5d);
-    button_default_border: "button.default.border", "The default button's border" = rgb(0x60, 0xcd, 0xff), rgb(0x1f, 0x6f, 0xd6);
+    button_default_border: "button.default.border", "The default button's border" = rgb(0x60, 0xcd, 0xff), rgb(0x00, 0x78, 0xd4);
     button_default_bottom: "button.default.bottom", "The default button's bottom edge" = rgb(0x4f, 0xb5, 0xe4), rgb(0x00, 0x6b, 0xbe);
     button_disabled: "button.disabled", "A greyed button's face" = grey(0x3d), grey(0xf9);
     button_disabled_border: "button.disabled.border", "A greyed button's border" = grey(0x46), grey(0xe9);
-    button_accent: "button.accent", "An accent button's face" = rgb(0x60, 0xcd, 0xff), rgb(0x1f, 0x6f, 0xd6);
-    button_accent_hot: "button.accent.hot", "An accent button's face under the pointer" = rgb(0x5a, 0xb9, 0xe5), rgb(0x3b, 0x82, 0xe0);
-    button_accent_pressed: "button.accent.pressed", "An accent button's face pressed" = rgb(0x52, 0xa6, 0xd0), rgb(0x18, 0x5c, 0xb4);
-    button_accent_bottom: "button.accent.bottom", "An accent button's bottom edge" = rgb(0x4f, 0xb5, 0xe4), rgb(0x14, 0x4e, 0x9a);
+    button_accent: "button.accent", "An accent button's face" = rgb(0x60, 0xcd, 0xff), rgb(0x00, 0x78, 0xd4);
+    button_accent_hot: "button.accent.hot", "An accent button's face under the pointer" = rgb(0x5a, 0xb9, 0xe5), rgb(0x1a, 0x86, 0xd9);
+    button_accent_pressed: "button.accent.pressed", "An accent button's face pressed" = rgb(0x52, 0xa6, 0xd0), rgb(0x00, 0x6c, 0xbe);
+    button_accent_bottom: "button.accent.bottom", "An accent button's bottom edge" = rgb(0x4f, 0xb5, 0xe4), rgb(0x00, 0x5a, 0x9e);
     button_accent_text: "button.accent.text", "An accent button's text" = grey(0x00), grey(0xff);
     button_accent_text_pressed: "button.accent.text.pressed", "An accent button's text pressed" = grey(0x1a), rgb(0xe6, 0xf0, 0xfa);
     button_glow: "button.glow", "The glow inside a button under the pointer, where the style draws one (Luna; transparent: none)" = Color32::TRANSPARENT, Color32::TRANSPARENT;
@@ -250,14 +250,14 @@ palette! {
     check_border_hot: "check.border.hot", "Its border under the pointer" = grey(0xa0), grey(0x62);
     check_border_pressed: "check.border.pressed", "Its border pressed" = grey(0x70), grey(0x9a);
     check_border_disabled: "check.border.disabled", "A greyed unchecked box's border" = grey(0x5a), grey(0xc3);
-    check_on: "check.on", "A checked box's or radio's accent" = rgb(0x60, 0xcd, 0xff), rgb(0x1f, 0x6f, 0xd6);
-    check_on_hot: "check.on.hot", "The checked accent under the pointer" = rgb(0x5a, 0xbc, 0xe8), rgb(0x3b, 0x82, 0xe0);
+    check_on: "check.on", "A checked box's or radio's accent" = rgb(0x60, 0xcd, 0xff), rgb(0x00, 0x78, 0xd4);
+    check_on_hot: "check.on.hot", "The checked accent under the pointer" = rgb(0x5a, 0xbc, 0xe8), rgb(0x1a, 0x86, 0xd9);
     check_on_pressed: "check.on.pressed", "The checked accent pressed" = rgb(0x52, 0xa6, 0xcc), rgb(0x33, 0x92, 0xdc);
     check_on_disabled: "check.on.disabled", "A greyed checked box's fill" = grey(0x5a), grey(0xc3);
     check_mark: "check.mark", "The tick or dot on the checked accent" = grey(0x00), grey(0xff);
     // ---- progress and meters ----
     progress_track: "progress.track", "A progress bar's track" = grey(0x9a), grey(0x86);
-    progress_bar: "progress.bar", "A progress bar's fill" = rgb(0x60, 0xcd, 0xff), rgb(0x1f, 0x6f, 0xd6);
+    progress_bar: "progress.bar", "A progress bar's fill" = rgb(0x60, 0xcd, 0xff), rgb(0x00, 0x78, 0xd4);
     meter_track: "meter.track", "A meter's track (a download's part done)" = grey(0x2b), grey(0xe6);
     meter_edge: "meter.edge", "A meter's edge" = grey(0x4b), grey(0xbc);
     meter_fill: "meter.fill", "A meter's fill" = rgb(0x0f, 0x7b, 0x0f), rgb(0x0f, 0x7b, 0x0f);
@@ -693,7 +693,7 @@ impl Theme {
 /// The classic look, Munazzil's default.
 pub static CLASSIC: Theme = Theme {
     id: Cow::Borrowed("classic"),
-    name: Cow::Borrowed("Munazzil"),
+    name: Cow::Borrowed("Classic"),
     light: Palette::classic(false),
     dark: Palette::classic(true),
     metrics: Metrics::CLASSIC,
@@ -796,13 +796,13 @@ mod tests {
 
     #[test]
     fn hex_round_trips() {
-        assert_eq!(parse_hex("#0078d4"), Some(rgb(0x1f, 0x6f, 0xd6)));
-        assert_eq!(parse_hex("0078D4"), Some(rgb(0x1f, 0x6f, 0xd6)));
+        assert_eq!(parse_hex("#0078d4"), Some(rgb(0x00, 0x78, 0xd4)));
+        assert_eq!(parse_hex("0078D4"), Some(rgb(0x00, 0x78, 0xd4)));
         assert_eq!(parse_hex("#33"), None);
         assert_eq!(parse_hex("#gg0000"), None);
         let c = parse_hex("#3399ff40").unwrap();
         assert_eq!(c, rgba(0x33, 0x99, 0xff, 0x40));
-        assert_eq!(to_hex(rgb(0x1f, 0x6f, 0xd6)), "#0078d4");
+        assert_eq!(to_hex(rgb(0x00, 0x78, 0xd4)), "#0078d4");
     }
 
     /// The classic look keeps the values the painters had before themes (#45): a few anchors
@@ -812,12 +812,12 @@ mod tests {
         let (l, d) = (&CLASSIC.light, &CLASSIC.dark);
         assert_eq!(
             (l.accent, d.accent),
-            (rgb(0x1f, 0x6f, 0xd6), rgb(0x60, 0xcd, 0xff))
+            (rgb(0x00, 0x78, 0xd4), rgb(0x60, 0xcd, 0xff))
         );
         assert_eq!((l.window, d.window), (grey(0xf0), grey(0x39)));
         assert_eq!(
             (l.selection, d.selection),
-            (rgb(0x1f, 0x6f, 0xd6), rgb(0x1f, 0x6f, 0xd6))
+            (rgb(0x00, 0x78, 0xd4), rgb(0x00, 0x78, 0xd4))
         );
         assert_eq!(
             (l.field_readonly, d.field_readonly),
@@ -838,7 +838,7 @@ mod tests {
         let mut themes: Vec<Theme> = builtins().iter().map(|t| (*t).clone()).collect();
         // Native with a few accents, and with Windows' high-contrast colours.
         for accent in [
-            rgb(0x1f, 0x6f, 0xd6),
+            rgb(0x00, 0x78, 0xd4),
             rgb(0xe7, 0x48, 0x56),
             rgb(0xff, 0xb9, 0x00),
         ] {
