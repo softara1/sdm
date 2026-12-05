@@ -1,5 +1,5 @@
 name: installer-rs
-# rev: credit is one clickable label
+# rev: identity sweep, one credit, by-hand extension
 # Builds Munazzil's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # next to the official 0.5.2 installer's.
 on:
@@ -173,6 +173,23 @@ jobs:
           $f = New-Object System.Drawing.Font('Segoe UI',9); $x=10
           foreach ($it in $items) { try { $ic=[System.Drawing.Icon]::ExtractAssociatedIcon($it[1]); $g.DrawImage($ic.ToBitmap(),$x,10,128,128) } catch {}; $g.DrawString($it[0],$f,[System.Drawing.Brushes]::Black,$x,150); $x+=180 }
           $bmp.Save('capture/icons-audit.png')
+          # Leftover MDM strings inside every shipped binary (ASCII and UTF-16)
+          $pats = 'misterdownloadmanager','Nefzaoui','Mister Download','anefzaoui'
+          $out = foreach ($f in (Get-ChildItem $app -Recurse -File | Where-Object { $_.Extension -in '.exe','.dll','.json','.js','.html','.xpi' })) {
+            $b = [IO.File]::ReadAllBytes($f.FullName); $a = [Text.Encoding]::GetEncoding(28591).GetString($b); $u = [Text.Encoding]::Unicode.GetString($b)
+            foreach ($q in $pats) { $n = ([regex]::Matches($a,[regex]::Escape($q),'IgnoreCase')).Count + ([regex]::Matches($u,[regex]::Escape($q),'IgnoreCase')).Count; if ($n) { "{0} : {1} x{2}" -f $f.FullName.Replace($app,''),$q,$n } }
+          }
+          if ($out) { $out | Out-File capture/binary-leftovers.txt } else { 'none' | Out-File capture/binary-leftovers.txt }
+          Get-ChildItem 'HKCU:\Software\Mozilla\NativeMessagingHosts','HKCU:\Software\Google\Chrome\NativeMessagingHosts','HKCU:\Software\Microsoft\Edge\NativeMessagingHosts' -ErrorAction SilentlyContinue | ForEach-Object { $_.Name } | Out-File capture/nativehost-registry.txt
+          # Extension by hand: Edge with the shipped unpacked folder
+          Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          $edge = (Get-Command msedge -ErrorAction SilentlyContinue).Source; if (-not $edge) { $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" }
+          Start-Process $edge -ArgumentList "--user-data-dir=$env:TEMP\edgeprof","--no-first-run","--disable-features=DisableLoadExtensionCommandLineSwitch","--load-extension=$app\extension\chromium","edge://extensions"
+          Start-Sleep -Seconds 12
+          $wsx = New-Object -ComObject WScript.Shell
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save('capture\extension-edge-unpacked.png'); $g.Dispose(); $im.Dispose()
+          Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
           # Windows Properties > Details of the installed sdm.exe (version-info visual proof)
           $ws2 = New-Object -ComObject WScript.Shell
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
