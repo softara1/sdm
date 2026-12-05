@@ -86,6 +86,35 @@ foreach ($br in @(@('chrome',$chrome),@('edge',$edge))) {
   L "$name : SDM windows after the browser opened the file: $($dlgs -join ' | ')"
   Get-Process chrome,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 }
+
+# 3 our extension as the browser shows it: extensions page, popup page, context menu
+function SnapRect($n,$L,$T,$W,$H){ $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $x=[Math]::Max(0,$L);$y=[Math]::Max(0,$T);$w=[Math]::Min($b.Width-$x,$W);$h=[Math]::Min($b.Height-$y,$H); $c=$im.Clone((New-Object System.Drawing.Rectangle($x,$y,$w,$h)),$im.PixelFormat); $c.Save("$Out/$Pre-$n.png"); $c.Dispose();$g.Dispose();$im.Dispose() }
+$extid='pmneafheldfcmgldmoofehmlghhgfnjl'
+foreach ($br in @(@('chrome',$chrome,'chrome://extensions/?id='+$extid),@('edge',$edge,'edge://extensions/?id='+$extid))) {
+  $name=$br[0]; $exep=$br[1]; if (-not (Test-Path $exep)) { continue }
+  Get-Process chrome,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  $ud = Join-Path $env:RUNNER_TEMP "ud2-$name-$Pre"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
+  Start-Process $exep -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--disable-features=DisableLoadExtensionCommandLineSwitch","--load-extension=$rel\extension\chromium","--window-position=0,0","--window-size=1100,750",$br[2])
+  Start-Sleep -Seconds 12; SnapFg "$name-ext-details"
+  Start-Process $exep -ArgumentList @("--user-data-dir=$ud","chrome-extension://$extid/popup.html"); Start-Sleep -Seconds 6; SnapFg "$name-ext-popup-page"
+  Start-Process $exep -ArgumentList @("--user-data-dir=$ud","http://127.0.0.1:8123/"); Start-Sleep -Seconds 6
+  $r=Fg; Click ($r.L+120) ($r.T+170)
+  [FW2]::mouse_event(8,0,0,0,0); [FW2]::mouse_event(16,0,0,0,0); Start-Sleep -Seconds 2
+  SnapRect "$name-context-menu" $r.L $r.T ($r.Rt-$r.L) ($r.B-$r.T)
+  Get-Process chrome,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+}
+# Firefox: our add-on on about:debugging
+$ff='C:\Program Files\Mozilla Firefox\firefox.exe'
+if (-not (Test-Path $ff)) { choco install firefox -y --no-progress 2>&1 | Select-Object -Last 3 | Out-File "$Out\$Pre-ffinstall.txt" }
+if (Test-Path $ff) {
+  $prof = Join-Path $env:RUNNER_TEMP "ffp-$Pre"; New-Item -ItemType Directory -Force $prof | Out-Null
+  'user_pref("xpinstall.signatures.required", false);' | Out-File "$prof\user.js" -Encoding ascii
+  Start-Process $ff -ArgumentList @('-profile',$prof,'-no-remote','about:debugging#/runtime/this-firefox'); Start-Sleep -Seconds 15
+  SnapFg 'firefox-debugging-empty'
+  # temporary add-on via the page's button is a file dialog; install the xpi directly instead
+  Start-Process $ff -ArgumentList @('-profile',$prof,'-no-remote',"$rel\extension\sdm-firefox.xpi"); Start-Sleep -Seconds 12; SnapFg 'firefox-install-prompt'
+  Get-Process firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+} else { L 'firefox : not available on the runner' }
 & $Exe /show options:test; Start-Sleep -Seconds 4; $ws.AppActivate($script:p.Id) | Out-Null; SnapFg 'options-test-integration'
 Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue
 Stop-Process -Id $py.Id -Force -ErrorAction SilentlyContinue
