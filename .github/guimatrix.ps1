@@ -84,7 +84,7 @@ $py = Start-Process python -ArgumentList "$PSScriptRoot\httpsrv.py",$srv -PassTh
 Start-Sleep -Seconds 3
 New-Item -ItemType Directory -Force (Join-Path $env:USERPROFILE 'Downloads\Programs') | Out-Null
 $res = @()
-function R($n,$ok,$d){ $script:res += [pscustomobject]@{test=$n;result=$(if($ok){'PASS'}else{'FAIL'});detail="$d"}; Log "$(if($ok){'PASS'}else{'FAIL'}) $n $d" }
+function Res($n,$ok,$d){ $script:res += [pscustomobject]@{test=$n;result=$(if($ok){'PASS'}else{'FAIL'});detail="$d"}; Log "$(if($ok){'PASS'}else{'FAIL'}) $n $d" }
 function StatusJson { $o = & $Cli status 2>&1 | Out-String; try { $o | ConvertFrom-Json } catch { $null } }
 ResetApp; Start-App
 $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
@@ -92,44 +92,44 @@ $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Slee
 Full "gm-01-empty"
 function AddDl($url,$n){
   & $Exe $url; Start-Sleep -Seconds 6; Full "gm-$n-dialog"
-  $ok = Press-Ui 'Download File Info' 'Start Download'
-  if (-not $ok) { $ok = Press-Ui 'Download File Info' 'Start Download' }
-  Start-Sleep -Seconds 4; return $ok
+  $ok = [bool](Press-Ui 'Download File Info' 'Start Download' | Select-Object -Last 1)
+  if (-not $ok) { Start-Sleep -Seconds 3; $ok = [bool](Press-Ui 'Download File Info' 'Start Download' | Select-Object -Last 1) }
+  Start-Sleep -Seconds 4; return [bool]$ok
 }
 $u1='http://127.0.0.1:8130/slow/big.bin'
-$ok = AddDl $u1 '02'; Full "gm-02-added"
-R 'Add URL dialog opens from a link and Start Download works' $ok ''
+$ok = (AddDl $u1 '02') | Select-Object -Last 1; Full "gm-02-added"
+Res 'Add URL dialog opens from a link and Start Download works' $ok ''
 Start-Sleep -Seconds 8; Full "gm-03-progress"
 $st = StatusJson
 $items = @(); if ($st) { $items = @($st.downloads); if (-not $items.Count -and $st.PSObject.Properties.Name -contains 'items') { $items=@($st.items) } }
 Log ("status: " + (($st | ConvertTo-Json -Depth 5 -Compress) -replace '\s+',' ').Substring(0,[Math]::Min(400,(($st | ConvertTo-Json -Depth 5 -Compress)).Length)))
-R 'Automation API (api on, status) lists the running download' ($items.Count -ge 1) "$($items.Count) item(s)"
+Res 'Automation API (api on, status) lists the running download' ($items.Count -ge 1) "$($items.Count) item(s)"
 if ($items.Count -ge 1) {
   $id = $items[0].id
   & $Cli pause $id 2>&1 | Out-File "$Out\$Pre-pause.txt"; Start-Sleep -Seconds 3; Full "gm-04-paused"
   $s2 = StatusJson; $it2 = @($s2.downloads)[0]
-  R 'Pause stops the download' ("$($it2.status)" -match 'ause|top') "status=$($it2.status)"
+  Res 'Pause stops the download' ("$($it2.status)" -match 'ause|top') "status=$($it2.status)"
   $b1 = $it2.downloaded
   & $Cli start $id 2>&1 | Out-File "$Out\$Pre-start.txt"; Start-Sleep -Seconds 8; Full "gm-05-resumed"
   $s3 = StatusJson; $it3 = @($s3.downloads)[0]
-  R 'Resume continues from where it stopped' (([double]$it3.downloaded) -ge ([double]$b1)) "bytes $b1 -> $($it3.downloaded)"
+  Res 'Resume continues from where it stopped' (([double]$it3.downloaded) -ge ([double]$b1)) "bytes $b1 -> $($it3.downloaded)"
   Start-Sleep -Seconds 40; Full "gm-06-done"
   $s4 = StatusJson; $it4 = @($s4.downloads)[0]
-  R 'Download finishes' ("$($it4.status)" -match 'omplete|inish|done') "status=$($it4.status)"
+  Res 'Download finishes' ("$($it4.status)" -match 'omplete|inish|done') "status=$($it4.status)"
   $f = Get-ChildItem "$env:USERPROFILE\Downloads" -Recurse -Filter big.bin -ErrorAction SilentlyContinue | select -First 1
-  R 'File saved with the right size and hash' ($f -and (Get-FileHash $f.FullName).Hash -eq (Get-FileHash "$srv\big.bin").Hash) "$($f.FullName)"
+  Res 'File saved with the right size and hash' ($f -and (Get-FileHash $f.FullName).Hash -eq (Get-FileHash "$srv\big.bin").Hash) "$($f.FullName)"
   & $Cli remove $id 2>&1 | Out-File "$Out\$Pre-remove.txt"; Start-Sleep -Seconds 3; Full "gm-07-removed"
-  R 'Remove keeps the file' ([bool](Test-Path $f.FullName)) ''
+  Res 'Remove keeps the file' ([bool](Test-Path $f.FullName)) ''
 }
 # three at once, queue behaviour
 foreach ($n in 'big','second','third') { $null = AddDl "http://127.0.0.1:8130/slow/$n.bin" "10-$n" }
 Start-Sleep -Seconds 6; Full "gm-11-three"
 $st = StatusJson; $items=@($st.downloads)
-R 'Three downloads at once all listed' ($items.Count -ge 3) "$($items.Count)"
+Res 'Three downloads at once all listed' ($items.Count -ge 3) "$($items.Count)"
 foreach ($i in $items) { & $Cli pause $i.id 2>&1 | Out-Null }; Start-Sleep -Seconds 2; Full "gm-12-all-paused"
 foreach ($i in $items) { & $Cli delete $i.id 2>&1 | Out-Null }; Start-Sleep -Seconds 3; Full "gm-13-deleted"
 $left = Get-ChildItem "$env:USERPROFILE\Downloads" -Recurse -File -ErrorAction SilentlyContinue | ? { $_.Name -match '^(big|second|third)' }
-R 'Delete removes the downloads and their files' (-not ($left | ? { $_.Name -match 'second|third' })) "left: $($left.Name -join ',')"
+Res 'Delete removes the downloads and their files' (-not ($left | ? { $_.Name -match 'second|third' })) "left: $($left.Name -join ',')"
 Stop-Process -Id $py.Id -Force -ErrorAction SilentlyContinue
 KillApp
 $res | ConvertTo-Json | Out-File "$Out\$Pre-gui-matrix.json"
