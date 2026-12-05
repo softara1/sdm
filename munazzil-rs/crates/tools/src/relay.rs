@@ -34,7 +34,7 @@ const HEAD_TIME: Duration = Duration::from_secs(30);
 /// How long each of a server's addresses may take to connect.
 const CONNECT_TIME: Duration = Duration::from_secs(10);
 /// The user name in the relay's address (any is taken: the password is what counts).
-const USER: &str = "mdm";
+const USER: &str = "sdm";
 
 /// Where a relay's connections go, read for each one: the network adapter's route and the DNS.
 pub type Net = Arc<dyn Fn() -> (Route, DnsChoice) + Send + Sync>;
