@@ -139,7 +139,7 @@ pub fn source_address(dst: std::net::IpAddr) -> Option<std::net::IpAddr> {
     }
 }
 
-/// Off-screen test runs (MDM_OFFSCREEN=1): every top-level window of ours gets WS_EX_NOACTIVATE,
+/// Off-screen test runs (SDM_OFFSCREEN=1): every top-level window of ours gets WS_EX_NOACTIVATE,
 /// so Windows never makes it the foreground window, whatever asks (a click, a dialog coming to
 /// the front, an accessibility client): the user's keystrokes stay in their own window while
 /// tests run. UI Automation still works on them (Select, Invoke, Toggle need no activation).
@@ -2651,10 +2651,10 @@ pub fn set_torrent_handlers(on: bool) {
 
 /// The Run key's value SDM keeps its startup entry in (Options → "Launch on startup", the
 /// installer's "Start when Windows starts"). An off-screen test copy never touches the user's:
-/// it uses `MDM_TEST_RUN_VALUE`'s name when given one, else none at all (#226's checks).
+/// it uses `SDM_TEST_RUN_VALUE`'s name when given one, else none at all (#226's checks).
 fn run_value() -> Option<String> {
     if crate::offscreen() {
-        return std::env::var("MDM_TEST_RUN_VALUE")
+        return std::env::var("SDM_TEST_RUN_VALUE")
             .ok()
             .filter(|v| v.starts_with("SDMTest"));
     }
@@ -3441,7 +3441,7 @@ pub mod ole {
             Some(Registration { hwnd, target })
         }
 
-        /// Off-screen test copies only (MDM_TEST_DROP, droptarget.rs): `text` dropped on the
+        /// Off-screen test copies only (SDM_TEST_DROP, droptarget.rs): `text` dropped on the
         /// window as a browser drops a link, without a mouse: a data object holding it as
         /// "UniformResourceLocatorW" goes to the drop target OLE has registered for the window
         /// (DragEnter, then Drop), as OLE's drag loop hands it. False when the window holds no
@@ -3813,7 +3813,7 @@ pub fn end_process(pid: u32) -> bool {
     }
 }
 
-/// The crash test's access violation (MDM_CRASH_TEST=1, `/show crash-test:crash`).
+/// The crash test's access violation (SDM_CRASH_TEST=1, `/show crash-test:crash`).
 pub fn crash_now() {
     // SAFETY: none: a write through a null pointer, on purpose, to test the crash reports.
     unsafe { std::ptr::write_volatile(std::ptr::null_mut::<u32>(), 1) };
@@ -3941,8 +3941,8 @@ pub fn host_registration() -> crate::extension::Registration {
     use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
     let mut broken = None;
     for key in [
-        r"Software\Google\Chrome\NativeMessagingHosts\com.misterdownloadmanager.host",
-        r"Software\Mozilla\NativeMessagingHosts\com.misterdownloadmanager.host",
+        r"Software\Google\Chrome\NativeMessagingHosts\com.softara.sdm.host",
+        r"Software\Mozilla\NativeMessagingHosts\com.softara.sdm.host",
     ] {
         for root in [HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE] {
             let Some(manifest) = reg_string_in(root, key, "") else {
