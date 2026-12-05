@@ -1,4 +1,5 @@
 name: installer-rs
+# rev: Arabic browser wording
 # Builds Munazzil's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # next to the official 0.5.2 installer's.
 on:

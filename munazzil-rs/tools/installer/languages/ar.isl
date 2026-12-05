@@ -3,7 +3,7 @@
 
 [CustomMessages]
 AppDisplayName=منزّل سودان
-TaskBrowser=إعداد تكامل المستعرض (&B) (Chrome، Edge، Brave، Firefox)
+TaskBrowser=إعداد تكامل متصفح (&B) (Chrome، Edge، Brave، Firefox)
 TaskTorrents=فتح ملفات .&torrent وروابط magnet باستخدام منزّل سودان
 TaskStartup=بدء تشغيل منزّل سودان عند بدء تشغيل &Windows
 TaskGroupOther=أخرى:
