@@ -158,6 +158,55 @@ pub fn listed(bytes: &[u8]) -> Vec<String> {
     out
 }
 
+/// A .torrent's web seeds (BEP 19, `url-list`): http and https addresses only, each once. A
+/// torrent without any whose trackers are archive.org's (what an archive.org item's magnet
+/// leaves, the file list coming from the swarm) gets archive.org's own download address.
+pub fn web_seeds(bytes: &[u8]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    if let Some(entries) = top_level(bytes)
+        && let Some((_, v)) = entries.iter().find(|(k, _)| *k == b"url-list")
+    {
+        let mut items: Vec<&[u8]> = Vec::new();
+        if v.first() == Some(&b'l') {
+            let mut at = 1;
+            while v.get(at).is_some_and(|c| c.is_ascii_digit()) {
+                let Some(colon) = v[at..].iter().position(|c| *c == b':') else {
+                    break;
+                };
+                let Ok(n) = String::from_utf8_lossy(&v[at..at + colon]).parse::<usize>() else {
+                    break;
+                };
+                let start = at + colon + 1;
+                let Some(item) = v.get(start..start + n) else {
+                    break;
+                };
+                items.push(item);
+                at = start + n;
+            }
+        } else if let Some(one) = string_at(v) {
+            items.push(one);
+        }
+        for i in items {
+            let u = String::from_utf8_lossy(i).trim().to_owned();
+            if (u.starts_with("http://") || u.starts_with("https://")) && !out.contains(&u) {
+                out.push(u);
+            }
+        }
+    }
+    if out.is_empty() {
+        let from_archive = listed(bytes).iter().any(|t| {
+            url::Url::parse(t)
+                .ok()
+                .and_then(|u| u.host_str().map(|h| h.to_ascii_lowercase()))
+                .is_some_and(|h| h == "archive.org" || h.ends_with(".archive.org"))
+        });
+        if from_archive {
+            out.push("https://archive.org/download/".to_owned());
+        }
+    }
+    out
+}
+
 /// A .torrent with `more` trackers (each a tier of its own, after the ones it has; those it
 /// has already are skipped); everything else byte for byte, so its info hash is the same. One
 /// with only `announce` gets a list holding it first; one with none gets `announce` too. None
@@ -295,6 +344,19 @@ fn skip(b: &[u8], at: usize, depth: usize) -> Option<usize> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn web_seeds_listed_and_archive_fallback() {
+        let t = b"d8:announce30:http://bt1.archive.org/announce8:url-listl28:https://archive.org/download/22:http://mirror.test/x/y/e4:infod4:name1:aee";
+        assert_eq!(
+            web_seeds(t),
+            vec!["https://archive.org/download/".to_owned(), "http://mirror.test/x/y/".to_owned()]
+        );
+        let none = b"d8:announce30:http://bt1.archive.org/announce4:infod4:name1:aee";
+        assert_eq!(web_seeds(none), vec!["https://archive.org/download/".to_owned()]);
+        let plain = b"d8:announce22:http://tracker.test/an4:infod4:name1:aee";
+        assert!(web_seeds(plain).is_empty());
+    }
+
     use super::*;
 
     #[test]

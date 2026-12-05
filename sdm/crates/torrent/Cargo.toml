@@ -21,6 +21,8 @@ thiserror.workspace = true
 tokio.workspace = true
 # The blocklist file's URL, and trackers' hosts (lib.rs, trackers.rs).
 url.workspace = true
+# Web seeds: the files fetched over HTTP (webseed.rs).
+reqwest.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true

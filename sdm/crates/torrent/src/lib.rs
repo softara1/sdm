@@ -25,6 +25,7 @@ use librqbit::{
 pub mod blocklist;
 mod names;
 pub mod trackers;
+mod webseed;
 pub use names::UnsafeName;
 
 #[derive(Debug, thiserror::Error)]
@@ -464,6 +465,8 @@ pub struct Torrents {
     /// Torrents waiting for their check to end before they pause ([`Torrents::pause`]); a Start
     /// meanwhile takes the pause back ([`Torrents::resume`]).
     pause_after_check: Arc<std::sync::Mutex<std::collections::HashSet<String>>>,
+    /// Torrents being downloaded from their web seeds (`webseed`), by hash.
+    web: Arc<std::sync::Mutex<std::collections::HashMap<String, Arc<webseed::Web>>>>,
 }
 
 /// A paused torrent whose checked bytes haven't moved for this long has stopped checking.
@@ -483,6 +486,54 @@ fn rate(bps: Option<u64>) -> Option<NonZeroU32> {
 
 fn id(hash: &str) -> Result<TorrentIdOrHash, TorrentError> {
     TorrentIdOrHash::parse(hash).map_err(|_| TorrentError::Unknown)
+}
+
+/// What a web-seed download needs from a torrent.
+struct WebPlan {
+    bases: Vec<String>,
+    name: String,
+    multi: bool,
+    total: u64,
+    nfiles: usize,
+    items: Vec<webseed::Item>,
+}
+
+/// The torrent's web seeds and the chosen files (`only`: indexes; None: all), None when it has no
+/// web seed.
+fn web_plan(torrent: &[u8], only: Option<&[usize]>) -> Option<WebPlan> {
+    let bases = trackers::web_seeds(torrent);
+    if bases.is_empty() {
+        return None;
+    }
+    let meta = librqbit::torrent_from_bytes(torrent).ok()?;
+    let info = meta.info.data.validate().ok()?;
+    let name = info.name()?.into_owned();
+    let all: Vec<(PathBuf, u64, bool)> = info
+        .iter_file_details()
+        .map(|f| (f.filename.to_pathbuf(), f.len, f.attrs().padding))
+        .collect();
+    let multi = !(all.len() == 1 && all[0].0 == Path::new(&name));
+    let items: Vec<webseed::Item> = all
+        .iter()
+        .enumerate()
+        .filter(|(i, (_, _, pad))| !pad && only.is_none_or(|o| o.contains(i)))
+        .map(|(index, (path, size, _))| webseed::Item {
+            index,
+            path: path.clone(),
+            size: *size,
+        })
+        .collect();
+    if items.is_empty() {
+        return None;
+    }
+    Some(WebPlan {
+        bases,
+        name,
+        multi,
+        total: items.iter().map(|i| i.size).sum(),
+        nfiles: all.len(),
+        items,
+    })
 }
 
 impl Torrents {
@@ -593,6 +644,7 @@ impl Torrents {
             session_dir: cfg.state_dir.join("session"),
             checks: Default::default(),
             pause_after_check: Default::default(),
+            web: Default::default(),
         })
     }
 
@@ -687,6 +739,9 @@ impl Torrents {
             .as_string();
         let torrent =
             trackers::filter_torrent(torrent, self.proxied).unwrap_or_else(|| torrent.to_vec());
+        let plan = web_plan(&torrent, files.as_deref());
+        let again = (plan.is_some() && !paused).then(|| torrent.clone());
+        let only = files.clone();
         let opts = AddTorrentOptions {
             paused,
             only_files: files,
@@ -712,7 +767,92 @@ impl Torrents {
                 "the session answered with another torrent ({got}) for {wanted}"
             )));
         }
+        if let (Some(plan), Some(torrent)) = (plan, again) {
+            self.watch_web_seeds(&got, plan, torrent, folder.to_owned(), only);
+        }
         Ok(got)
+    }
+
+    /// Stop a web-seed download of `hash` (the torrent is removed or paused).
+    fn stop_web(&self, hash: &str) {
+        if let Some(w) = self.web.lock().unwrap().remove(&hash.to_ascii_lowercase()) {
+            w.cancel.store(true, Ordering::Relaxed);
+        }
+    }
+
+    /// A torrent with web seeds that has no peer 20 seconds after it started is downloaded from
+    /// them (`webseed`); when that is done librqbit checks every piece, and what doesn't match
+    /// is fetched from peers as usual.
+    fn watch_web_seeds(
+        &self,
+        hash: &str,
+        plan: WebPlan,
+        torrent: Vec<u8>,
+        folder: PathBuf,
+        only: Option<Vec<usize>>,
+    ) {
+        let (session, map) = (self.session.clone(), self.web.clone());
+        let map_file = self
+            .session_dir
+            .join(format!("{}.bitv", hash.to_ascii_lowercase()));
+        let hash = hash.to_ascii_lowercase();
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(20)).await;
+            let Ok(i) = id(&hash) else { return };
+            let Some(h) = session.get(i) else { return };
+            let s = h.stats();
+            let peers = s.live.as_ref().map_or(0, |l| l.snapshot.peer_stats.live);
+            if s.finished || peers > 0 || h.is_paused() {
+                return;
+            }
+            drop(h);
+            let web = Arc::new(webseed::Web::new(plan.total, plan.nfiles));
+            map.lock().unwrap().insert(hash.clone(), web.clone());
+            let client = match mdm_engine::tls::configure(reqwest::Client::builder())
+                .connect_timeout(Duration::from_secs(20))
+                .build()
+            {
+                Ok(c) => c,
+                Err(_) => {
+                    map.lock().unwrap().remove(&hash);
+                    return;
+                }
+            };
+            let res = webseed::run(
+                &client,
+                &plan.bases,
+                &plan.name,
+                plan.multi,
+                &folder,
+                &plan.items,
+                &web,
+            )
+            .await;
+            if res.is_err() || web.cancel.load(Ordering::Relaxed) {
+                // Not finished: the torrent goes on as it was, with the swarm.
+                map.lock().unwrap().remove(&hash);
+                return;
+            }
+            // Every piece of what was written is checked from the start.
+            if session.delete(i, false).await.is_ok() {
+                for _ in 0..50 {
+                    if std::fs::remove_file(&map_file).is_ok() || !map_file.exists() {
+                        break;
+                    }
+                    tokio::time::sleep(Duration::from_millis(100)).await;
+                }
+                let opts = AddTorrentOptions {
+                    only_files: only,
+                    output_folder: Some(folder.to_string_lossy().into_owned()),
+                    overwrite: true,
+                    ..Default::default()
+                };
+                let _ = session
+                    .add_torrent(AddTorrent::from_bytes(torrent), Some(opts))
+                    .await;
+            }
+            map.lock().unwrap().remove(&hash);
+        });
     }
 
     /// Whether the session still has it (resume data from an earlier run).
@@ -721,6 +861,24 @@ impl Torrents {
     }
 
     pub fn stats(&self, hash: &str) -> Result<Stats, TorrentError> {
+        let web = self.web.lock().unwrap().get(&hash.to_ascii_lowercase()).cloned();
+        if let Some(w) = web {
+            let done = w.done.load(Ordering::Relaxed);
+            return Ok(Stats {
+                phase: Phase::Downloading,
+                checked: None,
+                done,
+                total: w.total,
+                uploaded: 0,
+                fetched: done,
+                down_speed: w.speed(),
+                up_speed: 0.0,
+                file_done: w.files.iter().map(|f| f.load(Ordering::Relaxed)).collect(),
+                peers_live: 0,
+                peers_seen: 0,
+                error: None,
+            });
+        }
         let h = self.session.get(id(hash)?).ok_or(TorrentError::Unknown)?;
         let s = h.stats();
         let live = s.live.as_ref();
@@ -818,6 +976,7 @@ impl Torrents {
     }
 
     pub async fn pause(&self, hash: &str) -> Result<(), TorrentError> {
+        self.stop_web(hash);
         let h = self.session.get(id(hash)?).ok_or(TorrentError::Unknown)?;
         match h.stats().state {
             TorrentStatsState::Paused => Ok(()),
@@ -970,6 +1129,7 @@ impl Torrents {
 
     /// Take it out of the session; the files stay unless `delete_files`.
     pub async fn remove(&self, hash: &str, delete_files: bool) -> Result<(), TorrentError> {
+        self.stop_web(hash);
         self.session
             .delete(id(hash)?, delete_files)
             .await
