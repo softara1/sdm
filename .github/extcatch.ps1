@@ -51,6 +51,7 @@ Get-Content "$rel\extension\chromium\manifest.json" -Raw | Out-File "$Out\$Pre-m
 Get-ChildItem "$env:LOCALAPPDATA\*" -Recurse -Filter "com.softara.sdm.host*.json" -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName; Get-Content $_.FullName -Raw } | Out-File "$Out\$Pre-hostmanifest.txt"
 # local files to download
 $srv = Join-Path $env:RUNNER_TEMP "srv-$Pre"; New-Item -ItemType Directory -Force $srv | Out-Null
+Copy-Item (Join-Path $PSScriptRoot 'test\*') $srv -Force
 $fs = [System.IO.File]::Create("$srv\catch-me.bin"); $fs.SetLength(3MB); $fs.Close()
 @'
 import http.server, os, sys
@@ -113,8 +114,8 @@ foreach ($br in @(@('chrome',$chrome,'chrome://extensions/?id='+$extid),@('edge'
   $r=Fg; Click ($r.L+120) ($r.T+170)
   [FW2]::mouse_event(8,0,0,0,0); [FW2]::mouse_event(16,0,0,0,0); Start-Sleep -Seconds 2
   SnapRect "$name-context-menu" $r.L $r.T ($r.Rt-$r.L) ($r.B-$r.T)
-  Start-Process $exep -ArgumentList @("--user-data-dir=$ud","https://www.youtube.com/watch?v=jNQXAC9IVRw"); Start-Sleep -Seconds 25
-  $ws.SendKeys('{ESC}'); Start-Sleep 1; $r=Fg; Click ($r.L+420) ($r.T+330); Start-Sleep 2
+  Start-Process $exep -ArgumentList @("--user-data-dir=$ud","http://127.0.0.1:8123/video.html"); Start-Sleep -Seconds 25
+  $ws.SendKeys('{ESC}'); Start-Sleep 1; $r=Fg; Click ($r.L+420) ($r.T+330); Start-Sleep 2; Click ($r.L+420) ($r.T+330)
   foreach ($d in 0..6) { [FW2]::SetCursorPos($r.L+300+$d*20,$r.T+260+$d*10) | Out-Null; Start-Sleep -Milliseconds 400 }
   SnapRect "$name-youtube-button" $r.L $r.T ($r.Rt-$r.L) ($r.B-$r.T)
   foreach ($d in 0..6) { [FW2]::SetCursorPos($r.L+450-$d*15,$r.T+300-$d*5) | Out-Null; Start-Sleep -Milliseconds 500 }
