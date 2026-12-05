@@ -1,5 +1,5 @@
 name: installer-rs
-# rev: version 1.0.0 first release
+# rev: ship SDM-setup.exe as artifact
 # Builds Munazzil's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # next to the official 0.5.2 installer's.
 on:
@@ -40,6 +40,9 @@ jobs:
           .\tools\installer\build.ps1 -NoBuild
           Get-ChildItem target\dist | Select-Object Name,Length
           Get-Content target\dist\SHA256SUMS.txt -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force ..\capture | Out-Null
+          Copy-Item target\dist\SDM-setup.exe ..\capture\SDM-setup.exe
+          Copy-Item target\dist\SHA256SUMS.txt ..\capture\SHA256SUMS.txt -ErrorAction SilentlyContinue
       - name: Official 0.5.2 installer
         shell: pwsh
         run: |
