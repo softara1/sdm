@@ -7,7 +7,7 @@ $script:p = $null
 $script:log = @()
 function Log($m) { $script:log += $m; "$Pre : $m" }
 function Hide-Term { Get-Process msedge,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process WindowsTerminal,OpenConsole -ErrorAction SilentlyContinue | ForEach-Object { if ($_.MainWindowHandle -ne 0) { [WinApi]::ShowWindow($_.MainWindowHandle, 6) | Out-Null } } }
-function KillApp { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(sdm|munazzil|misterdownloadmanager|mdm|yt-dlp|ffmpeg)' -and $_.ProcessName -ne 'ffmpegrec' } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
+function KillApp { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(sdm|misterdownloadmanager|mdm|yt-dlp|ffmpeg)' -and $_.ProcessName -ne 'ffmpegrec' } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
 function Snap($n){ Hide-Term; try { if ($script:p -and -not $script:p.HasExited) { $ws.AppActivate($script:p.Id) | Out-Null } } catch {}; Start-Sleep -Milliseconds 500; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out/$Pre-$n.png"); $g.Dispose(); $im.Dispose() }
 function Start-App { $script:p = Start-Process -FilePath $Exe -PassThru; Start-Sleep -Seconds 8; Hide-Term; $ws.AppActivate($script:p.Id) | Out-Null; Start-Sleep -Seconds 1 }
 $data = Join-Path $env:RUNNER_TEMP "data-$Pre"
@@ -43,8 +43,8 @@ $extsrc = (Resolve-Path (Join-Path $rel '..\extension')).Path
 New-Item -ItemType Directory -Force "$rel\extension" | Out-Null
 Copy-Item "$extsrc\chromium" "$rel\extension\chromium" -Recurse -Force
 Copy-Item "$extsrc\sdm-firefox.xpi" "$rel\extension\" -Force
-Copy-Item (Join-Path $PSScriptRoot '..\munazzil-rs\tools\installer\ext-steps-en.txt') "$rel\extension\STEPS-en.txt" -Force
-Copy-Item (Join-Path $PSScriptRoot '..\munazzil-rs\tools\installer\ext-steps-ar.txt') "$rel\extension\STEPS-ar.txt" -Force
+Copy-Item (Join-Path $PSScriptRoot '..\sdm\tools\installer\ext-steps-en.txt') "$rel\extension\STEPS-en.txt" -Force
+Copy-Item (Join-Path $PSScriptRoot '..\sdm\tools\installer\ext-steps-ar.txt') "$rel\extension\STEPS-ar.txt" -Force
 & $host_ --register 2>&1 | Out-File "$Out\$Pre-register.txt"
 reg query "HKCU\Software\Google\Chrome\NativeMessagingHosts" /s 2>&1 | Out-File "$Out\$Pre-reg-chrome.txt"
 Get-Content "$rel\extension\chromium\manifest.json" -Raw | Out-File "$Out\$Pre-manifest.json"

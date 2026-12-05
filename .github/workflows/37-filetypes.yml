@@ -19,8 +19,8 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            munazzil-rs/target
-          key: rs-${{ runner.os }}-${{ hashFiles('munazzil-rs/Cargo.lock') }}
+            sdm/target
+          key: rs-${{ runner.os }}-${{ hashFiles('sdm/Cargo.lock') }}
           restore-keys: rs-${{ runner.os }}-
       - name: Tools
         shell: pwsh
@@ -30,7 +30,7 @@ jobs:
           rustup update stable
       - name: Build release
         shell: pwsh
-        working-directory: munazzil-rs
+        working-directory: sdm
         run: |
           $env:PATH += ";C:\Program Files\NASM"
           cargo build --release -p mdm-app --no-default-features 2>&1 | Select-Object -Last 30
@@ -38,7 +38,7 @@ jobs:
       - name: File types page
         shell: pwsh
         run: |
-          $exe = (Resolve-Path munazzil-rs/target/release/sdm.exe).Path
+          $exe = (Resolve-Path sdm/target/release/sdm.exe).Path
           .\.github\filetypes.ps1 -Exe $exe -Pre "ft-${{ matrix.lang }}"
       - uses: actions/upload-artifact@v4
         if: always()

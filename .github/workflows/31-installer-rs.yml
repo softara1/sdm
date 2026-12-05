@@ -1,6 +1,6 @@
 name: installer-rs
-# rev: seal-ar-link
-# Builds Munazzil's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
+# rev: repo-clean
+# Builds SDM's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # next to the official 0.5.2 installer's.
 on:
   push:
@@ -17,8 +17,8 @@ jobs:
           path: |
             ~/.cargo/registry
             ~/.cargo/git
-            munazzil-rs/target
-          key: rs-${{ runner.os }}-${{ hashFiles('munazzil-rs/Cargo.lock') }}
+            sdm/target
+          key: rs-${{ runner.os }}-${{ hashFiles('sdm/Cargo.lock') }}
           restore-keys: rs-${{ runner.os }}-
       - name: Tools
         shell: pwsh
@@ -28,14 +28,14 @@ jobs:
           rustup update stable; rustc --version
       - name: Build programs
         shell: pwsh
-        working-directory: munazzil-rs
+        working-directory: sdm
         run: |
           $env:PATH += ";C:\Program Files\NASM"
           cargo build --release -p mdm-app -p mdm-nmhost -p mdm-cli -p mdm-mcp --no-default-features 2>&1 | Select-Object -Last 15
           Get-ChildItem target\release\*.exe | Select-Object Name,Length
       - name: Build the installer
         shell: pwsh
-        working-directory: munazzil-rs
+        working-directory: sdm
         run: |
           .\tools\installer\build.ps1 -NoBuild
           Get-ChildItem target\dist | Select-Object Name,Length
@@ -50,7 +50,7 @@ jobs:
           (Get-FileHash official-setup.exe -Algorithm SHA256).Hash
       - name: Installer size measurements
         shell: pwsh
-        working-directory: munazzil-rs
+        working-directory: sdm
         run: |
           $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
           $src = Get-Content tools\installer\mdm.iss -Raw
@@ -96,7 +96,7 @@ jobs:
               $ws.SendKeys('{ENTER}'); Start-Sleep -Milliseconds 150
               Snap "$prefix-$i-fast"; Start-Sleep -Milliseconds 800
             }
-            Get-Process | Where-Object { $_.ProcessName -match 'setup|munazzil|misterdownload|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Get-Process | Where-Object { $_.ProcessName -match 'setup|misterdownload|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 2
           }
           function ExitShot($exe, $args2, $prefix) {
@@ -106,22 +106,22 @@ jobs:
             $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
             $ws.SendKeys('%{F4}'); Start-Sleep -Milliseconds 800
             Snap "$prefix-exit"
-            Get-Process | Where-Object { $_.ProcessName -match 'setup|munazzil|misterdownload|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Get-Process | Where-Object { $_.ProcessName -match 'setup|misterdownload|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 2
           }
-          $new = (Get-ChildItem munazzil-rs\target\dist -Filter SDM-setup.exe | Select-Object -First 1).FullName
+          $new = (Get-ChildItem sdm\target\dist -Filter SDM-setup.exe | Select-Object -First 1).FullName
           "new=$new" | Out-File capture/info.txt
           Steps $new '' 'new-en'
           Steps 'official-setup.exe' '' 'off-en'
           Steps $new '/LANG=lang_ar' 'new-ar'
-          $mog = (Get-Item 'munazzil-rs\measure-out\m-J-nile-8bit-bmp.exe' -ErrorAction SilentlyContinue).FullName
+          $mog = (Get-Item 'sdm\measure-out\m-J-nile-8bit-bmp.exe' -ErrorAction SilentlyContinue).FullName
           if ($mog) { Steps $mog '' 'mog-en'; Steps $mog '/LANG=lang_ar' 'mog-ar' }
           Steps 'official-setup.exe' '/LANG=lang_ar' 'off-ar'
           Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class Mouse { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e); }'
           foreach ($lg in @('/LANG=lang_en', '/LANG=lang_ar')) {
             $tag = if ($lg -like '*ar') { 'ar' } else { 'en' }
             Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-            Get-Process | Where-Object { $_.ProcessName -match '^(sdm|munazzil|misterdownloadmanager|mdm)' } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Get-Process | Where-Object { $_.ProcessName -match '^(sdm|misterdownloadmanager|mdm)' } | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 2
             $p = Start-Process -FilePath $new -ArgumentList $lg -PassThru
             Start-Sleep -Seconds 5; $ws.AppActivate($p.Id) | Out-Null
@@ -151,7 +151,7 @@ jobs:
       - name: Silent install proof
         shell: pwsh
         run: |
-          $new = (Get-ChildItem munazzil-rs\target\dist -Filter SDM-setup.exe | Select-Object -First 1).FullName
+          $new = (Get-ChildItem sdm\target\dist -Filter SDM-setup.exe | Select-Object -First 1).FullName
           Start-Process -FilePath $new -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
           $app = "$env:LOCALAPPDATA\Programs\SDM"
           Get-ChildItem -Recurse $app | Select-Object FullName,Length | Out-File capture/installed-files.txt
