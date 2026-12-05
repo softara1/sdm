@@ -125,7 +125,7 @@ async function remoteSend(target, message) {
   return { ok: false, why: "refused" };
 }
 
-// The file types the app takes by default (mdm_ipc::capture::DEFAULT_AUTO_TYPES; a test keeps
+// The file types the app takes by default (sdm_ipc::capture::DEFAULT_AUTO_TYPES; a test keeps
 // them the same): what is caught for another SDM when this computer has none to ask.
 const DEFAULT_TYPES =
   "00* 3DM 3DS 3GP 3MF 7Z AAB AAC ABC ACE AFDESIGN AFPHOTO AI AIF AIFF APE APK APKM APKS APPIMAGE APPX APPXBUNDLE ARJ ARROW ARW ASF AU AVI AVRO AZW AZW3 BAK BAM BIN BLEND BZ BZ2 C4D CAB CAF CBR CBZ CCD CHD CKPT CPIO CR2 CR3 CRAM CSO DAE DAT DCM DDS DEB DFF DIVX DJVU DMG DNG DOC DOCX DSF DWG DXF EPS EPUB EXE EXR F3D F4V FASTA FASTQ FB2 FBX FEATHER FIG FITS FLAC FLATPAK FQ GCODE GCZ GEM GGML GGUF GLB GLTF GPKG GRIB GRIB2 GZ GZIP H5 HDF5 HDR IGES IGS IMG INDD IPA ISO ISZ JAR JOBLIB JSONL KERAS KRA LAS LAZ LLAMAFILE LWO LZ LZ4 LZH LZMA M2T M2TS M2V M4A M4B M4V MA MAT MAX MB MBTILES MDF MDS MID MIDI MKA MKV MLMODEL MOBI MOV MP3 MP4 MPA MPE MPEG MPG MSI MSIX MSIXBUNDLE MSP MSU MTS MXF NC NDJSON NEF NEMO NII NPY NPZ NRG NSP NSZ NUPKG OBJ ODP ODS ODT OGG OGM OGV ONNX OPUS ORC ORF OTF OVA OVF PAK PARQUET PB PBF PDF PICKLE PK3 PK4 PKG PKL PLJ PLY POTX PPS PPSX PPT PPTX PSB PSD PT PTH QCOW QCOW2 QT R0* R1* R2* R3* R4* R5* R6* R7* R8* R9* RA RAF RAR RDS RM RMVB RPM RTF RUN RVZ RW2 SAFETENSORS SEA SF2 SFZ SHP SIT SITX SKETCH SKP SLDASM SLDPRT SNAP SQLITE SQLITE3 STEP STL STP TAR TBZ TBZ2 TFLITE TGA TGZ TIF TIFF TLZ TORRENT TTA TTC TTF TXZ TZST UNITYPACKAGE USD USDA USDC USDZ VDB VDI VHD VHDX VMDK VOB VPK VSIX WAV WBFS WEBM WHL WIM WMA WMV WRL WTV WUA WV X3D XAPK XCF XCI XLS XLSB XLSM XLSX XZ Z Z0* ZIP ZIPX ZPR ZST ZTL";
@@ -279,7 +279,7 @@ function extensionOf(name) {
   return dot > 0 ? base.slice(dot + 1) : "";
 }
 
-// As the app matches them (mdm_ipc::capture): `*.example.com` takes the domain and its
+// As the app matches them (sdm_ipc::capture): `*.example.com` takes the domain and its
 // subdomains; an address pattern's `*` any run of characters.
 function hostMatches(host, pattern) {
   let p = pattern.trim().toLowerCase().replace(/^[a-z]+:\/\//, "").split("/")[0];
@@ -318,7 +318,7 @@ function excludedBy(r, url) {
 // ---- downloads left to the browser: why, for the popup and SDM's log (#208) ----------------
 
 // A host's refusal by Options names the rule (`declined`); one before #208 says it only in its
-// error text, by the rule's Rust name (mdm_ipc::capture::Declined).
+// error text, by the rule's Rust name (sdm_ipc::capture::Declined).
 const DECLINED_NAMES = {
   IntegrationOff: "integration-off",
   Browser: "browser",
@@ -1703,9 +1703,9 @@ function createMenus() {
   ext.contextMenus.removeAll(() => {
     const add = (id, contexts, key) =>
       ext.contextMenus.create({ id, title: t(key), contexts }, () => void ext.runtime.lastError);
-    add("mdm-link", ["link", "video", "audio", "image"], "menu");
-    add("mdm-selected", ["selection"], "menu_selected");
-    add("mdm-all", ["page"], "menu_all");
+    add("sdm-link", ["link", "video", "audio", "image"], "menu");
+    add("sdm-selected", ["selection"], "menu_selected");
+    add("sdm-all", ["page"], "menu_all");
   });
 }
 
@@ -1745,7 +1745,7 @@ function explain(why) {
 ext.contextMenus.onClicked.addListener(async (info, tab) => {
   const incognito = Boolean(tab && tab.incognito);
   const storeId = tab && tab.cookieStoreId;
-  if (info.menuItemId === "mdm-link") {
+  if (info.menuItemId === "sdm-link") {
     const url = info.linkUrl || info.srcUrl;
     // A player's own stream (blob:, a MediaSource) or a stream's manifest: the Download video
     // window, which reads streams (a manifest downloaded as a file is only a short list).
@@ -1782,13 +1782,13 @@ ext.contextMenus.onClicked.addListener(async (info, tab) => {
     if (!reply.ok) explain(reply.why);
     return;
   }
-  if ((info.menuItemId === "mdm-selected" || info.menuItemId === "mdm-all") && tab) {
+  if ((info.menuItemId === "sdm-selected" || info.menuItemId === "sdm-all") && tab) {
     let links = [];
     try {
       const [res] = await ext.scripting.executeScript({
         target: { tabId: tab.id, frameIds: [info.frameId || 0] },
         func: pageLinks,
-        args: [info.menuItemId === "mdm-selected"],
+        args: [info.menuItemId === "sdm-selected"],
       });
       links = (res && res.result) || [];
     } catch {

@@ -223,14 +223,14 @@ async function one(cdp, browser, shot) {
   const move = (dx) => cdp.send("Input.dispatchMouseEvent", { type: "mouseMoved", x: v.x + dx, y: v.y }, sessionId);
   await until(`${shot.name}: the button`, 15000, async () => {
     await move(Math.random() * 4);
-    return evaluate("document.querySelector('mdm-video-button')?.style.display === 'block'");
+    return evaluate("document.querySelector('sdm-video-button')?.style.display === 'block'");
   });
   await sleep(600); // faded in
   console.error(`${shot.name}: button shown, capturing`);
   // Keep the pointer moving while the window is drawn, so nothing fades.
   const keep = setInterval(() => move(Math.random() * 4).catch(() => {}), 400);
   // Where the button is (page coordinates), and the page's size and scale.
-  const at = await evaluate(`(() => { const r = document.querySelector('mdm-video-button').getBoundingClientRect();
+  const at = await evaluate(`(() => { const r = document.querySelector('sdm-video-button').getBoundingClientRect();
     return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: innerWidth, h: innerHeight, dpr: devicePixelRatio }; })()`);
   const whole = path.join(work, `${shot.name}-window.png`);
   try {

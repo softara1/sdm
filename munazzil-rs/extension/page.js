@@ -6,7 +6,7 @@
 //    to the app (message `link`); if the app doesn't take it, the click goes on as if never held.
 (() => {
   // One watcher per page: a copy cut off from the extension (after an update) gives way.
-  const prev = globalThis.__mdmPage;
+  const prev = globalThis.__sdmPage;
   if (prev && typeof prev === "object" && prev.alive()) return;
   if (prev && typeof prev.stop === "function") prev.stop();
   const ext = globalThis.browser ?? globalThis.chrome;
@@ -95,7 +95,7 @@
   };
   addEventListener("click", note, true);
   addEventListener("auxclick", note, true);
-  globalThis.__mdmPage = {
+  globalThis.__sdmPage = {
     alive: () => Boolean(ext.runtime?.id),
     stop: () => {
       removeEventListener("click", note, true);

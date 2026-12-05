@@ -489,7 +489,7 @@ async function firefox(bin, profile, dl, page, ready) {
     // The pill, through the closed shadow root BiDi serializes with includeShadowTree "all".
     const pill = async () => {
       const r = await bidi.send("script.evaluate", {
-        expression: `document.querySelector("mdm-video-button")`,
+        expression: `document.querySelector("sdm-video-button")`,
         target: { context },
         awaitPromise: false,
         resultOwnership: "root",
@@ -942,14 +942,14 @@ const near = (a, b, what) => {
 // An element's rectangle (the button's only while shown).
 const rect = (session, sel) =>
   session.evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)});
-    if (!e || (e.localName === "mdm-video-button" && e.style.display !== "block")) return null;
+    if (!e || (e.localName === "sdm-video-button" && e.style.display !== "block")) return null;
     const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; })()`);
 
 // Point at the video (rectangle `v`) until the button shows; its rectangle, or null.
 async function hover(session, v) {
   for (let i = 0; i < 40; i++) {
     await session.mouse((v.l + v.r) / 2 + (i % 2), (v.t + v.b) / 2);
-    const b = await rect(session, "mdm-video-button");
+    const b = await rect(session, "sdm-video-button");
     if (b) return b;
     await sleep(200);
   }
@@ -988,7 +988,7 @@ async function videoButton(session, never) {
   await session.mouse(v.l + 40, v.b - 30);
   await session.mouse(v.l + 40, v.b - 30, "up");
   await sleep(300);
-  b = await rect(session, "mdm-video-button");
+  b = await rect(session, "sdm-video-button");
   near(b.l, v.l + 10, "dragged: left edge");
   near(b.b, v.b - 10, "dragged: bottom");
   if (appWindows(appPid()).includes(VIDEO_WINDOW)) throw new Error("a drag opened the video window");
@@ -1007,7 +1007,7 @@ async function videoButton(session, never) {
   await session.key("ArrowDown");
   await session.key("Enter");
   await sleep(500);
-  if (await rect(session, "mdm-video-button")) throw new Error("Never on the site: the button is still shown after the menu command");
+  if (await rect(session, "sdm-video-button")) throw new Error("Never on the site: the button is still shown after the menu command");
   await until("the site in the app's list", 15000, () => {
     try {
       const s = JSON.parse(fs.readFileSync(path.join(data, "downloads.json"), "utf8").replace(/^\uFEFF/, "")).settings;

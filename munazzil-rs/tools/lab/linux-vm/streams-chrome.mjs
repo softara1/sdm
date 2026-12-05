@@ -119,7 +119,7 @@ try {
   };
   const rect = (sel) =>
     evaluate(`(() => { const e = document.querySelector(${JSON.stringify(sel)});
-      if (!e || (e.localName === "mdm-video-button" && e.style.display !== "block")) return null;
+      if (!e || (e.localName === "sdm-video-button" && e.style.display !== "block")) return null;
       const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom }; })()`);
   const labLog = async () => await (await fetch(`${LAB}/_log`)).json();
   const check = async (what, page, manifest, cookie, trigger) => {
@@ -165,7 +165,7 @@ try {
       let b = null;
       for (let i = 0; i < 40 && !b; i++) {
         await mouse((v.l + v.r) / 2 + (i % 2), (v.t + v.b) / 2);
-        b = await rect("mdm-video-button");
+        b = await rect("sdm-video-button");
         if (!b) await sleep(200);
       }
       if (!b) return "no button over the player";

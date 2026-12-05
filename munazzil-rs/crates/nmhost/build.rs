@@ -12,7 +12,7 @@ fn main() {
             .set("CompanyName", "Softara Team")
             .set(
                 "LegalCopyright",
-                "© Awad Alsudani / Softara Team. Based on Mister Download Manager, (C) Ahmed Nefzaoui, GPL-3.0-or-later",
+                "© Awad Alsudani / Softara Team. GPL-3.0-or-later",
             );
         if let Err(e) = res.compile() {
             println!("cargo:warning=exe info not embedded: {e}");
