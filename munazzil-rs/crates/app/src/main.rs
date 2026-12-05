@@ -373,6 +373,8 @@ fn app() -> eframe::Result {
         .filter(|_| scale::test_zoom().is_none() && !offscreen())
         .filter(|[x, y, w, h]| *w >= 600 && *h >= 300 && on_a_screen(x + 40, y + 10));
     let size = saved.map_or([930.0 * z, 470.0 * z], |[_, _, w, h]| [w as f32, h as f32]);
+    // The language first: the title (and every window that finds the main one by it) is written in it.
+    i18n::set_lang(loaded.settings.language.as_deref());
     let mut viewport = quiet(
         egui::ViewportBuilder::default()
             .with_title(main_title())
