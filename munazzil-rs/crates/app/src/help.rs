@@ -835,7 +835,7 @@ impl About {
                         .filter(|f| f.exists());
                     match local {
                         Some(f) => crate::launch::open(f),
-                        None => crate::launch::open(format!("{REPO}/blob/main/ATTRIBUTION.md")),
+                        None => crate::launch::open(format!("{REPO}/blob/main/munazzil-rs/ATTRIBUTION.md")),
                     }
                 }
                 // Its own row under them: the owner's Ko-fi page (Help → Support SDM).

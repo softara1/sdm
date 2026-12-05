@@ -1,3 +1,7 @@
+# Licences and credits
+
+Sudan Download Manager (SDM) is based on Mister Download Manager 0.5.2, Copyright (C) Ahmed Nefzaoui and contributors (GPL-3.0-or-later). SDM is released under GPL-3.0-or-later; see LICENSE.txt and NOTICE.txt (what was modified, 5 December 2026). Source code: https://github.com/softara1/sdm (tag v1.0.0).
+
 # Third-party assets
 
 | Asset | Author | Licence | Where |
