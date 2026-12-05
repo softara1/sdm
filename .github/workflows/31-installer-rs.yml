@@ -1,5 +1,5 @@
 name: installer-rs
-# rev: Arabic browser wording
+# rev: publisher Softara Team + full shortcut listing
 # Builds Munazzil's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # next to the official 0.5.2 installer's.
 on:
@@ -149,8 +149,9 @@ jobs:
           'installed ok' | Out-File capture/install-proof.txt
           Add-Type -AssemblyName System.Drawing
           '' | Out-File "$env:TEMP\t.torrent"
-          $lnk = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter *.lnk -Recurse | Select-Object -First 3
-          $lnk | ForEach-Object { $_.FullName } | Out-File capture/shortcuts.txt
+          $lnkAll = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter *.lnk -Recurse
+          $lnkAll | ForEach-Object { $_.FullName } | Out-File capture/shortcuts.txt
+          $lnk = $lnkAll | Select-Object -First 5
           $items = @(@('setup.exe',$new),@('sdm.exe',"$app\sdm.exe"),@('uninstaller',(Get-ChildItem $app -Filter 'unins*.exe' | Select-Object -First 1).FullName),@('torrent file',"$env:TEMP\t.torrent")) + @($lnk | ForEach-Object { ,@('start-menu '+$_.Name,$_.FullName) })
           $bmp = New-Object System.Drawing.Bitmap(($items.Count*180),200); $g=[System.Drawing.Graphics]::FromImage($bmp); $g.Clear([System.Drawing.Color]::White); $g.InterpolationMode='NearestNeighbor'
           $f = New-Object System.Drawing.Font('Segoe UI',9); $x=10
