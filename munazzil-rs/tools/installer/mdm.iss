@@ -111,6 +111,8 @@ Source: "{#Bin}\sdm-mcp.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
 ; the stores.
 Source: "{#Root}\target\extension\chromium\*"; DestDir: "{app}\extension\chromium"; Flags: ignoreversion recursesubdirs
 Source: "{#Root}\target\extension\sdm-firefox.xpi"; DestDir: "{app}\extension"; Flags: ignoreversion
+Source: "ext-steps-en.txt"; DestDir: "{app}\extension"; DestName: "STEPS-en.txt"; Flags: ignoreversion
+Source: "ext-steps-ar.txt"; DestDir: "{app}\extension"; DestName: "STEPS-ar.txt"; Flags: ignoreversion
 Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ignoreversion
 Source: "{#Root}\ATTRIBUTION.md"; DestDir: "{app}"; DestName: "ATTRIBUTION.txt"; Flags: ignoreversion
 Source: "{#Root}\NOTICE.md"; DestDir: "{app}"; DestName: "NOTICE.txt"; Flags: ignoreversion
@@ -119,6 +121,7 @@ Source: "{#Root}\help\*"; DestDir: "{app}\help"; Flags: ignoreversion recursesub
 [Icons]
 Name: "{autoprograms}\{cm:AppDisplayName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{cm:AppDisplayName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+Name: "{autoprograms}\{cm:AppDisplayName} browser extension"; Filename: "{app}\extension"
 
 [Registry]
 ; The language chosen in the wizard ({language}: "lang_" + a languages.tsv code with "_" for "-",

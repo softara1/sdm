@@ -1,0 +1,15 @@
+Sudan Download Manager - browser extension (3 steps)
+
+The extension is in this folder: "chromium" (Chrome, Edge, Brave) and "sdm-firefox.xpi" (Firefox).
+
+Chrome / Edge / Brave
+ 1. Open chrome://extensions (Edge: edge://extensions) and turn on Developer mode.
+ 2. Click "Load unpacked" and pick the "chromium" folder next to this file.
+ 3. Download any file in the browser. It opens in Sudan Download Manager.
+
+Firefox
+ 1. Open about:debugging#/runtime/this-firefox
+ 2. Click "Load Temporary Add-on..." and pick sdm-firefox.xpi (Firefox forgets it at restart until the add-on is signed).
+ 3. Download any file in the browser. It opens in Sudan Download Manager.
+
+Softara Team - https://softara.yoo7.com
