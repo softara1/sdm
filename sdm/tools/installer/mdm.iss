@@ -191,7 +191,10 @@ begin
     Img.Width := ScaleX(100);
     Img.Height := ScaleY(100);
     { Bottom right of the white area, below the text (a label hides what is behind it). }
-    Img.Left := Host.Width - Img.Width - ScaleX(14);
+    if I = 0 then
+      Img.Left := WizardForm.WelcomeLabel2.Left + WizardForm.WelcomeLabel2.Width - Img.Width
+    else
+      Img.Left := WizardForm.FinishedLabel.Left + WizardForm.FinishedLabel.Width - Img.Width;
     Img.Top := WizardForm.ClientHeight - ScaleY(60) - Img.Height;
     Img.SendToBack;
   end;
