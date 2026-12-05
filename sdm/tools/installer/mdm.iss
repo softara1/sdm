@@ -196,7 +196,7 @@ begin
     else
       Img.Left := WizardForm.FinishedLabel.Left + WizardForm.FinishedLabel.Width - Img.Width;
     Img.Top := WizardForm.ClientHeight - ScaleY(60) - Img.Height;
-    Img.SendToBack;
+    Img.BringToFront;
   end;
   for I := 0 to WizardForm.InnerNotebook.PageCount - 1 do
   begin
