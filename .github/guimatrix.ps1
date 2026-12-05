@@ -64,11 +64,12 @@ function Press-Ui($win,$name){
     Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true
   } catch { Log "ui error: $_"; return $false }
 }
-function ApplyLang { if ($lang -ne 'ar') { return }
+function Dismiss { foreach ($n in @('Not now','ليس الآن','Close','إغلاق','Cancel')) { $e=[System.Windows.Automation.AutomationElement]::RootElement.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); if($e){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0 -and $r.X -gt 0){ Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep -Seconds 2 } } } }
+function ApplyLang {
   Start-App; Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3
   foreach ($f in Get-ChildItem $data -Recurse -File -Filter *.json) { $t = Get-Content $f.FullName -Raw
     if ($t -match '"language_asked"') { $j = $t | ConvertFrom-Json
-      $j.settings | Add-Member -NotePropertyName language -NotePropertyValue 'ar' -Force
+      $j.settings | Add-Member -NotePropertyName language -NotePropertyValue $lang -Force
       $j.settings | Add-Member -NotePropertyName language_asked -NotePropertyValue $true -Force
       $j | ConvertTo-Json -Depth 50 | Set-Content $f.FullName -Encoding UTF8 } } }
 function ResetApp { KillApp; Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $data | Out-Null; ApplyLang }
@@ -85,7 +86,7 @@ $res = @()
 function Res($n,$ok,$d){ $script:res += [pscustomobject]@{test=$n;result=$(if($ok){'PASS'}else{'FAIL'});detail="$d"}; Log "$(if($ok){'PASS'}else{'FAIL'}) $n $d" }
 function StatusJson { $o = & $Cli status 2>&1 | Out-String; try { $o | ConvertFrom-Json } catch { $null } }
 ResetApp; Start-App
-Full 'gm-00-first'; $null = Press-Ui '' $(if($lang -eq 'ar'){'إغلاق'}else{'Close'}); Start-Sleep -Seconds 2
+Full 'gm-00-first'; Dismiss; Dismiss; Full 'gm-00b-after-dismiss'
 $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
 & $Cli api on 2>&1 | Out-File "$Out\$Pre-api-on.txt"; Start-Sleep -Seconds 2
 Full "gm-01-empty"
@@ -132,7 +133,7 @@ Res 'Delete removes the downloads and their files' (-not ($left | ? { $_.Name -m
 
 # ---- dialog tour: toolbar dialogs and every Options tab ----
 $names = if ($lang -eq 'ar') { @{opt='خيارات'; sch='المجدول'; url='إضافة URL'; tor='إضافة تورنت'} } else { @{opt='Options'; sch='Scheduler'; url='Add URL'; tor='Add torrent'} }
-Start-App; $null = Press-Ui '' $(if($lang -eq 'ar'){'إغلاق'}else{'Close'}); Start-Sleep -Seconds 2
+Start-App; Dismiss; Dismiss; Full 'gm-00b-after-dismiss'
 foreach ($k in 'url','tor','sch') { $o = Press-Ui '' $names[$k]; Start-Sleep -Seconds 3; Full "dlg-$k"; Res "Dialog opens: $k" ([bool]($o|Select-Object -Last 1)) ''; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2 }
 $o = Press-Ui '' $names['opt']; Start-Sleep -Seconds 3; Full "opt-00"
 Res 'Options dialog opens' ([bool]($o|Select-Object -Last 1)) ''
