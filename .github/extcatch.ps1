@@ -114,8 +114,11 @@ foreach ($br in @(@('chrome',$chrome,'chrome://extensions/?id='+$extid),@('edge'
   [FW2]::mouse_event(8,0,0,0,0); [FW2]::mouse_event(16,0,0,0,0); Start-Sleep -Seconds 2
   SnapRect "$name-context-menu" $r.L $r.T ($r.Rt-$r.L) ($r.B-$r.T)
   Start-Process $exep -ArgumentList @("--user-data-dir=$ud","https://www.youtube.com/watch?v=jNQXAC9IVRw"); Start-Sleep -Seconds 25
-  $r=Fg; SnapRect "$name-youtube-button" $r.L $r.T ($r.Rt-$r.L) ($r.B-$r.T)
-  Start-Sleep -Seconds 5; $r=Fg; SnapRect "$name-youtube-button2" $r.L $r.T ($r.Rt-$r.L) ($r.B-$r.T)
+  $ws.SendKeys('{ESC}'); Start-Sleep 1; $r=Fg; Click ($r.L+420) ($r.T+330); Start-Sleep 2
+  foreach ($d in 0..6) { [FW2]::SetCursorPos($r.L+300+$d*20,$r.T+260+$d*10) | Out-Null; Start-Sleep -Milliseconds 400 }
+  SnapRect "$name-youtube-button" $r.L $r.T ($r.Rt-$r.L) ($r.B-$r.T)
+  foreach ($d in 0..6) { [FW2]::SetCursorPos($r.L+450-$d*15,$r.T+300-$d*5) | Out-Null; Start-Sleep -Milliseconds 500 }
+  SnapRect "$name-youtube-button2" $r.L $r.T ($r.Rt-$r.L) ($r.B-$r.T)
   Get-Process chrome,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 }
 # Firefox Developer Edition (release Firefox refuses unsigned add-ons)
