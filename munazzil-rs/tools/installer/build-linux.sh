@@ -53,7 +53,7 @@ glibc=$(for p in "${programs[@]}"; do objdump -T "$tree/usr/bin/$p"; done \
 [ -n "$glibc" ] || { echo "no glibc version found in the programs" >&2; exit 1; }
 echo "the programs need glibc $glibc or newer"
 cp -r "$root/target/extension/chromium" "$tree/usr/share/misterdownloadmanager/extension-chromium"
-cp "$root/target/extension/mdm-firefox.xpi" "$tree/usr/share/misterdownloadmanager/"
+cp "$root/target/extension/sdm-firefox.xpi" "$tree/usr/share/misterdownloadmanager/"
 cp "$root/LICENSE" "$root/ATTRIBUTION.md" "$tree/usr/share/doc/misterdownloadmanager/"
 python3 - "$root/art/SDM.png" \
   "$tree/usr/share/icons/hicolor/256x256/apps/misterdownloadmanager.png" <<'EOF'
@@ -78,7 +78,7 @@ plain="$stage/$name"
 mkdir -p "$plain"
 for p in "${programs[@]}"; do cp "$tree/usr/bin/$p" "$plain/"; done
 cp -r "$tree/usr/share/misterdownloadmanager/extension-chromium" "$plain/extension-chromium"
-cp "$tree/usr/share/misterdownloadmanager/mdm-firefox.xpi" "$plain/"
+cp "$tree/usr/share/misterdownloadmanager/sdm-firefox.xpi" "$plain/"
 cp "$root/LICENSE" "$root/ATTRIBUTION.md" "$plain/"
 tar -C "$stage" -czf "$dist/$name.tar.gz" "$name"
 

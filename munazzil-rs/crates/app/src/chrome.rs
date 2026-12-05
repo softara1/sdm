@@ -988,7 +988,7 @@ pub fn show_popup(ctx: &egui::Context, vid: egui::ViewportId) {
 /// work area too (it was taken in pixels, which differ at a display or interface scale other
 /// than 100 %, #262).
 fn place_menu(ctx: &egui::Context, at: Pos2, size: egui::Vec2, parent: Option<Rect>) -> Pos2 {
-    // An off-screen test copy (MDM_OFFSCREEN) keeps its menus beside its window, off the
+    // An off-screen test copy (SDM_OFFSCREEN) keeps its menus beside its window, off the
     // screens too (scale::work_area has none there): the nearest monitor's work area brought
     // them onto the screen, over the user's work.
     if let Some(area) = crate::scale::work_area(ctx, at) {
@@ -1033,7 +1033,7 @@ fn bar_shares_window() -> bool {
     {
         !crate::unix::on_wayland()
     }
-    // Windows and macOS: one window per menu, as before. Native Wayland (MDM_WAYLAND=1) too: a
+    // Windows and macOS: one window per menu, as before. Native Wayland (SDM_WAYLAND=1) too: a
     // program can't move its windows there (winit 0.30 has no popup windows on Wayland), so a
     // shared window would stay where the first menu opened.
     #[cfg(not(target_os = "linux"))]

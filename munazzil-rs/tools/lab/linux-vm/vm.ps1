@@ -12,9 +12,9 @@ and clipboard are never touched; keep the VM's clipboard sharing and drag-and-dr
   tools/lab/linux-vm/vm.ps1 get <guest path> <host folder>
   tools/lab/linux-vm/vm.ps1 put <host file> <guest path>
   tools/lab/linux-vm/vm.ps1 clone <new name> [-Snapshot <name>] [-Cpus 6] [-MemoryMb 10240]
-                                                    # a linked clone of a snapshot of $MDM_VM, its own
-                                                    # hostname; then `start` it with MDM_VM=<name>
-  tools/lab/linux-vm/vm.ps1 deploy <to VM> <label>  # ~/lab/bin/<label> from $MDM_VM to another VM
+                                                    # a linked clone of a snapshot of $SDM_VM, its own
+                                                    # hostname; then `start` it with SDM_VM=<name>
+  tools/lab/linux-vm/vm.ps1 deploy <to VM> <label>  # ~/lab/bin/<label> from $SDM_VM to another VM
                                                     # (through a folder on the host), with the guest
                                                     # scripts: a clone tests a build without making it
 
@@ -47,7 +47,7 @@ Snapshots for clones are taken powered off (`clone` shuts the VM down first when
 doesn't exist yet): a live snapshot saves the whole memory, and under Hyper-V (VirtualBox's NEM
 mode, "VT-x is not available") it stalled with an empty .sav file and had to be killed.
 
-The VM's name, user and password come from MDM_VM, MDM_VM_USER and MDM_VM_PASSWORD (defaults:
+The VM's name, user and password come from SDM_VM, SDM_VM_USER and SDM_VM_PASSWORD (defaults:
 mdm-ubuntu and mdm; the password has no default). Commands run with the desktop session's
 DISPLAY and D-Bus, so GUI programs open on the VM's screen.
 #>
@@ -62,25 +62,25 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $vbox = Join-Path $env:ProgramFiles 'Oracle\VirtualBox\VBoxManage.exe'
-$vm = if ($env:MDM_VM) { $env:MDM_VM } else { 'mdm-ubuntu' }
-$user = if ($env:MDM_VM_USER) { $env:MDM_VM_USER } else { 'mdm' }
-$pass = $env:MDM_VM_PASSWORD
+$vm = if ($env:SDM_VM) { $env:SDM_VM } else { 'mdm-ubuntu' }
+$user = if ($env:SDM_VM_USER) { $env:SDM_VM_USER } else { 'mdm' }
+$pass = $env:SDM_VM_PASSWORD
 # Or the developer key folder's vm-account.txt ("user: <name>" and "password: <word>" lines).
 $keys = Join-Path $env:USERPROFILE '.mdm-dev\vm-account.txt'
 if (-not $pass -and (Test-Path $keys)) {
     foreach ($line in Get-Content $keys) {
-        if (-not $env:MDM_VM_USER -and $line -match '^\s*user:\s*(\S+)') { $user = $Matches[1] }
+        if (-not $env:SDM_VM_USER -and $line -match '^\s*user:\s*(\S+)') { $user = $Matches[1] }
         if ($line -match '^\s*password:\s*(\S+)') { $pass = $Matches[1] }
     }
 }
-if (-not $pass) { throw "no VM account: set MDM_VM_USER and MDM_VM_PASSWORD" }
+if (-not $pass) { throw "no VM account: set SDM_VM_USER and SDM_VM_PASSWORD" }
 $auth = @('--username', $user, '--password', $pass)
 
 function Invoke-Guest([string] $Command, [string] $On = $vm) {
     # The desktop session's display and bus, so GUI programs and gsettings reach it.
     $session = 'export DISPLAY=:0 XDG_RUNTIME_DIR=/run/user/$(id -u) DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus; ' +
         'export XAUTHORITY=$(ls /run/user/$(id -u)/gdm/Xauthority 2>/dev/null || echo $HOME/.Xauthority); ' +
-        "export MDM_SUDO_PASSWORD='$pass'; [ -f ~/.cargo/env ] && . ~/.cargo/env; "
+        "export SDM_SUDO_PASSWORD='$pass'; [ -f ~/.cargo/env ] && . ~/.cargo/env; "
     & $vbox guestcontrol $On run --exe /bin/bash @auth --wait-stdout --wait-stderr -- -c ($session + $Command)
     if ($LASTEXITCODE) { throw "guest command failed ($LASTEXITCODE)" }
 }

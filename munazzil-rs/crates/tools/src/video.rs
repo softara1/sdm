@@ -56,10 +56,10 @@ pub enum SubReason {
 }
 
 /// How long to wait before asking once more for the subtitles a site refused. A site that
-/// answers "too many requests" wants a pause, not a quick retry. `MDM_SUBS_RETRY_SECS`
+/// answers "too many requests" wants a pause, not a quick retry. `SDM_SUBS_RETRY_SECS`
 /// shortens it for the tests (tests/fake_ytdlp.rs).
 fn subs_retry_delay() -> std::time::Duration {
-    let secs = std::env::var("MDM_SUBS_RETRY_SECS")
+    let secs = std::env::var("SDM_SUBS_RETRY_SECS")
         .ok()
         .and_then(|v| v.parse().ok())
         .unwrap_or(20);
@@ -988,17 +988,17 @@ impl VideoJob {
 mod tests {
     use super::*;
 
-    /// Live (network, yt-dlp): `MDM_LIVE_YTDLP=<yt-dlp.exe> MDM_LIVE_PAGE=<video page>
+    /// Live (network, yt-dlp): `SDM_LIVE_YTDLP=<yt-dlp.exe> SDM_LIVE_PAGE=<video page>
     /// cargo test -p mdm-tools live_download -- --ignored --nocapture`. Downloads the smallest
     /// audio and prints the log (a swapped server shows there).
     #[test]
     #[ignore]
     fn live_download() {
-        let exe = PathBuf::from(std::env::var("MDM_LIVE_YTDLP").expect("MDM_LIVE_YTDLP"));
-        let page = std::env::var("MDM_LIVE_PAGE").expect("MDM_LIVE_PAGE");
+        let exe = PathBuf::from(std::env::var("SDM_LIVE_YTDLP").expect("SDM_LIVE_YTDLP"));
+        let page = std::env::var("SDM_LIVE_PAGE").expect("SDM_LIVE_PAGE");
         let dir = tempfile::tempdir().unwrap();
-        let format = std::env::var("MDM_LIVE_FORMAT").unwrap_or_else(|_| "worstaudio".into());
-        let ffmpeg = std::env::var("MDM_LIVE_FFMPEG").ok().map(PathBuf::from);
+        let format = std::env::var("SDM_LIVE_FORMAT").unwrap_or_else(|_| "worstaudio".into());
+        let ffmpeg = std::env::var("SDM_LIVE_FFMPEG").ok().map(PathBuf::from);
         let job = VideoJob::start(
             &exe,
             &page,
@@ -1031,15 +1031,15 @@ mod tests {
         );
     }
 
-    /// Live (#61): `MDM_LIVE_YTDLP=<yt-dlp.exe> MDM_LIVE_SLOW=<a slow file's address>
+    /// Live (#61): `SDM_LIVE_YTDLP=<yt-dlp.exe> SDM_LIVE_SLOW=<a slow file's address>
     /// cargo test -p mdm-tools live_stop -- --ignored --nocapture` (the lab server:
     /// `/gen/20M/clip.mp4?rate=50K`). Stopping a video download ends every yt-dlp process it
     /// started (Windows: the launcher and its child), and the part file stops growing.
     #[test]
     #[ignore]
     fn live_stop_ends_every_process() {
-        let exe = PathBuf::from(std::env::var("MDM_LIVE_YTDLP").expect("MDM_LIVE_YTDLP"));
-        let url = std::env::var("MDM_LIVE_SLOW").expect("MDM_LIVE_SLOW");
+        let exe = PathBuf::from(std::env::var("SDM_LIVE_YTDLP").expect("SDM_LIVE_YTDLP"));
+        let url = std::env::var("SDM_LIVE_SLOW").expect("SDM_LIVE_SLOW");
         let dir = tempfile::tempdir().unwrap();
         let job = VideoJob::start(
             &exe,

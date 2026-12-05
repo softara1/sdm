@@ -123,7 +123,7 @@ impl Job {
 fn apply(install: Install, file: &Path) -> Result<Next, String> {
     // Tests only (feature `test-update`): "Installing the update..." held this many seconds.
     #[cfg(feature = "test-update")]
-    if let Some(secs) = std::env::var("MDM_TEST_UPDATE_HOLD")
+    if let Some(secs) = std::env::var("SDM_TEST_UPDATE_HOLD")
         .ok()
         .and_then(|s| s.parse::<u64>().ok())
     {

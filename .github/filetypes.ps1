@@ -10,7 +10,7 @@ function Snap($n){ Hide-Term; try { if ($script:p -and -not $script:p.HasExited)
 function Start-App { $script:p = Start-Process -FilePath $Exe -PassThru; Start-Sleep -Seconds 8; Hide-Term; $ws.AppActivate($script:p.Id) | Out-Null; Start-Sleep -Seconds 1 }
 $data = Join-Path $env:RUNNER_TEMP "data-$Pre"
 Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $data | Out-Null
-$env:MDM_DATA_DIR = $data
+$env:SDM_DATA_DIR = $data
 KillApp
 $lang = if ($Pre -like '*ar') { 'ar' } else { 'en' }
 if ($lang -eq 'ar') {

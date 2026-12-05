@@ -502,10 +502,10 @@ fn scope() -> String {
     format!("{:08x}", (h ^ (h >> 32)) as u32)
 }
 
-/// The service's name: `SERVICE`, or a test's own (`MDM_KEYCHAIN_SERVICE=SDM-test-…`; only names
+/// The service's name: `SERVICE`, or a test's own (`SDM_KEYCHAIN_SERVICE=SDM-test-…`; only names
 /// of that form, so a test never writes SDM's real entries).
 fn service() -> String {
-    std::env::var("MDM_KEYCHAIN_SERVICE")
+    std::env::var("SDM_KEYCHAIN_SERVICE")
         .ok()
         .filter(|s| s.starts_with("SDM-test-") && !s.contains('/'))
         .unwrap_or_else(|| SERVICE.to_owned())
@@ -520,7 +520,7 @@ fn global() -> &'static Arc<Vault> {
         #[cfg(not(test))]
         let store: Box<dyn Store> = Box::new(System);
         let portable =
-            std::env::var_os("MDM_DATA_DIR").is_none() && mdm_ipc::portable_dir().is_some();
+            std::env::var_os("SDM_DATA_DIR").is_none() && mdm_ipc::portable_dir().is_some();
         Arc::new(Vault::new(
             store,
             &service(),

@@ -688,14 +688,14 @@ enum RunState {
     Failed(String),
 }
 
-/// Off-screen test runs only (MDM_OFFSCREEN): peers every torrent added tries first, from
-/// MDM_LAB_PEERS (`127.0.0.1:6881,…`), the local test swarm (`crates/torrent/examples/swarm.rs`):
+/// Off-screen test runs only (SDM_OFFSCREEN): peers every torrent added tries first, from
+/// SDM_LAB_PEERS (`127.0.0.1:6881,…`), the local test swarm (`crates/torrent/examples/swarm.rs`):
 /// with no DHT, no local discovery and no incoming connections, a test copy finds it so.
 fn lab_peers() -> Vec<std::net::SocketAddr> {
     if !crate::offscreen() {
         return Vec::new();
     }
-    std::env::var("MDM_LAB_PEERS")
+    std::env::var("SDM_LAB_PEERS")
         .unwrap_or_default()
         .split(',')
         .filter_map(|a| a.trim().parse().ok())

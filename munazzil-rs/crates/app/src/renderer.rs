@@ -15,7 +15,7 @@
 //! of this on every system: only [`GPU`] and the backend in `gpu::options` differ.
 //!
 //! Testing overrides, in this order: `/renderer <name>` on the command line, then
-//! `MDM_RENDERER=<name>`. Names: `opengl` (`gl`); `direct3d` (`d3d`) on Windows, `vulkan` (`vk`)
+//! `SDM_RENDERER=<name>`. Names: `opengl` (`gl`); `direct3d` (`d3d`) on Windows, `vulkan` (`vk`)
 //! on Linux, `metal` on macOS, or `gpu` for whichever this system has; `warp` (Windows),
 //! `vulkan-software` (`lavapipe`, Linux) or `software`: the system's API drawn by a software
 //! renderer (Microsoft's WARP, Mesa's lavapipe), as on a computer without a graphics driver.
@@ -106,7 +106,7 @@ pub enum Adapters {
     Software,
     /// A card first, else a software renderer: the last way to open the windows at all.
     Any,
-    /// None at all: the API fails to start (`MDM_RENDERER=gpu-none`, or `direct3d-none`…, in
+    /// None at all: the API fails to start (`SDM_RENDERER=gpu-none`, or `direct3d-none`…, in
     /// off-screen test copies, to check the way back to OpenGL).
     Nothing,
 }
@@ -180,7 +180,7 @@ pub enum Because {
     Chosen,
     /// Nothing chosen (or another system's API): this system's default.
     Default,
-    /// `/renderer` or `MDM_RENDERER`.
+    /// `/renderer` or `SDM_RENDERER`.
     Override,
     /// The system's API is the choice, but it failed here before: OpenGL until it is chosen
     /// again.
@@ -193,7 +193,7 @@ impl Because {
         match self {
             Because::Chosen => "chosen in View → Draw with".into(),
             Because::Default => "the default here".into(),
-            Because::Override => "the testing override (/renderer, MDM_RENDERER)".into(),
+            Because::Override => "the testing override (/renderer, SDM_RENDERER)".into(),
             Because::FailedBefore => format!(
                 "{api} failed here before: {}",
                 FAILED_DETAILS
@@ -259,7 +259,7 @@ pub fn plan(setting: Option<Api>, overridden: Option<&str>, failed_before: bool)
 }
 
 /// The testing override: `/renderer <name>` (or `--renderer`) among the arguments, else
-/// `MDM_RENDERER`.
+/// `SDM_RENDERER`.
 pub fn overridden(args: &[String]) -> Option<String> {
     args.iter()
         .position(|a| {
@@ -267,7 +267,7 @@ pub fn overridden(args: &[String]) -> Option<String> {
                 .eq_ignore_ascii_case("renderer")
         })
         .and_then(|i| args.get(i + 1).cloned())
-        .or_else(|| std::env::var("MDM_RENDERER").ok())
+        .or_else(|| std::env::var("SDM_RENDERER").ok())
         .filter(|s| !s.trim().is_empty())
 }
 
@@ -404,10 +404,10 @@ fn testing(name: &str) -> bool {
     crate::offscreen() && std::env::var_os(name).is_some_and(|v| v == "1")
 }
 
-/// MDM_TEST_SLOW_START=<ms> (off-screen test copies): making the app takes that much longer, as
+/// SDM_TEST_SLOW_START=<ms> (off-screen test copies): making the app takes that much longer, as
 /// on a slow computer just after it starts (#280, the first frame's clock).
 pub fn test_slow_start() {
-    let ms = std::env::var("MDM_TEST_SLOW_START")
+    let ms = std::env::var("SDM_TEST_SLOW_START")
         .ok()
         .and_then(|v| v.trim().parse::<u64>().ok())
         .filter(|_| crate::offscreen());
@@ -436,9 +436,9 @@ pub fn frame_done(ctx: &egui::Context) {
     if DRAWN.load(Ordering::Relaxed) || ctx.cumulative_frame_nr() == 0 {
         return;
     }
-    // MDM_TEST_NO_FIRST_FRAME=1 (off-screen test copies): a first frame that never comes (the
+    // SDM_TEST_NO_FIRST_FRAME=1 (off-screen test copies): a first frame that never comes (the
     // watchdog's check).
-    if testing("MDM_TEST_NO_FIRST_FRAME") {
+    if testing("SDM_TEST_NO_FIRST_FRAME") {
         return;
     }
     DRAWN.store(true, Ordering::Relaxed);
@@ -643,9 +643,9 @@ fn configure(opts: &mut eframe::NativeOptions, attempt: Attempt) {
     match attempt {
         Attempt::OpenGl => {
             opts.renderer = eframe::Renderer::Glow;
-            // MDM_TEST_NO_OPENGL=1 (off-screen test copies): a pixel format no OpenGL has, as on
+            // SDM_TEST_NO_OPENGL=1 (off-screen test copies): a pixel format no OpenGL has, as on
             // a computer whose only OpenGL is Windows' own 1.1 (Remote Desktop, a VM).
-            if testing("MDM_TEST_NO_OPENGL") {
+            if testing("SDM_TEST_NO_OPENGL") {
                 opts.multisampling = 255;
                 opts.depth_buffer = 255;
                 opts.stencil_buffer = 255;
@@ -830,7 +830,7 @@ mod gpu {
             std::process::Command::new(exe)
                 .arg(crate::update::UPDATED)
                 // An override would bring the same failure back.
-                .env_remove("MDM_RENDERER")
+                .env_remove("SDM_RENDERER")
                 .spawn()
                 .ok()
         });
@@ -918,8 +918,8 @@ mod gpu {
             memory_hints: wgpu::MemoryHints::MemoryUsage,
             ..Default::default()
         });
-        // A software renderer as a card (MDM_TEST_SOFTWARE_CARD=1) is said in the log.
-        if testing("MDM_TEST_SOFTWARE_CARD") {
+        // A software renderer as a card (SDM_TEST_SOFTWARE_CARD=1) is said in the log.
+        if testing("SDM_TEST_SOFTWARE_CARD") {
             tracing::info!("testing: a software renderer counts as a graphics card");
         }
         WgpuConfiguration {
@@ -959,12 +959,12 @@ fn choose(
     integrated_first: bool,
 ) -> Option<usize> {
     use eframe::wgpu::DeviceType;
-    // MDM_TEST_NO_HARDWARE=1 (off-screen test copies): no graphics card's driver, only a
-    // software renderer, as over Remote Desktop. MDM_TEST_SOFTWARE_CARD=1: the other way, a
+    // SDM_TEST_NO_HARDWARE=1 (off-screen test copies): no graphics card's driver, only a
+    // software renderer, as over Remote Desktop. SDM_TEST_SOFTWARE_CARD=1: the other way, a
     // software renderer taken for a card (lavapipe in the lab's virtual machines, which have no
     // graphics card, to check what a card's start does).
-    let no_card = testing("MDM_TEST_NO_HARDWARE");
-    let soft_card = testing("MDM_TEST_SOFTWARE_CARD");
+    let no_card = testing("SDM_TEST_NO_HARDWARE");
+    let soft_card = testing("SDM_TEST_SOFTWARE_CARD");
     let hardware = |t: DeviceType| (t != DeviceType::Cpu || soft_card) && !no_card;
     let integrated = |t: DeviceType| t == DeviceType::IntegratedGpu && !no_card;
     let software = |t: DeviceType| t == DeviceType::Cpu;

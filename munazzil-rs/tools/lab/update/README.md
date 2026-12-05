@@ -12,17 +12,17 @@ They also check that SDM refuses a release whose checksum is wrong or whose list
 
 Nothing here touches the installed SDM or the real releases:
 
-- **The test copies.** Each run starts a copy of the given build in a folder of its own, off-screen (`MDM_OFFSCREEN=1`).
-- **The releases.** They are fake 9.9.9 ones made by `mkrel.py`, served by the lab server on 127.0.0.1 (`--files`). Their `latest.json` is the release feed (`MDM_UPDATE_FEED`).
+- **The test copies.** Each run starts a copy of the given build in a folder of its own, off-screen (`SDM_OFFSCREEN=1`).
+- **The releases.** They are fake 9.9.9 ones made by `mkrel.py`, served by the lab server on 127.0.0.1 (`--files`). Their `latest.json` is the release feed (`SDM_UPDATE_FEED`).
 - **The keys.** The checksum lists are signed with two throwaway Ed25519 keys made for each run in its work folder: "test" and "other". SDM's release key is never read or needed.
 
 ## The build
 
 These checks need the **`test-update`** cargo feature. It is off by default, and no release build turns it on. It adds:
 
-- `MDM_TEST_UPDATE_KEY`: a public key the release's checksum list may be signed with, besides SDM's own.
+- `SDM_TEST_UPDATE_KEY`: a public key the release's checksum list may be signed with, besides SDM's own.
 - `/show update-now`: Update now pressed, with no clicks, in the window `/show updates` opens (that one every build has).
-- `MDM_TEST_UPDATE_HOLD=N`: holds "Installing the update..." for N seconds.
+- `SDM_TEST_UPDATE_HOLD=N`: holds "Installing the update..." for N seconds.
 
 The build must be release mode. A debug build is "built from source", and those never update.
 
@@ -58,7 +58,7 @@ tools/lab/update/upd-lin.sh ~/src/mdm/target/vmtest targz-good          # one
 
 Needs Xvfb, dbus-daemon, Metacity (wmctrl needs a window manager), wmctrl, Python 3 and gpg. mdm-lab has them all.
 
-The script runs on a virtual screen of its own (`:96`), never the desktop's or WSLg's. Its work folder is `$MDM_UPDATE_E2E_WORK`, else `/tmp/mdm-update-e2e`.
+The script runs on a virtual screen of its own (`:96`), never the desktop's or WSLg's. Its work folder is `$SDM_UPDATE_E2E_WORK`, else `/tmp/mdm-update-e2e`.
 
 - A copy run from its folder is `Install::TarGz`.
 - With `APPIMAGE` pointing at the copy, it is `Install::AppImage`. The fake AppImage is the same program with a marker appended, so it can be told apart once replaced.

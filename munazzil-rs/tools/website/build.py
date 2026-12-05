@@ -12,7 +12,7 @@ sitemap.xml.
 
 The repository's stars, forks and open issues are read from GitHub's API while building (with
 GITHUB_TOKEN when set), so visitors' browsers never call GitHub; offline, the numbers are left
-out. Every page carries the Statcounter visit counter; MDM_SITE_NO_STATS=1 leaves it out of a
+out. Every page carries the Statcounter visit counter; SDM_SITE_NO_STATS=1 leaves it out of a
 local build so previews aren't counted.
 
 Needs: pip install markdown
@@ -176,7 +176,7 @@ referrerPolicy="no-referrer-when-downgrade"></a></div></noscript>
 
 
 def stats_code() -> str:
-    return "" if os.environ.get("MDM_SITE_NO_STATS") == "1" else STATCOUNTER
+    return "" if os.environ.get("SDM_SITE_NO_STATS") == "1" else STATCOUNTER
 
 
 def short_num(n: int) -> str:
@@ -1724,10 +1724,10 @@ def main() -> None:
     copy_feature_images()
     build_llms()
     # The same pages in every language with a catalog (i18n/site/<lang>.json), under /<lang>/.
-    # MDM_SITE_ENGLISH_ONLY=1 (translate_site.py's own build): English pages only.
-    only = ["none"] if os.environ.get("MDM_SITE_ENGLISH_ONLY") == "1" else None
-    # MDM_SITE_PREVIEW=1: the English pages with their language picker, nothing translated (fast).
-    available = sitei18n.localize(OUT, SITE, only, translated=os.environ.get("MDM_SITE_PREVIEW") != "1")
+    # SDM_SITE_ENGLISH_ONLY=1 (translate_site.py's own build): English pages only.
+    only = ["none"] if os.environ.get("SDM_SITE_ENGLISH_ONLY") == "1" else None
+    # SDM_SITE_PREVIEW=1: the English pages with their language picker, nothing translated (fast).
+    available = sitei18n.localize(OUT, SITE, only, translated=os.environ.get("SDM_SITE_PREVIEW") != "1")
     finish(available)
     langs = len({c for v in available.values() for c in v})
     print(f"{len(PAGES)} pages in {langs} language(s) -> {OUT}")

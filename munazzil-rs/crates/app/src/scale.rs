@@ -40,19 +40,19 @@ pub fn next(percent: u16, up: bool) -> u16 {
     STEPS[to]
 }
 
-/// MDM_ZOOM=2: a test run drawn at that zoom (sharp 2× screenshots), whatever the setting,
+/// SDM_ZOOM=2: a test run drawn at that zoom (sharp 2× screenshots), whatever the setting,
 /// which it neither shows nor changes.
 pub fn test_zoom() -> Option<f32> {
     static Z: std::sync::OnceLock<Option<f32>> = std::sync::OnceLock::new();
     *Z.get_or_init(|| {
-        std::env::var("MDM_ZOOM")
+        std::env::var("SDM_ZOOM")
             .ok()
             .and_then(|z| z.parse::<f32>().ok())
             .filter(|z| (0.5..=4.0).contains(z))
     })
 }
 
-/// The zoom a start draws at: MDM_ZOOM's, else the setting's.
+/// The zoom a start draws at: SDM_ZOOM's, else the setting's.
 pub fn startup(setting: u16) -> f32 {
     test_zoom().unwrap_or_else(|| factor(setting))
 }
@@ -101,12 +101,12 @@ const FRAME: Vec2 = vec2(16.0, 40.0);
 #[cfg(not(windows))]
 const FRAME_AND_PANELS: Vec2 = vec2(32.0, 120.0);
 
-/// MDM_TEST_SCREEN=1366x768, for off-screen test runs: windows are sized for a screen that size
+/// SDM_TEST_SCREEN=1366x768, for off-screen test runs: windows are sized for a screen that size
 /// (at 100 %, with a 40 px taskbar) instead of this computer's, to check them on a small one.
 fn test_screen() -> Option<Vec2> {
     static S: std::sync::OnceLock<Option<Vec2>> = std::sync::OnceLock::new();
     *S.get_or_init(|| {
-        let v = std::env::var("MDM_TEST_SCREEN").ok()?;
+        let v = std::env::var("SDM_TEST_SCREEN").ok()?;
         let (w, h) = v.split_once('x')?;
         Some(vec2(w.trim().parse().ok()?, h.trim().parse().ok()?))
     })

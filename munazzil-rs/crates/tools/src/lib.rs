@@ -27,8 +27,8 @@ use sha2::{Digest, Sha256};
 const YTDLP_KEY: &str = include_str!("../keys/yt-dlp.asc");
 /// SDM's release signing key (Ed25519, fingerprint
 /// 5826D399249DE856EA087D802E293C28E8A69D74): release.yml signs each release's SHA256SUMS.txt
-/// with it (the MDM_RELEASE_KEY secret), and SDM updates itself only from a list it signed.
-const MDM_KEY: &str = include_str!("../keys/mdm-release.asc");
+/// with it (the SDM_RELEASE_KEY secret), and SDM updates itself only from a list it signed.
+const SDM_KEY: &str = include_str!("../keys/mdm-release.asc");
 /// Where releases come from.
 const RELEASES: &str = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest";
 
@@ -97,14 +97,14 @@ pub fn signed_by_ytdlp(sums: &[u8], sig: &[u8]) -> bool {
 /// Whether `sums` (a release's SHA256SUMS.txt) carries a valid signature `sig` by Mister
 /// Download Manager's release key.
 pub fn signed_by_mdm(sums: &[u8], sig: &[u8]) -> bool {
-    if signed_by(MDM_KEY, sums, sig) {
+    if signed_by(SDM_KEY, sums, sig) {
         return true;
     }
     // Update now's end-to-end tests (feature `test-update`, never in a release): a fake
     // release on a lab server, signed with a test key of their own.
     #[cfg(feature = "test-update")]
     if let Some(key) =
-        std::env::var_os("MDM_TEST_UPDATE_KEY").and_then(|p| std::fs::read_to_string(p).ok())
+        std::env::var_os("SDM_TEST_UPDATE_KEY").and_then(|p| std::fs::read_to_string(p).ok())
     {
         return signed_by(&key, sums, sig);
     }

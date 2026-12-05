@@ -5,7 +5,7 @@
 #
 #   bash build.sh [<branch, pr/<number> or commit>] [<label>]     # e.g. main, fix/foo, pr/167
 #
-# MDM_PROFILE picks the cargo profile: `vmtest` (default; setup.sh defines it in ~/.cargo/config.toml:
+# SDM_PROFILE picks the cargo profile: `vmtest` (default; setup.sh defines it in ~/.cargo/config.toml:
 # release without LTO, incremental, a few minutes per branch) for functional checks, `release`
 # (fat LTO, what ships) when a check measures speed or size. Six jobs leave two cores to the desktop.
 set -uo pipefail
@@ -20,7 +20,7 @@ if [ $# -gt 0 ]; then
   # the last commit (the build would then carry the wrong label).
   git checkout -q -f --detach "$ref" || { echo "== could not check out $1"; exit 1; }
 fi
-profile=${MDM_PROFILE:-vmtest}
+profile=${SDM_PROFILE:-vmtest}
 label=${2:-$(echo "$ref_name" | tr '/' '-')}
 mkdir -p "$HOME/lab"
 log="$HOME/lab/build.log"

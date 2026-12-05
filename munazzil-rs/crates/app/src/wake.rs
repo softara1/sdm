@@ -131,14 +131,14 @@ pub fn support() -> Support {
     s
 }
 
-/// An off-screen test run (MDM_OFFSCREEN) may play another system's answer with MDM_TEST_WAKE
+/// An off-screen test run (SDM_OFFSCREEN) may play another system's answer with SDM_TEST_WAKE
 /// (`timers-off`, `battery-off`, `not-on-battery`, `needs-admin`, `no-alarm`, `mac-admin`), so
 /// every state of the Scheduler's line can be shown and checked on one computer.
 fn test_support() -> Option<Support> {
     if !crate::offscreen() {
         return None;
     }
-    Some(match std::env::var("MDM_TEST_WAKE").ok()?.as_str() {
+    Some(match std::env::var("SDM_TEST_WAKE").ok()?.as_str() {
         "timers-off" => Support::TimersOff { battery: false },
         "battery-off" => Support::TimersOff { battery: true },
         "not-on-battery" => Support::NotOnBattery,

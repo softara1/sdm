@@ -3886,7 +3886,7 @@ fn account_dialog(ui: &mut Ui, o: Pos2, e: &mut AccountEdit) -> Outcome<settings
     }
 }
 
-/// Open a service's web page in the browser; never in an off-screen test run (MDM_OFFSCREEN),
+/// Open a service's web page in the browser; never in an off-screen test run (SDM_OFFSCREEN),
 /// whose clicks come from scripts, not from a person at the browser.
 fn open_page(url: &str) {
     if !crate::offscreen() {

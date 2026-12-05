@@ -323,10 +323,10 @@ impl Extracts {
 
 /// Tests only: the 7-Zip program to use instead of the one installed; empty or `none`: as if
 /// 7-Zip weren't installed (the "needs 7-Zip" message). Never set for users.
-const TEST_7ZIP: &str = "MDM_TEST_7ZIP";
+const TEST_7ZIP: &str = "SDM_TEST_7ZIP";
 
 /// 7-Zip's program, which extracts 7z and RAR archives: the installed one (Options → Archives
-/// says which), or a test's `MDM_TEST_7ZIP`.
+/// says which), or a test's `SDM_TEST_7ZIP`.
 pub fn seven_zip() -> Option<PathBuf> {
     match std::env::var_os(TEST_7ZIP) {
         Some(v) if v.is_empty() || v.eq_ignore_ascii_case("none") => None,
@@ -337,9 +337,9 @@ pub fn seven_zip() -> Option<PathBuf> {
 
 /// Tests only: archives "moved to the Recycle Bin" go into this folder instead, so a test never
 /// fills the real (per-user, shared) Recycle Bin or Trash. Never set for users.
-const TEST_TRASH: &str = "MDM_TEST_TRASH_DIR";
+const TEST_TRASH: &str = "SDM_TEST_TRASH_DIR";
 
-/// Move `files` to the Recycle Bin (the Trash), or into `MDM_TEST_TRASH_DIR` when a test set it.
+/// Move `files` to the Recycle Bin (the Trash), or into `SDM_TEST_TRASH_DIR` when a test set it.
 fn to_trash(files: &[PathBuf]) -> bool {
     if let Some(dir) = std::env::var_os(TEST_TRASH).filter(|d| !d.is_empty()) {
         let dir = PathBuf::from(dir);

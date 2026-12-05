@@ -15,16 +15,16 @@
 # (from Windows: \\wsl$\mdm-lab\home\lab\lab\shots\...), with timing.txt beside them. A window
 # name is the file's; `=<show>` is SDM's `/show` argument when it differs (default list: the
 # README's 21 windows). `main` is the main window; a `menu:...` show is captured with the main
-# window, grown by MDM_GROW pixels (default 300) for menus past its edge.
+# window, grown by SDM_GROW pixels (default 300) for menus past its edge.
 #
-# Each run has its own data folder (MDM_DATA_DIR) and download folder under ~/lab/run/<label>,
+# Each run has its own data folder (SDM_DATA_DIR) and download folder under ~/lab/run/<label>,
 # and its own lab server (port 8197): the list looks used (the README's files), downloaded once
 # for the first language and given to the others. --finished-only: no download still running (shots
 # that must not change between runs: progress and the main window's speeds otherwise do);
 # --keep-list: the list of the label's last run again (the same names and dates: two runs
-# compared pixel by pixel, e.g. two renderers). MDM_SET: more settings, a JSON object; MDM_* in
-# the environment (MDM_RENDERER, ...) reach SDM.
-# MDM_OFFSCREEN passes through when set (Xvfb is off the user's screen already, so it's off by
+# compared pixel by pixel, e.g. two renderers). SDM_SET: more settings, a JSON object; MDM_* in
+# the environment (SDM_RENDERER, ...) reach SDM.
+# SDM_OFFSCREEN passes through when set (Xvfb is off the user's screen already, so it's off by
 # default: the shots show SDM as a person sees it).
 set -uo pipefail
 . "$HOME/lab/tools/env.sh"
@@ -56,7 +56,7 @@ out=${out:-$HOME/lab/shots/$label}
 work=$HOME/lab/run/$label
 port=8197
 base=http://127.0.0.1:$port
-grow=${MDM_GROW:-300}
+grow=${SDM_GROW:-300}
 mkdir -p "$out"
 # One run at a time on the screen (windows raised and closed by another run would land in its
 # shots): a second one waits.
@@ -87,11 +87,11 @@ srv_pid=$!
 # --- Windows of our SDM (the process id wmctrl reads from _NET_WM_PID), newest last.
 mine() { wmctrl -lp 2>/dev/null | awk -v p="$PID" '$3 == p {print $1}'; }
 # Capture `win` into `png` once it has painted (capture.py: two captures in a row the same, not
-# one colour; at most MDM_SHOT_WAIT seconds, default 2), raised and focused first as a newly
-# opened window is (an off-screen run, MDM_OFFSCREEN, leaves a dialog behind its window).
+# one colour; at most SDM_SHOT_WAIT seconds, default 2), raised and focused first as a newly
+# opened window is (an off-screen run, SDM_OFFSCREEN, leaves a dialog behind its window).
 shoot() { # shoot <win> <png> [grow px]
   wmctrl -i -a "$1" 2>/dev/null; sleep 0.1
-  python3 "$HOME/lab/tools/capture.py" "$1" "$2" "${3:-0}" "${MDM_SHOT_WAIT:-2}"
+  python3 "$HOME/lab/tools/capture.py" "$1" "$2" "${3:-0}" "${SDM_SHOT_WAIT:-2}"
 }
 close_new() { # every window not in $1 (the ones before) closed as a person would (title bar ✕)
   local w
@@ -112,7 +112,7 @@ s = dict(language=lang, language_asked=True, helpers_asked=True, extension_never
          update_check=False, torrent_incoming=False, torrent_upnp=False, torrent_dht=False,
          torrent_lsd=False, torrent_stop_idle=True,
          category_dirs=[[c, dl if c == "General" else os.path.join(dl, c)] for c in cats])
-s.update(json.loads(os.environ.get("MDM_SET") or "{}"))
+s.update(json.loads(os.environ.get("SDM_SET") or "{}"))
 d = {"next_id": 1, "items": [], "version": 2}
 if os.path.exists(items):
     d.update(json.load(open(items)))
@@ -152,7 +152,7 @@ for lang in $langs; do
     DATA=$work/data-$lang-$mode
     rm -rf "$DATA"; mkdir -p "$DATA"
     write_state "$DATA" "$lang" "$mode"
-    export MDM_DATA_DIR=$DATA
+    export SDM_DATA_DIR=$DATA
     dir="$out/$lang-$mode"; rm -rf "$dir"; mkdir -p "$dir"
     xdotool mousemove $((SW - 2)) $((SH / 2))
     (cd "$work" && setsid -f "$app" >"$DATA/stdout.log" 2>&1 </dev/null 9>&-)

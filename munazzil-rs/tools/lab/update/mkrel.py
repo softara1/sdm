@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """A fake SDM release for Update now's end-to-end tests (never a real one): the asset, its
-SHA256SUMS.txt signed with a throwaway key, and GitHub's latest-release JSON for MDM_UPDATE_FEED.
+SHA256SUMS.txt signed with a throwaway key, and GitHub's latest-release JSON for SDM_UPDATE_FEED.
 
     mkrel.py --keys DIR --out DIR --base URL --asset NAME --kind zip|targz|file --program FILE
              [--version 9.9.9] [--sums good|bad] [--signer test|other] [--asset-base URL] [--pad MB]
 
 --keys: a folder of this run's own. Its first use makes two throwaway Ed25519 keys there, "test"
-(its public half in test-key.asc, for MDM_TEST_UPDATE_KEY) and "other" (a stranger's: a release
+(its public half in test-key.asc, for SDM_TEST_UPDATE_KEY) and "other" (a stranger's: a release
 it signs must be refused). Never SDM's release key: that one isn't read or needed.
 
 zip / targz: a folder named after the asset holding the program and a NEW-COPY.txt marker (the

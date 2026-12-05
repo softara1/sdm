@@ -352,11 +352,11 @@ pub fn session(language: &str, dark: bool) -> Session {
     }
 }
 
-/// MDM_CRASH_TEST=1 lets `/show crash-test:<what>` crash SDM on purpose (the crash reports'
+/// SDM_CRASH_TEST=1 lets `/show crash-test:<what>` crash SDM on purpose (the crash reports'
 /// own end-to-end check): panic, crash (an access violation / SIGSEGV), freeze (a deadlock on
 /// the window thread), spin (the window thread busy for 12 s, then it answers again), abort.
 pub fn test(what: &str) {
-    if std::env::var_os("MDM_CRASH_TEST").is_none_or(|v| v != "1") {
+    if std::env::var_os("SDM_CRASH_TEST").is_none_or(|v| v != "1") {
         return;
     }
     tracing::warn!("crash test: {what}");

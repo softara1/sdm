@@ -1188,7 +1188,7 @@ pub struct WindowSystem {
 }
 
 /// The windows run through X11 (XWayland, in a Wayland session) when there is one, unless
-/// `MDM_WAYLAND=1` (#50). Wayland lets no program place its own windows, and SDM's menus and drop
+/// `SDM_WAYLAND=1` (#50). Wayland lets no program place its own windows, and SDM's menus and drop
 /// lists are windows it places under what was clicked: Wayland put them in the middle of the
 /// screen. Without the libraries X11's windows need, Wayland's when there is one (#265).
 /// `loads`: whether a library can be loaded.
@@ -1229,7 +1229,7 @@ pub fn window_system() -> &'static WindowSystem {
         choose_window_system(
             set("WAYLAND_DISPLAY"),
             set("DISPLAY"),
-            std::env::var_os("MDM_WAYLAND").is_some_and(|v| v == "1"),
+            std::env::var_os("SDM_WAYLAND").is_some_and(|v| v == "1"),
             |lib| lib.names.iter().any(|n| loads(n)),
         )
     })
@@ -1287,7 +1287,7 @@ pub fn on_wayland() -> bool {
 /// fades it, as any X11 menu), where a managed one came down from the top of the screen (#277).
 /// Its type says which menu it is (`menu_window_type`), for the compositors that style each.
 /// Never activated either way: the main window keeps the keyboard, and the menu's keys reach it
-/// (chrome::popup). Native Wayland (`MDM_WAYLAND=1`) ignores both: winit 0.30 has no popup
+/// (chrome::popup). Native Wayland (`SDM_WAYLAND=1`) ignores both: winit 0.30 has no popup
 /// windows (xdg_popup) there, so a menu is a window the compositor places and animates as any.
 #[cfg(target_os = "linux")]
 pub fn menu_window(
@@ -1772,7 +1772,7 @@ pub fn end_process(pid: u32) -> bool {
     unsafe { libc::kill(pid as libc::pid_t, libc::SIGKILL) == 0 }
 }
 
-/// The crash test's segmentation fault (MDM_CRASH_TEST=1, `/show crash-test:crash`).
+/// The crash test's segmentation fault (SDM_CRASH_TEST=1, `/show crash-test:crash`).
 #[allow(unsafe_code)]
 pub fn crash_now() {
     // SAFETY: none: a write through a null pointer, on purpose, to test the crash reports.
@@ -2144,7 +2144,7 @@ ID_LIKE=arch
     }
 
     /// The child of [`show_in_folder_never_waits_for_the_file_manager`]: the file it shows.
-    const SHOW_CHILD: &str = "MDM_TEST_SHOW_IN_FOLDER_CHILD";
+    const SHOW_CHILD: &str = "SDM_TEST_SHOW_IN_FOLDER_CHILD";
 
     /// #222: a file manager that never answers ShowItems (here a `gdbus` that hangs for 30 s)
     /// leaves `show_in_folder` returning at once, and the folder is opened instead after

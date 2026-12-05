@@ -15,9 +15,9 @@
 #   does), tray (SDM hides it there itself: `/show tray`, after 0.2.4), minimized,
 #   dialog (Options open, the main window minimized), twice (two in a row, hidden), restoring (a
 #   plain second launch, which shows the window again, right before), all (each in turn).
-# -Renderer: glow or direct3d (MDM_RENDERER; after 0.2.4).
+# -Renderer: glow or direct3d (SDM_RENDERER; after 0.2.4).
 #
-# Each run has its own data folder (MDM_DATA_DIR, deleted after unless -Keep), so nothing touches
+# Each run has its own data folder (SDM_DATA_DIR, deleted after unless -Keep), so nothing touches
 # an installed SDM, its registrations or the browsers. Nothing goes to the internet: the magnet
 # names no tracker, the update check is off, and the torrent engine's DHT, local discovery, UPnP
 # and incoming connections are off. A release that can't turn them off (0.2.4 and older) needs
@@ -143,9 +143,9 @@ function Run-State([string]$St) {
   if ($NoTorrentEngine) {
     Set-Content -Encoding Ascii (Join-Path $data "torrents") "not a folder (tools/lab/magnet-hidden.ps1)"
   }
-  $env:MDM_DATA_DIR = $data
-  $env:MDM_OFFSCREEN = "1"
-  if ($Renderer) { $env:MDM_RENDERER = $Renderer } else { Remove-Item Env:MDM_RENDERER -ErrorAction SilentlyContinue }
+  $env:SDM_DATA_DIR = $data
+  $env:SDM_OFFSCREEN = "1"
+  if ($Renderer) { $env:SDM_RENDERER = $Renderer } else { Remove-Item Env:SDM_RENDERER -ErrorAction SilentlyContinue }
   $app = Start-Process -FilePath $Exe -PassThru
   $reply = ""
   try {
@@ -214,7 +214,7 @@ function Run-State([string]$St) {
       }
     }
     if (-not $Keep) { Remove-Item -Recurse -Force $data -ErrorAction SilentlyContinue }
-    Remove-Item Env:MDM_DATA_DIR, Env:MDM_OFFSCREEN, Env:MDM_RENDERER -ErrorAction SilentlyContinue
+    Remove-Item Env:SDM_DATA_DIR, Env:SDM_OFFSCREEN, Env:SDM_RENDERER -ErrorAction SilentlyContinue
   }
 }
 

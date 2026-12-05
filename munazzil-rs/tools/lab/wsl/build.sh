@@ -13,7 +13,7 @@
 # The log is ~/lab/build.log (the last build's).
 set -uo pipefail
 . "$HOME/.cargo/env"
-profile=${MDM_PROFILE:-vmtest}
+profile=${SDM_PROFILE:-vmtest}
 if [ "${1:-}" = --release ]; then profile=release; shift; fi
 cd "$HOME/src/mdm" || { echo "== no checkout at ~/src/mdm: run setup.sh"; exit 1; }
 # One build at a time: every caller shares the checkout (another one waits here, not mid-way

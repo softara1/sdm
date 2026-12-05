@@ -22,8 +22,8 @@ done
 
 repo_url=https://github.com/anefzaoui/misterdownloadmanager.git
 checkout="$HOME/mdm"
-# sudo_ takes the password from MDM_SUDO_PASSWORD when set (through stdin, so never pipe into it).
-sudo_() { if [ -n "${MDM_SUDO_PASSWORD:-}" ]; then echo "$MDM_SUDO_PASSWORD" | sudo -S -p '' "$@"; else sudo "$@"; fi; }
+# sudo_ takes the password from SDM_SUDO_PASSWORD when set (through stdin, so never pipe into it).
+sudo_() { if [ -n "${SDM_SUDO_PASSWORD:-}" ]; then echo "$SDM_SUDO_PASSWORD" | sudo -S -p '' "$@"; else sudo "$@"; fi; }
 export DEBIAN_FRONTEND=noninteractive
 
 # --- The desktop: GNOME on Xorg (VirtualBox's display stays on the splash under Wayland), signed

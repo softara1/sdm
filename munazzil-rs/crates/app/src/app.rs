@@ -1977,14 +1977,14 @@ impl App {
         let (window, tab) = name.split_once(':').unwrap_or((name, ""));
         match window {
             "addurl" => self.run(Cmd::AddUrl, None, ctx),
-            // MDM_CRASH_TEST=1 only (crash.rs): the crash reports' own check.
+            // SDM_CRASH_TEST=1 only (crash.rs): the crash reports' own check.
             "crash-test" => crate::crash::test(tab),
             "batch" => self.run(Cmd::Batch(false), None, ctx),
             "find" => self.run(Cmd::Find, None, ctx),
             "scheduler" => self.run(Cmd::Scheduler, None, ctx),
             "about" => self.run(Cmd::About, None, ctx),
             // Update now's end-to-end tests (feature `test-update`, never in a release): Update
-            // now pressed in the window `/show updates` opened (against MDM_UPDATE_FEED).
+            // now pressed in the window `/show updates` opened (against SDM_UPDATE_FEED).
             #[cfg(feature = "test-update")]
             "update-now" => {
                 if let Some(u) = &mut self.updates {
@@ -2982,10 +2982,10 @@ impl App {
 
     /// The tray icon: created once, its commands run, and closing the window hides it there.
     fn tray(&mut self, ctx: &egui::Context) {
-        // Off-screen test copies have none, but for MDM_TEST_TRAY=1 (#226's check: a start with
+        // Off-screen test copies have none, but for SDM_TEST_TRAY=1 (#226's check: a start with
         // the session shows the icon, and no window).
         let wanted =
-            !crate::offscreen() || std::env::var_os("MDM_TEST_TRAY").is_some_and(|v| v == "1");
+            !crate::offscreen() || std::env::var_os("SDM_TEST_TRAY").is_some_and(|v| v == "1");
         if self.tray.is_none() && self.tray_limiter.is_none() && wanted {
             let icon = crate::app_icon();
             self.tray = crate::tray::Tray::new(
@@ -5856,7 +5856,7 @@ impl App {
     }
 
     /// View → Interface size (#262): every window larger, as a browser zooms (Ctrl + / Ctrl − /
-    /// Ctrl 0 too). The size shown is the zoom drawn now, a test run's MDM_ZOOM too.
+    /// Ctrl 0 too). The size shown is the zoom drawn now, a test run's SDM_ZOOM too.
     fn interface_size_menu(&self) -> MenuEntry<Cmd> {
         let now = crate::scale::of_zoom(self.zoom);
         let items = crate::scale::STEPS
@@ -7257,7 +7257,7 @@ impl App {
             (s.show_categories, s.branches, s.view) = pane;
             self.dirty = true;
         }
-        // Not a test instance's off-screen window, nor one zoomed for screenshots (MDM_ZOOM).
+        // Not a test instance's off-screen window, nor one zoomed for screenshots (SDM_ZOOM).
         if crate::offscreen() || crate::scale::test_zoom().is_some() {
             return;
         }
@@ -7717,7 +7717,7 @@ impl App {
         self.move_many_for = ids;
         winui::start_pick(&self.ui_ctx, "app-move-many", move || {
             // Off-screen test runs have no folder dialog to answer.
-            if let Some(dir) = std::env::var_os("MDM_TEST_MOVE_TO") {
+            if let Some(dir) = std::env::var_os("SDM_TEST_MOVE_TO") {
                 return Some(PathBuf::from(dir));
             }
             rfd::FileDialog::new()
@@ -7783,8 +7783,8 @@ impl App {
             .is_some_and(|t| now - t >= crate::help::CHECK_EVERY);
         if self.auto_update.is_none()
             && self.settings.update_check
-            // Off-screen test runs check only when told where (MDM_UPDATE_FEED: their own feed).
-            && (!crate::offscreen() || std::env::var_os("MDM_UPDATE_FEED").is_some())
+            // Off-screen test runs check only when told where (SDM_UPDATE_FEED: their own feed).
+            && (!crate::offscreen() || std::env::var_os("SDM_UPDATE_FEED").is_some())
             && (first || again)
         {
             self.update_checked_this_run = Some(now);

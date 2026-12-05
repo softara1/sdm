@@ -15,13 +15,13 @@
 #   targz-close-download        the window closed while it downloads (1 MB/s): nothing replaced or started
 #   appimage-close-install      the window closed during "Installing the update...": replaced, nothing started
 #
-# Work folder: $MDM_UPDATE_E2E_WORK, else /tmp/mdm-update-e2e (emptied first).
+# Work folder: $SDM_UPDATE_E2E_WORK, else /tmp/mdm-update-e2e (emptied first).
 set -uo pipefail
 bin=$(cd "${1:?usage: upd-lin.sh <build folder> [scenario ...]}" && pwd); shift
 here=$(cd "$(dirname "$0")" && pwd)
 all="targz-good appimage-good targz-bad-hash appimage-other-key targz-close-download appimage-close-install"
 want=${*:-$all}
-work=${MDM_UPDATE_E2E_WORK:-/tmp/mdm-update-e2e}
+work=${SDM_UPDATE_E2E_WORK:-/tmp/mdm-update-e2e}
 rm -rf "$work"; mkdir -p "$work"
 for t in Xvfb dbus-daemon metacity wmctrl python3 gpg; do
   command -v $t >/dev/null || { echo "needs $t"; exit 2; }
@@ -88,8 +88,8 @@ PY
   "$bin/labserver" --bind "127.0.0.1:$port" --files "$work/rel-$rel" >"$w/labserver.log" 2>&1 & srv=$!
   [ "$close" = download ] && { python3 "$here/slowserve.py" "$work/rel-$rel" $slowport 1000000 2>"$w/slow.log" & slow=$!; }
   (
-    export MDM_DATA_DIR=$w/data MDM_OFFSCREEN=1 MDM_UPDATE_FEED=$base/latest.json MDM_TEST_UPDATE_KEY=$keys/test-key.asc
-    [ "$hold" != 0 ] && export MDM_TEST_UPDATE_HOLD=$hold
+    export SDM_DATA_DIR=$w/data SDM_OFFSCREEN=1 SDM_UPDATE_FEED=$base/latest.json SDM_TEST_UPDATE_KEY=$keys/test-key.asc
+    [ "$hold" != 0 ] && export SDM_TEST_UPDATE_HOLD=$hold
     if [ "$kind" = appimage ]; then export APPIMAGE=$prog; else unset APPIMAGE; fi
     cd "$w" && setsid -f "$prog" >"$w/stdout.log" 2>&1 </dev/null
   )
@@ -99,11 +99,11 @@ PY
   if [ -z "$pid" ]; then log "  SDM showed no window (see $w/stdout.log)"; kill $srv $slow 2>/dev/null; return; fi
   sleep 2
   before=$(mine "$pid")
-  ( export MDM_DATA_DIR=$w/data; [ "$kind" = appimage ] && export APPIMAGE=$prog; "$prog" /show updates >/dev/null 2>&1 )
+  ( export SDM_DATA_DIR=$w/data; [ "$kind" = appimage ] && export APPIMAGE=$prog; "$prog" /show updates >/dev/null 2>&1 )
   upd=""
   for _ in $(seq 100); do upd=$(mine "$pid" | grep -vxF -f <(echo "$before") | head -1); [ -n "$upd" ] && break; sleep 0.1; done
   sleep 2
-  ( export MDM_DATA_DIR=$w/data; [ "$kind" = appimage ] && export APPIMAGE=$prog; "$prog" /show update-now >/dev/null 2>&1 )
+  ( export SDM_DATA_DIR=$w/data; [ "$kind" = appimage ] && export APPIMAGE=$prog; "$prog" /show update-now >/dev/null 2>&1 )
   log "  Update now pressed (window $upd)"
   [ "$close" = download ] && { sleep 1.5; wmctrl -i -c "$upd"; log "  the update window closed while it downloads"; }
   [ "$close" = install ] && { sleep 3; wmctrl -i -c "$upd"; log "  the update window closed during 'Installing the update...'"; }

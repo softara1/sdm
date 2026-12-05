@@ -79,8 +79,8 @@ impl Tray {
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     pub fn visible(&self) -> bool {
         // Off-screen tests can't make the shell answer reliably: the variable says what to
-        // answer (the startup tray test uses it with MDM_TEST_TRAY).
-        if let Some(v) = std::env::var_os("MDM_TEST_TRAY_VISIBLE") {
+        // answer (the startup tray test uses it with SDM_TEST_TRAY).
+        if let Some(v) = std::env::var_os("SDM_TEST_TRAY_VISIBLE") {
             return v == "1";
         }
         if let Some((shown, checked)) = self.visible_checked.get()
@@ -95,7 +95,7 @@ impl Tray {
     /// from before the icon went away.
     #[cfg(any(target_os = "windows", target_os = "macos"))]
     pub fn visible_now(&self) -> bool {
-        if let Some(v) = std::env::var_os("MDM_TEST_TRAY_VISIBLE") {
+        if let Some(v) = std::env::var_os("SDM_TEST_TRAY_VISIBLE") {
             return v == "1";
         }
         let shown = self.tray.rect().is_some();

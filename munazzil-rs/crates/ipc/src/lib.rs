@@ -211,7 +211,7 @@ struct Envelope {
 /// The data folder a headless run was given (`--data`, #157), before anything reads it.
 static DATA_DIR: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
-/// Use `dir` as the data folder from now on (over `MDM_DATA_DIR`): `--headless --data <dir>`.
+/// Use `dir` as the data folder from now on (over `SDM_DATA_DIR`): `--headless --data <dir>`.
 pub fn set_data_dir(dir: PathBuf) {
     let _ = DATA_DIR.set(dir);
 }
@@ -219,13 +219,13 @@ pub fn set_data_dir(dir: PathBuf) {
 /// The app's data folder, `%APPDATA%\sdm` (list, settings, channel, crash
 /// log). The folder of the app's former codename, `idmnext`, is moved here once.
 ///
-/// `MDM_DATA_DIR` overrides it (a separate instance with its own list and channel: tests,
+/// `SDM_DATA_DIR` overrides it (a separate instance with its own list and channel: tests,
 /// screenshots). Portable mode: a writable `data` folder next to the program holds it all.
 pub fn data_dir() -> Option<PathBuf> {
     if let Some(dir) = DATA_DIR.get() {
         return Some(dir.clone());
     }
-    if let Some(dir) = std::env::var_os("MDM_DATA_DIR") {
+    if let Some(dir) = std::env::var_os("SDM_DATA_DIR") {
         return Some(PathBuf::from(dir));
     }
     if let Some(dir) = portable_dir() {

@@ -66,19 +66,19 @@ window that never settles, such as progress), with its title bar and borders, is
 title bar, then the next. No restart per shot. The default list is 21 windows: the main window and the 20
 dialogs of `tools/lab/docs-shots.ps1` (`<file name>=<show argument>` when they differ). Lists
 take commas: `wsl.exe` hands its command line to a shell again, which splits quoted spaces. A
-`menu:...` show is shot with the main window, grown by `MDM_GROW` pixels (default 300).
+`menu:...` show is shot with the main window, grown by `SDM_GROW` pixels (default 300).
 
-Each run has its own data folder (`MDM_DATA_DIR`), download folder and lab server (port 8197),
+Each run has its own data folder (`SDM_DATA_DIR`), download folder and lab server (port 8197),
 under `~/lab/run/<label>`; the list is downloaded once, for the first language, and given to the
 others. `--finished-only` leaves out the download still running (shots that must not change
 between runs); `--keep-list` reuses the label's last list (the same names and dates: two runs
 compared pixel by pixel). Shots land in `~/lab/shots/<label>/<lang>-<mode>/` with `timing.txt`.
-`MDM_SET` adds settings (a JSON object), as in `../linux-vm/win.sh`; other `MDM_*` variables
-(`MDM_RENDERER`, `MDM_OFFSCREEN`, ...) reach SDM.
+`SDM_SET` adds settings (a JSON object), as in `../linux-vm/win.sh`; other `MDM_*` variables
+(`SDM_RENDERER`, `SDM_OFFSCREEN`, ...) reach SDM.
 
 `renderers.sh <label>` compares OpenGL and Vulkan (lavapipe) on nine windows, pixel by pixel
 (`pixdiff.py` from `../linux-vm/`), for builds with View → Draw with → Vulkan: forced, as the
-saved choice (OpenGL, saying why, with no hardware driver) and with `MDM_TEST_SOFTWARE_CARD=1`.
+saved choice (OpenGL, saying why, with no hardware driver) and with `SDM_TEST_SOFTWARE_CARD=1`.
 
 `screen.sh start|stop|status` runs the virtual screen by hand (`shots.sh` starts it itself):
 Xvfb `:99` at 1600x1000, a session bus, and Metacity (GNOME's window manager, without a
@@ -109,7 +109,7 @@ tools\lab\wsl\deploy.ps1 pr-167 mdm-kde -DryRun     # what it would copy (no VBo
 
 The programs are read from `\\wsl$\mdm-lab\...` and copied with `VBoxManage guestcontrol copyto`
 into a folder beside `~/lab/bin/<label>/`, then swapped in whole. The VM must be running. Its
-account comes from `MDM_VM_USER` / `MDM_VM_PASSWORD` or the git-ignored `k\vm-ubuntu.txt`. The VM's
+account comes from `SDM_VM_USER` / `SDM_VM_PASSWORD` or the git-ignored `k\vm-ubuntu.txt`. The VM's
 own harnesses (`win.sh`, `shots.sh`, `streams.mjs`, ...) then run that build as one of theirs.
 
 ## What mdm-lab can't replace

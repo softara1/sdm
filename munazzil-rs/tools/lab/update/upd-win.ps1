@@ -108,10 +108,10 @@ json.dump({"next_id": 1, "items": [], "version": 2, "settings": s}, open(path, "
   if ($close -eq "download") {
     $slow = Start-Process -PassThru -WindowStyle Hidden python -ArgumentList "`"$PSScriptRoot\slowserve.py`"", "`"$relDir`"", "$SlowPort", "1000000"
   }
-  $env:MDM_OFFSCREEN = "1"
-  $env:MDM_UPDATE_FEED = "$base/latest.json"
-  $env:MDM_TEST_UPDATE_KEY = $key
-  if ($hold) { $env:MDM_TEST_UPDATE_HOLD = "$hold" } else { Remove-Item Env:MDM_TEST_UPDATE_HOLD -ErrorAction SilentlyContinue }
+  $env:SDM_OFFSCREEN = "1"
+  $env:SDM_UPDATE_FEED = "$base/latest.json"
+  $env:SDM_TEST_UPDATE_KEY = $key
+  if ($hold) { $env:SDM_TEST_UPDATE_HOLD = "$hold" } else { Remove-Item Env:SDM_TEST_UPDATE_HOLD -ErrorAction SilentlyContinue }
   $r = @{ started = $false; oldEnded = $false; marker = $false }
   try {
     $app = Start-Process -PassThru "$copy\sdm.exe"
@@ -178,7 +178,7 @@ json.dump({"next_id": 1, "items": [], "version": 2, "settings": s}, open(path, "
     if ($app -and -not $app.HasExited) { Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue }
     Stop-Process -Id $srv.Id -Force -ErrorAction SilentlyContinue
     if ($slow) { Stop-Process -Id $slow.Id -Force -ErrorAction SilentlyContinue }
-    Remove-Item Env:MDM_OFFSCREEN, Env:MDM_UPDATE_FEED, Env:MDM_TEST_UPDATE_KEY, Env:MDM_TEST_UPDATE_HOLD -ErrorAction SilentlyContinue
+    Remove-Item Env:SDM_OFFSCREEN, Env:SDM_UPDATE_FEED, Env:SDM_TEST_UPDATE_KEY, Env:SDM_TEST_UPDATE_HOLD -ErrorAction SilentlyContinue
     Start-Sleep 1
   }
 }

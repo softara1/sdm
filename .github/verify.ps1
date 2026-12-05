@@ -14,7 +14,7 @@ $data = Join-Path $env:RUNNER_TEMP "data-$Pre"
 $dl = Join-Path $env:RUNNER_TEMP "dl-$Pre"
 Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $data | Out-Null
 New-Item -ItemType Directory -Force $dl | Out-Null
-$env:MDM_DATA_DIR = $data
+$env:SDM_DATA_DIR = $data
 KillApp
 $lang = if ($Pre -like '*ar') { 'ar' } else { 'en' }
 if ($lang -eq 'ar') {

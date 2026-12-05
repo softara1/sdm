@@ -15,7 +15,7 @@ cargo run -p mdm-app
 To try changes without touching your own downloads, give the app a separate data folder:
 
 ```
-set MDM_DATA_DIR=C:\some\empty\folder
+set SDM_DATA_DIR=C:\some\empty\folder
 cargo run -p mdm-app
 ```
 
@@ -65,7 +65,7 @@ it to machine translation again, and CI (`tools/i18n/reviewed_guard.py`) fails a
 that drops it or marks it `#, machine` again.
 
 `cargo test -p mdm-app every_catalog` checks every catalog. To see whether your texts fit, set
-`MDM_FIT_AUDIT` to a file and take the screenshots in your language
+`SDM_FIT_AUDIT` to a file and take the screenshots in your language
 (`tools\lab\docs-shots.ps1 ... -Lang <code>`): every text that runs past its window or over
 another one is listed there. See [Languages](docs/languages.md)
 for how the language list, the installer and the right-to-left layout fit together.

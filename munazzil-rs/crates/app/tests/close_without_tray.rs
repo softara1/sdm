@@ -2,7 +2,7 @@
 //! off quits; on hides; on with no visible icon minimizes to the taskbar instead (downloads
 //! continue, and the window stays reachable); with no tray at all it quits, as ever. The real app,
 //! off the screens, with data folders of its own; a tray object whose visibility
-//! MDM_TEST_TRAY_VISIBLE decides, or no tray object. Windows only (WM_CLOSE), so it runs on
+//! SDM_TEST_TRAY_VISIBLE decides, or no tray object. Windows only (WM_CLOSE), so it runs on
 //! request:
 //! `cargo test -p mdm-app --test close_without_tray -- --ignored`.
 
@@ -84,17 +84,17 @@ fn wait_exit(app: &mut Child, wait: Duration) -> ExitStatus {
 }
 
 /// The app's environment: off the screens, its own data folder, its tray icon, and whether the
-/// test says that icon is visible (MDM_TEST_TRAY_VISIBLE).
+/// test says that icon is visible (SDM_TEST_TRAY_VISIBLE).
 fn env<'a>(cmd: &'a mut Command, data: &Path, visible: bool) -> &'a mut Command {
-    cmd.env("MDM_DATA_DIR", data)
-        .env("MDM_OFFSCREEN", "1")
-        .env("MDM_TEST_TRAY", "1")
-        .env("MDM_TEST_TRAY_VISIBLE", if visible { "1" } else { "0" })
+    cmd.env("SDM_DATA_DIR", data)
+        .env("SDM_OFFSCREEN", "1")
+        .env("SDM_TEST_TRAY", "1")
+        .env("SDM_TEST_TRAY_VISIBLE", if visible { "1" } else { "0" })
 }
 
 /// The app's environment with no tray object at all (off-screen copies have none unless asked).
 fn env_no_tray<'a>(cmd: &'a mut Command, data: &Path) -> &'a mut Command {
-    cmd.env("MDM_DATA_DIR", data).env("MDM_OFFSCREEN", "1")
+    cmd.env("SDM_DATA_DIR", data).env("SDM_OFFSCREEN", "1")
 }
 
 /// A data folder whose first start asks nothing and checks nothing, with the close-to-tray

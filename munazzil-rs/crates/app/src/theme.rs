@@ -145,10 +145,10 @@ pub fn follow_pywal() -> bool {
     }
 }
 
-/// The theme to start with: `MDM_THEME` (tests and screenshots: an id or a theme file's path),
+/// The theme to start with: `SDM_THEME` (tests and screenshots: an id or a theme file's path),
 /// else the setting.
 pub fn startup_id(setting: &str) -> String {
-    std::env::var("MDM_THEME")
+    std::env::var("SDM_THEME")
         .ok()
         .filter(|s| !s.is_empty())
         .unwrap_or_else(|| setting.to_owned())

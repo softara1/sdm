@@ -7,11 +7,11 @@ use std::time::{Duration, Instant};
 
 use mdm_debrid::{AccountInfo, Credential, Fault, Http, ServiceKind, Services};
 
-/// Where the services answer. Debug builds only: MDM_DEBRID_LAB=http://127.0.0.1:PORT/ points
+/// Where the services answer. Debug builds only: SDM_DEBRID_LAB=http://127.0.0.1:PORT/ points
 /// at the lab server's fakes (labserver `debrid`), for tests by hand.
 pub fn services() -> Services {
     #[cfg(debug_assertions)]
-    if let Some(base) = std::env::var("MDM_DEBRID_LAB")
+    if let Some(base) = std::env::var("SDM_DEBRID_LAB")
         .ok()
         .and_then(|b| url::Url::parse(&b).ok())
     {
@@ -184,7 +184,7 @@ impl SignIn {
                 );
                 // The page opens in the browser, except in off-screen test runs and against the
                 // lab's fake service (whose page is the real one's address).
-                if !crate::offscreen() && std::env::var_os("MDM_DEBRID_LAB").is_none() {
+                if !crate::offscreen() && std::env::var_os("SDM_DEBRID_LAB").is_none() {
                     crate::launch::open(&code.page);
                 }
                 loop {

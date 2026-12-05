@@ -155,9 +155,9 @@ Rules:
 # ---- The English site's segments -------------------------------------------------------------------
 
 def build_english() -> None:
-    env = dict(os.environ, MDM_SITE_NO_STATS="1")
+    env = dict(os.environ, SDM_SITE_NO_STATS="1")
     # Only English: the catalogs being translated mustn't decide what the English pages are.
-    env["MDM_SITE_ENGLISH_ONLY"] = "1"
+    env["SDM_SITE_ENGLISH_ONLY"] = "1"
     subprocess.run([sys.executable, str(HERE / "build.py")], check=True, env=env,
                    stdout=subprocess.DEVNULL)
 

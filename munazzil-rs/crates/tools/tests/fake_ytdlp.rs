@@ -5,7 +5,7 @@
 //!
 //! One program, three roles (no test harness, `harness = false`):
 //! - run as `fake-ytdlp[.exe]` (a copy of itself): it is yt-dlp;
-//! - run with `MDM_SUBS_RETRY_SECS` set (the retry's pause, shortened): it runs the checks;
+//! - run with `SDM_SUBS_RETRY_SECS` set (the retry's pause, shortened): it runs the checks;
 //! - run plainly (`cargo test`): it runs itself again with that variable, the way to set it
 //!   without touching its own environment.
 
@@ -21,7 +21,7 @@ fn main() -> ExitCode {
     if name.as_deref() == Some("fake-ytdlp") {
         return fake_ytdlp();
     }
-    if std::env::var_os("MDM_SUBS_RETRY_SECS").is_some() {
+    if std::env::var_os("SDM_SUBS_RETRY_SECS").is_some() {
         checks(&me);
         job_checks(&me);
         list_checks(&me);
@@ -29,7 +29,7 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     let status = Command::new(&me)
-        .env("MDM_SUBS_RETRY_SECS", "1")
+        .env("SDM_SUBS_RETRY_SECS", "1")
         .status()
         .expect("run the checks");
     if status.success() {

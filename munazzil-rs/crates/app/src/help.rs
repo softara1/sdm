@@ -19,7 +19,7 @@ pub const SPONSORS: &str = "https://ko-fi.com/almoatn";
 pub const FORUM: &str = "https://softara.yoo7.com/";
 const LATEST: &str = "https://api.github.com/repos/softara1/munazzil/releases/latest";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
-pub const COMMIT: &str = env!("MDM_COMMIT");
+pub const COMMIT: &str = env!("SDM_COMMIT");
 /// While SDM runs, the automatic check comes again this often (it also checks at every start).
 pub const CHECK_EVERY: i64 = 24 * 3600;
 /// The check at start waits this long (the window, the list and the downloads first).
@@ -105,7 +105,7 @@ fn local_page(doc: &str, lang: &str) -> Option<String> {
 
 /// Open a page of the user guide, in the interface language when the site has
 /// it (`doc` as page_url takes it: `"video.md"`, `"README.md#tutorials"`, `""` the home page).
-/// Never in an off-screen test run (MDM_OFFSCREEN), whose clicks come from scripts, not from a
+/// Never in an off-screen test run (SDM_OFFSCREEN), whose clicks come from scripts, not from a
 /// person at the browser.
 pub fn open_page(doc: &str) {
     if !crate::offscreen() {
@@ -124,7 +124,7 @@ pub fn open_page(doc: &str) {
 }
 
 /// Help → Support SDM and About's link: the Sponsors page in the browser. Asked for only: SDM
-/// never brings it up by itself, and never in an off-screen test run (MDM_OFFSCREEN), whose
+/// never brings it up by itself, and never in an off-screen test run (SDM_OFFSCREEN), whose
 /// clicks come from scripts, not from a person at the browser.
 pub fn support() {
     if !crate::offscreen() {
@@ -224,9 +224,9 @@ pub fn check(rt: &tokio::runtime::Handle, ctx: &egui::Context) -> Slot {
 }
 
 async fn latest() -> Result<Found, String> {
-    // MDM_UPDATE_FEED: another address for the latest release (tests of Update now, as
-    // MDM_DATA_DIR is for a separate list).
-    let feed = std::env::var("MDM_UPDATE_FEED").unwrap_or_else(|_| LATEST.to_owned());
+    // SDM_UPDATE_FEED: another address for the latest release (tests of Update now, as
+    // SDM_DATA_DIR is for a separate list).
+    let feed = std::env::var("SDM_UPDATE_FEED").unwrap_or_else(|_| LATEST.to_owned());
     let net = crate::settings::own_net();
     // The chosen DNS and network adapter, as downloads have them (#36, #35).
     let client = mdm_engine::net::client_builder(&net.dns, &net.route, &feed)
@@ -1409,14 +1409,14 @@ mod tests {
         }
     }
 
-    /// The same pages on a built website: `python tools/website/build.py` (MDM_SITE_PREVIEW=1
-    /// is enough, English), then `MDM_SITE_DIR=target/site cargo test -p mdm-app --
+    /// The same pages on a built website: `python tools/website/build.py` (SDM_SITE_PREVIEW=1
+    /// is enough, English), then `SDM_SITE_DIR=target/site cargo test -p mdm-app --
     /// --ignored linked_help_pages_are_on_the_built_site`: each page is a file there, with its
     /// section's id.
     #[test]
-    #[ignore = "needs the website built, in MDM_SITE_DIR"]
+    #[ignore = "needs the website built, in SDM_SITE_DIR"]
     fn linked_help_pages_are_on_the_built_site() {
-        let out = std::path::PathBuf::from(std::env::var("MDM_SITE_DIR").expect("MDM_SITE_DIR"));
+        let out = std::path::PathBuf::from(std::env::var("SDM_SITE_DIR").expect("SDM_SITE_DIR"));
         for doc in linked_docs() {
             let url = page_url(&doc, "en");
             let path = url.strip_prefix(SITE).unwrap();

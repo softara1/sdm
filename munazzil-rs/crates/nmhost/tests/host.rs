@@ -1,5 +1,5 @@
 //! The native host as the browser runs it: the real program, its standard streams framed as
-//! native messages, its own data folder (MDM_DATA_DIR) with a fake SDM
+//! native messages, its own data folder (SDM_DATA_DIR) with a fake SDM
 //! listening where `ipc.json` says, answering as the test wants.
 
 use std::io::{BufRead, BufReader, Read, Write};
@@ -54,7 +54,7 @@ fn run(
 ) -> (Vec<serde_json::Value>, bool) {
     let mut child = Command::new(HOST)
         .arg(caller)
-        .env("MDM_DATA_DIR", dir)
+        .env("SDM_DATA_DIR", dir)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -291,7 +291,7 @@ fn zen_and_helium_alone_are_registered() {
             .arg(arg)
             .env("HOME", &home)
             .env_remove("XDG_CONFIG_HOME")
-            .env("MDM_DATA_DIR", &home)
+            .env("SDM_DATA_DIR", &home)
             .output()
             .unwrap();
         assert!(out.status.success(), "{arg}: {out:?}");
@@ -343,7 +343,7 @@ fn brave_origin_alone_is_registered() {
         .env("HOME", &home)
         .env_remove("XDG_CONFIG_HOME")
         .env_remove("APPDIR")
-        .env("MDM_DATA_DIR", &home)
+        .env("SDM_DATA_DIR", &home)
         .output()
         .unwrap();
     assert!(out.status.success(), "{out:?}");
@@ -370,7 +370,7 @@ fn a_host_inside_an_appimage_mount_is_not_registered() {
         .env("HOME", &home)
         .env_remove("XDG_CONFIG_HOME")
         .env("APPDIR", &mount)
-        .env("MDM_DATA_DIR", &home)
+        .env("SDM_DATA_DIR", &home)
         .output()
         .unwrap();
     assert!(!out.status.success());

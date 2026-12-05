@@ -92,13 +92,13 @@ pub fn app_icon() -> std::sync::Arc<egui::IconData> {
     .clone()
 }
 
-/// MDM_OFFSCREEN=1, for screenshots and checks (tools/lab/docs-shots.ps1): every window opens
+/// SDM_OFFSCREEN=1, for screenshots and checks (tools/lab/docs-shots.ps1): every window opens
 /// far off the screens, never takes the focus and has no taskbar button, and there is no tray
 /// icon and no sound, so nothing shows while it runs. The windows still draw, and PrintWindow
 /// captures them.
 pub fn offscreen() -> bool {
     static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
-    *ON.get_or_init(|| std::env::var_os("MDM_OFFSCREEN").is_some_and(|v| v == "1"))
+    *ON.get_or_init(|| std::env::var_os("SDM_OFFSCREEN").is_some_and(|v| v == "1"))
 }
 
 /// The clipboard's text, if any. Never read in an off-screen run ([`offscreen`]): its windows
@@ -142,12 +142,12 @@ fn write_clipboard(off: bool, text: String) -> Option<String> {
     }
 }
 
-/// Where [`offscreen`] puts the main window: far off the screens, or at `MDM_OFFSCREEN_AT=x,y`.
+/// Where [`offscreen`] puts the main window: far off the screens, or at `SDM_OFFSCREEN_AT=x,y`.
 /// That is for a machine whose screen nobody watches (the docs screenshots on GitHub's runner,
 /// .github/workflows/docs-shots.yml): there the software OpenGL (Mesa's llvmpipe) presents
 /// through GDI, which draws nothing off the screens.
 pub fn offscreen_at() -> [f32; 2] {
-    std::env::var("MDM_OFFSCREEN_AT")
+    std::env::var("SDM_OFFSCREEN_AT")
         .ok()
         .and_then(|v| {
             let (x, y) = v.split_once(',')?;
@@ -315,7 +315,7 @@ fn app() -> eframe::Result {
     let handle = rt.handle().clone();
     // The list and settings, read before the window opens: it comes back where it was left.
     let loaded = store::load();
-    // View → Interface size (#262), or MDM_ZOOM=2 (everything drawn twice as large: sharp 2×
+    // View → Interface size (#262), or SDM_ZOOM=2 (everything drawn twice as large: sharp 2×
     // screenshots, the windows' sizing at high display scaling). The window is made before the
     // zoom applies: its sizes are given zoomed here.
     let z = scale::startup(loaded.settings.interface_size);

@@ -11,7 +11,7 @@ function Start-App { $script:p = Start-Process -FilePath $Exe -PassThru; Start-S
 function Ensure-App { if ($script:p.HasExited) { Start-App; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1 } }
 $data = Join-Path $env:RUNNER_TEMP "data-$Pre"
 Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $data | Out-Null
-$env:MDM_DATA_DIR = $data
+$env:SDM_DATA_DIR = $data
 KillApp
 $lang = if ($Pre -like '*ar') { 'ar' } else { 'en' }
 $mn = if ($lang -eq 'ar') { @{video='ف';opt='خ'} } else { @{video='v';opt='o'} }

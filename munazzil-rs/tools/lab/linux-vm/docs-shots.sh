@@ -2,7 +2,7 @@
 # The README's, docs' and site's Linux screenshots, on a real desktop: GNOME, KDE Plasma,
 # Cinnamon or Xfce in a lab VM (docs-shots-host.ps1 runs this from the Windows host and makes the
 # WebP files). The Linux counterpart of tools/lab/docs-shots.ps1: an SDM of its own (its own data
-# folder, MDM_DATA_DIR, and download folders), its own lab server with neutral files, every window
+# folder, SDM_DATA_DIR, and download folders), its own lab server with neutral files, every window
 # opened through SDM's own command line (`/show <window>`), at 1x.
 #
 #   docs-shots.sh <label> [out folder] [light,dark] [main,add-url,...]
@@ -18,7 +18,7 @@
 # the guests' kernel update. A shot is kept once two reads in a row are the same (a progress
 # window, which never settles, after a few tries).
 #
-# MDM_SUDO_PASSWORD (set by the host side): the lab server answers as http://downloads.example on
+# SDM_SUDO_PASSWORD (set by the host side): the lab server answers as http://downloads.example on
 # port 80 (a reserved name added to /etc/hosts, unprivileged ports from 80 for this boot only), so
 # the addresses in the shots are neutral; without it, http://127.0.0.1:8199.
 set -u
@@ -34,11 +34,11 @@ app=$bin/misterdownloadmanager
 run=$HOME/Demo
 torrent=$HOME/lab/docs-shots.torrent
 want() { [ -z "$only" ] || [[ ",$only," == *",$1,"* ]]; }
-sudo_() { echo "$MDM_SUDO_PASSWORD" | sudo -S -p '' "$@"; }
+sudo_() { echo "$SDM_SUDO_PASSWORD" | sudo -S -p '' "$@"; }
 
 # ---- The lab server, at a neutral address when it can be
 port=8199; host=127.0.0.1
-if [ -n "${MDM_SUDO_PASSWORD:-}" ] && ! ss -ltn | grep -q '127.0.0.1:80 '; then
+if [ -n "${SDM_SUDO_PASSWORD:-}" ] && ! ss -ltn | grep -q '127.0.0.1:80 '; then
   grep -q 'downloads\.example' /etc/hosts || sudo_ sh -c "echo '127.0.0.1 downloads.example' >> /etc/hosts"
   sudo_ sysctl -q net.ipv4.ip_unprivileged_port_start=80
   port=80; host=downloads.example
@@ -123,7 +123,7 @@ for mode in "${mode_list[@]}"; do
   pkill -f "^$app$" 2>/dev/null; sleep 1
   desktop_mode "$mode"
   rm -rf "$work"; mkdir -p "$work/data" "$work/Downloads"
-  export MDM_DATA_DIR=$work/data
+  export SDM_DATA_DIR=$work/data
   # Its own list and settings: the language chosen, light or dark whatever the desktop's mode,
   # every category's folder under the run's own, nothing reaching out (no update check; the
   # torrent engine neither listens nor uses the DHT, UPnP or local discovery).
@@ -149,8 +149,8 @@ PY
     sleep 1
   done
   [ -n "$MAIN" ] || { echo "no main window ($mode)"; tail -5 "$work/mdm.log"; continue; }
-  # MDM_MAIN_AT="x,y": the main window moved there (clear of a desktop's lasting notification).
-  [ -n "${MDM_MAIN_AT:-}" ] && wmctrl -i -r "$MAIN" -e "0,$MDM_MAIN_AT,-1,-1"
+  # SDM_MAIN_AT="x,y": the main window moved there (clear of a desktop's lasting notification).
+  [ -n "${SDM_MAIN_AT:-}" ] && wmctrl -i -r "$MAIN" -e "0,$SDM_MAIN_AT,-1,-1"
   sleep 3
   # A list that looks used: finished files, one still coming in (rate-limited per connection).
   for f in big-buck-bunny-1080p.mp4:180M project-report-2026.pdf:4M holiday-photos.zip:64M \
@@ -177,20 +177,20 @@ PY
     close_dialogs
   fi
   # The tray: SDM's icon is the leftmost of the top bar's status icons that appeared with it. Its
-  # menu opens with a click; the shot is the screen's top right (MDM_TRAY_W x MDM_TRAY_H), with
+  # menu opens with a click; the shot is the screen's top right (SDM_TRAY_W x SDM_TRAY_H), with
   # SDM's window hidden to the tray first, so only the desktop is behind the menu.
   if want tray && [ "$mode" = light ]; then
-    tray=${MDM_TRAY_AT:-}
+    tray=${SDM_TRAY_AT:-}
     if [ -n "$tray" ]; then
       # Banners back (GNOME shows a "do not disturb" bell while they're off), then a moment.
       [ -n "$banners" ] && gsettings set org.gnome.desktop.notifications show-banners "$banners" 2>/dev/null
       "$app" /show tray >/dev/null 2>&1
       sleep 3
       xdotool mousemove ${tray% *} ${tray#* } click 1; sleep 2
-      grab $((SW - ${MDM_TRAY_W:-320})) 0 ${MDM_TRAY_W:-320} ${MDM_TRAY_H:-490} "$dir/tray.png"
+      grab $((SW - ${SDM_TRAY_W:-320})) 0 ${SDM_TRAY_W:-320} ${SDM_TRAY_H:-490} "$dir/tray.png"
       xdotool key Escape; park
     else
-      echo "  tray: MDM_TRAY_AT=\"x y\" (the icon's place in the top bar) not set"
+      echo "  tray: SDM_TRAY_AT=\"x y\" (the icon's place in the top bar) not set"
       import -silent -window root -crop "${SW}x40+0+0" +repage "$dir/topbar.png"
     fi
   fi

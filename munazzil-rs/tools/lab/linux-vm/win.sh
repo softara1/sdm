@@ -12,13 +12,13 @@
 #   win.sh close                         every SDM window but the main one, closed as a person would
 #   win.sh theme <id>                    View → Theme → <id>, live (/show theme:<id>)
 #   win.sh click|hover|press|release <x> <y>   real input at a point of the main window's frame
-#                                        (MDM_ON=last: of the window last opened)
+#                                        (SDM_ON=last: of the window last opened)
 #   win.sh key <key>...                  keys to the focused window (xdotool names)
 #   win.sh stop                          SDM ended
 #
-# MDM_STATE: a saved downloads.json put back first (as shots.sh); MDM_SET: more settings, a JSON
-# object (e.g. '{"net_adapter":"none0"}'). MDM_NATIVE_ACCENT and
-# MDM_NATIVE_CONTRAST pass through to SDM (the Native theme's stand-ins for the system's).
+# SDM_STATE: a saved downloads.json put back first (as shots.sh); SDM_SET: more settings, a JSON
+# object (e.g. '{"net_adapter":"none0"}'). SDM_NATIVE_ACCENT and
+# SDM_NATIVE_CONTRAST pass through to SDM (the Native theme's stand-ins for the system's).
 . ~/lab/env.sh
 data=$HOME/.local/share/misterdownloadmanager
 state=/tmp/mdm-win.state
@@ -41,7 +41,7 @@ case "$cmd" in
     pkill -x misterdownloadm
     for _ in $(seq 20); do pgrep -x misterdownloadm >/dev/null || break; sleep 0.5; done
     pkill -9 -x misterdownloadm; sleep 1
-    [ -n "${MDM_STATE:-}" ] && cp "$MDM_STATE" "$data/downloads.json"
+    [ -n "${SDM_STATE:-}" ] && cp "$SDM_STATE" "$data/downloads.json"
     python3 - "$data/downloads.json" "$lang" "$mode" "$theme" <<'PY'
 import json, os, sys
 p, lang, mode, theme = sys.argv[1:5]
@@ -49,7 +49,7 @@ d = json.load(open(p))
 s = d.setdefault("settings", {})
 s.update(language=lang, language_asked=True, always_dark=(mode == "dark"),
          dark_mode_support=(mode != "light"), theme=theme)
-s.update(json.loads(os.environ.get("MDM_SET") or "{}"))
+s.update(json.loads(os.environ.get("SDM_SET") or "{}"))
 json.dump(d, open(p, "w"))
 PY
     # The pointer parked at the screen's right edge, so no hover or tooltip shows in a shot.
@@ -106,8 +106,8 @@ PY
     # held down or let go, or nothing. Prints the main window's frame. (`/show menu:…` opens the
     # wrong popup on X11, so menus are opened as a person would.)
     . "$state"
-    # MDM_ON=last: the point is in the window `open` showed last instead.
-    target=$MAIN; [ "${MDM_ON:-}" = last ] && target=${LAST:-$MAIN}
+    # SDM_ON=last: the point is in the window `open` showed last instead.
+    target=$MAIN; [ "${SDM_ON:-}" = last ] && target=${LAST:-$MAIN}
     read -r fx fy fw fh < <(frame "$target")
     x=$1; y=$2; [ "$x" -lt 0 ] && x=$((fw + x))
     xdotool mousemove $((fx + x)) $((fy + y)); sleep 0.4
@@ -116,7 +116,7 @@ PY
       press) xdotool mousedown 1 ;;
       release) xdotool mouseup 1 ;;
     esac
-    sleep "${MDM_SETTLE:-1.2}"
+    sleep "${SDM_SETTLE:-1.2}"
     echo "$fx $fy $fw $fh"
     ;;
   key)

@@ -119,7 +119,7 @@ jobs:
             Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue
             New-Item -ItemType Directory -Force $data | Out-Null
             KillApp
-            $env:MDM_DATA_DIR = $data
+            $env:SDM_DATA_DIR = $data
             if ($lang -eq 'ar') {
               # first run once to create the settings, then choose Arabic and ask the wizard again
               $p0 = Start-Process -FilePath $exe -PassThru; Start-Sleep -Seconds 8

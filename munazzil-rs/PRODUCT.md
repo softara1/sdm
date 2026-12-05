@@ -53,7 +53,7 @@ maker (Tonec), or as a crack or copy of it.
   CSS and JavaScript, no framework, no external scripts except the Statcounter visit counter.
 - Every page exists in 21 languages (`tools/website/sitei18n.py`, catalogs in `i18n/site/`);
   layout must hold for long German words, CJK, Thai, Bengali and right-to-left Arabic/Persian.
-  Text in scripts is translated through `window.MDM_I18N`.
+  Text in scripts is translated through `window.SDM_I18N`.
 - Light and dark themes; the visitor's system choice is the default.
 - Clean room: nothing from IDM (code, artwork, icons, text) appears; IDM is named only to
   compare.

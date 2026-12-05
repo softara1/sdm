@@ -100,7 +100,7 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
             .with_icon(crate::app_icon()),
     );
     let builder = if crate::offscreen() {
-        // Where the main window goes too: on a runner's screen (MDM_OFFSCREEN_AT), whose software
+        // Where the main window goes too: on a runner's screen (SDM_OFFSCREEN_AT), whose software
         // OpenGL draws nothing off the screens (docs-shots.yml).
         builder.with_position(crate::offscreen_at())
     } else {
@@ -110,7 +110,7 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
         viewport: builder.clone(),
         ..Default::default()
     };
-    // What the app draws with (renderer.rs, MDM_RENDERER too), the other way when it can't
+    // What the app draws with (renderer.rs, SDM_RENDERER too), the other way when it can't
     // start. OpenGL when the app's Direct3D failed or is still starting (this report may be about
     // it); only the app's own start is watched.
     let mut plan = crate::renderer::plan(

@@ -1042,7 +1042,7 @@ This release tightens what MDM accepts from torrents.
 - **Menus open where they belong**: in a Wayland session they opened in the middle of the screen
   ([#50](https://github.com/anefzaoui/misterdownloadmanager/issues/50)), as Wayland lets no
   program place its windows, and MDM's menus and drop-down lists are windows it places; MDM now
-  runs through XWayland when it is there (`MDM_WAYLAND=1` keeps Wayland). Under tiling
+  runs through XWayland when it is there (`SDM_WAYLAND=1` keeps Wayland). Under tiling
   compositors such as sway ([#267](https://github.com/anefzaoui/misterdownloadmanager/issues/267)),
   through XWayland, the menu bar's menus, their submenus, the right-click menus and the drop-down
   lists still opened in the middle of the screen, as the compositor placed them like windows. They

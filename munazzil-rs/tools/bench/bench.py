@@ -31,7 +31,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 IDM_EXE = Path(r"C:\Program Files (x86)\Internet Download Manager\IDMan.exe")
-MDM_EXE = ROOT / "target" / "release" / "sdm.exe"
+SDM_EXE = ROOT / "target" / "release" / "sdm.exe"
 LAB_EXE = ROOT / "target" / "release" / "labserver.exe"
 PORT = 8097
 
@@ -260,8 +260,8 @@ def main():
     lab = subprocess.Popen([str(LAB_EXE), "--bind", f"127.0.0.1:{PORT}", "--log-file", str(log)],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     # SDM: its own instance, own data folder (the user's copy is untouched).
-    mdm_env = dict(os.environ, MDM_DATA_DIR=str(out / "mdm-data"))
-    mdm = subprocess.Popen([str(MDM_EXE)], env=mdm_env)
+    mdm_env = dict(os.environ, SDM_DATA_DIR=str(out / "mdm-data"))
+    mdm = subprocess.Popen([str(SDM_EXE)], env=mdm_env)
     time.sleep(3)
     # (SDM is restarted for every scenario, below: what it learns about a server in one scenario
     # — e.g. a connection limit — must not carry into the next, which uses the same 127.0.0.1.)
@@ -272,7 +272,7 @@ def main():
         idm_pids = pid_of("IDMan.exe")
     clients = {
         "IDM": (IDM_EXE, dict(os.environ), open_process(idm_pids[0])),
-        "SDM": (MDM_EXE, mdm_env, open_process(mdm.pid)),
+        "SDM": (SDM_EXE, mdm_env, open_process(mdm.pid)),
     }
     tidy = Tidy([idm_pids[0], mdm.pid], vscode_area())
     tidy.start()
@@ -302,9 +302,9 @@ def main():
             n = args.runs or n
             mdm.terminate()
             mdm.wait()
-            mdm = subprocess.Popen([str(MDM_EXE)], env=mdm_env)
+            mdm = subprocess.Popen([str(SDM_EXE)], env=mdm_env)
             time.sleep(3)
-            clients["SDM"] = (MDM_EXE, mdm_env, open_process(mdm.pid))
+            clients["SDM"] = (SDM_EXE, mdm_env, open_process(mdm.pid))
             tidy.pids = {idm_pids[0], mdm.pid}
             print(f"== {sid}: {title} ({n} runs + warm-up)", flush=True)
             for i in range(-1, n):

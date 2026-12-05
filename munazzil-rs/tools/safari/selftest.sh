@@ -29,6 +29,6 @@ cp "$helper" "$app/Contents/MacOS/misterdownloadmanager-nmhost"
 # The extension's entitlements, the data folder swapped for the test's own.
 sed 's|/Library/Application Support/misterdownloadmanager/|/Library/Caches/mdm-safari-selftest/|' \
   "$here/extension.entitlements" > "$work/test.entitlements"
-codesign --force --sign "${MDM_SIGN:--}" --entitlements "$here/helper.entitlements" "$app/Contents/MacOS/misterdownloadmanager-nmhost"
-codesign --force --sign "${MDM_SIGN:--}" --entitlements "$work/test.entitlements" "$app/Contents/MacOS/RelayTest"
-MDM_DATA_DIR="$HOME/Library/Caches/mdm-safari-selftest" "$app/Contents/MacOS/RelayTest"
+codesign --force --sign "${SDM_SIGN:--}" --entitlements "$here/helper.entitlements" "$app/Contents/MacOS/misterdownloadmanager-nmhost"
+codesign --force --sign "${SDM_SIGN:--}" --entitlements "$work/test.entitlements" "$app/Contents/MacOS/RelayTest"
+SDM_DATA_DIR="$HOME/Library/Caches/mdm-safari-selftest" "$app/Contents/MacOS/RelayTest"

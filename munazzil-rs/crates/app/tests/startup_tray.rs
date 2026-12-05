@@ -1,10 +1,10 @@
 //! #226: started with the session, SDM waits in the notification area. The real app, off the
-//! screens (MDM_OFFSCREEN), with a data folder of its own, started as its startup entry starts
-//! it (`/startup`), with its tray icon (MDM_TEST_TRAY: off-screen copies have none otherwise):
+//! screens (SDM_OFFSCREEN), with a data folder of its own, started as its startup entry starts
+//! it (`/startup`), with its tray icon (SDM_TEST_TRAY: off-screen copies have none otherwise):
 //! the icon is shown and no window is, the list's clock runs, and a second launch by the user
 //! shows the window as always. On the way, the startup entry versions before 0.5.0 wrote (the
 //! program alone) is written again with `/startup`: on Windows a Run value of the test's own name
-//! (MDM_TEST_RUN_VALUE, deleted after; the user's own is never read nor written by an off-screen
+//! (SDM_TEST_RUN_VALUE, deleted after; the user's own is never read nor written by an off-screen
 //! copy), on Linux an autostart entry in a configuration folder of the test's own.
 //!
 //! It opens windows, which needs OpenGL or Direct3D, so it runs on request:
@@ -52,13 +52,13 @@ fn wait_for(app: &mut Child, data: &Path, line: &str, wait: Duration) {
 /// The app's environment: off the screens, its own data folder, its tray icon, and (Windows) a
 /// Run value or (Linux) an autostart folder of the test's own.
 fn env<'a>(cmd: &'a mut Command, data: &Path, startup: &Startup) -> &'a mut Command {
-    cmd.env("MDM_DATA_DIR", data)
-        .env("MDM_OFFSCREEN", "1")
-        .env("MDM_TEST_TRAY", "1")
+    cmd.env("SDM_DATA_DIR", data)
+        .env("SDM_OFFSCREEN", "1")
+        .env("SDM_TEST_TRAY", "1")
         // A test's shell isn't asked where the icon is: say it is shown (app.rs tray_shown).
-        .env("MDM_TEST_TRAY_VISIBLE", "1");
+        .env("SDM_TEST_TRAY_VISIBLE", "1");
     #[cfg(windows)]
-    cmd.env("MDM_TEST_RUN_VALUE", &startup.name);
+    cmd.env("SDM_TEST_RUN_VALUE", &startup.name);
     #[cfg(unix)]
     cmd.env("XDG_CONFIG_HOME", &startup.config);
     cmd

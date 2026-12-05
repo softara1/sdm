@@ -3,9 +3,9 @@
 //! address (and says when it can't), and saves a picture with SDM's User-Agent; one older than
 //! `gallery::OLDEST` is refused when chosen.
 //!
-//! Ignored: it needs `MDM_TEST_GALLERYDLS`, the programs separated as in PATH (`:` or `;`):
+//! Ignored: it needs `SDM_TEST_GALLERYDLS`, the programs separated as in PATH (`:` or `;`):
 //!
-//!   MDM_TEST_GALLERYDLS=$HOME/gdl/1.20.0/bin/gallery-dl:/usr/bin/gallery-dl \
+//!   SDM_TEST_GALLERYDLS=$HOME/gdl/1.20.0/bin/gallery-dl:/usr/bin/gallery-dl \
 //!     cargo test -p mdm-tools --test gallery_dl -- --ignored --nocapture
 
 use std::time::{Duration, Instant};
@@ -18,7 +18,7 @@ use mdm_tools::video::State;
 #[test]
 #[ignore]
 fn every_release_mdm_can_drive_saves_a_gallery() {
-    let list = std::env::var_os("MDM_TEST_GALLERYDLS").expect("set MDM_TEST_GALLERYDLS");
+    let list = std::env::var_os("SDM_TEST_GALLERYDLS").expect("set SDM_TEST_GALLERYDLS");
     let rt = tokio::runtime::Runtime::new().unwrap();
     let lab = rt.block_on(LabServer::start(Config::default())).unwrap();
     let mut rows = Vec::new();

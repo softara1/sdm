@@ -1,6 +1,6 @@
 # The progress window of a video and of a torrent, for the docs (progress-video.png,
 # progress-torrent.png: docs/images/*.webp through `tools/shots/make.py docs`), at 1x and off the screens, as docs-shots.ps1 takes the others. Each
-# runs in a SDM instance of its own (MDM_DATA_DIR, MDM_OFFSCREEN) whose list
+# runs in a SDM instance of its own (SDM_DATA_DIR, SDM_OFFSCREEN) whose list
 # holds that one download; the automation API starts it and /show progress opens its window,
 # so nothing is clicked or typed. The video comes from the labserver through yt-dlp (copied
 # from your own SDM's tools folder: Tasks → Download video from a page installs it); the
@@ -33,7 +33,7 @@ param(
   # The run's temporary folder (its path shows in the torrent's window); default
   # target\progress-shots in this checkout.
   [string]$Work = "",
-  # Where the windows open instead of far off the screens (MDM_OFFSCREEN_AT, as docs-shots.ps1).
+  # Where the windows open instead of far off the screens (SDM_OFFSCREEN_AT, as docs-shots.ps1).
   [string]$At = ""
 )
 $ErrorActionPreference = "Stop"
@@ -97,9 +97,9 @@ function Scenario([string]$name, [hashtable]$item, [int]$wait, [scriptblock]$pre
   }
   if ($prepare) { & $prepare $dir }
   [IO.File]::WriteAllText("$dir\data\downloads.json", ($list | ConvertTo-Json -Depth 8))
-  $env:MDM_DATA_DIR = "$dir\data"
-  $env:MDM_OFFSCREEN = "1"
-  if ($At) { $env:MDM_OFFSCREEN_AT = $At }
+  $env:SDM_DATA_DIR = "$dir\data"
+  $env:SDM_OFFSCREEN = "1"
+  if ($At) { $env:SDM_OFFSCREEN_AT = $At }
   $app = Start-Process -PassThru $exe
   try {
     Start-Sleep 3
@@ -134,7 +134,7 @@ function Scenario([string]$name, [hashtable]$item, [int]$wait, [scriptblock]$pre
     }
   } finally {
     Stop-Process -Id $app.Id -ErrorAction SilentlyContinue
-    Remove-Item Env:MDM_DATA_DIR, Env:MDM_OFFSCREEN, Env:MDM_OFFSCREEN_AT, Env:MDM_LAB_PEERS -ErrorAction SilentlyContinue
+    Remove-Item Env:SDM_DATA_DIR, Env:SDM_OFFSCREEN, Env:SDM_OFFSCREEN_AT, Env:SDM_LAB_PEERS -ErrorAction SilentlyContinue
   }
 }
 
@@ -193,8 +193,8 @@ try {
     $torrent = $lines[0]
     $hash = ([regex]::Match($lines[1], '[0-9a-f]{40}')).Value
     # SDM leaves out trackers on this computer (#40): an off-screen copy is handed the seeders
-    # instead (MDM_LAB_PEERS, torrents.rs).
-    $env:MDM_LAB_PEERS = $lines[2] -replace '^peers ', ''
+    # instead (SDM_LAB_PEERS, torrents.rs).
+    $env:SDM_LAB_PEERS = $lines[2] -replace '^peers ', ''
     $name = "Open Movie Night"
     $folder = "$work\torrent\Downloads\Torrents\$name"
     $item = @{

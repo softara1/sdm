@@ -1,7 +1,7 @@
 //! #174: while the main window is minimized (not to the notification area), egui runs only the
 //! app's logic, never its UI. The queues, the Scheduler's starts and the list's saving ran in the
 //! UI, so a minimized SDM started nothing until it was restored. The real app, off the screens
-//! (MDM_OFFSCREEN), with a data folder of its own and the lab server on 127.0.0.1: its main
+//! (SDM_OFFSCREEN), with a data folder of its own and the lab server on 127.0.0.1: its main
 //! window minimized (`/show minimized`, no input), a queue of three files, one at a time,
 //! scheduled to start a few seconds ahead. Every file must come down, one after the other, and
 //! the Download complete windows open.
@@ -48,8 +48,8 @@ fn wait_until(app: &mut Child, data: &Path, what: &str, wait: Duration, done: im
 fn second_launch(data: &Path, args: &[&str]) {
     let status = Command::new(APP)
         .args(args)
-        .env("MDM_DATA_DIR", data)
-        .env("MDM_OFFSCREEN", "1")
+        .env("SDM_DATA_DIR", data)
+        .env("SDM_OFFSCREEN", "1")
         .status()
         .unwrap();
     assert!(status.success(), "second launch {args:?}: {status}");
@@ -101,8 +101,8 @@ async fn a_scheduled_queue_runs_while_minimized() {
     std::fs::write(data.join("downloads.json"), list.to_string()).unwrap();
     let result = tokio::task::spawn_blocking(move || {
         let mut app = Command::new(APP)
-            .env("MDM_DATA_DIR", &data)
-            .env("MDM_OFFSCREEN", "1")
+            .env("SDM_DATA_DIR", &data)
+            .env("SDM_OFFSCREEN", "1")
             .spawn()
             .unwrap();
         let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
@@ -124,8 +124,8 @@ async fn a_scheduled_queue_runs_while_minimized() {
         }));
         let _ = Command::new(APP)
             .arg("/exit")
-            .env("MDM_DATA_DIR", &data)
-            .env("MDM_OFFSCREEN", "1")
+            .env("SDM_DATA_DIR", &data)
+            .env("SDM_OFFSCREEN", "1")
             .status();
         let until = Instant::now() + Duration::from_secs(15);
         while app.try_wait().unwrap().is_none() && Instant::now() < until {

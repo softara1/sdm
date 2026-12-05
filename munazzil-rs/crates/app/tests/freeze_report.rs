@@ -2,7 +2,7 @@
 //! commands and the clock run in the app's `logic`, which egui calls every frame (and alone while
 //! the main window is minimized); the freeze watchdog timed only `ui`, so a command that hung
 //! never opened the crash report window nor wrote a freeze report. The real app, off the screens
-//! (MDM_OFFSCREEN), with a data folder of its own: MDM_CRASH_TEST=1, then `/show crash-test:…`
+//! (SDM_OFFSCREEN), with a data folder of its own: SDM_CRASH_TEST=1, then `/show crash-test:…`
 //! (a deadlock, or 12 s of a busy window thread) with the main window visible or minimized. The
 //! crash monitor must open its window and write the freeze report, which names the kind of freeze.
 //!
@@ -58,9 +58,9 @@ fn wait_until(app: &mut Child, data: &Path, what: &str, wait: Duration, done: im
 fn second_launch(data: &Path, args: &[&str]) {
     let status = Command::new(APP)
         .args(args)
-        .env("MDM_DATA_DIR", data)
-        .env("MDM_OFFSCREEN", "1")
-        .env("MDM_CRASH_TEST", "1")
+        .env("SDM_DATA_DIR", data)
+        .env("SDM_OFFSCREEN", "1")
+        .env("SDM_CRASH_TEST", "1")
         .status()
         .unwrap();
     assert!(status.success(), "second launch {args:?}: {status}");
@@ -104,9 +104,9 @@ fn freeze_while(state: &str, what: &str, kind: &str, recovers: bool) {
     )
     .unwrap();
     let mut app = Command::new(APP)
-        .env("MDM_DATA_DIR", data)
-        .env("MDM_OFFSCREEN", "1")
-        .env("MDM_CRASH_TEST", "1")
+        .env("SDM_DATA_DIR", data)
+        .env("SDM_OFFSCREEN", "1")
+        .env("SDM_CRASH_TEST", "1")
         .spawn()
         .unwrap();
     let wait = Duration::from_secs(60);
