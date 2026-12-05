@@ -1,4 +1,4 @@
-; SDM's Windows installer (Inno Setup 6). Built by tools/installer/build.ps1,
+﻿; SDM's Windows installer (Inno Setup 6). Built by tools/installer/build.ps1,
 ; which passes /DAppVersion=... and, when a certificate is set up, /DSign with /Smdmsign=...
 ;
 ; Install for the current user (no administrator rights, %LOCALAPPDATA%\Programs) or for
@@ -42,7 +42,7 @@ WizardImageFile=art\wizard-100.bmp,art\wizard-150.bmp,art\wizard-200.bmp
 WizardSmallImageFile=art\small-100.bmp,art\small-150.bmp,art\small-200.bmp
 SetupIconFile={#Root}\crates\app\assets\icons\app\mdm.ico
 UninstallDisplayIcon={app}\{#AppExe}
-UninstallDisplayName={#AppName}
+UninstallDisplayName={cm:AppDisplayName}
 OutputDir={#Root}\target\dist
 OutputBaseFilename=SDM-setup
 ; A 64 MB dictionary (#25): an 8 MB one (lzma2/max) only finds what repeats close by in the
@@ -69,6 +69,13 @@ SignedUninstaller=yes
 ; Every interface language (i18n/languages.tsv): tools/installer/languages.py writes the list and
 ; the translations of the messages below. The wizard starts in Windows' display language.
 #include "languages.iss"
+
+[Messages]
+; The install-mode dialog shows the setup file's name for %1; use the display name instead.
+lang_en.PrivilegesRequiredOverrideText1={#AppName} can be installed for all users (requires administrative privileges) or for you only.
+lang_en.PrivilegesRequiredOverrideText2={#AppName} can only be installed for you, or for all users (requires administrative privileges).
+lang_ar.PrivilegesRequiredOverrideText1=يمكن تثبيت منزّل سودان لجميع المستخدمين (يتطلب صلاحيات المسؤول) أو لك وحدك.
+lang_ar.PrivilegesRequiredOverrideText2=يمكن تثبيت منزّل سودان لك وحدك، أو لجميع المستخدمين (يتطلب صلاحيات المسؤول).
 
 [CustomMessages]
 lang_en.AppDisplayName={#AppName}
@@ -98,8 +105,8 @@ Source: "{#Root}\LICENSE"; DestDir: "{app}"; DestName: "LICENSE.txt"; Flags: ign
 Source: "{#Root}\ATTRIBUTION.md"; DestDir: "{app}"; DestName: "ATTRIBUTION.txt"; Flags: ignoreversion
 
 [Icons]
-Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
-Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
+Name: "{autoprograms}\{cm:AppDisplayName}"; Filename: "{app}\{#AppExe}"
+Name: "{autodesktop}\{cm:AppDisplayName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Registry]
 ; The language chosen in the wizard ({language}: "lang_" + a languages.tsv code with "_" for "-",

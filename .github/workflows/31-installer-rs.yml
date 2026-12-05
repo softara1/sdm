@@ -57,8 +57,19 @@ jobs:
             $ws.AppActivate($p.Id) | Out-Null
             foreach ($i in 1..14) {
               Snap "$prefix-$i"
-              $ws.SendKeys('{ENTER}'); Start-Sleep -Milliseconds 1500
+              $ws.SendKeys('{ENTER}'); Start-Sleep -Milliseconds 150
+              Snap "$prefix-$i-fast"; Start-Sleep -Milliseconds 800
             }
+            Get-Process | Where-Object { $_.ProcessName -match 'setup|munazzil|misterdownload|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+          }
+          function ExitShot($exe, $args2, $prefix) {
+            $p = if ($args2) { Start-Process -FilePath $exe -ArgumentList $args2 -PassThru } else { Start-Process -FilePath $exe -PassThru }
+            Start-Sleep -Seconds 5
+            $ws.AppActivate($p.Id) | Out-Null
+            $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
+            $ws.SendKeys('%{F4}'); Start-Sleep -Milliseconds 800
+            Snap "$prefix-exit"
             Get-Process | Where-Object { $_.ProcessName -match 'setup|munazzil|misterdownload|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 2
           }
@@ -68,6 +79,10 @@ jobs:
           Steps 'official-setup.exe' '' 'off-en'
           Steps $new '/LANG=lang_ar' 'new-ar'
           Steps 'official-setup.exe' '/LANG=lang_ar' 'off-ar'
+          ExitShot $new '/LANG=lang_ar' 'new-ar'
+          ExitShot 'official-setup.exe' '/LANG=lang_ar' 'off-ar'
+          ExitShot $new '' 'new-en'
+          ExitShot 'official-setup.exe' '' 'off-en'
       - name: Silent install proof
         shell: pwsh
         run: |
