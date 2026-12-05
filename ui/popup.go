@@ -82,7 +82,7 @@ type Popup struct {
 	speed    int64
 
 	// First-run video-tool fetch (yt-dlp): shown inside the resolving stage.
-	toolFetch          bool
+	toolFetch           bool
 	toolDone, toolTotal int64
 
 	// Per-connection live speed, keyed by each segment's Start offset.
