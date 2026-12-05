@@ -14,6 +14,7 @@ Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemT
 $env:MDM_DATA_DIR = $data
 KillApp
 $lang = if ($Pre -like '*ar') { 'ar' } else { 'en' }
+$mn = if ($lang -eq 'ar') { @{video='ف';opt='خ'} } else { @{video='v';opt='o'} }
 $key = if ($lang -eq 'ar') { @{t='ا';f='م';d='ل';v='ع';h='ت'} } else { @{t='t';f='f';d='d';v='v';h='h'} }
 if ($lang -eq 'ar') {
   Start-App; Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3
@@ -38,7 +39,7 @@ $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 3; Snap '04-after-esc2'
 $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; Ensure-App
 Snap '05-main'
 # helpers dialog via Tasks > Download video from a page (installs yt-dlp and ffmpeg when asked)
-$ws.SendKeys("%$($key['t'])"); Start-Sleep -Seconds 1; $ws.SendKeys(('{DOWN}' * 7)); $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
+$ws.SendKeys("%$($key['t'])"); Start-Sleep -Seconds 1; $ws.SendKeys($mn.video); Start-Sleep -Seconds 3
 Snap '06-helpers-start'
 $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2; Snap '07-helpers-step2'
 $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3; Snap '08-helpers-downloading'
@@ -77,12 +78,12 @@ foreach ($m in 't','f','d','h') {
 }
 Ensure-App
 # --- settings: every page ---
-$ws.SendKeys("%$($key['t'])"); Start-Sleep -Seconds 1; $ws.SendKeys('{UP}{ENTER}'); Start-Sleep -Seconds 3
+$ws.SendKeys("%$($key['t'])"); Start-Sleep -Seconds 1; $ws.SendKeys($mn.opt); Start-Sleep -Seconds 3
 foreach ($i in 1..12) { Snap ("settings-{0:D2}" -f $i); $ws.SendKeys('^{TAB}'); Start-Sleep -Milliseconds 700 }
 $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
 # --- real YouTube download: Tasks > Download video from a page ---
 Ensure-App
-$ws.SendKeys("%$($key['t'])"); Start-Sleep -Seconds 1; $ws.SendKeys(('{DOWN}' * 7)); $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
+$ws.SendKeys("%$($key['t'])"); Start-Sleep -Seconds 1; $ws.SendKeys($mn.video); Start-Sleep -Seconds 3
 Snap 'yt-01-dialog'
 Set-Clipboard -Value 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
 $ws.SendKeys('^a'); $ws.SendKeys('^v'); Start-Sleep -Seconds 1; Snap 'yt-02-url'
