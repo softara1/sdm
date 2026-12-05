@@ -278,6 +278,12 @@ func (m *Manager) ConfigDir() string { return m.cfgDir }
 // download starts; the file name comes from the video title. Always queued,
 // never autostarted.
 func (m *Manager) AddDirect(ctx context.Context, rawurl, destDir, wantName string) (*Download, error) {
+	return m.AddDirectPair(ctx, rawurl, "", destDir, wantName)
+}
+
+// AddDirectPair is AddDirect for a video that arrives as separate video and
+// audio files: the audio is fetched after the video and merged by FFmpeg.
+func (m *Manager) AddDirectPair(ctx context.Context, rawurl, audioURL, destDir, wantName string) (*Download, error) {
 	u, err := url.Parse(strings.TrimSpace(rawurl))
 	if err != nil || (u.Scheme != "http" && u.Scheme != "https") {
 		return nil, errors.New("invalid URL: must start with http:// or https://")
@@ -302,7 +308,7 @@ func (m *Manager) AddDirect(ctx context.Context, rawurl, destDir, wantName strin
 	d := &Download{
 		ID: newID(), URL: rawurl, Filename: filename, Dir: dir,
 		Size: -1, Status: StatusQueued, Created: time.Now(),
-		limiter: m.Limiter,
+		limiter: m.Limiter, cfgDir: m.cfgDir, AudioURL: audioURL,
 	}
 	m.list = append(m.list, d)
 	m.byID[d.ID] = d
@@ -395,7 +401,7 @@ func (m *Manager) addFull(ctx context.Context, rawurl, destDir, wantName string,
 		ID: newID(), URL: rawurl, Filename: filename, Dir: dir,
 		Size: size, ETag: etag, LastMod: lastmod, Resumable: resumable,
 		Status: StatusQueued, Created: time.Now(),
-		limiter: m.Limiter,
+		limiter: m.Limiter, cfgDir: m.cfgDir,
 	}
 	m.list = append(m.list, d)
 	m.byID[d.ID] = d
@@ -538,6 +544,9 @@ func (m *Manager) Remove(id string, delFiles bool) {
 		go func() {
 			time.Sleep(300 * time.Millisecond)
 			_ = os.Remove(d.partPath())
+			_ = os.Remove(d.videoPath())
+			_ = os.Remove(d.audioPath())
+			_ = os.Remove(filepath.Join(d.Dir, ".mnz-merge-"+d.Filename))
 			_ = os.Remove(d.statePath())
 		}()
 	}
@@ -1198,9 +1207,9 @@ func (d *Download) saveState() {
 	snap := Download{
 		ID: d.ID, URL: d.URL, Filename: d.Filename, Dir: d.Dir,
 		Size: d.Size, ETag: d.ETag, LastMod: d.LastMod, Resumable: d.Resumable,
-		Segments:  append([]Segment(nil), d.Segments...),
-		Status:    d.Status, Err: d.Err, Created: d.Created,
-		AudioURL:  d.AudioURL, AudioSize: d.AudioSize, PairPhase: d.PairPhase,
+		Segments: append([]Segment(nil), d.Segments...),
+		Status:   d.Status, Err: d.Err, Created: d.Created,
+		AudioURL: d.AudioURL, AudioSize: d.AudioSize, PairPhase: d.PairPhase,
 	}
 	d.mu.Unlock()
 	if snap.Status == StatusRunning {
@@ -1232,9 +1241,9 @@ func (m *Manager) saveQueueLocked() {
 		snap := &Download{
 			ID: d.ID, URL: d.URL, Filename: d.Filename, Dir: d.Dir,
 			Size: d.Size, ETag: d.ETag, LastMod: d.LastMod, Resumable: d.Resumable,
-			Segments:  append([]Segment(nil), d.Segments...),
-			Status:    d.Status, Err: d.Err, Created: d.Created,
-			AudioURL:  d.AudioURL, AudioSize: d.AudioSize, PairPhase: d.PairPhase,
+			Segments: append([]Segment(nil), d.Segments...),
+			Status:   d.Status, Err: d.Err, Created: d.Created,
+			AudioURL: d.AudioURL, AudioSize: d.AudioSize, PairPhase: d.PairPhase,
 		}
 		d.mu.Unlock()
 		saved = append(saved, snap)

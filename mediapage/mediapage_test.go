@@ -49,13 +49,14 @@ func TestParseInfoSingleFile(t *testing.T) {
 	}
 }
 
-func TestParseInfoSeparateFormatsRefused(t *testing.T) {
-	// 1080p on YouTube arrives as two files; without ffmpeg the app must
-	// say so, not queue a soundless video.
-	raw := []byte(`{"title":"Big Buck","ext":"mp4","requested_formats":[{"url":"https://v"},{"url":"https://a"}]}`)
-	_, err := parseInfo(raw)
-	if err == nil || err.Error() != "needs_merge" {
-		t.Fatalf("err %v", err)
+func TestParseInfoSeparateFormatsPair(t *testing.T) {
+	raw := []byte(`{"title":"Big Buck","ext":"mp4","requested_formats":[{"url":"https://v/video.mp4","vcodec":"avc1","acodec":"none"},{"url":"https://a/audio.m4a","vcodec":"none","acodec":"mp4a"}]}`)
+	r, err := parseInfo(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r.URL != "https://v/video.mp4" || r.AudioURL != "https://a/audio.m4a" {
+		t.Fatalf("pair %q %q", r.URL, r.AudioURL)
 	}
 }
 

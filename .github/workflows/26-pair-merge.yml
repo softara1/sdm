@@ -1,0 +1,21 @@
+name: pair-merge
+on:
+  push:
+    paths:
+      - '.github/workflows/26-pair-merge.yml'
+      - 'engine/pair*.go'
+      - 'mediapage/merge.go'
+jobs:
+  merge:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - name: Real FFmpeg fetch (verified) and video+audio merge
+        shell: bash
+        env:
+          MNZ_REAL_FFMPEG: '1'
+        run: go test -count=1 -v -run TestPairDownloadRealMerge ./engine

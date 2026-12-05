@@ -63,7 +63,7 @@ func (d *Download) finishPair(ctx context.Context, client *http.Client) {
 		return
 	}
 	final := filepath.Join(d.Dir, d.Filename)
-	tmp := final + ".mnz.merge"
+	tmp := filepath.Join(d.Dir, ".mnz-merge-"+d.Filename)
 	if err := mediapage.MergePair(ctx, ff, d.videoPath(), d.audioPath(), tmp); err != nil {
 		if ctx.Err() != nil {
 			d.setStatus(StatusPaused)

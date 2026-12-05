@@ -20,7 +20,7 @@
       file: "ملف",
       res: "الدقة",
       audio: "صوت فقط",
-      needsMerge: "(تحتاج دمجا غير متوفر حاليا)",
+      needsMerge: "(فيديو وصوت يُدمجان تلقائيا)",
       sending: "… جارٍ الإرسال",
       sent: "✓ أُضيف إلى منزّل",
       openApp: "✓ افتح نافذة منزّل الصغيرة",
@@ -45,7 +45,7 @@
       file: "file",
       res: "",
       audio: "audio only",
-      needsMerge: "(needs merge, unavailable yet)",
+      needsMerge: "(video + audio, merged automatically)",
       sending: "Sending…",
       sent: "✓ Added to Munazzil",
       openApp: "✓ See the Munazzil window",
@@ -321,11 +321,10 @@
         // package does not bundle. Listed like the reference, but grey.
         const ms = document.createElement("span");
         ms.textContent = " " + t("needsMerge");
-        ms.setAttribute("style", "color:#a33;font-size:11px");
+        ms.setAttribute("style", "color:#777;font-size:11px");
         it.appendChild(ms);
-        it.setAttribute("style", rowStyle(["cursor:default", "color:#999", "background:#f7f7f7"]));
-        it.disabled = true;
-      } else {
+      }
+      {
         it.setAttribute("style", rowStyle());
         it.addEventListener("mouseenter", () => { it.style.background = "#e8f0fb"; });
         it.addEventListener("mouseleave", () => { it.style.background = "transparent"; });

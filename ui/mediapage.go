@@ -98,7 +98,7 @@ func (u *UI) addMediaPage(ctx context.Context, pageURL, quality, format, referre
 	}
 	// No second probe of the resolved address: it is fresh from yt-dlp and
 	// signed, and a probe can be refused where the real download succeeds.
-	if _, err := u.mgr.AddDirect(ctx, res.URL, "", res.Filename); err != nil {
+	if _, err := u.mgr.AddDirectPair(ctx, res.URL, res.AudioURL, "", res.Filename); err != nil {
 		u.logMediaError(pageURL, quality, err)
 		return err
 	}

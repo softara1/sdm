@@ -43,6 +43,7 @@ type Popup struct {
 	stage    int // popResolving, popReady, popRunning, popClosed
 	media    bool
 	url      string
+	audioURL string
 	page     string
 	quality  string
 	formatID string // panel row picked; wins over quality when set
@@ -277,6 +278,7 @@ func (p *Popup) resolve() {
 		return
 	}
 	p.url = res.URL
+	p.audioURL = res.AudioURL
 	p.fillName = res.Filename
 	p.mu.Unlock()
 	// Ask the file host for size and range support so the download can use
@@ -305,6 +307,7 @@ func (p *Popup) begin(startNow bool) {
 	}
 	raw := p.url
 	media := p.media
+	audioURL := p.audioURL
 	probedOK := p.probedOK
 	p.mu.Unlock()
 	name := strings.TrimSpace(p.nameEd.Text())
@@ -316,8 +319,8 @@ func (p *Popup) begin(startNow bool) {
 		defer cancel()
 		var d *engine.Download
 		var err error
-		if media && !probedOK {
-			d, err = p.u.mgr.AddDirect(ctx, raw, dir, name)
+		if media && (!probedOK || audioURL != "") {
+			d, err = p.u.mgr.AddDirectPair(ctx, raw, audioURL, dir, name)
 		} else {
 			d, err = p.u.mgr.AddWithOptions(ctx, raw, dir, name, false)
 		}

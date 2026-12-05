@@ -46,7 +46,7 @@ jobs:
           $ws = New-Object -ComObject WScript.Shell
           $ws.AppActivate($p.Id) | Out-Null
           Start-Sleep -Milliseconds 500
-          $ws.SendKeys('%+{DOWN}')
+          $ws.SendKeys('%{DOWN}')
           Start-Sleep -Seconds 1
           Snap 'i-2-language-list'
           $ws.SendKeys('{ESC}')
@@ -90,3 +90,4 @@ jobs:
             capture/install-proof.txt
             dist/Munazzil-Setup.exe
           retention-days: 14
+# build 2
