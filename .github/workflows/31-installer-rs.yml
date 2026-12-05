@@ -93,6 +93,15 @@ jobs:
           Get-ChildItem -Recurse $app | Select-Object FullName,Length | Out-File capture/installed-files.txt
           if (-not (Test-Path "$app\sdm.exe")) { throw 'sdm.exe missing' }
           'installed ok' | Out-File capture/install-proof.txt
+          Add-Type -AssemblyName System.Drawing
+          '' | Out-File "$env:TEMP\t.torrent"
+          $lnk = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter *.lnk -Recurse | Select-Object -First 3
+          $lnk | ForEach-Object { $_.FullName } | Out-File capture/shortcuts.txt
+          $items = @(@('setup.exe',$new),@('sdm.exe',"$app\sdm.exe"),@('uninstaller',(Get-ChildItem $app -Filter 'unins*.exe' | Select-Object -First 1).FullName),@('torrent file',"$env:TEMP\t.torrent")) + @($lnk | ForEach-Object { ,@('start-menu '+$_.Name,$_.FullName) })
+          $bmp = New-Object System.Drawing.Bitmap(($items.Count*180),200); $g=[System.Drawing.Graphics]::FromImage($bmp); $g.Clear([System.Drawing.Color]::White); $g.InterpolationMode='NearestNeighbor'
+          $f = New-Object System.Drawing.Font('Segoe UI',9); $x=10
+          foreach ($it in $items) { try { $ic=[System.Drawing.Icon]::ExtractAssociatedIcon($it[1]); $g.DrawImage($ic.ToBitmap(),$x,10,128,128) } catch {}; $g.DrawString($it[0],$f,[System.Drawing.Brushes]::Black,$x,150); $x+=180 }
+          $bmp.Save('capture/icons-audit.png')
           Get-ChildItem $app -Filter 'unins*.exe' | Select-Object -First 1 | ForEach-Object { Start-Process $_.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait }
           if (Test-Path "$app\sdm.exe") { throw 'uninstall left files' }
           'uninstall clean' | Add-Content capture/install-proof.txt
@@ -109,3 +118,4 @@ jobs:
 # r
 # icon C
 # ar name
+# icons audit
