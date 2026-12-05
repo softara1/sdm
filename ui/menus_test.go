@@ -120,7 +120,7 @@ func TestMenuActionsAreReal(t *testing.T) {
 		t.Fatal("dark mode")
 	}
 	lang := u.Lang
-	u.runMenuItem(g, 3, 2)
+	u.runMenuItem(g, 3, 3) // English
 	if u.Lang == lang {
 		t.Fatal("language")
 	}

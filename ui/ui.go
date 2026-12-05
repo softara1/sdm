@@ -7,6 +7,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"gioui.org/font/gofont"
 	"image"
 	"image/color"
 	"os"
@@ -216,7 +217,7 @@ var tr = map[string]map[string]string{
 		"unknown":            "حجم غير معروف",
 		"empty":              "ألصق رابطاً في الأعلى لبدء أول تنزيل\nتقسيم متوازٍ واستكمال بعد الانقطاع",
 		"footer":             "فريق سودان نت · © 2026 · مجاني ومفتوح المصدر · بلا إعلانات ولا تتبع",
-		"lang":               "English",
+		"lang":               "Language",
 		"settings":           "الإعدادات",
 		"darkMode":           "الوضع الداكن",
 		"doneSound":          "صوت عند اكتمال التحميل",
@@ -424,7 +425,7 @@ var tr = map[string]map[string]string{
 		"unknown":            "unknown size",
 		"empty":              "Paste a link above to start your first download\nParallel segments and resume after interruption",
 		"footer":             "Sudan Net Team · © 2026 · Free and open source · No ads, no tracking",
-		"lang":               "عربي",
+		"lang":               "اللغة",
 		"settings":           "Settings",
 		"darkMode":           "Dark mode",
 		"doneSound":          "Sound on download completion",
@@ -595,7 +596,7 @@ type UI struct {
 	titleClicks [4]widget.Clickable
 	titleTags   [4]struct{ identity byte }
 	scrimTag    struct{ identity byte }
-	menuBtns    [6][7]widget.Clickable
+	menuBtns    [6][16]widget.Clickable
 
 	// Big illustrated toolbar (classic download-manager layout). The
 	// first button adds a link; row commands act on the selection.
@@ -774,9 +775,9 @@ func NewWithFont(fontTTF []byte, mgr *engine.Manager) (*UI, error) {
 		return nil, err
 	}
 	th := material.NewTheme()
-	th.Shaper = text.NewShaper(text.WithCollection([]font.FontFace{
+	th.Shaper = text.NewShaper(text.WithCollection(append([]font.FontFace{
 		{Font: font.Font{Typeface: "Cairo"}, Face: face},
-	}))
+	}, gofont.Collection()...)))
 	u := &UI{
 		Th:         th,
 		Lang:       "ar",
@@ -932,6 +933,7 @@ func (u *UI) LoadSettings(dir string) {
 		BridgeAuto  bool   `json:"bridge_auto"`
 		AfterDone   string `json:"after_done"`
 		PopupOff    bool   `json:"popup_off"`
+		Lang        string `json:"lang"`
 	}
 	var v settings
 	b, err := os.ReadFile(u.settingsFile)
@@ -940,6 +942,13 @@ func (u *UI) LoadSettings(dir string) {
 			u.SetDarkForTest(true)
 		}
 		u.LimitKBs = int(v.LimitKBs)
+		if v.Lang != "" {
+			for _, l := range Languages {
+				if l.Code == v.Lang {
+					u.Lang = v.Lang
+				}
+			}
+		}
 		u.PopupOff = v.PopupOff
 		u.popupSwitch.Value = !v.PopupOff
 		if validAfter(v.AfterDone) {
@@ -995,7 +1004,8 @@ func (u *UI) saveSettings() {
 		BridgeAuto  bool   `json:"bridge_auto"`
 		AfterDone   string `json:"after_done"`
 		PopupOff    bool   `json:"popup_off"`
-	}{u.Dark, u.LimitKBs, int(u.sorting.column), u.sorting.descending, u.SoundDone, u.BridgeOn, u.BridgeToken, u.BridgePort, u.bridgeAuto, u.AfterDone, u.PopupOff})
+		Lang        string `json:"lang"`
+	}{u.Dark, u.LimitKBs, int(u.sorting.column), u.sorting.descending, u.SoundDone, u.BridgeOn, u.BridgeToken, u.BridgePort, u.bridgeAuto, u.AfterDone, u.PopupOff, u.Lang})
 	_ = os.WriteFile(u.settingsFile, b, 0o644)
 }
 
@@ -1154,7 +1164,7 @@ func TrackSpeeds(prev, speeds map[string]int64, snap []engine.Info, dt float64) 
 
 // Layout renders the whole window from a snapshot.
 func (u *UI) Layout(gtx layout.Context, snap []engine.Info, speeds map[string]int64) layout.Dimensions {
-	rtl := u.Lang == "ar"
+	rtl := u.rtl()
 	u.winW = gtx.Constraints.Max.X
 	u.winH = gtx.Constraints.Max.Y
 	for {
@@ -2298,7 +2308,7 @@ var enDays = []string{"Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"}
 // clockLabel formats a resolved schedule moment: weekday, date and time.
 func (u *UI) clockLabel(t time.Time) string {
 	days := arDays
-	if u.Lang == "en" {
+	if u.Lang != "ar" {
 		days = enDays
 	}
 	return fmt.Sprintf("%s %02d/%02d %02d:%02d", days[int(t.Weekday())], t.Day(), int(t.Month()), t.Hour(), t.Minute())
@@ -2421,6 +2431,15 @@ func (u *UI) menuDefs() [6]struct {
 		titleKey string
 		items    []menuItemDef
 	}
+	var langItems []menuItemDef
+	for i, l := range Languages {
+		l := l
+		langItems = append(langItems, menuItemDef{
+			label:   func(u *UI) string { return l.Native },
+			checked: func(u *UI) bool { return u.Lang == l.Code },
+			sep:     i == 0,
+		})
+	}
 	return [6]md{
 		{"menuTasks", []menuItemDef{
 			{label: func(u *UI) string { return u.t("mAddLink") }},
@@ -2458,13 +2477,12 @@ func (u *UI) menuDefs() [6]struct {
 			{label: func(u *UI) string { return u.t("mSchedRow") }, sep: true, checked: func(u *UI) bool { return u.schedVisible }},
 			{label: func(u *UI) string { return u.checkText("التحقق من SHA-256", "Verify SHA-256") }},
 		}},
-		{"menuView", []menuItemDef{
+		{"menuView", append([]menuItemDef{
 			// Static label + check mark when hidden, like the classic
 			// manager's View menu.
 			{label: func(u *UI) string { return u.t("mHideCats") }, checked: func(u *UI) bool { return u.catsHidden }},
 			{label: func(u *UI) string { return u.t("darkMode") }, checked: func(u *UI) bool { return u.Dark }},
-			{label: func(u *UI) string { return u.t("lang") }},
-		}},
+		}, langItems...)},
 		{"menuHelp", []menuItemDef{
 			{label: func(u *UI) string { return u.t("about") }},
 		}},
@@ -2543,11 +2561,9 @@ func (u *UI) runMenuItem(gtx layout.Context, i, j int) {
 			u.catsHidden = !u.catsHidden
 		case 1:
 			u.SetDarkForTest(!u.Dark)
-		case 2:
-			if u.Lang == "ar" {
-				u.Lang = "en"
-			} else {
-				u.Lang = "ar"
+		default:
+			if k := j - 2; k >= 0 && k < len(Languages) {
+				u.SetLang(Languages[k].Code)
 			}
 		}
 	case 4: // تعليمات
@@ -3455,6 +3471,11 @@ func (u *UI) btns(id string) *rowBtns {
 
 func (u *UI) t(key string) string {
 	if m, ok := tr[u.Lang]; ok {
+		if s, ok := m[key]; ok {
+			return s
+		}
+	}
+	if m, ok := tr["en"]; ok {
 		if s, ok := m[key]; ok {
 			return s
 		}

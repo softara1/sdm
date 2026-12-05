@@ -1,0 +1,55 @@
+name: languages
+on:
+  push:
+    paths:
+      - '.github/workflows/28-languages.yml'
+jobs:
+  langs:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.26'
+      - name: Build
+        shell: pwsh
+        run: |
+          bash ./build-windows.sh
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: One run per language, screenshots
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Continue'
+          New-Item -ItemType Directory -Force capture | Out-Null
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms, UIAutomationClient
+          Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class W{[DllImport("user32.dll")]public static extern bool SetProcessDPIAware();[DllImport("user32.dll")]public static extern bool SetCursorPos(int x,int y);[DllImport("user32.dll")]public static extern void mouse_event(int f,int dx,int dy,int d,UIntPtr e);[DllImport("user32.dll")]public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int ht,bool r);[DllImport("user32.dll")]public static extern bool SetForegroundWindow(IntPtr h);}'
+          [void][W]::SetProcessDPIAware()
+          function Snap($n){ $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture/$n.png"); $g.Dispose(); $im.Dispose() }
+          function ClickAt($x,$y){ [void][W]::SetCursorPos([int]$x,[int]$y); Start-Sleep -Milliseconds 300; [W]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 100; [W]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 900 }
+          function MoveTo($x,$y){ $vs=[System.Windows.Forms.SystemInformation]::VirtualScreen; $nx=[int](($x-$vs.Left)*65535/($vs.Width-1)); $ny=[int](($y-$vs.Top)*65535/($vs.Height-1)); [W]::mouse_event(0x8001,$nx,$ny,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 900 }
+          $exe=(Resolve-Path dist/munazzil.exe).Path
+          foreach ($lang in 'ar','en','fr','es','de','tr','ru','id') {
+            $sandbox=Join-Path $env:RUNNER_TEMP "l-$lang"; $appdata=Join-Path $sandbox 'profile'
+            New-Item -ItemType Directory -Force (Join-Path $appdata 'Munazzil') | Out-Null
+            "{`"lang`":`"$lang`"}" | Set-Content (Join-Path $appdata 'Munazzil\settings.json') -Encoding ASCII
+            $env:APPDATA=$appdata; $env:LOCALAPPDATA=$appdata; $env:USERPROFILE=$sandbox; $env:MNZ_NO_POPUP='1'
+            $p=Start-Process -FilePath $exe -PassThru
+            $dl=(Get-Date).AddSeconds(25); do{ Start-Sleep -Milliseconds 300; $p.Refresh() } until($p.HasExited -or $p.MainWindowHandle -ne 0 -or (Get-Date) -gt $dl)
+            if($p.HasExited){ "exited $lang" | Add-Content capture/log.txt; continue }
+            [void][W]::MoveWindow($p.MainWindowHandle,0,0,942,640,$true); [void][W]::SetForegroundWindow($p.MainWindowHandle); Start-Sleep -Seconds 3
+            Snap "l-$lang-main"
+            if ($lang -eq 'ar' -or $lang -eq 'fr') {
+              # open the View menu (title position differs in RTL)
+              if ($lang -eq 'ar') { ClickAt 735 53 } else { ClickAt 238 53 }
+              Snap "l-$lang-view-menu"
+            }
+            Stop-Process -Id $p.Id -Force
+            Start-Sleep -Seconds 1
+          }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: languages
+          path: capture/
+          retention-days: 7

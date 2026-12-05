@@ -28,7 +28,7 @@ func (u *UI) LayoutInputDiagnostic(gtx layout.Context) layout.Dimensions {
 			layout.Rigid(u.lbl(13, u.pal.text, "١. انقر وسط خانة الملفات واكتب 3، ثم خانة الإعادات واكتب 2، ثم احفظ.", u.align(), 2)),
 			layout.Rigid(u.lbl(13, u.pal.text, "٢. اكتب 9 في خانة الملفات واحفظ. يجب رفضها وبقاء المحفوظ 3 و2.", u.align(), 2)),
 			layout.Rigid(layout.Spacer{Height: unit.Dp(16)}.Layout),
-			layout.Rigid(u.queueLimitsRow(u.Lang != "en")),
+			layout.Rigid(u.queueLimitsRow(u.Lang == "ar")),
 			layout.Rigid(layout.Spacer{Height: unit.Dp(16)}.Layout),
 			layout.Rigid(u.lbl(12, u.pal.muted, "عند التعديل استخدم Ctrl+A بعد النقر، ثم اكتب الرقم. أغلق النافذة عند الانتهاء.", u.align(), 2)),
 			layout.Rigid(u.lbl(12, u.pal.muted, "الإغلاق العادي يمسح بيانات هذا الاختبار المؤقتة. نسختك الحالية لا تتغير.", u.align(), 2)),

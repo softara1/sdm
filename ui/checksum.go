@@ -50,7 +50,7 @@ func (u *UI) openChecksum() {
 	u.checksum.id, u.checksum.name = in.ID, in.Filename
 }
 func (u *UI) checkText(ar, en string) string {
-	if u.Lang == "en" {
+	if u.Lang != "ar" {
 		return en
 	}
 	return ar

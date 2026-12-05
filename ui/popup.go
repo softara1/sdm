@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"gioui.org/font/gofont"
 	"image"
 	"os"
 	"os/exec"
@@ -120,9 +121,9 @@ func (u *UI) newPopup(media bool) *Popup {
 	pu := &UI{Lang: u.Lang, pal: u.pal, Dark: u.Dark}
 	if face, err := opentype.Parse(cairoTTF); err == nil {
 		th := material.NewTheme()
-		th.Shaper = text.NewShaper(text.WithCollection([]font.FontFace{
+		th.Shaper = text.NewShaper(text.WithCollection(append([]font.FontFace{
 			{Font: font.Font{Typeface: "Cairo"}, Face: face},
-		}))
+		}, gofont.Collection()...)))
 		pu.Th = th
 	}
 	p := &Popup{u: u, pu: pu, media: media, size: -1, lastT: time.Now(), catIdx: -1}
