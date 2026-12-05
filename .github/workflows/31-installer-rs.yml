@@ -1,5 +1,5 @@
 name: installer-rs
-# rev: credit-click focus fix + browser titles
+# rev: properties-details proof + new copyright
 # Builds Munazzil's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # next to the official 0.5.2 installer's.
 on:
@@ -161,6 +161,17 @@ jobs:
           $f = New-Object System.Drawing.Font('Segoe UI',9); $x=10
           foreach ($it in $items) { try { $ic=[System.Drawing.Icon]::ExtractAssociatedIcon($it[1]); $g.DrawImage($ic.ToBitmap(),$x,10,128,128) } catch {}; $g.DrawString($it[0],$f,[System.Drawing.Brushes]::Black,$x,150); $x+=180 }
           $bmp.Save('capture/icons-audit.png')
+          # Windows Properties > Details of the installed sdm.exe (version-info visual proof)
+          $ws2 = New-Object -ComObject WScript.Shell
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          function SnapP($n){ Start-Sleep -Milliseconds 600; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture\props-$n.png"); $g.Dispose(); $im.Dispose() }
+          $fld = (New-Object -ComObject Shell.Application).NameSpace($app)
+          $fld.ParseName('sdm.exe').InvokeVerb('properties')
+          Start-Sleep -Seconds 5
+          $ws2.AppActivate('sdm.exe') | Out-Null
+          SnapP '0-general'
+          foreach ($t in 1..5) { $ws2.SendKeys('^{TAB}'); Start-Sleep -Milliseconds 900; SnapP "$t" }
+          $ws2.SendKeys('%{F4}'); Start-Sleep -Seconds 1
           Get-ChildItem $app -Filter 'unins*.exe' | Select-Object -First 1 | ForEach-Object { Start-Process $_.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait }
           if (Test-Path "$app\sdm.exe") { throw 'uninstall left files' }
           'uninstall clean' | Add-Content capture/install-proof.txt
