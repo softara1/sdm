@@ -83,7 +83,7 @@ lang_ar.PrivilegesRequiredOverrideText2=يمكن تثبيت منزّل سودا�
 
 [CustomMessages]
 lang_en.AppDisplayName={#AppName}
-lang_en.CreditBy=Developed by Softara Team
+lang_en.CreditBy=Softara Team
 lang_en.CreditLink=softara.yoo7.com
 lang_en.TaskBrowser=Set up &browser integration (Chrome, Edge, Brave, Firefox)
 lang_en.TaskTorrents=Open .&torrent files and magnet links with {#AppName}

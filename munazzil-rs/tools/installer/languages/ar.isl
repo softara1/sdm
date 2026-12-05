@@ -3,7 +3,7 @@
 
 [CustomMessages]
 AppDisplayName=منزّل سودان
-CreditBy=تطوير فريق سوفتارا
+CreditBy=فريق سوفتارا
 CreditLink=softara.yoo7.com
 TaskBrowser=إعداد تكامل متصفح (&B) (Chrome، Edge، Brave، Firefox)
 TaskTorrents=فتح ملفات .&torrent وروابط magnet باستخدام منزّل سودان
