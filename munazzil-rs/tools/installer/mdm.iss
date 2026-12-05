@@ -18,8 +18,8 @@
 #define Bin Root + "\target\release"
 
 [Setup]
-; Never change AppId: upgrades and the uninstaller find the installation by it.
-AppId={{667DB4D8-32C2-4487-A0E5-5825BF29778C}
+; Munazzil has its own AppId (the original program's differs), so both can be installed side by side. Never change it again: upgrades and the uninstaller find the installation by it.
+AppId={{8AB95E35-1C5B-47A0-B5C4-6FF00B5671CB}
 AppName={#AppName}
 AppVersion={#AppVersion}
 AppVerName={#AppName} {#AppVersion}

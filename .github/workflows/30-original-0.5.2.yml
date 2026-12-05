@@ -23,9 +23,12 @@ jobs:
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class WinApi { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); }'
+          function Hide-Term { Get-Process WindowsTerminal,OpenConsole -ErrorAction SilentlyContinue | ForEach-Object { if ($_.MainWindowHandle -ne 0) { [WinApi]::ShowWindow($_.MainWindowHandle, 6) | Out-Null } } }
+          function KillApp { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(munazzil|misterdownloadmanager)' } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
           New-Item -ItemType Directory -Force capture | Out-Null
           Copy-Item sha.txt,exes.txt capture/
-          function Snap($n){ Start-Sleep -Milliseconds 800; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture/$n.png"); $g.Dispose(); $im.Dispose() }
+          function Snap($n){ Hide-Term; try { $ws.AppActivate($p.Id) | Out-Null } catch {}; Start-Sleep -Milliseconds 800; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture/$n.png"); $g.Dispose(); $im.Dispose() }
           $ws = New-Object -ComObject WScript.Shell
           $exe = (Get-ChildItem 'C:\Users\runneradmin\AppData\Local\Programs','C:\Program Files','C:\Program Files (x86)' -Recurse -Filter *.exe -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^(MisterDownloadManager|mdm|MDM)\.exe$' } | Select-Object -First 1).FullName
           "exe=$exe" | Out-File capture/exe.txt
@@ -42,10 +45,13 @@ jobs:
             Snap "en-menu-$k"
             $ws.SendKeys('{ESC}{ESC}'); Start-Sleep -Seconds 1
           }
+          $ws.SendKeys('%h'); Start-Sleep -Seconds 1; $ws.SendKeys('{UP}{ENTER}'); Start-Sleep -Seconds 2
+          Snap 'en-6-about'
+          $ws.SendKeys('{ESC}{ENTER}'); Start-Sleep -Seconds 1
           $ws.SendKeys('{F1}'); Start-Sleep -Seconds 2
           Snap 'en-5-f1'
           $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
-          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; KillApp
           Start-Sleep -Seconds 3
           $dir = Join-Path $env:APPDATA 'MisterDownloadManager'
           Get-ChildItem $env:APPDATA -Directory | Select-Object Name | Out-File capture/appdata.txt
@@ -68,14 +74,18 @@ jobs:
         shell: pwsh
         run: |
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class WinApi { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); }'
+          function Hide-Term { Get-Process WindowsTerminal,OpenConsole -ErrorAction SilentlyContinue | ForEach-Object { if ($_.MainWindowHandle -ne 0) { [WinApi]::ShowWindow($_.MainWindowHandle, 6) | Out-Null } } }
+          function KillApp { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(munazzil|misterdownloadmanager)' } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
           New-Item -ItemType Directory -Force capture | Out-Null
-          function Snap($n){ Start-Sleep -Milliseconds 500; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture/$n.png"); $g.Dispose(); $im.Dispose() }
+          function Snap($n){ Hide-Term; try { $ws.AppActivate($p.Id) | Out-Null } catch {}; Start-Sleep -Milliseconds 500; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture/$n.png"); $g.Dispose(); $im.Dispose() }
           $ws = New-Object -ComObject WScript.Shell
           $exe = (Get-Content capture/exe.txt).Substring(4)
           foreach ($lang in 'en','ar') {
             $data = Join-Path $env:RUNNER_TEMP "data-$lang"
             Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue
             New-Item -ItemType Directory -Force $data | Out-Null
+            KillApp
             $env:MDM_DATA_DIR = $data
             if ($lang -eq 'ar') {
               # first run once to create the settings, then choose Arabic and ask the wizard again
@@ -104,7 +114,7 @@ jobs:
             foreach ($i in 1..8) { Start-Sleep -Seconds 12; Snap "h-$lang-4-wait$i" }
             Get-ChildItem $data -Recurse -File | Select-Object FullName,Length | Out-File capture/h-$lang-files.txt
             Get-ChildItem $env:LOCALAPPDATA,$env:APPDATA -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'yt-dlp|ffmpeg|qjs|quickjs' } | Select-Object FullName,Length | Out-File capture/h-$lang-tools.txt
-            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3
+            Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; KillApp; Start-Sleep -Seconds 3
           }
       - uses: actions/upload-artifact@v4
         if: always()
@@ -114,3 +124,4 @@ jobs:
           retention-days: 7
 
 # build 9
+# build 11
