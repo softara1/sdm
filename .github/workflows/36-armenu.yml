@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lang: [ar]
+        lang: [en, ar]
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
@@ -32,3 +32,4 @@ jobs:
           path: capture
 # t2
 # t3
+# r2

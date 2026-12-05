@@ -29,15 +29,19 @@ if ($lang -eq 'ar') {
 
 Start-App
 $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 3; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 3; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; Ensure-App
-$hkl = [Kbd]::LoadKeyboardLayout('00000401', 1)
-"hkl=$hkl" | Out-File "$Out/$Pre-notes.txt"
-[Kbd]::PostMessage($script:p.MainWindowHandle, 0x50, [IntPtr]::Zero, $hkl) | Out-Null
-Start-Sleep -Seconds 2
-Snap 'ar-00-start'
-foreach ($k in 'h','l','g','u','j','t','o') {
-  $ws.SendKeys("%$k"); Start-Sleep -Seconds 1; Snap "ar-alt-$k"; $ws.SendKeys('{ESC}{ESC}'); Start-Sleep -Milliseconds 700
+$go = if ($lang -eq 'ar') { '{LEFT}' } else { '{RIGHT}' }
+function F10Menu($idx, $mode) {
+  $ws.SendKeys('{F10}'); Start-Sleep -Milliseconds 500
+  if ($idx -gt 0) { $ws.SendKeys($go * $idx); Start-Sleep -Milliseconds 400 }
+  $ws.SendKeys($mode); Start-Sleep -Milliseconds 700
 }
-# direct Arabic characters too
-foreach ($k in 'ا','م') { $ws.SendKeys("%$k"); Start-Sleep -Seconds 1; Snap "ar-altchar-$([int][char]$k)"; $ws.SendKeys('{ESC}{ESC}'); Start-Sleep -Milliseconds 700 }
-$ws.SendKeys('{F10}'); Start-Sleep -Seconds 1; Snap 'ar-f10'; $ws.SendKeys('{DOWN}'); Start-Sleep -Seconds 1; Snap 'ar-f10-down'; $ws.SendKeys('{ESC}{ESC}')
+F10Menu 3 '{ENTER}'; Snap 'view-enter'
+$ws.SendKeys('{ESC}{ESC}'); Start-Sleep -Milliseconds 600
+F10Menu 3 '{DOWN}'; Snap 'view-down'
+$ws.SendKeys('{DOWN}' * 6); Start-Sleep -Milliseconds 500; Snap 'view-down-plus6'
+$ws.SendKeys('{ESC}{ESC}'); Start-Sleep -Milliseconds 600
+F10Menu 0 '{DOWN}'; Snap 'tasks-down'
+$ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3; Snap 'tasks-first-item'
+$ws.SendKeys('{ESC}{ESC}'); Start-Sleep -Milliseconds 600
+F10Menu 4 '{DOWN}'; Snap 'help-down'; $ws.SendKeys('{ESC}{ESC}')
 Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; KillApp
