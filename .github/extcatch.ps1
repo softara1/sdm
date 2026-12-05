@@ -113,6 +113,9 @@ foreach ($br in @(@('chrome',$chrome,'chrome://extensions/?id='+$extid),@('edge'
   $r=Fg; Click ($r.L+120) ($r.T+170)
   [FW2]::mouse_event(8,0,0,0,0); [FW2]::mouse_event(16,0,0,0,0); Start-Sleep -Seconds 2
   SnapRect "$name-context-menu" $r.L $r.T ($r.Rt-$r.L) ($r.B-$r.T)
+  Start-Process $exep -ArgumentList @("--user-data-dir=$ud","https://www.youtube.com/watch?v=jNQXAC9IVRw"); Start-Sleep -Seconds 25
+  $r=Fg; SnapRect "$name-youtube-button" $r.L $r.T ($r.Rt-$r.L) ($r.B-$r.T)
+  Start-Sleep -Seconds 5; $r=Fg; SnapRect "$name-youtube-button2" $r.L $r.T ($r.Rt-$r.L) ($r.B-$r.T)
   Get-Process chrome,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 }
 # Firefox Developer Edition (release Firefox refuses unsigned add-ons)
