@@ -1,5 +1,5 @@
 name: installer-rs
-# rev: properties-details proof + new copyright
+# rev: version 1.0.0 first release
 # Builds Munazzil's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # next to the official 0.5.2 installer's.
 on:
@@ -71,7 +71,7 @@ jobs:
           foreach ($k in $variants.Keys | Sort-Object) {
             $f = "tools\installer\measure-$k.iss"
             $variants[$k] | Set-Content $f -Encoding UTF8
-            & $iscc /Qp "/DAppVersion=0.5.2" "/Omeasure-out" "/Fm-$k" $f 2>&1 | Select-Object -Last 3
+            & $iscc /Qp "/DAppVersion=1.0.0" "/Omeasure-out" "/Fm-$k" $f 2>&1 | Select-Object -Last 3
             $o = Get-Item "measure-out\m-$k.exe" -ErrorAction SilentlyContinue
             $res += "$k : $($o.Length)"
           }

@@ -9,7 +9,7 @@
 ; Windows Credential Manager (sdm --forget-sign-ins).
 
 #ifndef AppVersion
-  #define AppVersion "0.5.2"
+  #define AppVersion "1.0.0"
 #endif
 #define AppName "Sudan Download Manager"
 ; The wizard art: art (current panel) or art-mogran (the Nile confluence candidate): iscc /DArtDir=art-mogran
