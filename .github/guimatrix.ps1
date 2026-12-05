@@ -17,15 +17,6 @@ New-Item -ItemType Directory -Force $dl | Out-Null
 $env:SDM_DATA_DIR = $data
 KillApp
 $lang = if ($Pre -like '*ar') { 'ar' } else { 'en' }
-if ($lang -eq 'ar') {
-  Start-App; Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3
-  foreach ($f in Get-ChildItem $data -Recurse -File -Filter *.json) { $t = Get-Content $f.FullName -Raw
-    if ($t -match '"language_asked"') { $j = $t | ConvertFrom-Json
-      $j.settings | Add-Member -NotePropertyName language -NotePropertyValue 'ar' -Force
-      $j.settings | Add-Member -NotePropertyName language_asked -NotePropertyValue $true -Force
-      $j | ConvertTo-Json -Depth 50 | Set-Content $f.FullName -Encoding UTF8 } }
-}
-
 # ---- local test server with one file per type ----
 Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class M3 { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e); }'
 function Full($n){ Hide-NoEdge; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out/$Pre-$n.png"); $g.Dispose(); $im.Dispose() }
@@ -73,7 +64,14 @@ function Press-Ui($win,$name){
     Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true
   } catch { Log "ui error: $_"; return $false }
 }
-function ResetApp { KillApp; Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $data | Out-Null }
+function ApplyLang { if ($lang -ne 'ar') { return }
+  Start-App; Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3
+  foreach ($f in Get-ChildItem $data -Recurse -File -Filter *.json) { $t = Get-Content $f.FullName -Raw
+    if ($t -match '"language_asked"') { $j = $t | ConvertFrom-Json
+      $j.settings | Add-Member -NotePropertyName language -NotePropertyValue 'ar' -Force
+      $j.settings | Add-Member -NotePropertyName language_asked -NotePropertyValue $true -Force
+      $j | ConvertTo-Json -Depth 50 | Set-Content $f.FullName -Encoding UTF8 } } }
+function ResetApp { KillApp; Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $data | Out-Null; ApplyLang }
 
 
 # ---- GUI matrix: add downloads, queue, pause/resume, remove, delete, API, shots ----
@@ -87,6 +85,7 @@ $res = @()
 function Res($n,$ok,$d){ $script:res += [pscustomobject]@{test=$n;result=$(if($ok){'PASS'}else{'FAIL'});detail="$d"}; Log "$(if($ok){'PASS'}else{'FAIL'}) $n $d" }
 function StatusJson { $o = & $Cli status 2>&1 | Out-String; try { $o | ConvertFrom-Json } catch { $null } }
 ResetApp; Start-App
+Full 'gm-00-first'; $null = Press-Ui '' $(if($lang -eq 'ar'){'إغلاق'}else{'Close'}); Start-Sleep -Seconds 2
 $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
 & $Cli api on 2>&1 | Out-File "$Out\$Pre-api-on.txt"; Start-Sleep -Seconds 2
 Full "gm-01-empty"
@@ -133,7 +132,7 @@ Res 'Delete removes the downloads and their files' (-not ($left | ? { $_.Name -m
 
 # ---- dialog tour: toolbar dialogs and every Options tab ----
 $names = if ($lang -eq 'ar') { @{opt='خيارات'; sch='المجدول'; url='إضافة URL'; tor='إضافة تورنت'} } else { @{opt='Options'; sch='Scheduler'; url='Add URL'; tor='Add torrent'} }
-Start-App; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
+Start-App; $null = Press-Ui '' $(if($lang -eq 'ar'){'إغلاق'}else{'Close'}); Start-Sleep -Seconds 2
 foreach ($k in 'url','tor','sch') { $o = Press-Ui '' $names[$k]; Start-Sleep -Seconds 3; Full "dlg-$k"; Res "Dialog opens: $k" ([bool]($o|Select-Object -Last 1)) ''; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2 }
 $o = Press-Ui '' $names['opt']; Start-Sleep -Seconds 3; Full "opt-00"
 Res 'Options dialog opens' ([bool]($o|Select-Object -Last 1)) ''
