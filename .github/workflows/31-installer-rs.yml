@@ -1,5 +1,5 @@
 name: installer-rs
-# rev: ship SDM-setup.exe as artifact
+# rev: credit-click computed coordinates
 # Builds Munazzil's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # next to the official 0.5.2 installer's.
 on:
@@ -129,8 +129,13 @@ jobs:
             $ws.AppActivate($p.Id) | Out-Null; Start-Sleep -Seconds 1
             Snap "credit-$tag-before"
             $before = @(Get-Process msedge,chrome,firefox -ErrorAction SilentlyContinue).Count
-            $xs = if ($lg) { 540,560,580,600 } else { 250,280,310,340 }
-            foreach ($x in $xs) { [Mouse]::SetCursorPos($x,483) | Out-Null; Start-Sleep -Milliseconds 300; [Mouse]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Mouse]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 800 }
+            Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class W32F { [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string c,string w); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h,out RECT r); } public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }' -ReferencedAssemblies System.Drawing
+            $h = [W32F]::FindWindow('TWizardForm',$null)
+            $r = New-Object RECT
+            if ($h -ne [IntPtr]::Zero) { [W32F]::GetWindowRect($h,[ref]$r) | Out-Null } else { $r.Left=200; $r.Right=820; $r.Bottom=600 }
+            $y = $r.Bottom - 32
+            $xs = if ($lg) { ($r.Right-150),($r.Right-128),($r.Right-106) } else { ($r.Left+130),($r.Left+150),($r.Left+170) }
+            foreach ($x in $xs) { [Mouse]::SetCursorPos($x,$y) | Out-Null; Start-Sleep -Milliseconds 300; [Mouse]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Mouse]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 800 }
             Start-Sleep -Seconds 6
             Snap "credit-$tag-after"
             $after = @(Get-Process msedge,chrome,firefox -ErrorAction SilentlyContinue).Count
