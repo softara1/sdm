@@ -1,0 +1,88 @@
+name: installer-rs
+# Builds Munazzil's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
+# next to the official 0.5.2 installer's.
+on:
+  push:
+    paths:
+      - '.github/workflows/31-installer-rs.yml'
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            munazzil-rs/target
+          key: rs-${{ runner.os }}-${{ hashFiles('munazzil-rs/Cargo.lock') }}
+          restore-keys: rs-${{ runner.os }}-
+      - name: Tools
+        shell: pwsh
+        run: |
+          choco install nasm innosetup -y --no-progress
+          "C:\Program Files\NASM" | Out-File -Append $env:GITHUB_PATH
+          rustup update stable; rustc --version
+      - name: Build programs
+        shell: pwsh
+        working-directory: munazzil-rs
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo build --release -p mdm-app -p mdm-nmhost -p mdm-cli -p mdm-mcp --no-default-features 2>&1 | Select-Object -Last 15
+          Get-ChildItem target\release\*.exe | Select-Object Name,Length
+      - name: Build the installer
+        shell: pwsh
+        working-directory: munazzil-rs
+        run: |
+          .\tools\installer\build.ps1 -NoBuild
+          Get-ChildItem target\dist | Select-Object Name,Length
+          Get-Content target\dist\SHA256SUMS.txt -ErrorAction SilentlyContinue
+      - name: Official 0.5.2 installer
+        shell: pwsh
+        run: |
+          Invoke-WebRequest 'https://github.com/anefzaoui/misterdownloadmanager/releases/download/v0.5.2/MisterDownloadManager-0.5.2-setup.exe' -OutFile official-setup.exe
+          (Get-FileHash official-setup.exe -Algorithm SHA256).Hash
+      - name: Screenshots of both installers
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          New-Item -ItemType Directory -Force capture | Out-Null
+          function Snap($n){ Start-Sleep -Milliseconds 700; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture/$n.png"); $g.Dispose(); $im.Dispose() }
+          $ws = New-Object -ComObject WScript.Shell
+          function Steps($exe, $args2, $prefix) {
+            $p = if ($args2) { Start-Process -FilePath $exe -ArgumentList $args2 -PassThru } else { Start-Process -FilePath $exe -PassThru }
+            Start-Sleep -Seconds 5
+            $ws.AppActivate($p.Id) | Out-Null
+            foreach ($i in 1..9) {
+              Snap "$prefix-$i"
+              $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
+            }
+            Get-Process | Where-Object { $_.ProcessName -match 'setup|munazzil|misterdownload|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+          }
+          $new = (Get-ChildItem munazzil-rs\target\dist -Filter *-setup.exe | Select-Object -First 1).FullName
+          "new=$new" | Out-File capture/info.txt
+          Steps $new '' 'new-en'
+          Steps 'official-setup.exe' '' 'off-en'
+          Steps $new '/LANG=lang_ar' 'new-ar'
+          Steps 'official-setup.exe' '/LANG=lang_ar' 'off-ar'
+      - name: Silent install proof
+        shell: pwsh
+        run: |
+          $new = (Get-ChildItem munazzil-rs\target\dist -Filter *-setup.exe | Select-Object -First 1).FullName
+          Start-Process -FilePath $new -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          $app = "$env:LOCALAPPDATA\Programs\Munazzil"
+          Get-ChildItem -Recurse $app | Select-Object FullName,Length | Out-File capture/installed-files.txt
+          if (-not (Test-Path "$app\munazzil.exe")) { throw 'munazzil.exe missing' }
+          'installed ok' | Out-File capture/install-proof.txt
+          Get-ChildItem $app -Filter 'unins*.exe' | Select-Object -First 1 | ForEach-Object { Start-Process $_.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait }
+          if (Test-Path "$app\munazzil.exe") { throw 'uninstall left files' }
+          'uninstall clean' | Add-Content capture/install-proof.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installer-rs
+          path: capture/
+          retention-days: 7
