@@ -41,15 +41,15 @@ $r = Get1 'auth-ok' "$S/auth/secret.bin" 'x' @('-H',('Authorization: Basic ' + [
 $f = $r.files | select -First 1
 if ($f -and (Sha $f.FullName) -eq (Sha "$root\srv\small.bin")) { Row 'Auth URL with credentials header' PASS $f.Name } else { Row 'Auth with credentials' FAIL $r.out }
 $r = Get1 'auth-no' "$S/auth/secret.bin" 'x'
-if (-not $r.files) { Row 'Auth URL without credentials fails cleanly (401)' PASS ($r.out.Trim() -replace '\s+',' ') } else { Row 'Auth without credentials' FAIL 'file was saved' }
+if (-not $r.files) { Row 'Auth URL without credentials fails cleanly (401)' PASS (([regex]::Matches($r.out,'Error: [^\r\n]*') | select -Last 1).Value) } else { Row 'Auth without credentials' FAIL 'file was saved' }
 # 5 errors
 foreach ($e in @(@('404',"$S/files/nope.bin"),@('403',"$S/forbidden.bin"),@('refused','http://127.0.0.1:9/x.bin'),@('dns','http://no-such-host.invalid/x.bin'))) {
   $r = Get1 "err-$($e[0])" $e[1] 'x'
-  if (-not $r.files -and $r.out.Trim()) { Row "Error case $($e[0]) gives a clear message, no file" PASS ($r.out.Trim() -replace '\s+',' ') } else { Row "Error case $($e[0])" FAIL $r.out }
+  if (-not $r.files -and $r.out.Trim()) { Row "Error case $($e[0]) gives a clear message, no file" PASS (([regex]::Matches($r.out,'Error: [^\r\n]*') | select -Last 1).Value) } else { Row "Error case $($e[0])" FAIL $r.out }
 }
 # 6 bad certificate
 $r = Get1 'badcert' 'https://127.0.0.1:8131/files/small.bin' 'x'
-if (-not $r.files -and $r.out.Trim()) { Row 'Self-signed certificate is refused' PASS ($r.out.Trim() -replace '\s+',' ') } else { Row 'Bad certificate' FAIL $r.out }
+if (-not $r.files -and $r.out.Trim()) { Row 'Self-signed certificate is refused' PASS (([regex]::Matches($r.out,'Error: [^\r\n]*') | select -Last 1).Value) } else { Row 'Bad certificate' FAIL $r.out }
 # 7 names
 $r = Get1 'cd' "$S/cd" 'x'
 if ($r.files.Name -contains 'from-header.dat') { Row 'Content-Disposition filename used' PASS 'from-header.dat' } else { Row 'Content-Disposition' FAIL ($r.files.Name -join ',') }
@@ -63,7 +63,7 @@ if ($r.files.Count -eq 1 -and (Get-Content $r.files[0].FullName -Raw).Trim() -eq
 # 8 resume after kill
 $d = "$root\dl\resume"; New-Item -ItemType Directory -Force $d | Out-Null
 $p = Start-Process $Cli -ArgumentList 'get',"$S/slow/big.bin",'-o',$d,'-c','4' -PassThru -WindowStyle Hidden -RedirectStandardOutput "$Out\http-resume-1.txt"
-Start-Sleep -Seconds 8; Stop-Process -Id $p.Id -Force; Start-Sleep -Seconds 2
+Start-Sleep -Seconds 6; Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2
 $st = Get-ChildItem $d -Filter *.sdm.json | select -First 1
 $part = (Get-ChildItem $d -File | ? { $_.Name -notlike '*.sdm.json' } | Measure-Object Length -Sum).Sum
 if ($st) {
@@ -76,7 +76,7 @@ $h = Sha "$root\srv\small.bin"
 $r = Get1 'sum-ok' "$S/files/small.bin" 'x' @('--checksum',"sha256:$h")
 if ($r.files) { Row 'Checksum option accepts the right hash' PASS '' } else { Row 'Checksum ok' FAIL $r.out }
 $r = Get1 'sum-bad' "$S/files/small.bin" 'x' @('--checksum',"sha256:$('0'*64)")
-Row 'Checksum option with a wrong hash' $(if ($r.out -match 'hash|checksum|match|mismatch') { 'PASS' } else { 'CHECK' }) ($r.out.Trim() -replace '\s+',' ')
+Row 'Checksum option with a wrong hash' $(if ($r.out -match 'hash|checksum|match|mismatch') { 'PASS' } else { 'CHECK' }) (([regex]::Matches($r.out,'Error: [^\r\n]*') | select -Last 1).Value)
 # 10 connections
 foreach ($c in 1,8) { $sw=[Diagnostics.Stopwatch]::StartNew(); $r = Get1 "conn$c" "$S/files/big.bin" 'x' @('-c',"$c"); $f=$r.files|select -First 1; Row "120 MB with $c connection(s)" $(if ($f -and (Sha $f.FullName) -eq (Sha "$root\srv\big.bin")) {'PASS'} else {'FAIL'}) "$([int]$sw.Elapsed.TotalSeconds) s" }
 Stop-Process -Id $py.Id -Force -ErrorAction SilentlyContinue
