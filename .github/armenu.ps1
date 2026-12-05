@@ -30,18 +30,12 @@ if ($lang -eq 'ar') {
 Start-App
 $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 3; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 3; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; Ensure-App
 $go = if ($lang -eq 'ar') { '{LEFT}' } else { '{RIGHT}' }
-function F10Menu($idx, $mode) {
-  $ws.SendKeys('{F10}'); Start-Sleep -Milliseconds 500
-  if ($idx -gt 0) { $ws.SendKeys($go * $idx); Start-Sleep -Milliseconds 400 }
-  $ws.SendKeys($mode); Start-Sleep -Milliseconds 700
-}
-F10Menu 3 '{ENTER}'; Snap 'view-enter'
-$ws.SendKeys('{ESC}{ESC}'); Start-Sleep -Milliseconds 600
-F10Menu 3 '{DOWN}'; Snap 'view-down'
-$ws.SendKeys('{DOWN}' * 6); Start-Sleep -Milliseconds 500; Snap 'view-down-plus6'
-$ws.SendKeys('{ESC}{ESC}'); Start-Sleep -Milliseconds 600
-F10Menu 0 '{DOWN}'; Snap 'tasks-down'
-$ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3; Snap 'tasks-first-item'
-$ws.SendKeys('{ESC}{ESC}'); Start-Sleep -Milliseconds 600
-F10Menu 4 '{DOWN}'; Snap 'help-down'; $ws.SendKeys('{ESC}{ESC}')
 Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; KillApp
+foreach ($idx in 0..4) {
+  Start-App; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
+  $ws.SendKeys('{F10}'); Start-Sleep -Milliseconds 600
+  if ($idx -gt 0) { $ws.SendKeys($go * $idx); Start-Sleep -Milliseconds 500 }
+  $ws.SendKeys('{DOWN}'); Start-Sleep -Milliseconds 800; Snap "idx$idx-a"
+  $ws.SendKeys('{DOWN}'); Start-Sleep -Milliseconds 600; Snap "idx$idx-b"
+  Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; KillApp
+}
