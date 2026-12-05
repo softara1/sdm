@@ -1,0 +1,52 @@
+name: mdm-original
+# Builds the ORIGINAL Mister Download Manager (GPL-3.0) from its official repo
+# on the runner, only to evaluate it. Nothing from it is committed here.
+on:
+  push:
+    paths:
+      - '.github/workflows/27-mdm-original.yml'
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 75
+    steps:
+      - name: Fetch official source
+        shell: pwsh
+        run: |
+          git clone --depth 1 https://github.com/anefzaoui/misterdownloadmanager.git mdm
+          git -C mdm rev-parse HEAD
+          Get-Content mdm/LICENSE -TotalCount 5
+      - name: Tools (NASM, CMake, LLVM already on runner?)
+        shell: pwsh
+        run: |
+          choco install nasm -y --no-progress
+          "C:\Program Files\NASM" | Out-File -Append $env:GITHUB_PATH
+          cmake --version; rustc --version; (Get-Command clang -ErrorAction SilentlyContinue).Source
+      - name: Rust stable
+        shell: pwsh
+        run: rustup update stable; rustc --version
+      - name: Build release
+        shell: pwsh
+        working-directory: mdm
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo build --release -p mdm-app --no-default-features 2>&1 | Select-Object -Last 30
+          Get-ChildItem target\release\*.exe | Select-Object Name,Length
+      - name: Run and screenshot
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          New-Item -ItemType Directory -Force capture | Out-Null
+          function Snap($n){ Start-Sleep -Milliseconds 800; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture/$n.png"); $g.Dispose(); $im.Dispose() }
+          $p = Start-Process -FilePath mdm/target/release/misterdownloadmanager.exe -PassThru
+          Start-Sleep -Seconds 8
+          Snap 'm-1-first-run'
+          Start-Sleep -Seconds 3
+          Snap 'm-2-main'
+          "alive=$(-not $p.HasExited)" | Out-File capture/run.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mdm-original
+          path: capture/
+          retention-days: 7
