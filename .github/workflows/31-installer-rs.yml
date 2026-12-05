@@ -55,12 +55,16 @@ jobs:
           $res = @()
           $off = (Get-Item ..\official-setup.exe).Length
           $res += "official MDM 0.5.2 setup: $off"
+          function Art($d) { $src -replace '#define ArtDir "art"', "#define ArtDir `"$d`"" }
           $variants = @{
             'A-no-wizard-art' = ($src -replace '(?m)^WizardImageFile=.*\r?\n','' -replace '(?m)^WizardSmallImageFile=.*\r?\n','')
             'B-current-24bit-bmp' = $src
-            'C-8bit-bmp' = ($src -replace 'art\\','art8\\')
-            'D-png' = ($src -replace 'art\\','artpng\\' -replace '\.bmp','.png')
-            'E-one-size-only-8bit' = ($src -replace 'art\\wizard-100.bmp,art\\wizard-150.bmp,art\\wizard-200.bmp','art8\wizard-100.bmp' -replace 'art\\small-100.bmp,art\\small-150.bmp,art\\small-200.bmp','art8\small-100.bmp')
+            'C-8bit-bmp' = (Art 'art8')
+            'D-png' = ((Art 'artpng') -replace '\.bmp','.png')
+            'F-mogran-24bit-bmp' = (Art 'art-mogran')
+            'G-mogran-8bit-bmp' = (Art 'art8mog')
+            'H-no-credit-line' = ($src -replace '(?s)procedure InitializeWizard\(\);.*?\r?\nend;\r?\n','' -replace '(?s)\{ The credit line.*?\r?\nend;\r?\n\r?\n','')
+            'E-one-size-only-8bit' = ((Art 'art8') -replace '\{#ArtDir\}\\wizard-100.bmp,\{#ArtDir\}\\wizard-150.bmp,\{#ArtDir\}\\wizard-200.bmp','{#ArtDir}\wizard-100.bmp' -replace '\{#ArtDir\}\\small-100.bmp,\{#ArtDir\}\\small-150.bmp,\{#ArtDir\}\\small-200.bmp','{#ArtDir}\small-100.bmp')
           }
           foreach ($k in $variants.Keys | Sort-Object) {
             $f = "tools\installer\measure-$k.iss"
@@ -105,6 +109,8 @@ jobs:
           Steps $new '' 'new-en'
           Steps 'official-setup.exe' '' 'off-en'
           Steps $new '/LANG=lang_ar' 'new-ar'
+          $mog = (Get-Item 'munazzil-rs\measure-out\m-F-mogran-24bit-bmp.exe' -ErrorAction SilentlyContinue).FullName
+          if ($mog) { Steps $mog '' 'mog-en'; Steps $mog '/LANG=lang_ar' 'mog-ar' }
           Steps 'official-setup.exe' '/LANG=lang_ar' 'off-ar'
           Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class Mouse { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e); }'
           foreach ($lg in @('', '/LANG=lang_ar')) {

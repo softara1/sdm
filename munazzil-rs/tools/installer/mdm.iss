@@ -12,6 +12,10 @@
   #define AppVersion "0.5.2"
 #endif
 #define AppName "Sudan Download Manager"
+; The wizard art: art (current panel) or art-mogran (the Nile confluence candidate): iscc /DArtDir=art-mogran
+#ifndef ArtDir
+  #define ArtDir "art"
+#endif
 #define AppExe "sdm.exe"
 #define HostExe "sdm-nmhost.exe"
 #define Root "..\.."
@@ -38,8 +42,8 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 WizardStyle=modern
-WizardImageFile=art\wizard-100.bmp,art\wizard-150.bmp,art\wizard-200.bmp
-WizardSmallImageFile=art\small-100.bmp,art\small-150.bmp,art\small-200.bmp
+WizardImageFile={#ArtDir}\wizard-100.bmp,{#ArtDir}\wizard-150.bmp,{#ArtDir}\wizard-200.bmp
+WizardSmallImageFile={#ArtDir}\small-100.bmp,{#ArtDir}\small-150.bmp,{#ArtDir}\small-200.bmp
 SetupIconFile={#Root}\crates\app\assets\icons\app\mdm.ico
 UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={cm:AppDisplayName}
