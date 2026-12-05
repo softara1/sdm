@@ -51,9 +51,14 @@ jobs:
           Snap 'en-2-after-wizard'
           $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
           Snap 'en-3-main'
-          $ws.SendKeys('%h'); Start-Sleep -Seconds 1
-          Snap 'en-4-help-menu'
-          $ws.SendKeys('{ESC}{ESC}')
+          foreach ($k in 't','f','d','v','h') {
+            $ws.SendKeys("%$k"); Start-Sleep -Seconds 1
+            Snap "en-menu-$k"
+            $ws.SendKeys('{ESC}{ESC}'); Start-Sleep -Seconds 1
+          }
+          $ws.SendKeys('{F1}'); Start-Sleep -Seconds 2
+          Snap 'en-5-f1'
+          $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
           Start-Sleep -Seconds 2
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 3
@@ -95,3 +100,4 @@ jobs:
 # build 4
 # build 5
 # build 7 on v0.5.2
+# build 8
