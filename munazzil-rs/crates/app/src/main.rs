@@ -72,7 +72,15 @@ mod winui;
 mod xdgicons;
 
 /// The main window's title (dialogs find their owner by it).
-pub const MAIN_TITLE: &str = concat!("Sudan Download Manager ", env!("CARGO_PKG_VERSION"));
+pub fn main_title() -> &'static str {
+    // Fixed at the first call (after the language is set, at start): every window that finds the
+    // main one by its title then looks for the same text for the whole run.
+    static TITLE: std::sync::OnceLock<String> = std::sync::OnceLock::new();
+    TITLE.get_or_init(|| {
+        let name = if i18n::code() == "ar" { "منزّل سودان" } else { "Sudan Download Manager" };
+        format!("{name} {}", env!("CARGO_PKG_VERSION"))
+    })
+}
 
 /// The app icon (art/, made with ChatGPT; sizes by tools/icon/build_icon.py), for windows that
 /// show one as IDM's do: the 256 px size, which the system scales down for the title bar, the
@@ -367,7 +375,7 @@ fn app() -> eframe::Result {
     let size = saved.map_or([930.0 * z, 470.0 * z], |[_, _, w, h]| [w as f32, h as f32]);
     let mut viewport = quiet(
         egui::ViewportBuilder::default()
-            .with_title(MAIN_TITLE)
+            .with_title(main_title())
             .with_inner_size(size)
             .with_min_inner_size([600.0 * z, 300.0 * z])
             .with_maximized(loaded.settings.window_maximized && !offscreen())

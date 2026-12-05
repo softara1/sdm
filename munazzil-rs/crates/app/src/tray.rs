@@ -163,7 +163,7 @@ impl Tray {
         let tray = TrayIconBuilder::new()
             .with_menu(Box::new(menu))
             .with_menu_on_left_click(false)
-            .with_tooltip(crate::MAIN_TITLE)
+            .with_tooltip(crate::main_title())
             .with_icon(icon)
             .build()
             .ok()?;

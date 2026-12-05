@@ -72,7 +72,7 @@ pub(crate) fn find_own_window(title: &str) -> Option<HWND> {
     let known = MAIN_WINDOW.load(std::sync::atomic::Ordering::Relaxed);
     own_window(
         title,
-        (title == crate::MAIN_TITLE && known != 0).then_some(known as HWND),
+        (title == crate::main_title() && known != 0).then_some(known as HWND),
     )
 }
 
@@ -271,7 +271,7 @@ pub fn dialog_frame(title: &str, client: [f32; 2], light: bool, scale: f32) -> b
             size_of::<i32>() as u32,
         );
         // Owned by the main window, as IDM's dialogs are: no taskbar button, kept above it.
-        if let Some(main) = find_own_window(crate::MAIN_TITLE) {
+        if let Some(main) = find_own_window(crate::main_title()) {
             use windows_sys::Win32::UI::WindowsAndMessaging::{GWLP_HWNDPARENT, WS_EX_APPWINDOW};
             SetWindowLongPtrW(hwnd, GWLP_HWNDPARENT, main as isize);
             let ex = GetWindowLongPtrW(hwnd, GWL_EXSTYLE) as u32 & !WS_EX_APPWINDOW;
@@ -1620,7 +1620,7 @@ pub fn main_minimize_to_tray(ctx: &egui::Context, enabled: bool) -> bool {
             return false;
         };
         if m.hwnd == 0
-            && let Some(hwnd) = find_own_window(crate::MAIN_TITLE)
+            && let Some(hwnd) = find_own_window(crate::main_title())
         {
             // SAFETY: our own window; the proc lives as long as the program.
             unsafe { SetWindowSubclass(hwnd, Some(main_minimize_proc), 0x7a1, 0) };

@@ -3010,8 +3010,8 @@ impl App {
         }
         if let Some(t) = &self.tray {
             let tip = match self.activity() {
-                Some(a) => format!("{}\n{a}", crate::MAIN_TITLE),
-                None => crate::MAIN_TITLE.to_owned(),
+                Some(a) => format!("{}\n{a}", crate::main_title()),
+                None => crate::main_title().to_owned(),
             };
             t.set_tooltip(&tip);
             // "Downloads in progress": each running download, to show its progress window (#63).
@@ -6407,7 +6407,7 @@ impl App {
             let want =
                 crate::theme::current().controls.caption != crate::palette::CaptionLook::System;
             if self.drawn_frame != Some(want)
-                && let Some(h) = crate::win32::drawn_frame(crate::MAIN_TITLE, want)
+                && let Some(h) = crate::win32::drawn_frame(crate::main_title(), want)
             {
                 self.drawn_frame = Some(want);
                 self.main_hwnd = Some(h);
@@ -6426,7 +6426,7 @@ impl App {
                 (CaptionButton::Maximize, true),
                 (CaptionButton::Minimize, true),
             ];
-            let bar = caption::title_bar(ui, rect, crate::MAIN_TITLE, &buttons);
+            let bar = caption::title_bar(ui, rect, crate::main_title(), &buttons);
             if let Some(h) = self.main_hwnd {
                 // The sizing frame above the bar (Windows 11, #208) in the bar's colour.
                 crate::win32::caption_colour(h, [bar.top.r(), bar.top.g(), bar.top.b()]);
@@ -7338,7 +7338,7 @@ impl App {
     /// macOS and Linux, which hand over files only).
     fn main_drops(&mut self, ctx: &egui::Context) {
         #[cfg_attr(windows, allow(unused_mut))]
-        let mut got = self.drops.poll(ctx, crate::MAIN_TITLE);
+        let mut got = self.drops.poll(ctx, crate::main_title());
         #[cfg(not(windows))]
         got.extend(ctx.input(|i| {
             i.raw
@@ -8651,7 +8651,7 @@ impl App {
             self.tray(ctx);
             // The taskbar button's green bar: everything running, as one.
             #[cfg(windows)]
-            crate::win32::taskbar_progress(crate::MAIN_TITLE, self.overall_progress());
+            crate::win32::taskbar_progress(crate::main_title(), self.overall_progress());
         }
         if self
             .ticked
@@ -8743,7 +8743,7 @@ impl App {
                 #[cfg(windows)]
                 {
                     self.caption_set =
-                        crate::win32::caption_dark(crate::MAIN_TITLE, crate::theme::dark_surface());
+                        crate::win32::caption_dark(crate::main_title(), crate::theme::dark_surface());
                 }
                 #[cfg(not(windows))]
                 {
