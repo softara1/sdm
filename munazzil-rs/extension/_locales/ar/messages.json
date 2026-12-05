@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "يسلم التنزيلات من المستعرض إلى Munazzil."
+    "message": "يسلم التنزيلات من المستعرض إلى SDM."
   },
   "menu": {
-    "message": "تنزيل باستخدام Munazzil"
+    "message": "تنزيل باستخدام SDM"
   },
   "video_download": {
     "message": "تنزيل الفيديو"
@@ -30,25 +30,25 @@
     "message": "إعدادات الزر..."
   },
   "video_sent": {
-    "message": "تم الإرسال إلى Munazzil"
+    "message": "تم الإرسال إلى SDM"
   },
   "video_failed": {
-    "message": "لم يتم تثبيت Munazzil أو لم يبدأ"
+    "message": "لم يتم تثبيت SDM أو لم يبدأ"
   },
   "video_drag": {
     "message": "اسحب لتحريكه على طول حافة الفيديو"
   },
   "menu_selected": {
-    "message": "تنزيل الروابط المحددة باستخدام Munazzil"
+    "message": "تنزيل الروابط المحددة باستخدام SDM"
   },
   "menu_all": {
-    "message": "تنزيل جميع الروابط باستخدام Munazzil"
+    "message": "تنزيل جميع الروابط باستخدام SDM"
   },
   "status_connected": {
-    "message": "متصل بـ Munazzil"
+    "message": "متصل بـ SDM"
   },
   "status_connected_version": {
-    "message": "متصل بـ Munazzil $version$",
+    "message": "متصل بـ SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "متوقف مؤقتا: تبقى التنزيلات مع المستعرض"
   },
   "status_not_installed": {
-    "message": "لم يتم تثبيت Munazzil، أو لم يتم إعداد الربط بالمستعرض الخاص به"
+    "message": "لم يتم تثبيت SDM، أو لم يتم إعداد الربط بالمستعرض الخاص به"
   },
   "status_forbidden": {
-    "message": "لا يقبل Munazzil هذه النسخة من الملحق"
+    "message": "لا يقبل SDM هذه النسخة من الملحق"
   },
   "status_not_running": {
-    "message": "لم يبدأ Munazzil في الوقت المحدد"
+    "message": "لم يبدأ SDM في الوقت المحدد"
   },
   "status_host_failed": {
-    "message": "فشل الاتصال بـ Munazzil"
+    "message": "فشل الاتصال بـ SDM"
   },
   "status_too_large": {
     "message": "كانت تفاصيل هذا التنزيل كبيرة جدا بحيث لا يمكن تسليمها"
   },
   "status_update_app": {
-    "message": "قم بتحديث Munazzil لاستخدام كل ما يوفره هذا الملحق"
+    "message": "قم بتحديث SDM لاستخدام كل ما يوفره هذا الملحق"
   },
   "popup_take": {
     "message": "تلقي التنزيلات من هذا المستعرض"
@@ -84,10 +84,10 @@
     "message": "إرسال التنزيلات عبر وكيل هذا المستعرض أو ملحق VPN"
   },
   "popup_proxy_title": {
-    "message": "يجري Munazzil التنزيل بعد ذلك عبر الوكيل نفسه الذي يستخدمه هذا المستعرض. يطلب منك المستعرض مرة واحدة السماح بذلك؛ وإيقاف هذا يلغي ذلك."
+    "message": "يجري SDM التنزيل بعد ذلك عبر الوكيل نفسه الذي يستخدمه هذا المستعرض. يطلب منك المستعرض مرة واحدة السماح بذلك؛ وإيقاف هذا يلغي ذلك."
   },
   "popup_proxy_title_chromium": {
-    "message": "يجري Munazzil التنزيل بعد ذلك عبر الوكيل نفسه الذي يستخدمه هذا المستعرض. عندما يكون هذا الخيار متوقفا، لا يقرأ الملحق وكيل المستعرض."
+    "message": "يجري SDM التنزيل بعد ذلك عبر الوكيل نفسه الذي يستخدمه هذا المستعرض. عندما يكون هذا الخيار متوقفا، لا يقرأ الملحق وكيل المستعرض."
   },
   "popup_exclude_site": {
     "message": "عدم التقاط التنزيلات من $site$ أبدا",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "فتح Munazzil"
+    "message": "فتح SDM"
   },
   "popup_options": {
     "message": "خيارات..."
@@ -117,7 +117,7 @@
     "message": "تعليمات"
   },
   "popup_support": {
-    "message": "ادعم Munazzil"
+    "message": "ادعم SDM"
   },
   "popup_fix": {
     "message": "كيفية إصلاحها"
@@ -195,7 +195,7 @@
     "message": "هذا الكمبيوتر"
   },
   "popup_send_remote": {
-    "message": "Munazzil آخر (خادم)"
+    "message": "SDM آخر (خادم)"
   },
   "popup_remote_code": {
     "message": "رمز الإقران"

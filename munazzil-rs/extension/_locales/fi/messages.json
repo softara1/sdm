@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Siirtää lataukset selaimesta Munazziliin."
+    "message": "Siirtää lataukset selaimesta SDMiin."
   },
   "menu": {
-    "message": "Lataa Munazzililla"
+    "message": "Lataa SDMilla"
   },
   "video_download": {
     "message": "Lataa video"
@@ -30,25 +30,25 @@
     "message": "Painikkeen asetukset..."
   },
   "video_sent": {
-    "message": "Lähetetty Munazzil:lle"
+    "message": "Lähetetty SDM:lle"
   },
   "video_failed": {
-    "message": "Munazzil ei ole asennettu tai sitä ei käynnistetty"
+    "message": "SDM ei ole asennettu tai sitä ei käynnistetty"
   },
   "video_drag": {
     "message": "Vedä siirtääksesi sitä videon reunaa pitkin"
   },
   "menu_selected": {
-    "message": "Lataa valitut linkit sovelluksella Munazzil"
+    "message": "Lataa valitut linkit sovelluksella SDM"
   },
   "menu_all": {
-    "message": "Lataa kaikki linkit sovelluksella Munazzil"
+    "message": "Lataa kaikki linkit sovelluksella SDM"
   },
   "status_connected": {
-    "message": "Yhdistetty sovellukseen Munazzil"
+    "message": "Yhdistetty sovellukseen SDM"
   },
   "status_connected_version": {
-    "message": "Yhdistetty sovellukseen Munazzil $version$",
+    "message": "Yhdistetty sovellukseen SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Ei käytössä: lataukset jäävät selaimeen"
   },
   "status_not_installed": {
-    "message": "Munazzil ei ole asennettu, tai sen selainintegrointia ei ole määritetty"
+    "message": "SDM ei ole asennettu, tai sen selainintegrointia ei ole määritetty"
   },
   "status_forbidden": {
-    "message": "Munazzil ei hyväksy tätä laajennuksen kopiota"
+    "message": "SDM ei hyväksy tätä laajennuksen kopiota"
   },
   "status_not_running": {
-    "message": "Munazzil ei käynnistynyt ajoissa"
+    "message": "SDM ei käynnistynyt ajoissa"
   },
   "status_host_failed": {
-    "message": "Yhteyden muodostaminen sovellukseen Munazzil epäonnistui"
+    "message": "Yhteyden muodostaminen sovellukseen SDM epäonnistui"
   },
   "status_too_large": {
     "message": "Tämän latauksen tiedot olivat liian suuria siirrettäviksi"
   },
   "status_update_app": {
-    "message": "Päivitä Munazzil, jotta voit käyttää kaikkia tämän laajennuksen tarjoamia ominaisuuksia"
+    "message": "Päivitä SDM, jotta voit käyttää kaikkia tämän laajennuksen tarjoamia ominaisuuksia"
   },
   "popup_take": {
     "message": "Latausten siirtäminen tästä selaimesta"
@@ -84,10 +84,10 @@
     "message": "Lähetä lataukset tämän selaimen välityspalvelimen tai VPN-laajennuksen kautta"
   },
   "popup_proxy_title": {
-    "message": "Tällöin Munazzil lataa saman välityspalvelimen kautta kuin tämä selain. Selain pyytää kerran lupaa; tämän poistaminen käytöstä peruuttaa luvan."
+    "message": "Tällöin SDM lataa saman välityspalvelimen kautta kuin tämä selain. Selain pyytää kerran lupaa; tämän poistaminen käytöstä peruuttaa luvan."
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil lataa tiedostot sitten tämän selaimen käyttämän välityspalvelimen kautta. Kun tämä asetus on pois päältä, laajennus ei lue selaimen välityspalvelimen asetuksia."
+    "message": "SDM lataa tiedostot sitten tämän selaimen käyttämän välityspalvelimen kautta. Kun tämä asetus on pois päältä, laajennus ei lue selaimen välityspalvelimen asetuksia."
   },
   "popup_exclude_site": {
     "message": "Älä koskaan ota latauksia sivustolta $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Avaa Munazzil"
+    "message": "Avaa SDM"
   },
   "popup_options": {
     "message": "Asetukset..."
@@ -117,7 +117,7 @@
     "message": "Ohje"
   },
   "popup_support": {
-    "message": "Tue Munazzil:ää"
+    "message": "Tue SDM:ää"
   },
   "popup_fix": {
     "message": "Miten korjata"
@@ -195,7 +195,7 @@
     "message": "Tämä tietokone"
   },
   "popup_send_remote": {
-    "message": "Toinen Munazzil (palvelin)"
+    "message": "Toinen SDM (palvelin)"
   },
   "popup_remote_code": {
     "message": "Pariliitoskoodi"

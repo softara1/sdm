@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Kazakh: tools/installer/languages.py
+﻿; SDM's installer in Kazakh: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=%1 жойылуда.
 
 [CustomMessages]
 TaskBrowser=Шолушы интеграциясын орнату (&Chrome, Edge, Brave, Firefox)
-TaskTorrents=.&torrent файлдарын және магниттік сілтемелерді Munazzil арқылы ашу
-TaskStartup=&Windows іске қосылғанда Munazzil іске қосу
+TaskTorrents=.&torrent файлдарын және магниттік сілтемелерді SDM арқылы ашу
+TaskStartup=&Windows іске қосылғанда SDM іске қосу
 TaskGroupOther=Басқа:
-Launch=Munazzil іске қосу
+Launch=SDM іске қосу
 KeepData=Жүктеп алу тізіміңіз бен параметрлеріңізді де жою керек пе?%n%nЖүктеп алынған файлдарыңызға ешқандай жағдайда қол тигізілмейді.

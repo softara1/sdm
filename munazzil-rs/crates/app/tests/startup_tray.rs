@@ -1,4 +1,4 @@
-//! #226: started with the session, Munazzil waits in the notification area. The real app, off the
+//! #226: started with the session, SDM waits in the notification area. The real app, off the
 //! screens (MDM_OFFSCREEN), with a data folder of its own, started as its startup entry starts
 //! it (`/startup`), with its tray icon (MDM_TEST_TRAY: off-screen copies have none otherwise):
 //! the icon is shown and no window is, the list's clock runs, and a second launch by the user
@@ -16,7 +16,7 @@ use std::time::{Duration, Instant};
 
 const APP: &str = env!("CARGO_BIN_EXE_misterdownloadmanager");
 /// The main window's title (main.rs MAIN_TITLE).
-const MAIN: &str = concat!("Munazzil ", env!("CARGO_PKG_VERSION"));
+const MAIN: &str = concat!("SDM ", env!("CARGO_PKG_VERSION"));
 
 /// The app's log so far (every file of `logs/`).
 fn log(data: &Path) -> String {
@@ -80,7 +80,7 @@ impl Startup {
     fn old(_dir: &Path) -> Startup {
         #[cfg(windows)]
         {
-            let name = format!("MunazzilTest{}", std::process::id());
+            let name = format!("SDMTest{}", std::process::id());
             let status = Command::new("reg")
                 .args(["add", RUN, "/v", &name, "/t", "REG_SZ", "/f", "/d"])
                 .arg(format!("\"{APP}\""))
@@ -97,7 +97,7 @@ impl Startup {
             std::fs::write(
                 auto.join("munazzil.desktop"),
                 format!(
-                    "[Desktop Entry]\nType=Application\nName=Munazzil\n\
+                    "[Desktop Entry]\nType=Application\nName=SDM\n\
                      Exec=\"{APP}\"\nIcon=munazzil\nTerminal=false\n\
                      X-GNOME-Autostart-enabled=true\n"
                 ),

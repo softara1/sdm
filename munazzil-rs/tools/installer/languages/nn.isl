@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Norwegian Nynorsk: tools/installer/languages.py
+﻿; SDM's installer in Norwegian Nynorsk: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Avinstallerer %1.
 
 [CustomMessages]
 TaskBrowser=Set opp nettlesar&integrering (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Opne .&torrent-filer og magnetlenkjer med Munazzil
-TaskStartup=Start Munazzil når &Windows startar
+TaskTorrents=Opne .&torrent-filer og magnetlenkjer med SDM
+TaskStartup=Start SDM når &Windows startar
 TaskGroupOther=Anna:
-Launch=Start Munazzil
+Launch=Start SDM
 KeepData=Vil du òg slette nedlastingslista og innstillingane dine?%n%nDei nedlasta filene dine blir ikkje rørt uansett.

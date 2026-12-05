@@ -1,10 +1,10 @@
-﻿; Munazzil's installer in Catalan: tools/installer/languages.py
+﻿; SDM's installer in Catalan: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [CustomMessages]
 TaskBrowser=Configura la integració amb el &navegador (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Obrir fitxers .&torrent i enllaços magnet amb Munazzil
-TaskStartup=Inicia Munazzil quan s'inicia &Windows
+TaskTorrents=Obrir fitxers .&torrent i enllaços magnet amb SDM
+TaskStartup=Inicia SDM quan s'inicia &Windows
 TaskGroupOther=Altres:
-Launch=Inicia Munazzil
+Launch=Inicia SDM
 KeepData=Vols suprimir també la llista de baixades i la configuració?%n%nEls fitxers baixats no es tocaran en cap cas.

@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Quechua: tools/installer/languages.py
+﻿; SDM's installer in Quechua: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=%1 hurquchkan.
 
 [CustomMessages]
 TaskBrowser=Wamp'aq &mask'ay (Chrome, Edge, Brave, Firefox) t'ikrayta churay
-TaskTorrents=.&torrent willkakunatawan magnet t'inkikunata Munazzilwan kichay
-TaskStartup=&Windows qallariptin Munazzilta qallariy
+TaskTorrents=.&torrent willkakunatawan magnet t'inkikunata SDMwan kichay
+TaskStartup=&Windows qallariptin SDMta qallariy
 TaskGroupOther=Huk:
-Launch=Munazzilta qallariy
+Launch=SDMta qallariy
 KeepData=Chaymanta urayk'uchisqa willk'ana listaykita chaymanta churaykunata pichayta munankichu?%n%nUrayk'uchisqa willk'anakunaqa manam imatapas llamk'achisqachu.

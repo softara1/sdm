@@ -1,10 +1,10 @@
-﻿; Munazzil's installer in Dutch: tools/installer/languages.py
+﻿; SDM's installer in Dutch: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [CustomMessages]
 TaskBrowser=Browserintegratie instellen (&Chrome, Edge, Brave, Firefox)
-TaskTorrents=Open .&torrent-bestanden en magneetlinks met Munazzil
-TaskStartup=Start Munazzil wanneer &Windows start
+TaskTorrents=Open .&torrent-bestanden en magneetlinks met SDM
+TaskStartup=Start SDM wanneer &Windows start
 TaskGroupOther=Overige:
-Launch=Start Munazzil
+Launch=Start SDM
 KeepData=Ook uw downloadlijst en instellingen verwijderen?%n%nUw gedownloade bestanden worden sowieso niet aangeraakt.

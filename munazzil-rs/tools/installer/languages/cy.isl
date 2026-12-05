@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Welsh: tools/installer/languages.py
+﻿; SDM's installer in Welsh: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Yn dad-osod %1.
 
 [CustomMessages]
 TaskBrowser=Sefydlu integreiddio porwr (&browser integration) (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Agor ffeiliau .&torrent a dolenni magnet gyda Munazzil
-TaskStartup=Dechrau Munazzil pan fydd &Windows yn cychwyn
+TaskTorrents=Agor ffeiliau .&torrent a dolenni magnet gyda SDM
+TaskStartup=Dechrau SDM pan fydd &Windows yn cychwyn
 TaskGroupOther=Arall:
-Launch=Dechrau Munazzil
+Launch=Dechrau SDM
 KeepData=Dileu eich rhestr lawrlwytho a'ch gosodiadau hefyd?%n%nNi chyffyrddir â'ch ffeiliau sydd wedi'u lawrlwytho beth bynnag.

@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Entrega as transferências do browser ao Munazzil."
+    "message": "Entrega as transferências do browser ao SDM."
   },
   "menu": {
-    "message": "Transferir com o Munazzil"
+    "message": "Transferir com o SDM"
   },
   "video_download": {
     "message": "Transferir vídeo"
@@ -30,25 +30,25 @@
     "message": "Definições do botão..."
   },
   "video_sent": {
-    "message": "Enviado para Munazzil"
+    "message": "Enviado para SDM"
   },
   "video_failed": {
-    "message": "Munazzil não está instalado ou não iniciou"
+    "message": "SDM não está instalado ou não iniciou"
   },
   "video_drag": {
     "message": "Arraste para o mover ao longo do limite do vídeo"
   },
   "menu_selected": {
-    "message": "Descarregar links selecionados com Munazzil"
+    "message": "Descarregar links selecionados com SDM"
   },
   "menu_all": {
-    "message": "Descarregar todos os links com Munazzil"
+    "message": "Descarregar todos os links com SDM"
   },
   "status_connected": {
-    "message": "Ligado a Munazzil"
+    "message": "Ligado a SDM"
   },
   "status_connected_version": {
-    "message": "Ligado a Munazzil $version$",
+    "message": "Ligado a SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Em pausa: os downloads permanecem no navegador"
   },
   "status_not_installed": {
-    "message": "Munazzil não está instalado ou a sua integração com o navegador não está configurada"
+    "message": "SDM não está instalado ou a sua integração com o navegador não está configurada"
   },
   "status_forbidden": {
-    "message": "Munazzil não aceita esta cópia da extensão"
+    "message": "SDM não aceita esta cópia da extensão"
   },
   "status_not_running": {
-    "message": "Munazzil não iniciou a tempo"
+    "message": "SDM não iniciou a tempo"
   },
   "status_host_failed": {
-    "message": "A ligação ao Munazzil falhou"
+    "message": "A ligação ao SDM falhou"
   },
   "status_too_large": {
     "message": "Os detalhes deste download eram demasiado grandes para serem entregues"
   },
   "status_update_app": {
-    "message": "Atualize o Munazzil para usar tudo o que esta extensão oferece"
+    "message": "Atualize o SDM para usar tudo o que esta extensão oferece"
   },
   "popup_take": {
     "message": "Obter downloads deste navegador"
@@ -84,10 +84,10 @@
     "message": "Enviar transferências através do proxy ou extensão VPN deste browser"
   },
   "popup_proxy_title": {
-    "message": "O Munazzil transfere através do mesmo proxy que este browser. O browser pede-lhe uma vez para permitir; desativar isto anula essa permissão."
+    "message": "O SDM transfere através do mesmo proxy que este browser. O browser pede-lhe uma vez para permitir; desativar isto anula essa permissão."
   },
   "popup_proxy_title_chromium": {
-    "message": "O Munazzil transfere, então, através do mesmo proxy que este navegador. Enquanto esta opção estiver desativada, a extensão não lê o proxy do navegador."
+    "message": "O SDM transfere, então, através do mesmo proxy que este navegador. Enquanto esta opção estiver desativada, a extensão não lê o proxy do navegador."
   },
   "popup_exclude_site": {
     "message": "Nunca descarregar de $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Abrir Munazzil"
+    "message": "Abrir SDM"
   },
   "popup_options": {
     "message": "Opções..."
@@ -117,7 +117,7 @@
     "message": "Ajuda"
   },
   "popup_support": {
-    "message": "Apoiar o Munazzil"
+    "message": "Apoiar o SDM"
   },
   "popup_fix": {
     "message": "Como corrigir"
@@ -195,7 +195,7 @@
     "message": "Este computador"
   },
   "popup_send_remote": {
-    "message": "Outro Munazzil (um servidor)"
+    "message": "Outro SDM (um servidor)"
   },
   "popup_remote_code": {
     "message": "Código de emparelhamento"

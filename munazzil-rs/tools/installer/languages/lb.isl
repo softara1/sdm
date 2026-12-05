@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Luxembourgish: tools/installer/languages.py
+﻿; SDM's installer in Luxembourgish: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Deinstalléieren %1.
 
 [CustomMessages]
 TaskBrowser=Browserintegratioun ariichten (&B) (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Maacht .&torrent-Fichieren a Magnet-Linke mat Munazzil op
-TaskStartup=Start Munazzil, wann &Windows start
+TaskTorrents=Maacht .&torrent-Fichieren a Magnet-Linke mat SDM op
+TaskStartup=Start SDM, wann &Windows start
 TaskGroupOther=Aneres:
-Launch=Start Munazzil
+Launch=Start SDM
 KeepData=Och Är Downloadlëscht an Astellunge läschen?%n%nÄr erofgeluede Fichiere ginn souwisou net beréiert.

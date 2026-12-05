@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Perduoda atsisiuntimus iš naršyklės į „Munazzil“."
+    "message": "Perduoda atsisiuntimus iš naršyklės į „SDM“."
   },
   "menu": {
-    "message": "Atsisiųsti naudojant „Munazzil“"
+    "message": "Atsisiųsti naudojant „SDM“"
   },
   "video_download": {
     "message": "Atsisiųsti vaizdo įrašą"
@@ -30,25 +30,25 @@
     "message": "Mygtuko parametrai..."
   },
   "video_sent": {
-    "message": "Išsiųsta į Munazzil"
+    "message": "Išsiųsta į SDM"
   },
   "video_failed": {
-    "message": "Munazzil neįdiegta arba nepasileido"
+    "message": "SDM neįdiegta arba nepasileido"
   },
   "video_drag": {
     "message": "Vilkite, kad perkeltumėte jį palei vaizdo įrašo kraštą"
   },
   "menu_selected": {
-    "message": "Atsisiųsti pasirinktas nuorodas su Munazzil"
+    "message": "Atsisiųsti pasirinktas nuorodas su SDM"
   },
   "menu_all": {
-    "message": "Atsisiųsti visas nuorodas su Munazzil"
+    "message": "Atsisiųsti visas nuorodas su SDM"
   },
   "status_connected": {
-    "message": "Prijungta prie Munazzil"
+    "message": "Prijungta prie SDM"
   },
   "status_connected_version": {
-    "message": "Prijungta prie Munazzil $version$",
+    "message": "Prijungta prie SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Pristabdyta: atsisiuntimai lieka naršyklėje"
   },
   "status_not_installed": {
-    "message": "Munazzil neįdiegta arba jos naršyklės integracija nenustatyta"
+    "message": "SDM neįdiegta arba jos naršyklės integracija nenustatyta"
   },
   "status_forbidden": {
-    "message": "Munazzil nepriima šios plėtinio kopijos"
+    "message": "SDM nepriima šios plėtinio kopijos"
   },
   "status_not_running": {
-    "message": "Munazzil nepasileido laiku"
+    "message": "SDM nepasileido laiku"
   },
   "status_host_failed": {
-    "message": "Ryšys su Munazzil nepavyko"
+    "message": "Ryšys su SDM nepavyko"
   },
   "status_too_large": {
     "message": "Šio atsisiuntimo duomenys buvo per dideli, kad juos būtų galima perduoti"
   },
   "status_update_app": {
-    "message": "Atnaujinkite Munazzil, kad galėtumėte naudotis visomis šio plėtinio funkcijomis"
+    "message": "Atnaujinkite SDM, kad galėtumėte naudotis visomis šio plėtinio funkcijomis"
   },
   "popup_take": {
     "message": "Perimti atsisiuntimus iš šios naršyklės"
@@ -84,10 +84,10 @@
     "message": "Siųsti atsisiuntimus per šios naršyklės tarpinio serverio arba VPN plėtinį"
   },
   "popup_proxy_title": {
-    "message": "Tada „Munazzil“ atsisiunčia per tą patį tarpinį serverį, kurį naudoja ši naršyklė. Naršyklė vieną kartą paprašys jūsų tai leisti; išjungus šią parinktį, leidimas atšaukiamas."
+    "message": "Tada „SDM“ atsisiunčia per tą patį tarpinį serverį, kurį naudoja ši naršyklė. Naršyklė vieną kartą paprašys jūsų tai leisti; išjungus šią parinktį, leidimas atšaukiamas."
   },
   "popup_proxy_title_chromium": {
-    "message": "Tada Munazzil atsisiunčia naudodama tą patį tarpinį serverį kaip ir ši naršyklė. Kai ši funkcija išjungta, plėtinys neskaito naršyklės tarpinio serverio."
+    "message": "Tada SDM atsisiunčia naudodama tą patį tarpinį serverį kaip ir ši naršyklė. Kai ši funkcija išjungta, plėtinys neskaito naršyklės tarpinio serverio."
   },
   "popup_exclude_site": {
     "message": "Niekada nepaimti atsisiuntimų iš $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Atidaryti Munazzil"
+    "message": "Atidaryti SDM"
   },
   "popup_options": {
     "message": "Parinktys..."
@@ -117,7 +117,7 @@
     "message": "Žinynas"
   },
   "popup_support": {
-    "message": "Palaikykite Munazzil"
+    "message": "Palaikykite SDM"
   },
   "popup_fix": {
     "message": "Kaip tai ištaisyti"
@@ -195,7 +195,7 @@
     "message": "Šis kompiuteris"
   },
   "popup_send_remote": {
-    "message": "Kitas „Munazzil“ (serveris)"
+    "message": "Kitas „SDM“ (serveris)"
   },
   "popup_remote_code": {
     "message": "Susiejimo kodas"

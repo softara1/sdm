@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Предаје преузимања из прегледача програму Munazzil."
+    "message": "Предаје преузимања из прегледача програму SDM."
   },
   "menu": {
-    "message": "Преузми помоћу Munazzil"
+    "message": "Преузми помоћу SDM"
   },
   "video_download": {
     "message": "Преузми видео"
@@ -30,25 +30,25 @@
     "message": "Подешавања дугмета..."
   },
   "video_sent": {
-    "message": "Послато апликацији Munazzil"
+    "message": "Послато апликацији SDM"
   },
   "video_failed": {
-    "message": "Munazzil није инсталиран или није покренут"
+    "message": "SDM није инсталиран или није покренут"
   },
   "video_drag": {
     "message": "Превуците да бисте га померили дуж ивице видео снимка"
   },
   "menu_selected": {
-    "message": "Преузми изабране везе помоћу Munazzil"
+    "message": "Преузми изабране везе помоћу SDM"
   },
   "menu_all": {
-    "message": "Преузми све везе помоћу Munazzil"
+    "message": "Преузми све везе помоћу SDM"
   },
   "status_connected": {
-    "message": "Повезано са Munazzil"
+    "message": "Повезано са SDM"
   },
   "status_connected_version": {
-    "message": "Повезано са Munazzil $version$",
+    "message": "Повезано са SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Паузирано: преузимања остају у прегледачу"
   },
   "status_not_installed": {
-    "message": "Munazzil није инсталиран, или његова интеграција прегледача није подешена"
+    "message": "SDM није инсталиран, или његова интеграција прегледача није подешена"
   },
   "status_forbidden": {
-    "message": "Munazzil не прихвата ову копију проширења"
+    "message": "SDM не прихвата ову копију проширења"
   },
   "status_not_running": {
-    "message": "Munazzil није покренут на време"
+    "message": "SDM није покренут на време"
   },
   "status_host_failed": {
-    "message": "Веза са апликацијом Munazzil није успела"
+    "message": "Веза са апликацијом SDM није успела"
   },
   "status_too_large": {
     "message": "Детаљи овог преузимања били су превелики за прослеђивање"
   },
   "status_update_app": {
-    "message": "Ажурирајте Munazzil да бисте користили све што ова екстензија нуди"
+    "message": "Ажурирајте SDM да бисте користили све што ова екстензија нуди"
   },
   "popup_take": {
     "message": "Преузимајте помоћу ове апликације"
@@ -84,10 +84,10 @@
     "message": "Шаљите преузимања преко проксија или VPN проширења овог прегледача"
   },
   "popup_proxy_title": {
-    "message": "Munazzil затим преузима датотеке преко истог проксија као и овај прегледач. Прегледач ће вас једном питати да ли то дозвољавате; искључивањем ове опције повлачите дозволу."
+    "message": "SDM затим преузима датотеке преко истог проксија као и овај прегледач. Прегледач ће вас једном питати да ли то дозвољавате; искључивањем ове опције повлачите дозволу."
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil тада преузима преко истог проксија као и овај прегледач. Док је ово искључено, проширење не чита прокси прегледача."
+    "message": "SDM тада преузима преко истог проксија као и овај прегледач. Док је ово искључено, проширење не чита прокси прегледача."
   },
   "popup_exclude_site": {
     "message": "Никада не преузимај са $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Отвори Munazzil"
+    "message": "Отвори SDM"
   },
   "popup_options": {
     "message": "Опције..."
@@ -117,7 +117,7 @@
     "message": "Помоћ"
   },
   "popup_support": {
-    "message": "Подржите Munazzil"
+    "message": "Подржите SDM"
   },
   "popup_fix": {
     "message": "Како да решите проблем"
@@ -195,7 +195,7 @@
     "message": "Овај рачунар"
   },
   "popup_send_remote": {
-    "message": "Други Munazzil (сервер)"
+    "message": "Други SDM (сервер)"
   },
   "popup_remote_code": {
     "message": "Кôд за упаривање"

@@ -1,16 +1,16 @@
 #!/bin/bash
 # The README's, docs' and site's Linux screenshots, on a real desktop: GNOME, KDE Plasma,
 # Cinnamon or Xfce in a lab VM (docs-shots-host.ps1 runs this from the Windows host and makes the
-# WebP files). The Linux counterpart of tools/lab/docs-shots.ps1: an Munazzil of its own (its own data
+# WebP files). The Linux counterpart of tools/lab/docs-shots.ps1: an SDM of its own (its own data
 # folder, MDM_DATA_DIR, and download folders), its own lab server with neutral files, every window
-# opened through Munazzil's own command line (`/show <window>`), at 1x.
+# opened through SDM's own command line (`/show <window>`), at 1x.
 #
 #   docs-shots.sh <label> [out folder] [light,dark] [main,add-url,...]
 #
 # <label>: a build in ~/lab/bin/<label>/ (tools/lab/wsl/deploy.ps1). Shots land in
 # <out folder>/<mode>/<name>.png (default ~/lab/shots/docs-<label>). The list (default: all):
 #   main  add-url  progress  options  scheduler  add-torrent  browser-offer  tray
-# `tray` (light only) is the top right of the screen with Munazzil's icon in the desktop's tray and its
+# `tray` (light only) is the top right of the screen with SDM's icon in the desktop's tray and its
 # menu open, clicked as a person would: real input inside the VM, never on the host.
 #
 # Captured inside the guest (ImageMagick's `import -window root`, cropped to the window's frame,
@@ -52,8 +52,8 @@ sleep 1
 # closed, the pointer at the screen's right edge (no hover or tooltip).
 banners=$(gsettings get org.gnome.desktop.notifications show-banners 2>/dev/null)
 gsettings set org.gnome.desktop.notifications show-banners false 2>/dev/null
-# The dark shots on a dark desktop, as someone in dark mode sees Munazzil: the window manager's title
-# bar follows the desktop's theme, not Munazzil's (GNOME; put back at the end).
+# The dark shots on a dark desktop, as someone in dark mode sees SDM: the window manager's title
+# bar follows the desktop's theme, not SDM's (GNOME; put back at the end).
 gtk_theme=$(gsettings get org.gnome.desktop.interface gtk-theme 2>/dev/null | tr -d "'")
 scheme=$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null | tr -d "'")
 desktop_mode() {
@@ -109,7 +109,7 @@ opened() {
   for _ in $(seq 40); do
     new=$(comm -13 <(echo "$before") <(mine | sort) | tail -1)
     # Not the main window under a new id (its title: the program's name and version).
-    [ -n "$new" ] && ! wmctrl -l | grep -i "^$new " | grep -q "Munazzil [0-9]" && { echo "$new"; return 0; }
+    [ -n "$new" ] && ! wmctrl -l | grep -i "^$new " | grep -q "SDM [0-9]" && { echo "$new"; return 0; }
     sleep 0.5
   done
   return 1
@@ -176,9 +176,9 @@ PY
     if w=$(opened "$app" "$work/Open Movie Night.torrent"); then sleep 2; shoot "$w" add-torrent; else echo "  add-torrent: no window"; fi
     close_dialogs
   fi
-  # The tray: Munazzil's icon is the leftmost of the top bar's status icons that appeared with it. Its
+  # The tray: SDM's icon is the leftmost of the top bar's status icons that appeared with it. Its
   # menu opens with a click; the shot is the screen's top right (MDM_TRAY_W x MDM_TRAY_H), with
-  # Munazzil's window hidden to the tray first, so only the desktop is behind the menu.
+  # SDM's window hidden to the tray first, so only the desktop is behind the menu.
   if want tray && [ "$mode" = light ]; then
     tray=${MDM_TRAY_AT:-}
     if [ -n "$tray" ]; then

@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Khmer: tools/installer/languages.py
+﻿; SDM's installer in Khmer: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=កំពុងលុបការដំឡើ
 
 [CustomMessages]
 TaskBrowser=រៀបចំការរួមបញ្ចូល&កម្មវិធីរុករក (Chrome, Edge, Brave, Firefox)
-TaskTorrents=បើកឯកសារ .&torrent និងតំណភ្ជាប់ magnet ជាមួយ Munazzil
-TaskStartup=ចាប់ផ្ដើម Munazzil នៅពេល &Windows ចាប់ផ្ដើម
+TaskTorrents=បើកឯកសារ .&torrent និងតំណភ្ជាប់ magnet ជាមួយ SDM
+TaskStartup=ចាប់ផ្ដើម SDM នៅពេល &Windows ចាប់ផ្ដើម
 TaskGroupOther=ផ្សេងៗ:
-Launch=ចាប់ផ្ដើម Munazzil
+Launch=ចាប់ផ្ដើម SDM
 KeepData=លុបបញ្ជីទាញយក និងការកំណត់របស់អ្នកដែរឬទេ?%n%nឯកសារដែលបានទាញយករបស់អ្នកមិនត្រូវបានប៉ះពាល់ឡើយ។

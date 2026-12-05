@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Valencian: tools/installer/languages.py
+﻿; SDM's installer in Valencian: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Desinstal·lant %1.
 
 [CustomMessages]
 TaskBrowser=Configura la integració del &navegador (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Obri fitxers .&torrent i enllaços magnet amb Munazzil
-TaskStartup=Inicia Munazzil quan s'inicia &Windows
+TaskTorrents=Obri fitxers .&torrent i enllaços magnet amb SDM
+TaskStartup=Inicia SDM quan s'inicia &Windows
 TaskGroupOther=Altres:
-Launch=Inicia Munazzil
+Launch=Inicia SDM
 KeepData=Vols esborrar també la llista de descàrregues i la configuració?%n%nEls fitxers descarregats no es toquen de cap manera.

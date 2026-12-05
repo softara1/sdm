@@ -1,16 +1,16 @@
-"""IDM vs Munazzil: the same downloads from the same local lab server, timed.
+"""IDM vs SDM: the same downloads from the same local lab server, timed.
 
     python tools/bench/bench.py [--runs N] [--only scenario,...] [--out DIR]
 
 Each run hands one download to a client through its command line (IDM's documented
-`/d URL /p DIR /f NAME /n`, which Munazzil's app accepts too) and measures:
+`/d URL /p DIR /f NAME /n`, which SDM's app accepts too) and measures:
   * end to end: command issued -> the finished file is complete under its final name, polled
-    every millisecond with a monotonic clock (Munazzil renames a finished `.mdm.part` into place; IDM
+    every millisecond with a monotonic clock (SDM renames a finished `.mdm.part` into place; IDM
     creates the final file early and fills it while assembling, so completion is its full size);
   * the network phase, from the lab server's own log: first request -> last byte sent;
   * connections, requests, bytes sent (over the file size = waste), refusals and drops;
   * CPU time the client used during the run and its peak working set.
-Clients alternate (IDM first on even runs, Munazzil first on odd ones) so slow drift on the machine
+Clients alternate (IDM first on even runs, SDM first on odd ones) so slow drift on the machine
 hits both alike; one warm-up run per client and scenario is discarded. Raw results go to
 DIR/runs.json, the server's log to DIR/server.jsonl, the machine to DIR/environment.json.
 """
@@ -111,7 +111,7 @@ def vscode_area():
 
 class Tidy(threading.Thread):
     """Keeps the clients' windows on the VS Code monitor and closes 'Download complete' boxes,
-    for IDM and Munazzil alike (it never touches anything the timing depends on)."""
+    for IDM and SDM alike (it never touches anything the timing depends on)."""
 
     def __init__(self, pids, area):
         super().__init__(daemon=True)
@@ -259,11 +259,11 @@ def main():
     log = out / "server.jsonl"
     lab = subprocess.Popen([str(LAB_EXE), "--bind", f"127.0.0.1:{PORT}", "--log-file", str(log)],
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    # Munazzil: its own instance, own data folder (the user's copy is untouched).
+    # SDM: its own instance, own data folder (the user's copy is untouched).
     mdm_env = dict(os.environ, MDM_DATA_DIR=str(out / "mdm-data"))
     mdm = subprocess.Popen([str(MDM_EXE)], env=mdm_env)
     time.sleep(3)
-    # (Munazzil is restarted for every scenario, below: what it learns about a server in one scenario
+    # (SDM is restarted for every scenario, below: what it learns about a server in one scenario
     # — e.g. a connection limit — must not carry into the next, which uses the same 127.0.0.1.)
     idm_pids = pid_of("IDMan.exe")
     if not idm_pids:
@@ -272,7 +272,7 @@ def main():
         idm_pids = pid_of("IDMan.exe")
     clients = {
         "IDM": (IDM_EXE, dict(os.environ), open_process(idm_pids[0])),
-        "Munazzil": (MDM_EXE, mdm_env, open_process(mdm.pid)),
+        "SDM": (MDM_EXE, mdm_env, open_process(mdm.pid)),
     }
     tidy = Tidy([idm_pids[0], mdm.pid], vscode_area())
     tidy.start()
@@ -304,11 +304,11 @@ def main():
             mdm.wait()
             mdm = subprocess.Popen([str(MDM_EXE)], env=mdm_env)
             time.sleep(3)
-            clients["Munazzil"] = (MDM_EXE, mdm_env, open_process(mdm.pid))
+            clients["SDM"] = (MDM_EXE, mdm_env, open_process(mdm.pid))
             tidy.pids = {idm_pids[0], mdm.pid}
             print(f"== {sid}: {title} ({n} runs + warm-up)", flush=True)
             for i in range(-1, n):
-                order = ["IDM", "Munazzil"] if i % 2 == 0 else ["Munazzil", "IDM"]
+                order = ["IDM", "SDM"] if i % 2 == 0 else ["SDM", "IDM"]
                 for c in order:
                     exe, cenv, h = clients[c]
                     tag = "w" if i < 0 else f"{i:02d}"

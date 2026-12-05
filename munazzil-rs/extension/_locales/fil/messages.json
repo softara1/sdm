@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Ibinibigay ang mga download mula sa browser sa Munazzil."
+    "message": "Ibinibigay ang mga download mula sa browser sa SDM."
   },
   "menu": {
-    "message": "I-download gamit ang Munazzil"
+    "message": "I-download gamit ang SDM"
   },
   "video_download": {
     "message": "I-download ang video"
@@ -30,25 +30,25 @@
     "message": "Mga setting ng button..."
   },
   "video_sent": {
-    "message": "Ipinadala sa Munazzil"
+    "message": "Ipinadala sa SDM"
   },
   "video_failed": {
-    "message": "Hindi naka-install ang Munazzil o hindi nagsimula"
+    "message": "Hindi naka-install ang SDM o hindi nagsimula"
   },
   "video_drag": {
     "message": "I-drag para ilipat ito sa gilid ng video"
   },
   "menu_selected": {
-    "message": "I-download ang mga napiling link gamit ang Munazzil"
+    "message": "I-download ang mga napiling link gamit ang SDM"
   },
   "menu_all": {
-    "message": "I-download ang lahat ng link gamit ang Munazzil"
+    "message": "I-download ang lahat ng link gamit ang SDM"
   },
   "status_connected": {
-    "message": "Nakakonekta sa Munazzil"
+    "message": "Nakakonekta sa SDM"
   },
   "status_connected_version": {
-    "message": "Nakakonekta sa Munazzil $version$",
+    "message": "Nakakonekta sa SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Naka-pause: mananatili ang mga download sa browser"
   },
   "status_not_installed": {
-    "message": "Hindi naka-install ang Munazzil, o hindi naka-set up ang integrasyon nito sa browser"
+    "message": "Hindi naka-install ang SDM, o hindi naka-set up ang integrasyon nito sa browser"
   },
   "status_forbidden": {
-    "message": "Hindi tinatanggap ng Munazzil ang kopyang ito ng extension"
+    "message": "Hindi tinatanggap ng SDM ang kopyang ito ng extension"
   },
   "status_not_running": {
-    "message": "Hindi nagsimula sa oras ang Munazzil"
+    "message": "Hindi nagsimula sa oras ang SDM"
   },
   "status_host_failed": {
-    "message": "Nabigo ang koneksyon sa Munazzil"
+    "message": "Nabigo ang koneksyon sa SDM"
   },
   "status_too_large": {
     "message": "Masyadong malaki ang mga detalye ng download na ito para maibigay"
   },
   "status_update_app": {
-    "message": "I-update ang Munazzil para magamit ang lahat ng iniaalok ng extension na ito"
+    "message": "I-update ang SDM para magamit ang lahat ng iniaalok ng extension na ito"
   },
   "popup_take": {
     "message": "Kumuha ng mga download mula sa browser na ito"
@@ -84,10 +84,10 @@
     "message": "Ipadala ang mga download sa pamamagitan ng proxy o VPN extension ng browser na ito"
   },
   "popup_proxy_title": {
-    "message": "Pagkatapos ay magda-download ang Munazzil sa pamamagitan ng parehong proxy gaya ng browser na ito. Isang beses kang tatanungin ng browser na payagan ito; ang pag-off nito ay babawiin iyon."
+    "message": "Pagkatapos ay magda-download ang SDM sa pamamagitan ng parehong proxy gaya ng browser na ito. Isang beses kang tatanungin ng browser na payagan ito; ang pag-off nito ay babawiin iyon."
   },
   "popup_proxy_title_chromium": {
-    "message": "Pagkatapos ay magda-download ang Munazzil sa pamamagitan ng parehong proxy gaya ng browser na ito. Habang naka-off ito, hindi binabasa ng extension ang proxy ng browser."
+    "message": "Pagkatapos ay magda-download ang SDM sa pamamagitan ng parehong proxy gaya ng browser na ito. Habang naka-off ito, hindi binabasa ng extension ang proxy ng browser."
   },
   "popup_exclude_site": {
     "message": "Huwag kailanman kumuha ng mga download mula sa $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Buksan ang Munazzil"
+    "message": "Buksan ang SDM"
   },
   "popup_options": {
     "message": "Mga Opsyon..."
@@ -117,7 +117,7 @@
     "message": "Tulong"
   },
   "popup_support": {
-    "message": "Suportahan ang Munazzil"
+    "message": "Suportahan ang SDM"
   },
   "popup_fix": {
     "message": "Paano ito ayusin"
@@ -195,7 +195,7 @@
     "message": "Ang computer na ito"
   },
   "popup_send_remote": {
-    "message": "Isa pang Munazzil (isang server)"
+    "message": "Isa pang SDM (isang server)"
   },
   "popup_remote_code": {
     "message": "Code ng pagpapares"

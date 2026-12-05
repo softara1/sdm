@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Przekazuje pobieranie z przeglądarki do Munazzil."
+    "message": "Przekazuje pobieranie z przeglądarki do SDM."
   },
   "menu": {
-    "message": "Pobierz za pomocą Munazzil"
+    "message": "Pobierz za pomocą SDM"
   },
   "video_download": {
     "message": "Pobierz wideo"
@@ -30,25 +30,25 @@
     "message": "Ustawienia przycisku..."
   },
   "video_sent": {
-    "message": "Wysłano do Munazzil"
+    "message": "Wysłano do SDM"
   },
   "video_failed": {
-    "message": "Munazzil nie jest zainstalowany lub nie uruchomił się"
+    "message": "SDM nie jest zainstalowany lub nie uruchomił się"
   },
   "video_drag": {
     "message": "Przeciągnij, aby przesunąć wzdłuż krawędzi wideo"
   },
   "menu_selected": {
-    "message": "Pobierz wybrane łącza za pomocą Munazzil"
+    "message": "Pobierz wybrane łącza za pomocą SDM"
   },
   "menu_all": {
-    "message": "Pobierz wszystkie łącza za pomocą Munazzil"
+    "message": "Pobierz wszystkie łącza za pomocą SDM"
   },
   "status_connected": {
-    "message": "Połączono z Munazzil"
+    "message": "Połączono z SDM"
   },
   "status_connected_version": {
-    "message": "Połączono z Munazzil $version$",
+    "message": "Połączono z SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Wstrzymano: pobieranie pozostaje w przeglądarce"
   },
   "status_not_installed": {
-    "message": "Munazzil nie jest zainstalowany lub jego integracja z przeglądarką nie jest skonfigurowana"
+    "message": "SDM nie jest zainstalowany lub jego integracja z przeglądarką nie jest skonfigurowana"
   },
   "status_forbidden": {
-    "message": "Munazzil nie akceptuje tej kopii rozszerzenia"
+    "message": "SDM nie akceptuje tej kopii rozszerzenia"
   },
   "status_not_running": {
-    "message": "Munazzil nie uruchomił się na czas"
+    "message": "SDM nie uruchomił się na czas"
   },
   "status_host_failed": {
-    "message": "Połączenie z Munazzil nie powiodło się"
+    "message": "Połączenie z SDM nie powiodło się"
   },
   "status_too_large": {
     "message": "Szczegóły tego pobierania były zbyt duże, aby je przekazać"
   },
   "status_update_app": {
-    "message": "Zaktualizuj Munazzil, aby korzystać ze wszystkich funkcji oferowanych przez to rozszerzenie"
+    "message": "Zaktualizuj SDM, aby korzystać ze wszystkich funkcji oferowanych przez to rozszerzenie"
   },
   "popup_take": {
     "message": "Pobieraj pliki z tej przeglądarki"
@@ -84,10 +84,10 @@
     "message": "Wysyłaj pobieranie przez serwer proxy lub rozszerzenie VPN tej przeglądarki"
   },
   "popup_proxy_title": {
-    "message": "Wtedy Munazzil pobiera pliki przez ten sam serwer proxy, co przeglądarka. Przeglądarka raz poprosi o zezwolenie; wyłączenie tej opcji cofa to zezwolenie."
+    "message": "Wtedy SDM pobiera pliki przez ten sam serwer proxy, co przeglądarka. Przeglądarka raz poprosi o zezwolenie; wyłączenie tej opcji cofa to zezwolenie."
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil pobiera wtedy pliki przez ten sam serwer proxy co przeglądarka. Gdy ta opcja jest wyłączona, rozszerzenie nie odczytuje serwera proxy przeglądarki."
+    "message": "SDM pobiera wtedy pliki przez ten sam serwer proxy co przeglądarka. Gdy ta opcja jest wyłączona, rozszerzenie nie odczytuje serwera proxy przeglądarki."
   },
   "popup_exclude_site": {
     "message": "Nigdy nie pobieraj plików z $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Otwórz Munazzil"
+    "message": "Otwórz SDM"
   },
   "popup_options": {
     "message": "Opcje..."
@@ -117,7 +117,7 @@
     "message": "Pomoc"
   },
   "popup_support": {
-    "message": "Wesprzyj Munazzil"
+    "message": "Wesprzyj SDM"
   },
   "popup_fix": {
     "message": "Jak to naprawić"
@@ -195,7 +195,7 @@
     "message": "Ten komputer"
   },
   "popup_send_remote": {
-    "message": "Inny Munazzil (serwer)"
+    "message": "Inny SDM (serwer)"
   },
   "popup_remote_code": {
     "message": "Kod parowania"

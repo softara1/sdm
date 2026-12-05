@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Galician: tools/installer/languages.py
+﻿; SDM's installer in Galician: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Desinstalando %1.
 
 [CustomMessages]
 TaskBrowser=Configurar a integración co &navegador (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Abrir ficheiros .&torrent e ligazóns magnet con Munazzil
-TaskStartup=Iniciar Munazzil cando se inicia &Windows
+TaskTorrents=Abrir ficheiros .&torrent e ligazóns magnet con SDM
+TaskStartup=Iniciar SDM cando se inicia &Windows
 TaskGroupOther=Outros:
-Launch=Iniciar Munazzil
+Launch=Iniciar SDM
 KeepData=Queres eliminar tamén a túa lista de descargas e a configuración?%n%nOs teus ficheiros descargados non se tocarán de ningún xeito.

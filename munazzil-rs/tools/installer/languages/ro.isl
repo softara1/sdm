@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Romanian: tools/installer/languages.py
+﻿; SDM's installer in Romanian: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Se dezinstalează %1.
 
 [CustomMessages]
 TaskBrowser=Configurați integrarea cu &browserul (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Deschideți fișierele .&torrent și linkurile magnet cu Munazzil
-TaskStartup=Porniți Munazzil la pornirea &Windows
+TaskTorrents=Deschideți fișierele .&torrent și linkurile magnet cu SDM
+TaskStartup=Porniți SDM la pornirea &Windows
 TaskGroupOther=Altele:
-Launch=Porniți Munazzil
+Launch=Porniți SDM
 KeepData=Ștergeți și lista de descărcări și setările?%n%nFișierele descărcate nu sunt afectate în niciun fel.

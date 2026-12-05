@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Estonian: tools/installer/languages.py
+﻿; SDM's installer in Estonian: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Eemaldan %1.
 
 [CustomMessages]
 TaskBrowser=Seadista &brauseri integreerimine (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Ava &torrent-failid ja magnetlingid rakendusega Munazzil
-TaskStartup=Käivita Munazzil &Windowsi käivitamisel
+TaskTorrents=Ava &torrent-failid ja magnetlingid rakendusega SDM
+TaskStartup=Käivita SDM &Windowsi käivitamisel
 TaskGroupOther=Muu:
-Launch=Käivita Munazzil
+Launch=Käivita SDM
 KeepData=Kas kustutada ka teie allalaadimiste loend ja sätted?%n%nTeie allalaaditud faile ei puudutata kummalgi juhul.

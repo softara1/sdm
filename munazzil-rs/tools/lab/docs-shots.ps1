@@ -3,7 +3,7 @@
 # GitHub's Windows runner (.github/workflows/docs-shots.yml), a stock Windows whose file icons are
 # Windows' own; a run here shows this PC's. At 1x: MDM_ZOOM=2 draws the content
 # twice as large but Windows keeps the title bar at the display's scale, out of proportion. Runs its
-# own Munazzil instance (its own data folder, MDM_DATA_DIR) and its own labserver,
+# own SDM instance (its own data folder, MDM_DATA_DIR) and its own labserver,
 # both addressed by process id: the user's own instance and anything else running are never
 # touched. Nothing shows on the screen: with MDM_OFFSCREEN=1 the app opens every window far off
 # the screens, without focus, taskbar button, tray icon or sound, and PrintWindow captures them
@@ -136,7 +136,7 @@ function Shot([int]$procId, [string]$title, [string]$name, [switch]$All) {
   "  $name.png  ($title)"
 }
 
-# Munazzil starts itself again when its renderer fails (a lost Direct3D device, renderer.rs): the
+# SDM starts itself again when its renderer fails (a lost Direct3D device, renderer.rs): the
 # shots go on in the new copy, ours too (our program, started after this run with /updated).
 $started = Get-Date
 function Ours { Get-CimInstance Win32_Process -Filter "Name='$(Split-Path -Leaf $Exe)'" |
@@ -144,11 +144,11 @@ function Ours { Get-CimInstance Win32_Process -Filter "Name='$(Split-Path -Leaf 
 function Follow {
   if (-not $script:app.HasExited) { return }
   $n = @(Ours | Where-Object { $_.CommandLine -like "*/updated*" })[0]
-  if (-not $n) { throw "Munazzil ended" }
-  Write-Warning "Munazzil started again (pid $($n.ProcessId)); the shots go on there"
+  if (-not $n) { throw "SDM ended" }
+  Write-Warning "SDM started again (pid $($n.ProcessId)); the shots go on there"
   $script:app = Get-Process -Id $n.ProcessId
   Start-Sleep 4
-  $script:main = @(Titles $script:app.Id | Where-Object { $_ -like "Munazzil*" })[0]
+  $script:main = @(Titles $script:app.Id | Where-Object { $_ -like "SDM*" })[0]
 }
 $srv = $null; $app = $null
 try {
@@ -183,7 +183,7 @@ try {
   if ($At) { $env:MDM_OFFSCREEN_AT = $At }
   $app = Start-Process -PassThru $Exe
   Start-Sleep 3
-  $main = @(Titles $app.Id | Where-Object { $_ -like "Munazzil*" })[0]
+  $main = @(Titles $app.Id | Where-Object { $_ -like "SDM*" })[0]
 
   # A list that looks used: finished files, one still coming in (rate-limited: the rate is per
   # connection, so 256K over its 8 connections is about 2 MB/sec).
@@ -201,11 +201,11 @@ try {
   # the main window.
   for ($i = 0; $i -lt 25; $i++) {
     Start-Sleep 1
-    [DS]::Of([uint32]$app.Id) | Where-Object { $_.Value -notlike "Munazzil*" } |
+    [DS]::Of([uint32]$app.Id) | Where-Object { $_.Value -notlike "SDM*" } |
       ForEach-Object { [DS]::PostMessage($_.Key, 0x10, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null }
   }
   Start-Sleep 2
-  $main = @(Titles $app.Id | Where-Object { $_ -like "Munazzil*" })[0]
+  $main = @(Titles $app.Id | Where-Object { $_ -like "SDM*" })[0]
 
   # Each window opened by name through the app's own command line (/show, mdm_ipc), so no
   # click or key ever goes to the screen. name = /show argument. These are the README's and the
@@ -330,12 +330,12 @@ try {
     if ($Only.Count -eq 1) { Start-Sleep 10 }
     if (Want $name) { Shot $app.Id $main $name }
   }
-  # The crash report window, from a freeze on purpose (MDM_CRASH_TEST): last, as it leaves Munazzil
+  # The crash report window, from a freeze on purpose (MDM_CRASH_TEST): last, as it leaves SDM
   # frozen. The window is the crash monitor's, a process of its own, found by its title.
   $crashShot = if ($dark) { "crash-report-dark" } else { "crash-report" }
   if (Want $crashShot) {
     & $Exe /show "crash-test:freeze" | Out-Null
-    $title = "Munazzil crash report"
+    $title = "SDM crash report"
     $mon = 0
     for ($i = 0; $i -lt 60 -and -not $mon; $i++) {
       Start-Sleep -Milliseconds 500

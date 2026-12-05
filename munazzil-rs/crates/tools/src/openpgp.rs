@@ -1,5 +1,5 @@
 //! Just enough OpenPGP (RFC 9580, and RFC 4880 before it) to check a detached signature by one
-//! of the keys Munazzil pins: yt-dlp's (RSA) and Munazzil's own release key (Ed25519, in its legacy
+//! of the keys SDM pins: yt-dlp's (RSA) and SDM's own release key (Ed25519, in its legacy
 //! EdDSA form, algorithm 22). Both sign their checksum lists as binary documents with v4
 //! signatures; that, with SHA-256 or SHA-512, is all this understands, and anything else fails.
 //! The keys are built into the program, so their self-signatures aren't checked: every key and

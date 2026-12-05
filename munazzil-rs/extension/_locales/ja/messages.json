@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "ブラウザーから Munazzil にダウンロードを渡します。"
+    "message": "ブラウザーから SDM にダウンロードを渡します。"
   },
   "menu": {
-    "message": "Munazzil でダウンロード"
+    "message": "SDM でダウンロード"
   },
   "video_download": {
     "message": "動画をダウンロード"
@@ -30,25 +30,25 @@
     "message": "ボタンの設定..."
   },
   "video_sent": {
-    "message": "Munazzil に送信済み"
+    "message": "SDM に送信済み"
   },
   "video_failed": {
-    "message": "Munazzil がインストールされていないか、起動していません"
+    "message": "SDM がインストールされていないか、起動していません"
   },
   "video_drag": {
     "message": "ドラッグして動画の端に沿って移動"
   },
   "menu_selected": {
-    "message": "Munazzil で選択したリンクをダウンロード"
+    "message": "SDM で選択したリンクをダウンロード"
   },
   "menu_all": {
-    "message": "Munazzil で全リンクをダウンロード"
+    "message": "SDM で全リンクをダウンロード"
   },
   "status_connected": {
-    "message": "Munazzil に接続済み"
+    "message": "SDM に接続済み"
   },
   "status_connected_version": {
-    "message": "Munazzil $version$ に接続済み",
+    "message": "SDM $version$ に接続済み",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "一時停止: ダウンロードはブラウザーに残ります"
   },
   "status_not_installed": {
-    "message": "Munazzil がインストールされていないか、ブラウザー統合が設定されていません"
+    "message": "SDM がインストールされていないか、ブラウザー統合が設定されていません"
   },
   "status_forbidden": {
-    "message": "Munazzil はこの拡張機能のコピーを受け入れません"
+    "message": "SDM はこの拡張機能のコピーを受け入れません"
   },
   "status_not_running": {
-    "message": "Munazzil が時間内に起動しませんでした"
+    "message": "SDM が時間内に起動しませんでした"
   },
   "status_host_failed": {
-    "message": "Munazzil への接続に失敗しました"
+    "message": "SDM への接続に失敗しました"
   },
   "status_too_large": {
     "message": "このダウンロードの詳細は大きすぎて引き渡せませんでした"
   },
   "status_update_app": {
-    "message": "この拡張機能のすべての機能を使用するには、Munazzil を更新してください"
+    "message": "この拡張機能のすべての機能を使用するには、SDM を更新してください"
   },
   "popup_take": {
     "message": "このブラウザーからのダウンロードを取得する"
@@ -84,10 +84,10 @@
     "message": "このブラウザーのプロキシまたは VPN 拡張機能経由でダウンロードを送信する"
   },
   "popup_proxy_title": {
-    "message": "Munazzil は、このブラウザーと同じプロキシ経由でダウンロードします。ブラウザーは一度だけ許可を求めます。これをオフにすると、その許可は取り消されます。"
+    "message": "SDM は、このブラウザーと同じプロキシ経由でダウンロードします。ブラウザーは一度だけ許可を求めます。これをオフにすると、その許可は取り消されます。"
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil は、このブラウザーと同じプロキシ経由でダウンロードします。これがオフの場合、拡張機能はブラウザーのプロキシを読み取りません。"
+    "message": "SDM は、このブラウザーと同じプロキシ経由でダウンロードします。これがオフの場合、拡張機能はブラウザーのプロキシを読み取りません。"
   },
   "popup_exclude_site": {
     "message": "$site$ からのダウンロードは今後取得しない",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Munazzil を開く"
+    "message": "SDM を開く"
   },
   "popup_options": {
     "message": "オプション..."
@@ -117,7 +117,7 @@
     "message": "ヘルプ"
   },
   "popup_support": {
-    "message": "Munazzil をサポート"
+    "message": "SDM をサポート"
   },
   "popup_fix": {
     "message": "修正方法"
@@ -195,7 +195,7 @@
     "message": "このコンピューター"
   },
   "popup_send_remote": {
-    "message": "別の Munazzil (サーバー)"
+    "message": "別の SDM (サーバー)"
   },
   "popup_remote_code": {
     "message": "ペアリング コード"

@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Albanian: tools/installer/languages.py
+﻿; SDM's installer in Albanian: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Po çinstalohet %1.
 
 [CustomMessages]
 TaskBrowser=Konfiguro integrimin e &shfletuesit (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Hapni skedarët .&torrent dhe lidhjet magnet me Munazzil
-TaskStartup=Nisni Munazzil kur niset &Windows
+TaskTorrents=Hapni skedarët .&torrent dhe lidhjet magnet me SDM
+TaskStartup=Nisni SDM kur niset &Windows
 TaskGroupOther=Të tjera:
-Launch=Nisni Munazzil
+Launch=Nisni SDM
 KeepData=Të fshihet edhe lista e shkarkimeve dhe cilësimet?%n%nSkedarët tuaj të shkarkuar nuk preken në asnjë mënyrë.

@@ -26,8 +26,8 @@ fn main() {
         println!("cargo:rerun-if-changed=assets/icons/app/mdm.ico");
         let mut res = winresource::WindowsResource::new();
         res.set_icon("assets/icons/app/mdm.ico")
-            .set("ProductName", "Munazzil")
-            .set("FileDescription", "Munazzil")
+            .set("ProductName", "Sudan Download Manager")
+            .set("FileDescription", "Sudan Download Manager")
             .set("CompanyName", "Ahmed Nefzaoui")
             .set(
                 "LegalCopyright",

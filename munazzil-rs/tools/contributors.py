@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The people who make Munazzil possible, from GitHub's public record: everyone who opened a pull
+"""The people who make SDM possible, from GitHub's public record: everyone who opened a pull
 request (merged or not) or an issue, or commented on one. One module for every place that thanks
 them: the website (tools/website/build.py: the home page, /contributors.html, each release on the
 News page), the README (`readme` below) and each release's notes on GitHub (`thanks`, run by

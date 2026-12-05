@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Maori: tools/installer/languages.py
+﻿; SDM's installer in Maori: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=E tango ana i a %1.
 
 [CustomMessages]
 TaskBrowser=Whakaritea te whakauru &pūtirotiro (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Whakatuwheratia ngā kōnae .&torrent me ngā hononga autō ki te Munazzil
-TaskStartup=Tīmatahia te Munazzil ina tīmata a &Windows
+TaskTorrents=Whakatuwheratia ngā kōnae .&torrent me ngā hononga autō ki te SDM
+TaskStartup=Tīmatahia te SDM ina tīmata a &Windows
 TaskGroupOther=Ētahi atu:
-Launch=Tīmatahia te Munazzil
+Launch=Tīmatahia te SDM
 KeepData=Mukua hoki tō rārangi tikiake me ngā tautuhinga?%n%nKāore ō kōnae i tikiakehia e pā ki tēnā.

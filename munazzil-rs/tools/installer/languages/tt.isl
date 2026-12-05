@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Tatar: tools/installer/languages.py
+﻿; SDM's installer in Tatar: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=%1 бетерелә.
 
 [CustomMessages]
 TaskBrowser=Браузер интеграциясен көйләү (&B) (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Munazzil белән .&torrent файлларын һәм магнит сылтамаларын ачу
-TaskStartup=&Windows эшләтеп җибәрелгәндә Munazzilны эшләтеп җибәрү
+TaskTorrents=SDM белән .&torrent файлларын һәм магнит сылтамаларын ачу
+TaskStartup=&Windows эшләтеп җибәрелгәндә SDMны эшләтеп җибәрү
 TaskGroupOther=Башкалар:
-Launch=Munazzilны эшләтеп җибәрү
+Launch=SDMны эшләтеп җибәрү
 KeepData=Йөкләү исемлеген һәм көйләүләрне дә бетерергәме?%n%nЙөкләнгән файлларыгызга берни дә булмаячак.

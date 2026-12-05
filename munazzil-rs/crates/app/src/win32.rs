@@ -1,4 +1,4 @@
-//! The only Windows FFI in Munazzil (D-008): IDM's dialog frame for our dialog windows, and the
+//! The only Windows FFI in SDM (D-008): IDM's dialog frame for our dialog windows, and the
 //! shell's own small file-type icons (the ones Explorer and IDM show — Windows' artwork, not IDM's),
 //! and the drop target's OLE `IDropTarget` (`ole`).
 #![allow(unsafe_code)]
@@ -94,7 +94,7 @@ fn own_window(title: &str, known: Option<HWND>) -> Option<HWND> {
 
 /// The address a connection to `dst` would leave from (PAC's `myIpAddress`), asked of the
 /// routing table (GetBestRoute2). No socket is opened: a UDP socket, the usual way to ask, is a
-/// listening socket to Windows' firewall, which would ask the user about Munazzil. Installed as the
+/// listening socket to Windows' firewall, which would ask the user about SDM. Installed as the
 /// engine's lookup at start (`mdm_engine::net::set_source_lookup`); unix.rs has none (the
 /// engine's UDP way raises no prompt there).
 pub fn source_address(dst: std::net::IpAddr) -> Option<std::net::IpAddr> {
@@ -1612,7 +1612,7 @@ unsafe extern "system" fn main_minimize_proc(
 }
 
 /// Keep the main window's minimize command in step with "Minimize to the notification area"
-/// (`enabled`: the option is on and a tray shows Munazzil's icon). Call every frame (cheap once the
+/// (`enabled`: the option is on and a tray shows SDM's icon). Call every frame (cheap once the
 /// window is found). True once after the command came: hide the window now.
 pub fn main_minimize_to_tray(ctx: &egui::Context, enabled: bool) -> bool {
     MAIN_MINIMIZE.with(|m| {
@@ -1901,8 +1901,8 @@ pub fn popup_window(title: &str, kind: Popup) -> bool {
     // SAFETY: our own window, on its thread; the subclass proc lives as long as the program;
     // the DWM attributes are read from locals during the calls.
     unsafe {
-        // Done once (comctl32 5.8, which Munazzil links, has no GetWindowSubclass to ask by).
-        let done: Vec<u16> = "Munazzil.popup\0".encode_utf16().collect();
+        // Done once (comctl32 5.8, which SDM links, has no GetWindowSubclass to ask by).
+        let done: Vec<u16> = "SDM.popup\0".encode_utf16().collect();
         if !GetPropW(hwnd, done.as_ptr()).is_null() {
             return false;
         }
@@ -2339,7 +2339,7 @@ fn reg_string(key: &str, name: &str) -> Option<String> {
 /// names have `_` for `-`.
 pub fn take_install_language() -> Option<String> {
     use windows_sys::Win32::System::Registry::{HKEY_CURRENT_USER, RegDeleteKeyValueW};
-    const KEY: &str = r"Software\Munazzil";
+    const KEY: &str = r"Software\SDM";
     const NAME: &str = "InstallLanguage";
     let value = reg_string(KEY, NAME)?;
     let w = |s: &str| -> Vec<u16> { s.encode_utf16().chain(Some(0)).collect() };
@@ -2554,16 +2554,16 @@ pub fn play_sound(file: &str) {
 }
 
 /// Options → General → "Launch … on startup": our entry under HKCU\…\Run (set or removed).
-/// Make Munazzil (on) or stop it being (off) what Windows opens magnet links and .torrent files
+/// Make SDM (on) or stop it being (off) what Windows opens magnet links and .torrent files
 /// with, for the current user (HKCU\Software\Classes; no admin). Off removes only what points
 /// at us. Windows keeps a choice the user made in "Open with" above this (it can't be set by
-/// programs), so another app chosen there stays in charge until the user picks Munazzil.
+/// programs), so another app chosen there stays in charge until the user picks SDM.
 pub fn set_torrent_handlers(on: bool) {
     use windows_sys::Win32::System::Registry::{
         HKEY_CURRENT_USER, REG_SZ, RRF_RT_REG_SZ, RegDeleteKeyValueW, RegDeleteTreeW, RegGetValueW,
         RegSetKeyValueW,
     };
-    const PROGID: &str = "Munazzil.Torrent";
+    const PROGID: &str = "SDM.Torrent";
     let w = |s: &str| -> Vec<u16> { s.encode_utf16().chain(Some(0)).collect() };
     let set = |key: &str, name: Option<&str>, value: &str| {
         let (key, value) = (w(key), w(value));
@@ -2649,28 +2649,28 @@ pub fn set_torrent_handlers(on: bool) {
     }
 }
 
-/// The Run key's value Munazzil keeps its startup entry in (Options → "Launch on startup", the
+/// The Run key's value SDM keeps its startup entry in (Options → "Launch on startup", the
 /// installer's "Start when Windows starts"). An off-screen test copy never touches the user's:
 /// it uses `MDM_TEST_RUN_VALUE`'s name when given one, else none at all (#226's checks).
 fn run_value() -> Option<String> {
     if crate::offscreen() {
         return std::env::var("MDM_TEST_RUN_VALUE")
             .ok()
-            .filter(|v| v.starts_with("MunazzilTest"));
+            .filter(|v| v.starts_with("SDMTest"));
     }
-    Some("Munazzil".to_owned())
+    Some("SDM".to_owned())
 }
 
 const RUN_KEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 
-/// The startup entry's command for the program `exe`: started with the session, Munazzil waits in
+/// The startup entry's command for the program `exe`: started with the session, SDM waits in
 /// the notification area (`/startup`, #226).
 fn startup_command(exe: &std::path::Path) -> String {
     format!("\"{}\" {}", exe.display(), mdm_ipc::STARTUP)
 }
 
 /// A startup entry `value` (a command line) written before #226 for the program `exe`: the same
-/// program, without the argument. Another program's entry (a copy of Munazzil elsewhere) is not this
+/// program, without the argument. Another program's entry (a copy of SDM elsewhere) is not this
 /// one's to rewrite.
 fn startup_outdated(value: &str, exe: &std::path::Path) -> bool {
     // The program compared as Windows compares paths: in any case, either slash.
@@ -2697,7 +2697,7 @@ fn startup_outdated(value: &str, exe: &std::path::Path) -> bool {
         .any(|a| a.eq_ignore_ascii_case(mdm_ipc::STARTUP))
 }
 
-/// Is Munazzil in the user's Run key (set by Options or by the installer's
+/// Is SDM in the user's Run key (set by Options or by the installer's
 /// "Start when Windows starts")? The registry is the truth for Options → "Launch on startup".
 pub fn run_at_startup() -> bool {
     run_value().is_some_and(|name| {
@@ -2768,7 +2768,7 @@ mod startup_tests {
     use super::{startup_command, startup_outdated};
     use std::path::Path;
 
-    const EXE: &str = r"C:\Program Files\Munazzil\munazzil.exe";
+    const EXE: &str = r"C:\Program Files\SDM\munazzil.exe";
 
     /// The entry Options and the installer write (#226): the program, quoted, then `/startup`.
     #[test]
@@ -2785,7 +2785,7 @@ mod startup_tests {
     }
 
     /// An entry of a version before 0.5.0, or of its installer, is written again; one for another
-    /// copy of Munazzil, or one already up to date, is left alone.
+    /// copy of SDM, or one already up to date, is left alone.
     #[test]
     fn old_startup_entries_are_rewritten() {
         let exe = Path::new(EXE);
@@ -2817,7 +2817,7 @@ mod startup_tests {
     fn the_installer_writes_the_same_entry() {
         let iss = include_str!("../../../tools/installer/mdm.iss");
         assert!(iss.contains(
-            r#"ValueName: "Munazzil"; ValueData: """{app}\{#AppExe}"" /startup""#
+            r#"ValueName: "SDM"; ValueData: """{app}\{#AppExe}"" /startup""#
         ));
     }
 }
@@ -3570,7 +3570,7 @@ pub mod ole {
 /// with the process.
 pub fn mark_running() {
     use windows_sys::Win32::System::Threading::CreateMutexW;
-    let name: Vec<u16> = "Munazzil.Running\0".encode_utf16().collect();
+    let name: Vec<u16> = "SDM.Running\0".encode_utf16().collect();
     // SAFETY: NUL-terminated name; the handle is deliberately kept for the process's life.
     unsafe {
         CreateMutexW(std::ptr::null(), 0, name.as_ptr());
@@ -3797,7 +3797,7 @@ pub fn gl_driver(gl: &eframe::glow::Context) -> String {
     format!("{renderer} ({version})")
 }
 
-/// End process `pid` (a frozen Munazzil the user chose to close from the crash report).
+/// End process `pid` (a frozen SDM the user chose to close from the crash report).
 pub fn end_process(pid: u32) -> bool {
     use windows_sys::Win32::Foundation::CloseHandle;
     use windows_sys::Win32::System::Threading::{OpenProcess, PROCESS_TERMINATE, TerminateProcess};
@@ -4035,7 +4035,7 @@ fn blob_bytes(
 }
 
 // Sign-in secrets in Windows Credential Manager (#44, secrets.rs): generic credentials named
-// `<service>/<account>`, for this Windows user, roaming with the profile as Munazzil's data folder
+// `<service>/<account>`, for this Windows user, roaming with the profile as SDM's data folder
 // (%APPDATA%) does. Credential Manager (Control Panel → Credential Manager → Windows
 // Credentials) shows them, the label as their user name, and can remove them.
 
@@ -4067,7 +4067,7 @@ fn cred_not_found() -> bool {
     unsafe { GetLastError() == ERROR_NOT_FOUND }
 }
 
-/// Whether Credential Manager answers (listing Munazzil's own entries).
+/// Whether Credential Manager answers (listing SDM's own entries).
 pub fn keychain_probe(service: &str) -> Result<(), crate::secrets::Fault> {
     keychain_list(service).map(|_| ())
 }
@@ -4158,7 +4158,7 @@ pub fn keychain_delete(service: &str, account: &str) -> Result<(), crate::secret
     Ok(())
 }
 
-/// The accounts of `service`'s generic credentials (the filter `<service>/*`: only Munazzil's; the
+/// The accounts of `service`'s generic credentials (the filter `<service>/*`: only SDM's; the
 /// others' blobs are never read).
 #[allow(unsafe_code)]
 pub fn keychain_list(service: &str) -> Result<Vec<String>, crate::secrets::Fault> {
@@ -4281,9 +4281,9 @@ struct WakeCmd {
 
 /// Wake the computer at `at` (seconds since 1970, UTC; for the queue named), or cancel the wake
 /// (None). A waitable timer set to resume the computer (SetWaitableTimer, fResume): it lives in
-/// Munazzil's process (Windows cancels it if the thread that set it ends, so one thread of its own
-/// keeps it), lists in `powercfg /waketimers`, and goes with Munazzil: nothing is left behind when
-/// Munazzil quits or is uninstalled.
+/// SDM's process (Windows cancels it if the thread that set it ends, so one thread of its own
+/// keeps it), lists in `powercfg /waketimers`, and goes with SDM: nothing is left behind when
+/// SDM quits or is uninstalled.
 pub fn wake_at(at: Option<(i64, &str)>) -> Result<(), String> {
     use std::sync::{Mutex, OnceLock, mpsc};
     static THREAD: OnceLock<Mutex<mpsc::Sender<WakeCmd>>> = OnceLock::new();

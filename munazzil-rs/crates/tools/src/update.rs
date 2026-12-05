@@ -1,6 +1,6 @@
-//! Munazzil updating itself: how this copy was installed, the release file that
+//! SDM updating itself: how this copy was installed, the release file that
 //! replaces it, and that file fetched and checked against the release's SHA256SUMS.txt, whose
-//! signature by Munazzil's release key ([`crate::signed_by_mdm`]) is checked first. Putting the file
+//! signature by SDM's release key ([`crate::signed_by_mdm`]) is checked first. Putting the file
 //! in place is the app's (`crates/app/src/update.rs`): it has to close itself to do it.
 
 use std::path::{Path, PathBuf};
@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::{Error, signed_by_mdm, sum_for};
 
-/// How this copy of Munazzil was installed: what an update replaces, and how.
+/// How this copy of SDM was installed: what an update replaces, and how.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Install {
     /// Windows, the setup program.
@@ -25,7 +25,7 @@ pub enum Install {
     /// Linux, the plain programs.
     TarGz,
     /// Linux, a package of another package manager (pacman, …): that package manager updates
-    /// it, never Munazzil.
+    /// it, never SDM.
     System,
     /// Built here: never updated from a release.
     Source,
@@ -128,7 +128,7 @@ impl Install {
             Install::TarGz => ("linux-x86_64", ".tar.gz"),
             Install::System | Install::Source => return Vec::new(),
         };
-        let name = |tail: &str| format!("Munazzil-{version}-{tail}{ext}");
+        let name = |tail: &str| format!("SDM-{version}-{tail}{ext}");
         match self {
             Install::Installer | Install::PortableZip | Install::PlainZip => vec![name(tail)],
             _ => vec![name(tail), name(&format!("{tail}-experimental"))],
@@ -138,8 +138,8 @@ impl Install {
 
 /// Linux: which package manager's package `exe` is, asking each whether it owns the file
 /// (`owns(program, arguments)`: it ran and said yes). The .deb's (dpkg), the .rpm's (rpm), or
-/// another's (pacman; a program in /usr/bin none of them owns): those Munazzil leaves to the system's
-/// updates. Else the plain programs (.tar.gz), which Munazzil replaces itself. A path that isn't
+/// another's (pacman; a program in /usr/bin none of them owns): those SDM leaves to the system's
+/// updates. Else the plain programs (.tar.gz), which SDM replaces itself. A path that isn't
 /// UTF-8 is never one of the packages'.
 fn linux_package(exe: &Path, owns: &dyn Fn(&str, &[&str]) -> bool) -> Install {
     let Some(path) = exe.to_str() else {
@@ -180,8 +180,8 @@ impl Progress {
     }
 }
 
-/// Fetch release file `name` from `assets` (name, download address) into `dir` with Munazzil's own
-/// engine (`net`), after checking the release's SHA256SUMS.txt is signed by Munazzil's key, and check
+/// Fetch release file `name` from `assets` (name, download address) into `dir` with SDM's own
+/// engine (`net`), after checking the release's SHA256SUMS.txt is signed by SDM's key, and check
 /// the file against it. Returns the file.
 pub async fn fetch(
     assets: &[(String, String)],
@@ -351,8 +351,8 @@ Connection: close
 
     #[tokio::test]
     async fn a_release_file_is_taken_only_from_a_list_signed_by_mdm() {
-        let zip = "Munazzil-9.9.9-x64.zip";
-        let setup = "Munazzil-9.9.9-setup.exe";
+        let zip = "SDM-9.9.9-x64.zip";
+        let setup = "SDM-9.9.9-setup.exe";
         let assets = |base: &str| -> Vec<(String, String)> {
             ["SHA256SUMS.txt", "SHA256SUMS.txt.sig", zip, setup]
                 .iter()
@@ -367,7 +367,7 @@ Connection: close
             (setup, "mdm-SHA256SUMS.txt"),
         ]);
         let dir = tempfile::tempdir().unwrap();
-        // Through Munazzil's own engine, as the app fetches it.
+        // Through SDM's own engine, as the app fetches it.
         let net = crate::net(mdm_engine::Proxy::None);
         let progress = Progress::default();
         let file = fetch(&assets(&base), zip, dir.path(), &net, &progress)
@@ -415,15 +415,15 @@ Connection: close
     fn every_kind_has_its_release_file() {
         assert_eq!(
             Install::Installer.assets("0.2.2"),
-            ["Munazzil-0.2.2-setup.exe"]
+            ["SDM-0.2.2-setup.exe"]
         );
         assert_eq!(
             Install::PortableZip.assets("0.2.2"),
-            ["Munazzil-0.2.2-portable.zip"]
+            ["SDM-0.2.2-portable.zip"]
         );
         assert_eq!(
             Install::PlainZip.assets("0.2.2"),
-            ["Munazzil-0.2.2-x64.zip"]
+            ["SDM-0.2.2-x64.zip"]
         );
         // Linux and macOS: the plain name first, then the one up to 0.2.x.
         for (install, ext) in [
@@ -435,8 +435,8 @@ Connection: close
             assert_eq!(
                 install.assets("1.0.0"),
                 [
-                    format!("Munazzil-1.0.0-linux-x86_64{ext}"),
-                    format!("Munazzil-1.0.0-linux-x86_64-experimental{ext}"),
+                    format!("SDM-1.0.0-linux-x86_64{ext}"),
+                    format!("SDM-1.0.0-linux-x86_64-experimental{ext}"),
                 ]
             );
         }
@@ -449,8 +449,8 @@ Connection: close
         assert_eq!(
             Install::Dmg.assets("1.0.0"),
             [
-                format!("Munazzil-1.0.0-macos-{arch}.dmg"),
-                format!("Munazzil-1.0.0-macos-{arch}-experimental.dmg"),
+                format!("SDM-1.0.0-macos-{arch}.dmg"),
+                format!("SDM-1.0.0-macos-{arch}-experimental.dmg"),
             ]
         );
         assert!(Install::Source.assets("1.0.0").is_empty());
@@ -464,7 +464,7 @@ Connection: close
     fn the_linux_names_are_build_linux_sh_s() {
         let script = include_str!("../../../tools/installer/build-linux.sh").replace("\r\n", "\n");
         assert!(
-            script.contains("\nname=\"Munazzil-$version-linux-x86_64\"\n"),
+            script.contains("\nname=\"SDM-$version-linux-x86_64\"\n"),
             "build-linux.sh names its files differently"
         );
         for (install, ext) in [
@@ -479,7 +479,7 @@ Connection: close
             );
             assert_eq!(
                 install.assets("1.0.0")[0],
-                format!("Munazzil-1.0.0-linux-x86_64{ext}")
+                format!("SDM-1.0.0-linux-x86_64{ext}")
             );
         }
     }
@@ -496,16 +496,16 @@ Connection: close
         let exe = Path::new("/usr/bin/misterdownloadmanager");
         assert_eq!(linux_package(exe, &owner("dpkg-query")), Install::Deb);
         assert_eq!(linux_package(exe, &owner("rpm")), Install::Rpm);
-        // An Arch package (pacman), or in /usr/bin with no package manager Munazzil knows: the
+        // An Arch package (pacman), or in /usr/bin with no package manager SDM knows: the
         // system's.
         assert_eq!(linux_package(exe, &owner("pacman")), Install::System);
         assert_eq!(linux_package(exe, &owner("none")), Install::System);
         // On Debian with rpm's tools installed too: still the .deb's.
         let both = |tool: &str, _: &[&str]| tool == "dpkg-query" || tool == "rpm";
         assert_eq!(linux_package(exe, &both), Install::Deb);
-        // The .tar.gz unpacked in the home folder, /opt or /usr/local: Munazzil's own to replace.
+        // The .tar.gz unpacked in the home folder, /opt or /usr/local: SDM's own to replace.
         let nobody = |_: &str, _: &[&str]| false;
-        let home = Path::new("/home/me/Munazzil/misterdownloadmanager");
+        let home = Path::new("/home/me/SDM/misterdownloadmanager");
         assert_eq!(linux_package(home, &nobody), Install::TarGz);
         assert_eq!(
             linux_package(Path::new("/opt/mdm/misterdownloadmanager"), &nobody),
@@ -515,18 +515,18 @@ Connection: close
             linux_package(Path::new("/usr/local/bin/misterdownloadmanager"), &nobody),
             Install::TarGz
         );
-        // Munazzil updates neither another package manager's copy nor a build of its own.
+        // SDM updates neither another package manager's copy nor a build of its own.
         assert!(Install::System.assets("1.0.0").is_empty());
     }
 
     #[test]
     fn bundles_on_a_mac() {
         let exe = Path::new(
-            "/Applications/Munazzil.app/Contents/MacOS/misterdownloadmanager",
+            "/Applications/SDM.app/Contents/MacOS/misterdownloadmanager",
         );
         assert_eq!(
             app_bundle(exe).as_deref(),
-            Some(Path::new("/Applications/Munazzil.app"))
+            Some(Path::new("/Applications/SDM.app"))
         );
         assert_eq!(
             app_bundle(Path::new("/usr/bin/misterdownloadmanager")),
@@ -574,7 +574,7 @@ Connection: close
         let zip_path = root.path().join("r.zip");
         let mut w = zip::ZipWriter::new(std::fs::File::create(&zip_path).unwrap());
         let opts = zip::write::SimpleFileOptions::default();
-        w.start_file("Munazzil-9.9.9-x64/mdm.exe", opts)
+        w.start_file("SDM-9.9.9-x64/mdm.exe", opts)
             .unwrap();
         w.write_all(b"exe").unwrap();
         w.start_file("../escape.txt", opts).unwrap();

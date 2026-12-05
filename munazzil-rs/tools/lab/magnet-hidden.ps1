@@ -1,4 +1,4 @@
-# Issue #145: a magnet link or a download handed over from the browser while Munazzil's main window was
+# Issue #145: a magnet link or a download handed over from the browser while SDM's main window was
 # hidden (closed to the notification area) crashed 0.2.4 ("egui backend is implemented incorrectly
 # - the user callback was never called"). This script plays it on a test copy, off the screens:
 #
@@ -12,13 +12,13 @@
 #             ID) with one native message; the host passes it on and the copy opens Download File
 #             Info. The address is on 127.0.0.1 port 9, where nothing answers.
 # -State: visible (the window as it opens), hidden (ShowWindow hides it, as the notification area
-#   does), tray (Munazzil hides it there itself: `/show tray`, after 0.2.4), minimized,
+#   does), tray (SDM hides it there itself: `/show tray`, after 0.2.4), minimized,
 #   dialog (Options open, the main window minimized), twice (two in a row, hidden), restoring (a
 #   plain second launch, which shows the window again, right before), all (each in turn).
 # -Renderer: glow or direct3d (MDM_RENDERER; after 0.2.4).
 #
 # Each run has its own data folder (MDM_DATA_DIR, deleted after unless -Keep), so nothing touches
-# an installed Munazzil, its registrations or the browsers. Nothing goes to the internet: the magnet
+# an installed SDM, its registrations or the browsers. Nothing goes to the internet: the magnet
 # names no tracker, the update check is off, and the torrent engine's DHT, local discovery, UPnP
 # and incoming connections are off. A release that can't turn them off (0.2.4 and older) needs
 # -NoTorrentEngine: a file named `torrents` in its data folder, so its torrent engine can't start.
@@ -34,7 +34,7 @@ param(
   [ValidateSet("magnet", "download")]
   [string]$Send = "magnet",
   [string]$Renderer = "",
-  [string]$Magnet = "magnet:?xt=urn:btih:5b4f0c3a9e1d27f86c0b3a4e9d1f2a7c6e8b0d14&dn=Munazzil%20test%20145",
+  [string]$Magnet = "magnet:?xt=urn:btih:5b4f0c3a9e1d27f86c0b3a4e9d1f2a7c6e8b0d14&dn=SDM%20test%20145",
   [string]$Url = "http://127.0.0.1:9/mdm-test-145.zip",
   [int]$WaitSec = 6,
   [switch]$NoTorrentEngine,
@@ -67,7 +67,7 @@ public static class MagWin {
 }
 "@
 $SW_HIDE = 0; $SW_SHOWMINNOACTIVE = 7; $WM_CLOSE = 0x10
-# Windows of the test copy that aren't Munazzil's own (OpenGL's and the input method's helpers).
+# Windows of the test copy that aren't SDM's own (OpenGL's and the input method's helpers).
 $Helpers = "__wglDummyWindowFodder", "NVOGLDC invisible", "Default IME", "MSCTFIME UI"
 
 function Windows-Of([int]$ProcId) {
@@ -150,7 +150,7 @@ function Run-State([string]$St) {
   $reply = ""
   try {
     # The main window: the copy's first (its title has the version, Options' starts the same).
-    $main = Wait-Window $app.Id "Munazzil*"
+    $main = Wait-Window $app.Id "SDM*"
     Start-Sleep -Milliseconds 800
     switch ($St) {
       "visible" { }

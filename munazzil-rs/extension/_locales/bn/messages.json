@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "ব্রাউজার থেকে Munazzil-এ ডাউনলোড হস্তান্তর করে।"
+    "message": "ব্রাউজার থেকে SDM-এ ডাউনলোড হস্তান্তর করে।"
   },
   "menu": {
-    "message": "Munazzil দিয়ে ডাউনলোড করুন"
+    "message": "SDM দিয়ে ডাউনলোড করুন"
   },
   "video_download": {
     "message": "ভিডিও ডাউনলোড করুন"
@@ -30,25 +30,25 @@
     "message": "বোতামের সেটিংস..."
   },
   "video_sent": {
-    "message": "Munazzil-এ পাঠানো হয়েছে"
+    "message": "SDM-এ পাঠানো হয়েছে"
   },
   "video_failed": {
-    "message": "Munazzil ইনস্টল করা নেই বা চালু হয়নি"
+    "message": "SDM ইনস্টল করা নেই বা চালু হয়নি"
   },
   "video_drag": {
     "message": "ভিডিওর প্রান্ত বরাবর সরাতে টেনে আনুন"
   },
   "menu_selected": {
-    "message": "Munazzil দিয়ে নির্বাচিত লিঙ্কগুলি ডাউনলোড করুন"
+    "message": "SDM দিয়ে নির্বাচিত লিঙ্কগুলি ডাউনলোড করুন"
   },
   "menu_all": {
-    "message": "Munazzil দিয়ে সমস্ত লিঙ্ক ডাউনলোড করুন"
+    "message": "SDM দিয়ে সমস্ত লিঙ্ক ডাউনলোড করুন"
   },
   "status_connected": {
-    "message": "Munazzil-এর সাথে সংযুক্ত"
+    "message": "SDM-এর সাথে সংযুক্ত"
   },
   "status_connected_version": {
-    "message": "Munazzil $version$-এর সাথে সংযুক্ত",
+    "message": "SDM $version$-এর সাথে সংযুক্ত",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "বিরত আছে: ডাউনলোডগুলি ব্রাউজারের সাথে থাকে"
   },
   "status_not_installed": {
-    "message": "Munazzil ইনস্টল করা নেই, অথবা এর ব্রাউজার ইন্টিগ্রেশন সেট আপ করা নেই"
+    "message": "SDM ইনস্টল করা নেই, অথবা এর ব্রাউজার ইন্টিগ্রেশন সেট আপ করা নেই"
   },
   "status_forbidden": {
-    "message": "Munazzil এক্সটেনশনের এই কপি গ্রহণ করে না"
+    "message": "SDM এক্সটেনশনের এই কপি গ্রহণ করে না"
   },
   "status_not_running": {
-    "message": "Munazzil সময়মতো চালু হয়নি"
+    "message": "SDM সময়মতো চালু হয়নি"
   },
   "status_host_failed": {
-    "message": "Munazzil-এর সঙ্গে সংযোগ ব্যর্থ হয়েছে"
+    "message": "SDM-এর সঙ্গে সংযোগ ব্যর্থ হয়েছে"
   },
   "status_too_large": {
     "message": "এই ডাউনলোডের বিবরণ হস্তান্তর করার জন্য খুব বড় ছিল"
   },
   "status_update_app": {
-    "message": "এই এক্সটেনশনের সব সুবিধা ব্যবহার করতে Munazzil আপডেট করুন"
+    "message": "এই এক্সটেনশনের সব সুবিধা ব্যবহার করতে SDM আপডেট করুন"
   },
   "popup_take": {
     "message": "এই ব্রাউজার থেকে ডাউনলোড নিন"
@@ -84,10 +84,10 @@
     "message": "এই ব্রাউজারের প্রক্সি বা VPN এক্সটেনশনের মাধ্যমে ডাউনলোড পাঠান"
   },
   "popup_proxy_title": {
-    "message": "Munazzil তারপর এই ব্রাউজারের মতো একই প্রক্সির মাধ্যমে ডাউনলোড করে। ব্রাউজার আপনাকে একবার এটি অনুমতি দিতে বলবে; এটি বন্ধ করলে সেই অনুমতি বাতিল হয়ে যাবে।"
+    "message": "SDM তারপর এই ব্রাউজারের মতো একই প্রক্সির মাধ্যমে ডাউনলোড করে। ব্রাউজার আপনাকে একবার এটি অনুমতি দিতে বলবে; এটি বন্ধ করলে সেই অনুমতি বাতিল হয়ে যাবে।"
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil এই ব্রাউজারের মতো একই প্রক্সির মাধ্যমে ডাউনলোড করে। এটি বন্ধ থাকলে, এক্সটেনশনটি ব্রাউজারের প্রক্সি পড়ে না।"
+    "message": "SDM এই ব্রাউজারের মতো একই প্রক্সির মাধ্যমে ডাউনলোড করে। এটি বন্ধ থাকলে, এক্সটেনশনটি ব্রাউজারের প্রক্সি পড়ে না।"
   },
   "popup_exclude_site": {
     "message": "$site$ থেকে আর ডাউনলোড নেবেন না",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Munazzil খুলুন"
+    "message": "SDM খুলুন"
   },
   "popup_options": {
     "message": "বিকল্পসমূহ..."
@@ -117,7 +117,7 @@
     "message": "সহায়তা"
   },
   "popup_support": {
-    "message": "Munazzil-কে সহায়তা করুন"
+    "message": "SDM-কে সহায়তা করুন"
   },
   "popup_fix": {
     "message": "কীভাবে ঠিক করবেন"
@@ -195,7 +195,7 @@
     "message": "এই কম্পিউটার"
   },
   "popup_send_remote": {
-    "message": "অন্য একটি Munazzil (একটি সার্ভার)"
+    "message": "অন্য একটি SDM (একটি সার্ভার)"
   },
   "popup_remote_code": {
     "message": "পেয়ারিং কোড"

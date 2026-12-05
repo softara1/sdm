@@ -1,4 +1,4 @@
-# Munazzil in Amharic (አማርኛ): tools/i18n/translate.py
+# SDM in Amharic (አማርኛ): tools/i18n/translate.py
 # writes the rows marked '#, machine'; a native speaker deletes that line after checking.
 # context	source	translation (craft-i18n format, rows as in en.tsv)
 @id	language.name	አማርኛ
@@ -11,7 +11,7 @@
 #. never shown for a single download
 #. {n} = a number (keep the braces as they are)
 #, machine
-@plural	Are you sure you want to delete {n} download from Munazzil list of downloads?|Are you sure you want to delete these {n} downloads from Munazzil list of downloads?	{n} ማውረድን ከMunazzil የማውረዶች ዝርዝር መሰረዝ ይፈልጋሉ፧|እነዚህን {n} ማውረዶች ከMunazzil የማውረዶች ዝርዝር መሰረዝ ይፈልጋሉ፧
+@plural	Are you sure you want to delete {n} download from SDM list of downloads?|Are you sure you want to delete these {n} downloads from SDM list of downloads?	{n} ማውረድን ከSDM የማውረዶች ዝርዝር መሰረዝ ይፈልጋሉ፧|እነዚህን {n} ማውረዶች ከSDM የማውረዶች ዝርዝር መሰረዝ ይፈልጋሉ፧
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
 #. {n} = a number (keep the braces as they are)
@@ -186,7 +186,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives Munazzil a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	የዲብሪድ አገልግሎት የፋይል አስተናጋጅ ማገናኛን በራስዎ የሚከፈልበት መለያ ያወርዳል እና ለMDM ቀጥተኛ ማገናኛ ይሰጣል። የራስዎን መለያ ብቻ ይጠቀሙ፡ መለያ ወይም ማገናኛዎቹን ማጋራት የአገልግሎቶቹን ውሎች ይጥሳል እና ሊታገድ ይችላል። አሳሹ አስቀድሞ የጀመራቸው ውርዶች እንዳሉ ይቆያሉ።
+	A debrid service downloads a file host's link with your own paid account and gives SDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	የዲብሪድ አገልግሎት የፋይል አስተናጋጅ ማገናኛን በራስዎ የሚከፈልበት መለያ ያወርዳል እና ለMDM ቀጥተኛ ማገናኛ ይሰጣል። የራስዎን መለያ ብቻ ይጠቀሙ፡ መለያ ወይም ማገናኛዎቹን ማጋራት የአገልግሎቶቹን ውሎች ይጥሳል እና ሊታገድ ይችላል። አሳሹ አስቀድሞ የጀመራቸው ውርዶች እንዳሉ ይቆያሉ።
 #. text in errors.rs
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
@@ -217,7 +217,7 @@
 #, machine
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	በዚህ ኮምፒውተር ላይ ያለ ሰርቨር ማውረዱን ወደ ሌላ ቦታ ልኳል፤ ይህም በ{adapter} በኩል ማለፍ አይችልም ነበር
 #. text in the Add torrent window
-#. Add trackers: Munazzil never contacts a tracker on this computer or the local network
+#. Add trackers: SDM never contacts a tracker on this computer or the local network
 #, machine
 	A tracker on this computer or the local network is never contacted: {line}	በዚህ ኮምፒውተር ወይም በአካባቢያዊ አውታረ መረብ ላይ ያለ መከታተያ በጭራሽ አይገናኝም፦ {line}
 #. text in extracting archives (a download's log, the Archive password window)
@@ -226,7 +226,7 @@
 	a volume of it is missing	አንድ ጥራዙ ጎድሏል
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	About Munazzil	ስለ Munazzil
+	About SDM	ስለ SDM
 #. text in whereis.rs
 #. a download's server's round trip: {ms} a number of milliseconds, {reach} near, medium or far
 #, machine
@@ -280,7 +280,7 @@
 #. window title in extension.rs
 #. title of the window that offers the browser extension
 #, machine
-	Add Munazzil to your browser	Munazzilን ወደ አሳሽዎ ያክሉ
+	Add SDM to your browser	SDMን ወደ አሳሽዎ ያክሉ
 #. message or event log entry in the main window; text in the tray icon's menu
 #. link in the empty download list: opens Add URL
 #, machine
@@ -342,9 +342,9 @@
 #, machine
 	Added.	ታክሏል።
 #. text in remote.rs
-#. remote control page (on a phone): a magnet link or .torrent file was added; Munazzil reads the torrent's files first
+#. remote control page (on a phone): a magnet link or .torrent file was added; SDM reads the torrent's files first
 #, machine
-	Added. Munazzil is reading the torrent: it joins the list in a moment.	ታክሏል። Munazzil ቶረንቱን እያነበበ ነው: በቅርቡ ዝርዝሩን ይቀላቀላል።
+	Added. SDM is reading the torrent: it joins the list in a moment.	ታክሏል። SDM ቶረንቱን እያነበበ ነው: በቅርቡ ዝርዝሩን ይቀላቀላል።
 #. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window
 #. noun: the web address (URL)
 #. column title: the web address (URL)
@@ -428,7 +428,7 @@
 #, machine
 	Already reported as issue #{number}: {title}	እንደ ጉዳይ #{number} ሪፖርት ተደርጓል፦ {title}
 #. checkbox in crashui.rs
-#. crash report window: checkbox; the .dmp file holds what Munazzil had in memory
+#. crash report window: checkbox; the .dmp file holds what SDM had in memory
 #, machine
 	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords	የብልሽት ውሂብ (.dmp) ያያይዙ፡ አድራሻዎችን፣ ኩኪዎችን እና የይለፍ ቃሎችን ሊይዝ ይችላል
 #. text in a dialog box
@@ -447,7 +447,7 @@
 	Always into a folder named after it	ሁልጊዜ በራሱ ስም ወደተሰየመ አቃፊ
 #. checkbox in a dialog box
 #, machine
-	Always turn on Speed Limiter on Munazzil startup	Munazzil ሲጀመር የፍጥነት ገደብን ሁልጊዜ ያብሩ
+	Always turn on Speed Limiter on SDM startup	SDM ሲጀመር የፍጥነት ገደብን ሁልጊዜ ያብሩ
 #. text in regional.rs; text in the Scheduler window
 #. before noon, after a time of day (12-hour clock). Its pair is "PM": write both the same way (this language's own short marks, or both kept as AM and PM)
 #, machine
@@ -513,7 +513,7 @@
 #. text in a dialog box
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	Are you sure you want to delete "{name}" from Munazzil list of downloads?	“{name}”ን ከMunazzil የማውረዶች ዝርዝር ውስጥ መሰረዝ ይፈልጋሉ?
+	Are you sure you want to delete "{name}" from SDM list of downloads?	“{name}”ን ከSDM የማውረዶች ዝርዝር ውስጥ መሰረዝ ይፈልጋሉ?
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -652,7 +652,7 @@
 	Bosnia and Herzegovina	ቦስኒያ እና ሄርዞጎቪና
 #. text in helpers.rs
 #, machine
-	Both are open source. Munazzil gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	ሁለቱም ክፍት ምንጭ ናቸው። Munazzil ከኦፊሴላዊ ልቀቶቻቸው በራሱ ማውረጃ ያገኛቸዋል እና ከማስኬዱ በፊት የእያንዳንዱን ፋይል ፊርማ ይፈትሻል። አንድ ጊዜ ወደ 100 ሜባ ነው።
+	Both are open source. SDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	ሁለቱም ክፍት ምንጭ ናቸው። SDM ከኦፊሴላዊ ልቀቶቻቸው በራሱ ማውረጃ ያገኛቸዋል እና ከማስኬዱ በፊት የእያንዳንዱን ፋይል ፊርማ ይፈትሻል። አንድ ጊዜ ወደ 100 ሜባ ነው።
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -682,7 +682,7 @@
 	Browse...	አስስ...
 #. text in extension.rs
 #, machine
-	Browser integration isn't set up on this computer, so no browser can reach Munazzil yet.	የአሳሽ ውህደት በዚህ ኮምፒውተር ላይ አልተዘጋጀም፣ ስለዚህ እስካሁን ምንም አሳሽ Munazzilን ማግኘት አይችልም።
+	Browser integration isn't set up on this computer, so no browser can reach SDM yet.	የአሳሽ ውህደት በዚህ ኮምፒውተር ላይ አልተዘጋጀም፣ ስለዚህ እስካሁን ምንም አሳሽ SDMን ማግኘት አይችልም።
 #. page title in the Options window
 #, machine
 	Browser/System Integration	አሳሽ/ስርዓት ውህደት
@@ -814,16 +814,16 @@
 #, machine
 	Check for updates	ዝማኔዎችን ያረጋግጡ
 #. checkbox in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. check box in the update window: look for a new version every time Munazzil starts
+#. check box in the update window: look for a new version every time SDM starts
 #, machine
-	Check for updates at every start	Munazzil በሚጀምርበት ጊዜ ሁሉ ዝማኔዎችን ይፈትሹ
+	Check for updates at every start	SDM በሚጀምርበት ጊዜ ሁሉ ዝማኔዎችን ይፈትሹ
 #. text in helpers.rs
 #, machine
 	Check your connection, then try again, or get them later from the video window.	ግንኙነትዎን ይፈትሹ፣ ከዚያ እንደገና ይሞክሩ፣ ወይም በኋላ ከቪዲዮ መስኮቱ ያግኟቸው።
 #. text in the Options window
-#. tooltip of the close-setting: checked keeps Munazzil running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
+#. tooltip of the close-setting: checked keeps SDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
-	Checked, closing the window keeps Munazzil running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits Munazzil	ምልክት ከተደረገበት፣ መስኮቱን ሲዘጉ Munazzil እየሰራ ይቆያል፦ ሲገኝ በማሳወቂያ አካባቢው ይደበቃል፣ አለበለዚያ ወደ ተግባር አሞሌው ይቀነሳል፣ ማውረዶችም ይቀጥላሉ፤ ምልክት ካልተደረገበት፣ መስኮቱን መዝጋት MDMን ያቆማል።
+	Checked, closing the window keeps SDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits SDM	ምልክት ከተደረገበት፣ መስኮቱን ሲዘጉ SDM እየሰራ ይቆያል፦ ሲገኝ በማሳወቂያ አካባቢው ይደበቃል፣ አለበለዚያ ወደ ተግባር አሞሌው ይቀነሳል፣ ማውረዶችም ይቀጥላሉ፤ ምልክት ካልተደረገበት፣ መስኮቱን መዝጋት MDMን ያቆማል።
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -882,7 +882,7 @@
 	Choose a language	ቋንቋ ይምረጡ
 #. text in langpick.rs
 #, machine
-	Choose the language Munazzil shows its windows in:	Munazzil መስኮቶቹን የሚያሳይበትን ቋንቋ ይምረጡ:
+	Choose the language SDM shows its windows in:	SDM መስኮቶቹን የሚያሳይበትን ቋንቋ ይምረጡ:
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the title of the window, and the tooltip of the button, that pick a browser profile's folder
 #, machine
@@ -962,7 +962,7 @@
 #, machine
 	Congo	ኮንጎ
 #. text in extension.rs
-#. in the browser extension's window, beside a browser whose extension reached Munazzil
+#. in the browser extension's window, beside a browser whose extension reached SDM
 #, machine
 	Connected	ተገናኝቷል
 #. text in extension.rs
@@ -1038,13 +1038,13 @@
 	Customize "Download progress" dialog	"የማውረድ ሂደት" መገናኛን ያብጁ
 #. text in the Options window
 #, machine
-	Customize keys to prevent or force downloading with Munazzil	በMDM ማውረድን ለመከላከል ወይም ለማስገደድ ቁልፎችን ያብጁ
+	Customize keys to prevent or force downloading with SDM	በMDM ማውረድን ለመከላከል ወይም ለማስገደድ ቁልፎችን ያብጁ
 #. text in the Options window
 #, machine
-	Customize Munazzil Download panels in browsers	በአሳሾች ውስጥ የMDM ማውረድ ፓነሎችን ያብጁ
+	Customize SDM Download panels in browsers	በአሳሾች ውስጥ የMDM ማውረድ ፓነሎችን ያብጁ
 #. text in the Options window
 #, machine
-	Customize Munazzil menu items in context menu of browsers	በአሳሾች የአውድ ምናሌ ውስጥ የMDM ምናሌ ንጥሎችን ያብጁ
+	Customize SDM menu items in context menu of browsers	በአሳሾች የአውድ ምናሌ ውስጥ የMDM ምናሌ ንጥሎችን ያብጁ
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1417,9 +1417,9 @@
 #, machine
 	Empty: all of them. On most sites the newest come first.	ባዶ ከሆነ: ሁሉም። በአብዛኛዎቹ ጣቢያዎች ላይ አዲሶቹ መጀመሪያ ይመጣሉ።
 #. text in crashui.rs
-#. crash report window button: end the frozen Munazzil and start it again
+#. crash report window button: end the frozen SDM and start it again
 #, machine
-	End and restart Munazzil	MDMን ጨርስ እና እንደገና አስጀምር
+	End and restart SDM	MDMን ጨርስ እና እንደገና አስጀምር
 #. text in the Add torrent window
 #, machine
 	Enter a magnet link or choose a .torrent file	መግነጢሳዊ አገናኝ ያስገቡ ወይም .torrent ፋይል ይምረጡ
@@ -1502,7 +1502,7 @@
 	Exit	ውጣ
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 #, machine
-	Exit Munazzil when done	ሲጠናቀቅ Munazzilን ዝጋ
+	Exit SDM when done	ሲጠናቀቅ SDMን ዝጋ
 #. text in the Checksum window
 #, machine
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	የሚጠበቀው የቼክሰም (MD5, SHA-1, SHA-256, SHA-512 ወይም CRC32):
@@ -1688,7 +1688,7 @@
 #, machine
 	For example:  {address}	ለምሳሌ: {address}
 #. text in the Add torrent window
-#. Torrent settings, under the switch that makes Munazzil open magnet links and .torrent files (macOS, Linux)
+#. Torrent settings, under the switch that makes SDM open magnet links and .torrent files (macOS, Linux)
 #, machine
 	For your account only. Another app set as the default stays first.	ለመለያዎ ብቻ። ሌላ መተግበሪያ እንደ ነባሪ ተቀናብሮ መጀመሪያ ላይ ይቆያል።
 #. text in the Add torrent window
@@ -1698,7 +1698,7 @@
 #, machine
 	Force processes to terminate	ሂደቶችን እንዲያቋርጡ አስገድድ
 #. text in remote.rs
-#. remote control page (on a phone): menu command: unpair this phone or computer from Munazzil
+#. remote control page (on a phone): menu command: unpair this phone or computer from SDM
 #, machine
 	Forget this device	ይህን መሣሪያ እርሳ
 #. text in remote.rs
@@ -1909,11 +1909,11 @@
 #, machine
 	Help	እገዛ
 #. window title in helpers.rs
-#. window title: where Munazzil takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where SDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
 #, machine
 	Helpers	ረዳቶች
 #. button in gallerydlg.rs; button in the Download video window
-#. button in Download video: where Munazzil takes yt-dlp and ffmpeg from
+#. button in Download video: where SDM takes yt-dlp and ffmpeg from
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Helpers...	ረዳቶች...
@@ -1938,7 +1938,7 @@
 	Hide web pages	የድር ገጾችን ደብቅ
 #. text in the Options window
 #, machine
-	Hold Alt while clicking a link to let the browser download it instead of Munazzil.	አሳሹ ከMunazzil ይልቅ እንዲያወርደው አገናኝ ላይ ጠቅ ሲያደርጉ Altን ይያዙ።
+	Hold Alt while clicking a link to let the browser download it instead of SDM.	አሳሹ ከSDM ይልቅ እንዲያወርደው አገናኝ ላይ ጠቅ ሲያደርጉ Altን ይያዙ።
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Home page	መነሻ ገጽ
@@ -1974,7 +1974,7 @@
 	Hungary	ሀንጋሪ
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	I download with Munazzil: fast, free, and it looks like the download manager you already know. {link}	በMunazzil አወርዳለሁ፦ ፈጣን፣ ነፃ እና አስቀድመው የሚያውቁትን የማውረጃ አስተዳዳሪ ይመስላል። {link}
+	I download with SDM: fast, free, and it looks like the download manager you already know. {link}	በSDM አወርዳለሁ፦ ፈጣን፣ ነፃ እና አስቀድመው የሚያውቁትን የማውረጃ አስተዳዳሪ ይመስላል። {link}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2002,7 +2002,7 @@
 #, machine
 	In the categories: the selected category's menu	በምድቦች ውስጥ፦ የተመረጠው ምድብ ምናሌ
 #. text in the Options window
-#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; Munazzil never unlocks it
+#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; SDM never unlocks it
 #, machine
 	in the locked keyring	በተቆለፈው ቁልፍ መያዣ ውስጥ
 #. text in standard windows
@@ -2042,7 +2042,7 @@
 #, machine
 	Install it by hand	በእጅ ይጫኑት
 #. text in unix.rs
-#. Linux, after a missing library's name, on a distribution Munazzil doesn't know
+#. Linux, after a missing library's name, on a distribution SDM doesn't know
 #, machine
 	Install what's missing from your distribution's packages.	የጎደለውን ከስርጭትዎ ፓኬጆች ይጫኑ።
 #. text in the Download video window
@@ -2101,7 +2101,7 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
-	it is not an archive Munazzil extracts	Munazzil ሊያወጣው የማይችለው ማህደር ነው
+	it is not an archive SDM extracts	SDM ሊያወጣው የማይችለው ማህደር ነው
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -2122,7 +2122,7 @@
 #. text in the Batch download window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to Munazzil download queue. Use the asterisk wildcard for the file name pattern.	ተከታታይ የፋይል ስሞችን እንደ img001.jpg፣ img002.jpg፣ ወዘተ፣\nimg100.jpg ወደ Munazzil ማውረጃ ወረፋ ማከል ይቻላል። ለፋይል ስም ስርዓተ-ጥለት የኮከብ ምልክት የዱር ካርድ ይጠቀሙ።
+	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to SDM download queue. Use the asterisk wildcard for the file name pattern.	ተከታታይ የፋይል ስሞችን እንደ img001.jpg፣ img002.jpg፣ ወዘተ፣\nimg100.jpg ወደ SDM ማውረጃ ወረፋ ማከል ይቻላል። ለፋይል ስም ስርዓተ-ጥለት የኮከብ ምልክት የዱር ካርድ ይጠቀሙ።
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2170,7 +2170,7 @@
 #, machine
 	KBytes/sec	ኪባ/ሰከንድ
 #. text in the Options window
-#. checkbox: closing keeps Munazzil running, in the notification area when available or else the taskbar, instead of quitting
+#. checkbox: closing keeps SDM running, in the notification area when available or else the taskbar, instead of quitting
 #, machine
 	Keep running when closing the window	መስኮቱን ሲዘጉ እንዲሰራ ያድርጉ
 #. checkbox in the Add torrent window
@@ -2188,7 +2188,7 @@
 #, machine
 	Keyboard shortcuts	የቁልፍ ሰሌዳ አቋራጮች
 #. window title in the Options window
-#. window title: the keys that force or prevent downloading with Munazzil
+#. window title: the keys that force or prevent downloading with SDM
 #, machine
 	Keys	ቁልፎች
 #. button in the Options window
@@ -2224,14 +2224,14 @@
 #, machine
 	Laos	ላኦስ
 #. message or event log entry in the main window
-#. RSS: a feed bigger than Munazzil reads (5 MB)
+#. RSS: a feed bigger than SDM reads (5 MB)
 #, machine
 	larger than a feed can be	አንድ ምግብ ሊሆን ከሚችለው በላይ ትልቅ ነው
 #. text in the Batch download window
 #, machine
 	Last file:	የመጨረሻ ፋይል:
 #. text in the Options window
-#. column title: when the device last reached Munazzil
+#. column title: when the device last reached SDM
 #, machine
 	Last seen	ለመጨረሻ ጊዜ የታየው
 #. text in a download's Properties window
@@ -2249,7 +2249,7 @@
 	Latvia	ላትቪያ
 #. text in the Options window
 #, machine
-	Launch Munazzil on startup	Munazzil ሲጀመር አስጀምር
+	Launch SDM on startup	SDM ሲጀመር አስጀምር
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2261,7 +2261,7 @@
 #. checkbox in the Options window
 #. Options → Remote check box (off by default)
 #, machine
-	Let phones and computers on the local network control Munazzil	በአካባቢያዊ አውታረ መረብ ላይ ያሉ ስልኮች እና ኮምፒውተሮች MDMን እንዲቆጣጠሩ ፍቀድ
+	Let phones and computers on the local network control SDM	በአካባቢያዊ አውታረ መረብ ላይ ያሉ ስልኮች እና ኮምፒውተሮች MDMን እንዲቆጣጠሩ ፍቀድ
 #. option (radio button) in the Batch download window
 #. the * in the address runs through letters
 #, machine
@@ -2310,7 +2310,7 @@
 #, machine
 	List the rest	የቀረውን ይዘርዝሩ
 #. text in the Options window
-#. Options → Remote: label before the choice of the address Munazzil listens on
+#. Options → Remote: label before the choice of the address SDM listens on
 #, machine
 	Listen on:	ያዳምጡ:
 #. text in playlistdlg.rs
@@ -2479,32 +2479,32 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: the remote control isn't listening (no network, port taken): the Remote page says why
 #, machine
-	Munazzil can't be reached on the network now: Options → Remote says why.	Munazzil አሁን በአውታረ መረቡ ላይ ሊደረስበት አይችልም: አማራጮች → የርቀት መቆጣጠሪያ ምክንያቱን ይናገራል።
+	SDM can't be reached on the network now: Options → Remote says why.	SDM አሁን በአውታረ መረቡ ላይ ሊደረስበት አይችልም: አማራጮች → የርቀት መቆጣጠሪያ ምክንያቱን ይናገራል።
 #. text in remote.rs
-#. remote control page (on a phone): the address typed isn't one Munazzil downloads (not http, https, ftp or magnet)
+#. remote control page (on a phone): the address typed isn't one SDM downloads (not http, https, ftp or magnet)
 #, machine
-	Munazzil cannot download this address.	Munazzil ይህን አድራሻ ማውረድ አይችልም።
+	SDM cannot download this address.	SDM ይህን አድራሻ ማውረድ አይችልም።
 #. text in remote.rs
 #. remote control page (on a phone): adding a download failed
 #, machine
-	Munazzil could not add it.	Munazzil ሊያክለው አልቻለም።
+	SDM could not add it.	SDM ሊያክለው አልቻለም።
 #. text in remote.rs
 #. remote control page (on a phone): an action failed
 #, machine
-	Munazzil could not do it.	Munazzil ሊያደርገው አልቻለም።
+	SDM could not do it.	SDM ሊያደርገው አልቻለም።
 #. text in remote.rs
-#. remote control page (on a phone): Munazzil can't be reached while pairing
+#. remote control page (on a phone): SDM can't be reached while pairing
 #, machine
-	Munazzil does not answer. Check that it is running and on the same network.	Munazzil ምላሽ አይሰጥም። እየሰራ መሆኑን እና በተመሳሳይ አውታረ መረብ ላይ መሆኑን ያረጋግጡ።
+	SDM does not answer. Check that it is running and on the same network.	SDM ምላሽ አይሰጥም። እየሰራ መሆኑን እና በተመሳሳይ አውታረ መረብ ላይ መሆኑን ያረጋግጡ።
 #. text in remote.rs
-#. remote control page (on a phone): Munazzil can't be reached now; the page keeps trying by itself
+#. remote control page (on a phone): SDM can't be reached now; the page keeps trying by itself
 #. the trailing ... means it is still going on: keep it
 #, machine
-	Munazzil does not answer. Trying again...	Munazzil ምላሽ አይሰጥም። እንደገና በመሞከር ላይ...
+	SDM does not answer. Trying again...	SDM ምላሽ አይሰጥም። እንደገና በመሞከር ላይ...
 #. text in remote.rs
-#. remote control page (on a phone): no pairing code is shown in Munazzil; "Pair a device" is Munazzil's button
+#. remote control page (on a phone): no pairing code is shown in SDM; "Pair a device" is SDM's button
 #, machine
-	Munazzil shows no code now. Click Pair a device there first.	Munazzil አሁን ምንም ኮድ አያሳይም። መጀመሪያ እዚያ መሣሪያ ያጣምሩ የሚለውን ጠቅ ያድርጉ።
+	SDM shows no code now. Click Pair a device there first.	SDM አሁን ምንም ኮድ አያሳይም። መጀመሪያ እዚያ መሣሪያ ያጣምሩ የሚለውን ጠቅ ያድርጉ።
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 #, machine
@@ -2522,7 +2522,7 @@
 #, machine
 	Minimize	ዝቅተኛ
 #. text in the Options window
-#. checkbox: the Minimize button hides Munazzil's windows to the notification area (system tray) instead of the taskbar
+#. checkbox: the Minimize button hides SDM's windows to the notification area (system tray) instead of the taskbar
 #, machine
 	Minimize to the notification area	ወደ ማሳወቂያ ቦታ ማሳነስ
 #. text in rssdlg.rs; text in the Add torrent window
@@ -2536,54 +2536,54 @@
 	Missing	የጠፉ
 #. message or event log entry in the main window; window title in a dialog box; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Munazzil	Munazzil
+	Sudan Download Manager	SDM
 #. text in unix.rs
 #. Linux, at start, on the terminal and in a message box: a library the window needs isn't installed; {libraries} = its file names (libxkbcommon-x11.so.0…), left as they are
 #, machine
-	Munazzil can't open its window: this system lacks {libraries}.	Munazzil መስኮቱን መክፈት አልቻለም፦ በዚህ ስርዓት {libraries} የሉም።
+	SDM can't open its window: this system lacks {libraries}.	SDM መስኮቱን መክፈት አልቻለም፦ በዚህ ስርዓት {libraries} የሉም።
 #. text in crashui.rs
-#. crash report window heading: Munazzil crashed and is gone
+#. crash report window heading: SDM crashed and is gone
 #, machine
-	Munazzil closed unexpectedly	Munazzil ሳይታሰብ ተዘግቷል
+	SDM closed unexpectedly	SDM ሳይታሰብ ተዘግቷል
 #. window title in the Options window
 #, machine
-	Munazzil Configuration	Munazzil ውቅር
+	SDM Configuration	SDM ውቅር
 #. text in crashui.rs
 #, machine
-	Munazzil crash report	Munazzil የብልሽት ሪፖርት
+	SDM crash report	SDM የብልሽት ሪፖርት
 #. text in crashui.rs
-#. crash report window heading: an internal error, Munazzil still running
+#. crash report window heading: an internal error, SDM still running
 #, machine
-	Munazzil hit an internal error	Munazzil የውስጥ ስህተት አጋጥሞታል
+	SDM hit an internal error	SDM የውስጥ ስህተት አጋጥሞታል
 #. text in wake.rs
 #. why the computer isn't going to sleep, in the system's list of programs that keep it awake; {queue} = the queue's name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
-	Munazzil is running the queue "{queue}"	Munazzil ወረፋውን "{queue}" እያሄደ ነው
+	SDM is running the queue "{queue}"	SDM ወረፋውን "{queue}" እያሄደ ነው
 #. text in crashui.rs
-#. crash report window heading: Munazzil's window doesn't answer (frozen)
+#. crash report window heading: SDM's window doesn't answer (frozen)
 #, machine
-	Munazzil stopped responding	Munazzil ምላሽ መስጠት አቁሟል
+	SDM stopped responding	SDM ምላሽ መስጠት አቁሟል
 #. text in crashui.rs
 #, machine
-	Munazzil stopped responding for a while	Munazzil ለተወሰነ ጊዜ ምላሽ መስጠት አቁሟል
+	SDM stopped responding for a while	SDM ለተወሰነ ጊዜ ምላሽ መስጠት አቁሟል
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	Munazzil writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	Munazzil እያንዳንዱን ግንኙነት በቀጥታ ወደ መጨረሻው\nፋይል (ከጎኑ ያለ ቀጭን ክፍል ፋይል) ይጽፋል፣ ስለዚህ ምንም ጊዜያዊ ማውጫ እና\nየመገጣጠም ደረጃ አያስፈልግም።
+	SDM writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	SDM እያንዳንዱን ግንኙነት በቀጥታ ወደ መጨረሻው\nፋይል (ከጎኑ ያለ ቀጭን ክፍል ፋይል) ይጽፋል፣ ስለዚህ ምንም ጊዜያዊ ማውጫ እና\nየመገጣጠም ደረጃ አያስፈልግም።
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Munazzil {version} is available (released {date}).	Munazzil {version} ይገኛል (በ{date} ተለቋል)።
+	SDM {version} is available (released {date}).	SDM {version} ይገኛል (በ{date} ተለቋል)።
 #. text in helpers.rs
-#. Video helpers: {version} = the version of Munazzil's own copy
+#. Video helpers: {version} = the version of SDM's own copy
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Munazzil's own copy, version {version}	Munazzil የራሱ ቅጂ፣ ስሪት {version}
+	SDM's own copy, version {version}	SDM የራሱ ቅጂ፣ ስሪት {version}
 #. text in unix.rs
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
-	Munazzil's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	Munazzil የX11 መስኮት {libraries} ይፈልጋል፣ እነዚህም በዚህ ስርዓት የሉም፦ በምትኩ በWayland ላይ ይከፈታል፣ እዚያም ምናሌዎቹ ከርዕሶቻቸው ርቀው ሊከፈቱ ይችላሉ።
+	SDM's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	SDM የX11 መስኮት {libraries} ይፈልጋል፣ እነዚህም በዚህ ስርዓት የሉም፦ በምትኩ በWayland ላይ ይከፈታል፣ እዚያም ምናሌዎቹ ከርዕሶቻቸው ርቀው ሊከፈቱ ይችላሉ።
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -2788,11 +2788,11 @@
 #, machine
 	No addresses yet	እስካሁን ምንም አድራሻዎች የሉም
 #. text in extension.rs
-#. a check of Test browser integration (Linux, macOS): Munazzil found no browser it can connect to (one installed as a Flatpak isn't found)
+#. a check of Test browser integration (Linux, macOS): SDM found no browser it can connect to (one installed as a Flatpak isn't found)
 #, machine
-	No browser Munazzil can connect to was found	Munazzil ሊገናኝበት የሚችል ምንም አሳሽ አልተገኘም
+	No browser SDM can connect to was found	SDM ሊገናኝበት የሚችል ምንም አሳሽ አልተገኘም
 #. text in extension.rs
-#. a check of Test browser integration: no browser's extension has reached Munazzil
+#. a check of Test browser integration: no browser's extension has reached SDM
 #, machine
 	No browser's extension has connected yet	እስካሁን ምንም የአሳሽ ቅጥያ አልተገናኘም።
 #. text in torrent downloads
@@ -2858,9 +2858,9 @@
 #, machine
 	No proxy/socks	ምንም ፕሮክሲ/SOCKS የለም
 #. text in the Options window
-#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in Munazzil's settings folder, which only the user's account may read
+#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in SDM's settings folder, which only the user's account may read
 #, machine
-	No system keyring answered, so sign-ins and passwords are kept in Munazzil's settings, which only you can read.	ምንም የስርዓት ቁልፍ መያዣ ምላሽ አልሰጠም፣ ስለዚህ የመግቢያ መረጃዎች እና የይለፍ ቃሎች እርስዎ ብቻ ሊያነቧቸው በሚችሉት የMDM ቅንብሮች ውስጥ ይቀመጣሉ።
+	No system keyring answered, so sign-ins and passwords are kept in SDM's settings, which only you can read.	ምንም የስርዓት ቁልፍ መያዣ ምላሽ አልሰጠም፣ ስለዚህ የመግቢያ መረጃዎች እና የይለፍ ቃሎች እርስዎ ብቻ ሊያነቧቸው በሚችሉት የMDM ቅንብሮች ውስጥ ይቀመጣሉ።
 #. message or event log entry in the main window
 #. event log entry: Add trackers changed nothing, the torrent had them all
 #, machine
@@ -2991,7 +2991,7 @@
 #. text in the Options window
 #. Options → Remote → Status: the remote control is off
 #, machine
-	Off: nothing on the network can reach Munazzil.	ጠፍቷል: በአውታረ መረቡ ላይ ምንም ነገር MDMን ሊደርስበት አይችልም።
+	Off: nothing on the network can reach SDM.	ጠፍቷል: በአውታረ መረቡ ላይ ምንም ነገር MDMን ሊደርስበት አይችልም።
 #. text in the Options window
 #, machine
 	Offer to download links copied to the clipboard	ወደ ቅንጥብ ሰሌዳ የተገለበጡ አገናኞችን ለማውረድ ያቅርቡ
@@ -3018,7 +3018,7 @@
 #, machine
 	On macOS, only an administrator can schedule a wake	በmacOS ላይ፣ ማንቂያ መርሐግብር ማስያዝ የሚችለው አስተዳዳሪ ብቻ ነው
 #. text in remote.rs
-#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are Munazzil's dialog, tab and button
+#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are SDM's dialog, tab and button
 #, machine
 	On the computer, open Options, then Remote, and click Pair a device. Enter the code it shows.	በኮምፒዩተሩ ላይ አማራጮችን ይክፈቱ፣ ከዚያ የርቀት መቆጣጠሪያን ይክፈቱ እና መሣሪያ ያጣምሩ የሚለውን ጠቅ ያድርጉ። የሚያሳየውን ኮድ ያስገቡ።
 #. text in the Options window
@@ -3067,9 +3067,9 @@
 #. text in the Options window
 #. Options → Remote, at the bottom of the page
 #, machine
-	Only paired devices see or change anything. The first time, the phone's browser warns about Munazzil's own certificate: its fingerprint is the one above.	የተጣመሩ መሣሪያዎች ብቻ ማንኛውንም ነገር ያያሉ ወይም ይለውጣሉ። ለመጀመሪያ ጊዜ የስልኩ አሳሽ ስለ Munazzil የራሱ የምስክር ወረቀት ያስጠነቅቃል: የጣት አሻራው ከላይ ያለው ነው።
+	Only paired devices see or change anything. The first time, the phone's browser warns about SDM's own certificate: its fingerprint is the one above.	የተጣመሩ መሣሪያዎች ብቻ ማንኛውንም ነገር ያያሉ ወይም ይለውጣሉ። ለመጀመሪያ ጊዜ የስልኩ አሳሽ ስለ SDM የራሱ የምስክር ወረቀት ያስጠነቅቃል: የጣት አሻራው ከላይ ያለው ነው።
 #. text in playlistdlg.rs
-#. in Download video, a list longer than Munazzil lists: only its first {n} videos are shown
+#. in Download video, a list longer than SDM lists: only its first {n} videos are shown
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Only the first {n} videos are listed.	የመጀመሪያዎቹ {n} ቪዲዮዎች ብቻ ተዘርዝረዋል።
@@ -3089,10 +3089,10 @@
 	Open folder	አቃፊ ክፈት
 #. checkbox in the Add torrent window
 #, machine
-	Open magnet links and .torrent files with Munazzil	መግነጢሳዊ አገናኞችን እና .torrent ፋይሎችን በMunazzil ይክፈቱ
+	Open magnet links and .torrent files with SDM	መግነጢሳዊ አገናኞችን እና .torrent ፋይሎችን በSDM ይክፈቱ
 #. text in the tray icon's menu
 #, machine
-	Open Munazzil	Munazzilን ክፈት
+	Open SDM	SDMን ክፈት
 #. text in extension.rs
 #. step 2 of turning on the Safari extension; Cmd is the Command key
 #, machine
@@ -3148,7 +3148,7 @@
 #, machine
 	Page address	የገጽ አድራሻ
 #. text in remote.rs
-#. remote control page (on a phone): button: pair this phone with Munazzil
+#. remote control page (on a phone): button: pair this phone with SDM
 #, machine
 	Pair	ያጣምሩ
 #. window title in the Options window
@@ -3163,7 +3163,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): title of the pairing screen
 #, machine
-	Pair with Munazzil	ከMunazzil ጋር ያጣምሩ
+	Pair with SDM	ከSDM ጋር ያጣምሩ
 #. text in the Options window
 #. column title: when the device was paired
 #, machine
@@ -3446,11 +3446,11 @@
 #, machine
 	Remember this path for "{category}" category	ይህን መንገድ ለ“{category}” ምድብ ያስታውሱ
 #. text in the Options window
-#. tab title: control Munazzil from a phone or another computer on the local network
+#. tab title: control SDM from a phone or another computer on the local network
 #, machine
 	Remote	የርቀት መቆጣጠሪያ
 #. text in the Options window
-#. Options page title: control Munazzil from a phone or another computer on the local network
+#. Options page title: control SDM from a phone or another computer on the local network
 #, machine
 	Remote control	የርቀት መቆጣጠሪያ
 #. button in the Options window; text in remote.rs; button in rssdlg.rs
@@ -3476,9 +3476,9 @@
 #, machine
 	Replace asterisk to	ኮከቢትን ወደ
 #. text in crashui.rs
-#. crash report window button: start Munazzil again
+#. crash report window button: start SDM again
 #, machine
-	Restart Munazzil	MDMን እንደገና ያስጀምሩ
+	Restart SDM	MDMን እንደገና ያስጀምሩ
 #. button in the Options window; text in the Options window
 #, machine
 	Restore the built-in categories	አብሮ የተሰሩ ምድቦችን ይመልሱ
@@ -3649,7 +3649,7 @@
 	Select or unselect the download with the dotted outline	ነጥብ ያለው ዝርዝር ያለው ውርድ ምረጥ ወይም ምረጣውን አንሳ
 #. group box title in the Options window
 #, machine
-	Select sounds for Munazzil events	ለMunazzil ክስተቶች ድምጾችን ምረጥ
+	Select sounds for SDM events	ለSDM ክስተቶች ድምጾችን ምረጥ
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Select the downloads in the box	በሳጥኑ ውስጥ ያሉትን ውርዶች ምረጥ
@@ -3672,7 +3672,7 @@
 #, machine
 	Send this to a friend:	ይህን ለጓደኛ ላክ:
 #. text in the Options window
-#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; Munazzil then downloads the files from it (no connections to peers)
+#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; SDM then downloads the files from it (no connections to peers)
 #, machine
 	Send torrents and magnet links to the first account instead of to peers	ቶረንቶችን እና ማግኔት ማያያዣዎችን ወደ እኩዮች ከመላክ ይልቅ ወደ መጀመሪያው መለያ ይላኩ
 #. text in countries.rs
@@ -3717,8 +3717,8 @@
 #, machine
 	Set file creation date as provided by the server	በአገልጋዩ የቀረበውን የፋይል መፍጠሪያ ቀን አዘጋጅ
 #. button in extension.rs; button in the Options window
-#. button in the browser extension's window: register Munazzil's helper with the browsers
-#. button in Test browser integration: register Munazzil's helper with the browsers
+#. button in the browser extension's window: register SDM's helper with the browsers
+#. button in Test browser integration: register SDM's helper with the browsers
 #, machine
 	Set it up	አዋቅር
 #. message or event log entry in the main window
@@ -3865,7 +3865,7 @@
 	Sites Logins	የጣቢያ መግቢያዎች
 #. text in helpers.rs
 #, machine
-	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system Munazzil uses yours: install ffmpeg with your package manager.	ጣቢያዎች ምርጥ ጥራታቸውን እንደ የተለየ ቪዲዮ እና ድምጽ ይልካሉ፣ እና ffmpeg ያገናኛቸዋል። በዚህ ስርዓት ላይ Munazzil የእርስዎን ይጠቀማል፦ ffmpegን በእርስዎ የጥቅል አስተዳዳሪ ይጫኑ።
+	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system SDM uses yours: install ffmpeg with your package manager.	ጣቢያዎች ምርጥ ጥራታቸውን እንደ የተለየ ቪዲዮ እና ድምጽ ይልካሉ፣ እና ffmpeg ያገናኛቸዋል። በዚህ ስርዓት ላይ SDM የእርስዎን ይጠቀማል፦ ffmpegን በእርስዎ የጥቅል አስተዳዳሪ ይጫኑ።
 #. text in helpers.rs
 #, machine
 	Sites send their best quality as separate video and audio. ffmpeg puts them together into one file that plays anywhere.	ጣቢያዎች ከፍተኛ ጥራት ያለውን ይዘት እንደ ተለያዩ የቪዲዮ እና የድምጽ ፋይሎች ይልካሉ። ffmpeg በማንኛውም ቦታ ሊጫወት የሚችል አንድ ፋይል እንዲሆኑ ያዋህዳቸዋል።
@@ -3975,7 +3975,7 @@
 	Start download at	ማውረድ የሚጀምርበት ሰዓት
 #. checkbox in the Scheduler window
 #, machine
-	Start download on Munazzil startup	Munazzil ሲጀምር ማውረድ ይጀምር
+	Start download on SDM startup	SDM ሲጀምር ማውረድ ይጀምር
 #. checkbox in the Options window
 #, machine
 	Start downloading immediately while displaying "Download File Info" dialog	"የፋይል መረጃ አውርድ" መገናኛን እያሳየ ወዲያውኑ ማውረድ ጀምር
@@ -4006,11 +4006,11 @@
 #, machine
 	Started with gallery-dl {version}	በgallery-dl {version} ተጀምሯል
 #. text in the Options window
-#. the same tooltip where no notification area (system tray) shows Munazzil's icon (some Linux desktops): its window starts minimized instead
+#. the same tooltip where no notification area (system tray) shows SDM's icon (some Linux desktops): its window starts minimized instead
 #, machine
 	Started with the computer, it starts minimized: no notification area shows its icon here	ከኮምፒዩተሩ ጋር ሲጀምር፣ በተቀነሰ መልኩ ይከፈታል፤ የማሳወቂያ አካባቢው አዶውን አያሳይም።
 #. text in the Options window
-#. tooltip of "Launch Munazzil on startup": started with the computer, Munazzil's window stays hidden, its icon in the notification area (system tray)
+#. tooltip of "Launch SDM on startup": started with the computer, SDM's window stays hidden, its icon in the notification area (system tray)
 #, machine
 	Started with the computer, it waits in the notification area	ከኮምፒዩተሩ ጋር ሲጀምር፣ በማሳወቂያ አካባቢው ይጠብቃል።
 #. message or event log entry in the main window
@@ -4224,13 +4224,13 @@
 #, machine
 	The best qualities, MP3, Opus and FLAC need ffmpeg: install it with your system's package manager (or Homebrew).	ምርጥ ጥራቶች፣ MP3፣ Opus እና FLAC ffmpeg ያስፈልጋቸዋል፡ በስርዓትዎ ጥቅል አስተዳዳሪ (ወይም Homebrew) ይጫኑት።
 #. text in the settings
-#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and Munazzil can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
+#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and SDM can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
 #, machine
 	the browser's proxy (a VPN or proxy extension) asks for a login only that extension has: use the VPN's own app, or choose its network adapter in Options → Proxy / Socks	የአሳሹ ፕሮክሲ (VPN ወይም ፕሮክሲ ቅጥያ) ያ ቅጥያ ብቻ ያለውን መግቢያ ይጠይቃል፦ የVPNውን የራሱን መተግበሪያ ይጠቀሙ ወይም የአውታረ መረብ አስማሚውን በምርጫዎች → ፕሮክሲ / SOCKS ውስጥ ይምረጡ
 #. text in extension.rs
-#. a check of Test browser integration: the browsers find Munazzil's helper program
+#. a check of Test browser integration: the browsers find SDM's helper program
 #, machine
-	The browsers can find Munazzil	አሳሾቹ Munazzilን ማግኘት ይችላሉ
+	The browsers can find SDM	አሳሾቹ SDMን ማግኘት ይችላሉ
 #. text in the Options window
 #. Options → Remote → Status: the settings were changed; they apply on OK
 #, machine
@@ -4254,7 +4254,7 @@
 #. text in the Scheduler window
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 #, machine
-	The computer is woken a minute before the start time and kept awake while the queue runs. Munazzil has to be running (it can wait in the notification area).	ኮምፒውተሩ ከመጀመርያው ሰዓት አንድ ደቂቃ በፊት ይነቃል እና ወረፋው በሚሰራበት ጊዜ ነቅቶ ይቆያል። Munazzil እየሰራ መሆን አለበት (በማሳወቂያ ቦታው ላይ መጠበቅ ይችላል)።
+	The computer is woken a minute before the start time and kept awake while the queue runs. SDM has to be running (it can wait in the notification area).	ኮምፒውተሩ ከመጀመርያው ሰዓት አንድ ደቂቃ በፊት ይነቃል እና ወረፋው በሚሰራበት ጊዜ ነቅቶ ይቆያል። SDM እየሰራ መሆን አለበት (በማሳወቂያ ቦታው ላይ መጠበቅ ይችላል)።
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -4299,7 +4299,7 @@
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
-	The download list could not be saved: {error}. Changes are kept while Munazzil runs.	የማውረድ ዝርዝሩ ሊቀመጥ አልቻለም፡ {error}። Munazzil በሚሰራበት ጊዜ ለውጦች ይቀመጣሉ።
+	The download list could not be saved: {error}. Changes are kept while SDM runs.	የማውረድ ዝርዝሩ ሊቀመጥ አልቻለም፡ {error}። SDM በሚሰራበት ጊዜ ለውጦች ይቀመጣሉ።
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit.	ቀድሞውንም የሚያውቁት የማውረድ አስተዳዳሪ፣ በፍጥነት እንዲሰራ ተደርጎ እንደገና የተሰራ። በGNU GPL፣ ስሪት 3 ወይም ከዚያ በኋላ ነፃ እና ክፍት ምንጭ። ቪዲዮዎች በyt-dlp ይገኛሉ፤ ቶረንቶች በlibrqbit ላይ ይሰራሉ።
@@ -4425,7 +4425,7 @@
 #. text in a dialog box
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	The selected download is not complete. Are you sure you want to delete\nit from Munazzil list of downloads?	የተመረጠው ማውረድ አልተጠናቀቀም። ከMunazzil የማውረዶች ዝርዝር ውስጥ\nመሰረዝ ይፈልጋሉ፧
+	The selected download is not complete. Are you sure you want to delete\nit from SDM list of downloads?	የተመረጠው ማውረድ አልተጠናቀቀም። ከSDM የማውረዶች ዝርዝር ውስጥ\nመሰረዝ ይፈልጋሉ፧
 #. text in errors.rs
 #, machine
 	the server answered {status}	አገልጋዩ {status} ብሎ መለሰ
@@ -4460,9 +4460,9 @@
 #, machine
 	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).	ሲምቦሎቹን ማውረድ አልተቻለም፦ አንዳንድ የሪፖርቱ መስመሮች ከስሞች ይልቅ አድራሻዎችን ያሳያሉ (ገንቢዎቹ አሁንም ሊያነቧቸው ይችላሉ)።
 #. text in the Options window
-#. Options → Accounts (Linux): the system keyring is locked (Munazzil never unlocks it: that would ask for its password), so the sign-ins stay in Munazzil's settings folder, which only the user's account may read
+#. Options → Accounts (Linux): the system keyring is locked (SDM never unlocks it: that would ask for its password), so the sign-ins stay in SDM's settings folder, which only the user's account may read
 #, machine
-	The system keyring is locked and Munazzil doesn't unlock it, so sign-ins and passwords are kept in Munazzil's settings, which only you can read.	የስርዓት ቁልፍ መያዣው ተቆልፏል፣ MDMም አይከፍተውም፤ ስለዚህ የመግቢያ መረጃዎችና የይለፍ ቃሎች እርስዎ ብቻ ሊያነቧቸው በሚችሉበት የMDM ቅንብሮች ውስጥ ይቀመጣሉ።
+	The system keyring is locked and SDM doesn't unlock it, so sign-ins and passwords are kept in SDM's settings, which only you can read.	የስርዓት ቁልፍ መያዣው ተቆልፏል፣ MDMም አይከፍተውም፤ ስለዚህ የመግቢያ መረጃዎችና የይለፍ ቃሎች እርስዎ ብቻ ሊያነቧቸው በሚችሉበት የMDM ቅንብሮች ውስጥ ይቀመጣሉ።
 #. text in the Options window
 #. Options → Connection → DNS: the operating system's own DNS (the default)
 #, machine
@@ -4494,7 +4494,7 @@
 #, machine
 	The web page from which this file was obtained:	ይህ ፋይል የተገኘበት የድር ገጽ:
 #. message or event log entry in the main window
-#. the kind of file View → Theme → Add a theme file lists: Munazzil's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
+#. the kind of file View → Theme → Add a theme file lists: SDM's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
 #, machine
 	Themes and colour schemes	ገጽታዎች እና የቀለም መርሃግብሮች
 #. text in the Options window
@@ -4553,7 +4553,7 @@
 #, machine
 	This date has passed: the queue will not start	ይህ ቀን አልፏል፤ ወረፋው አይጀምርም
 #. text in remote.rs
-#. remote control page (on a phone): label of the box naming this phone (shown in Munazzil's list of paired devices)
+#. remote control page (on a phone): label of the box naming this phone (shown in SDM's list of paired devices)
 #, machine
 	This device's name	የዚህ መሳሪያ ስም
 #. message or event log entry in the main window
@@ -4652,7 +4652,7 @@
 #. message or event log entry in the main window
 #. event log: a torrent goes through the user's debrid account, not to peers; {service} its name ("Real-Debrid")
 #, machine
-	Through {service}: the service downloads the torrent, then Munazzil its files	በ{service} በኩል: አገልግሎቱ ቶረንቱን ያወርዳል፣ ከዚያ Munazzil ፋይሎቹን ያወርዳል
+	Through {service}: the service downloads the torrent, then SDM its files	በ{service} በኩል: አገልግሎቱ ቶረንቱን ያወርዳል፣ ከዚያ SDM ፋይሎቹን ያወርዳል
 #. text in the Scheduler window
 #, machine
 	Thursday	ሐሙስ
@@ -4789,7 +4789,7 @@
 #. text in extension.rs
 #. step 8 of turning on the Safari extension
 #, machine
-	Turn on "Munazzil" and allow it on all websites.	“Munazzil” ን ያብሩና በሁሉም ድር ጣቢያዎች ላይ ይፍቀዱለት።
+	Turn on "SDM" and allow it on all websites.	“SDM” ን ያብሩና በሁሉም ድር ጣቢያዎች ላይ ይፍቀዱለት።
 #. text in extension.rs
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 #, machine
@@ -4845,7 +4845,7 @@
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
 #, machine
-	Type this code at {page} and allow Munazzil; waiting for you (the code expires in {time}).	ይህን ኮድ በ{page} ላይ ይተይቡ እና MDMን ይፍቀዱ፤ እርስዎን በመጠበቅ ላይ (ኮዱ በ{time} ጊዜው ያበቃል)።
+	Type this code at {page} and allow SDM; waiting for you (the code expires in {time}).	ይህን ኮድ በ{page} ላይ ይተይቡ እና MDMን ይፍቀዱ፤ እርስዎን በመጠበቅ ላይ (ኮዱ በ{time} ጊዜው ያበቃል)።
 #. tooltip (why a control is greyed) in the Find window
 #. tooltip of the greyed Find button
 #, machine
@@ -4940,9 +4940,9 @@
 #, machine
 	Use FTP in PASV mode	FTPን በPASV ሁነታ ተጠቀም
 #. button in helpers.rs
-#. Video helpers: button: go back to the copy Munazzil downloads and checks itself
+#. Video helpers: button: go back to the copy SDM downloads and checks itself
 #, machine
-	Use Munazzil's own copy	የMDM የራሱን ቅጂ ይጠቀሙ
+	Use SDM's own copy	የMDM የራሱን ቅጂ ይጠቀሙ
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
@@ -5136,9 +5136,9 @@
 #, machine
 	Windows allows wake timers only while plugged in	Windows የማንቂያ ሰዓት ቆጣሪዎችን የሚፈቅደው ሲሰካ ብቻ ነው
 #. text in the Options window
-#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in Munazzil's settings, encrypted so that only this Windows account can read them
+#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in SDM's settings, encrypted so that only this Windows account can read them
 #, machine
-	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in Munazzil's settings, encrypted for your Windows account.	Windows Credential Manager ምላሽ አልሰጠም፣ ስለዚህ የመግቢያ መረጃዎች እና የይለፍ ቃሎች በMDM ቅንብሮች ውስጥ ይቀመጣሉ፣ ለWindows መለያዎ የተመሰጠሩ ናቸው።
+	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in SDM's settings, encrypted for your Windows account.	Windows Credential Manager ምላሽ አልሰጠም፣ ስለዚህ የመግቢያ መረጃዎች እና የይለፍ ቃሎች በMDM ቅንብሮች ውስጥ ይቀመጣሉ፣ ለWindows መለያዎ የተመሰጠሩ ናቸው።
 #. text in a dialog box
 #. why the computer could not be put to sleep (fills {error})
 #, machine
@@ -5170,7 +5170,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed and the code is void now
 #, machine
-	Wrong code. Show a new code in Munazzil and try again.	የተሳሳተ ኮድ። በMDM ውስጥ አዲስ ኮድ ያሳዩ እና እንደገና ይሞክሩ።
+	Wrong code. Show a new code in SDM and try again.	የተሳሳተ ኮድ። በMDM ውስጥ አዲስ ኮድ ያሳዩ እና እንደገና ይሞክሩ።
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed; {n} = how many more codes may be tried
 #. {n} = a number (keep the braces as they are)
@@ -5202,9 +5202,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	You have the latest version of Munazzil ({version}).	የMunazzil ({version}) የቅርብ ጊዜ ስሪት አለዎት።
+	You have the latest version of SDM ({version}).	የSDM ({version}) የቅርብ ጊዜ ስሪት አለዎት።
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. Check for updates, under the new version's line, when Munazzil was installed by the Linux system's package manager (pacman, ...), which Munazzil can't update itself
+#. Check for updates, under the new version's line, when SDM was installed by the Linux system's package manager (pacman, ...), which SDM can't update itself
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	You have version {version}, from your system's package manager: update it there.	የእርስዎ ስሪት {version} ነው፣ ከስርዓትዎ ጥቅል አስተዳዳሪ የተገኘ ነው፦ እዚያ ያዘምኑት።
@@ -5225,10 +5225,10 @@
 #, machine
 	your Google account has no access to this file, or its owner turned off downloading	የእርስዎ የGoogle መለያ ይህን ፋይል የመድረስ ፍቃድ የለውም፣ ወይም ባለቤቱ ማውረድን አጥፍቷል
 #. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest Munazzil can use
+#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest SDM can use
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Your own program ({version}) is too old: Munazzil needs {oldest} or newer	የእርስዎ ፕሮግራም ({version}) በጣም ያረጀ ነው፡ Munazzil {oldest} ወይም ከዚያ በላይ ያስፈልገዋል
+	Your own program ({version}) is too old: SDM needs {oldest} or newer	የእርስዎ ፕሮግራም ({version}) በጣም ያረጀ ነው፡ SDM {oldest} ወይም ከዚያ በላይ ያስፈልገዋል
 #. text in helpers.rs
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
@@ -5323,7 +5323,7 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: done; {device} = the name it was given
 #, machine
-	{device} is paired. It can control Munazzil now.	{device} ተጣምሯል። አሁን MDMን መቆጣጠር ይችላል።
+	{device} is paired. It can control SDM now.	{device} ተጣምሯል። አሁን MDMን መቆጣጠር ይችላል።
 #. text in remote.rs
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -5403,7 +5403,7 @@
 #. in the "7-Zip needed" window: {name} is the archive's file name; 7-Zip is a program's name
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	{name} is a 7z or RAR archive. Munazzil extracts those with 7-Zip, which isn't installed.	{name} የ7z ወይም RAR ማህደር ነው። Munazzil እነዚህን በ7-Zip ያወጣል፣ 7-Zip ግን አልተጫነም።
+	{name} is a 7z or RAR archive. SDM extracts those with 7-Zip, which isn't installed.	{name} የ7z ወይም RAR ማህደር ነው። SDM እነዚህን በ7-Zip ያወጣል፣ 7-Zip ግን አልተጫነም።
 #. text in extracting archives (a download's log, the Archive password window)
 #. in Archive password: {name} is the archive's file name
 #. {name} = a file name (keep the braces as they are)
@@ -5415,10 +5415,10 @@
 #, machine
 	{name} isn't offered as {how}.	{name} እንደ {how} አይቀርብም።
 #. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one Munazzil can use
+#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one SDM can use
 #. {name} = a file name; {version} = a version number (keep the braces as they are)
 #, machine
-	{name} {version} is too old: Munazzil needs {oldest} or newer	{name} {version} በጣም ያረጀ ነው፡ Munazzil {oldest} ወይም ከዚያ በላይ ያስፈልገዋል
+	{name} {version} is too old: SDM needs {oldest} or newer	{name} {version} በጣም ያረጀ ነው፡ SDM {oldest} ወይም ከዚያ በላይ ያስፈልገዋል
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -5434,16 +5434,16 @@
 #, machine
 	{n} of {total} selected	ከ{total} {n} ተመርጠዋል
 #. text in the download list (sizes, speeds, status)
-#. a torrent's status while the user's debrid service downloads it, before Munazzil gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
+#. a torrent's status while the user's debrid service downloads it, before SDM gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
 #, machine
 	{percent} at {service}	በ{service} ላይ {percent}
 #. text in errors.rs
 #, machine
 	{problem} ({cause})	{problem} ({cause})
 #. text in errors.rs
-#. a debrid service's error: too many requests; Munazzil waits and retries
+#. a debrid service's error: too many requests; SDM waits and retries
 #, machine
-	{service} asks to slow down; Munazzil will try again in a minute	{service} ፍጥነቱን እንዲቀንሱ ይጠይቃል፤ Munazzil በአንድ ደቂቃ ውስጥ እንደገና ይሞክራል።
+	{service} asks to slow down; SDM will try again in a minute	{service} ፍጥነቱን እንዲቀንሱ ይጠይቃል፤ SDM በአንድ ደቂቃ ውስጥ እንደገና ይሞክራል።
 #. text in errors.rs
 #. a debrid service's error: it wants the user to allow this computer (it sent an email)
 #, machine
@@ -5453,7 +5453,7 @@
 	{service} can't get this torrent: nobody shares it, or its link can't be read	{service} ይህን ቶሬንት ማግኘት አልቻለም፦ ማንም አያጋራውም፣ ወይም አገናኙ ሊነበብ አይችልም
 #. text in errors.rs
 #, machine
-	{service} can't reach this file host right now; Munazzil will try again later	{service} ይህን ፋይል የሚያስተናግደውን አገልጋይ አሁን ማግኘት አይችልም፤ Munazzil በኋላ እንደገና ይሞክራል።
+	{service} can't reach this file host right now; SDM will try again later	{service} ይህን ፋይል የሚያስተናግደውን አገልጋይ አሁን ማግኘት አይችልም፤ SDM በኋላ እንደገና ይሞክራል።
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 #, machine
@@ -5488,7 +5488,7 @@
 	{service}: this needs a premium account	{service}፡ ይህ ፕሪሚየም መለያ ያስፈልገዋል።
 #. text in errors.rs
 #, machine
-	{service}: too many downloads at once through your account; Munazzil will try again	{service}፡ በመለያዎ በአንድ ጊዜ ብዙ ውርዶች፤ Munazzil እንደገና ይሞክራል።
+	{service}: too many downloads at once through your account; SDM will try again	{service}፡ በመለያዎ በአንድ ጊዜ ብዙ ውርዶች፤ SDM እንደገና ይሞክራል።
 #. text in errors.rs
 #. a debrid service's error: the account's limit (traffic) for this host is used up
 #, machine
@@ -5523,7 +5523,7 @@
 #, machine
 	{title}: already in the list	{title}: አስቀድሞ በዝርዝሩ ውስጥ አለ
 #. message or event log entry in the main window
-#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (Munazzil never writes into them unasked)
+#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (SDM never writes into them unasked)
 #, machine
 	{title}: not added: files of its names are already in {folder}	{title}: አልታከለም: ተመሳሳይ ስም ያላቸው ፋይሎች አስቀድሞ በ{folder} ውስጥ አሉ።
 #. message or event log entry in the main window
@@ -5589,15 +5589,15 @@ column	Time left	የቀረው ጊዜ
 #, machine
 column	Transfer rate	የማስተላለፊያ ፍጥነት
 #. text in the browser extension
-#. choice under Send downloads to: an Munazzil running on another computer of the network, such as a home server; keep the name Munazzil as it is
+#. choice under Send downloads to: an SDM running on another computer of the network, such as a home server; keep the name SDM as it is
 #, machine
-extension	Another Munazzil (a server)	ሌላ Munazzil (አገልጋይ)
+extension	Another SDM (a server)	ሌላ SDM (አገልጋይ)
 #. text in the browser extension
-#. the name this browser gets in the other Munazzil's list of paired devices
+#. the name this browser gets in the other SDM's list of paired devices
 #, machine
 extension	Browser extension	የአሳሽ ቅጥያ
 #. text in the browser extension
-#. menu command of the download button over a video: opens its settings in Munazzil
+#. menu command of the download button over a video: opens its settings in SDM
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Button settings...	የአዝራር ቅንብሮች...
@@ -5606,41 +5606,41 @@ extension	Button settings...	የአዝራር ቅንብሮች...
 #, machine
 extension	Can't tell which video this is: open its own page and try there	ይህ የትኛው ቪዲዮ እንደሆነ ማወቅ አልተቻለም፦ የራሱን ገጽ ከፍተው እዚያ ይሞክሩ
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app; keep the name Munazzil as it is
+#. the toolbar button's status when the browser reaches the app; keep the name SDM as it is
 #, machine
-extension	Connected to Munazzil	ከMunazzil ጋር ተገናኝቷል
+extension	Connected to SDM	ከSDM ጋር ተገናኝቷል
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name Munazzil as it is
+#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name SDM as it is
 #. {version} = a version number (keep the braces as they are)
 #, machine
-extension	Connected to Munazzil {version}	ከMunazzil {version} ጋር ተገናኝቷል
+extension	Connected to SDM {version}	ከSDM {version} ጋር ተገናኝቷል
 #. text in the browser extension
 #. button beside a video, sound or stream in the toolbar button's popup: download it with the app; verb; short
 #, machine
 extension	Download	አውርድ
 #. text in the browser extension
-#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name Munazzil as it is
+#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name SDM as it is
 #, machine
-extension	Download all links with Munazzil	ሁሉንም አገናኞች በMunazzil ያውርዱ
+extension	Download all links with SDM	ሁሉንም አገናኞች በSDM ያውርዱ
 #. text in the browser extension
-#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name Munazzil as it is
+#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name SDM as it is
 #, machine
-extension	Download selected links with Munazzil	የተመረጡ አገናኞችን በMunazzil ያውርዱ
+extension	Download selected links with SDM	የተመረጡ አገናኞችን በSDM ያውርዱ
 #. text in the browser extension
 #. the button over a video on a web page that downloads it; verb; short (it sits on the video)
 #, machine
 extension	Download video	ቪዲዮ አውርድ
 #. text in the browser extension
-#. command in the browser's right-click menu on a link, picture, video or sound; keep the name Munazzil as it is
+#. command in the browser's right-click menu on a link, picture, video or sound; keep the name SDM as it is
 #, machine
-extension	Download with Munazzil	በMunazzil ያውርዱ
+extension	Download with SDM	በSDM ያውርዱ
 #. text in the browser extension
 #. shown in the toolbar button's popup after the site was excluded
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 extension	Downloads from {site} stay with the browser	ከ{site} የሚወርዱ ፋይሎች በአሳሹ ውስጥ ይቆያሉ
 #. text in the browser extension
-#. the toolbar button's status while downloads go to another Munazzil
+#. the toolbar button's status while downloads go to another SDM
 #, machine
 extension	Downloads go to {address}	ውርዶች ወደ {address} ይሄዳሉ
 #. text in the browser extension
@@ -5652,9 +5652,9 @@ extension	Drag to move it along the video's edge	በቪዲዮው ጠርዝ ላ�
 #, machine
 extension	Enter its https:// address.	የእሱን https:// አድራሻ ያስገቡ።
 #. text in the browser extension
-#. the extension's description in the browser's list of extensions; keep the name Munazzil as it is
+#. the extension's description in the browser's list of extensions; keep the name SDM as it is
 #, machine
-extension	Hands downloads from the browser to Munazzil.	ማውረዶችን ከብሮውዘር ወደ Munazzil ያስተላልፋል።
+extension	Hands downloads from the browser to SDM.	ማውረዶችን ከብሮውዘር ወደ SDM ያስተላልፋል።
 #. text in the browser extension
 #. link in the toolbar button's popup to the help page
 #, machine
@@ -5676,7 +5676,7 @@ extension	How to fix it	እንዴት ማስተካከል ይቻላል
 #, machine
 extension	It didn't work. Try again.	አልሰራም። እንደገና ይሞክሩ።
 #. text in the browser extension
-#. pairing failed: the other Munazzil shows no pairing code; Pair a device is its button
+#. pairing failed: the other SDM shows no pairing code; Pair a device is its button
 #, machine
 extension	It shows no code now: click Pair a device there first.	አሁን ምንም ኮድ አያሳይም፡ መጀመሪያ እዚያ ላይ መሳሪያ ያጣምሩ የሚለውን ጠቅ ያድርጉ።
 #. text in the browser extension
@@ -5709,33 +5709,33 @@ extension	Live	ቀጥታ
 #, machine
 extension	Media on this page	በዚህ ገጽ ላይ ያሉ ሚዲያዎች
 #. text in the browser extension
-#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name Munazzil as it is
+#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name SDM as it is
 #, machine
-extension	Munazzil	Munazzil
+extension	SDM	SDM
 #. text in the browser extension
-#. status when the app was started for a download but didn't answer in time; keep the name Munazzil as it is
+#. status when the app was started for a download but didn't answer in time; keep the name SDM as it is
 #, machine
-extension	Munazzil didn't start in time	Munazzil በጊዜ አልጀመረም
+extension	SDM didn't start in time	SDM በጊዜ አልጀመረም
 #. text in the browser extension
-#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name Munazzil as it is
+#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name SDM as it is
 #, machine
-extension	Munazzil doesn't accept this copy of the extension	Munazzil የዚህን ቅጥያ ቅጂ አይቀበልም
+extension	SDM doesn't accept this copy of the extension	SDM የዚህን ቅጥያ ቅጂ አይቀበልም
 #. text in the browser extension
-#. shown briefly on the download button when the app could not be reached; keep the name Munazzil as it is
+#. shown briefly on the download button when the app could not be reached; keep the name SDM as it is
 #, machine
-extension	Munazzil isn't installed or didn't start	Munazzil አልተጫነም ወይም አልጀመረም
+extension	SDM isn't installed or didn't start	SDM አልተጫነም ወይም አልጀመረም
 #. text in the browser extension
-#. status when the browser can't find the app's connection; keep the name Munazzil as it is
+#. status when the browser can't find the app's connection; keep the name SDM as it is
 #, machine
-extension	Munazzil isn't installed, or its browser integration isn't set up	Munazzil አልተጫነም፣ ወይም የአሳሽ ውህደቱ አልተዘጋጀም
+extension	SDM isn't installed, or its browser integration isn't set up	SDM አልተጫነም፣ ወይም የአሳሽ ውህደቱ አልተዘጋጀም
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name Munazzil as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name SDM as it is
 #, machine
-extension	Munazzil then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	Munazzil ከዚያ በዚህ አሳሽ ከሚጠቀምበት ፕሮክሲ በኩል ያወርዳል። አሳሹ አንድ ጊዜ እንዲፈቅዱ ይጠይቅዎታል፤ ይህን ማጥፋት ፈቃዱን ይሽራል።
+extension	SDM then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	SDM ከዚያ በዚህ አሳሽ ከሚጠቀምበት ፕሮክሲ በኩል ያወርዳል። አሳሹ አንድ ጊዜ እንዲፈቅዱ ይጠይቅዎታል፤ ይህን ማጥፋት ፈቃዱን ይሽራል።
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name Munazzil as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name SDM as it is
 #, machine
-extension	Munazzil then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	Munazzil ከዚያም በዚህ አሳሽ በኩል በተመሳሳይ ፕሮክሲ ያወርዳል። ይህ ሲጠፋ፣ ቅጥያው የአሳሹን ፕሮክሲ አያነብም።
+extension	SDM then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	SDM ከዚያም በዚህ አሳሽ በኩል በተመሳሳይ ፕሮክሲ ያወርዳል። ይህ ሲጠፋ፣ ቅጥያው የአሳሹን ፕሮክሲ አያነብም።
 #. text in the browser extension
 #. the small arrow next to the Download video button that opens its menu (read aloud by screen readers)
 #, machine
@@ -5755,11 +5755,11 @@ extension	Never take downloads from {site}	ከ{site} የሚመጡ ውርዶች�
 #, machine
 extension	No video or sound found on this page yet. Play it, then open this again.	በዚህ ገጽ ላይ እስካሁን ምንም ቪዲዮ ወይም ድምጽ አልተገኘም። ያጫውቱት፣ ከዚያ ይህን እንደገና ይክፈቱ።
 #. text in the browser extension
-#. pairing failed: the other Munazzil didn't answer
+#. pairing failed: the other SDM didn't answer
 #, machine
 extension	Not reached. Open its address once in this browser and accept its certificate, then try again.	አልተደረሰም። አድራሻውን በዚህ አሳሽ ውስጥ አንድ ጊዜ ይክፈቱ እና የምስክር ወረቀቱን ይቀበሉ፣ ከዚያ እንደገና ይሞክሩ።
 #. text in the browser extension
-#. button: open the other Munazzil's address in a tab (to accept its certificate once)
+#. button: open the other SDM's address in a tab (to accept its certificate once)
 #, machine
 extension	Open it	ክፈት
 #. text in the browser extension
@@ -5767,20 +5767,20 @@ extension	Open it	ክፈት
 #, machine
 extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or munazzil-cli pair).	አድራሻውን አንድ ጊዜ ይክፈቱ እና የምስክር ወረቀቱን ይቀበሉ፣ ከዚያ ከ Options, Remote, Pair a device (ወይም munazzil-cli pair) ኮድ ያስገቡ።
 #. text in the browser extension
-#. button in the toolbar button's popup; keep the name Munazzil as it is
+#. button in the toolbar button's popup; keep the name SDM as it is
 #, machine
-extension	Open Munazzil	Munazzilን ይክፈቱ
+extension	Open SDM	SDMን ይክፈቱ
 #. text in the browser extension
 #. button in the toolbar button's popup: open the app's Options
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Options...	አማራጮች...
 #. text in the browser extension
-#. button: pair this browser with the other Munazzil using the code
+#. button: pair this browser with the other SDM using the code
 #, machine
 extension	Pair	ያጣምሩ
 #. text in the browser extension
-#. placeholder of the box for the 8-digit code the other Munazzil shows
+#. placeholder of the box for the 8-digit code the other SDM shows
 #, machine
 extension	Pairing code	የማጣመሪያ ኮድ
 #. text in the browser extension
@@ -5808,13 +5808,13 @@ extension	Send downloads through this browser's proxy or VPN extension	ውርዶ
 #, machine
 extension	Send downloads to	ውርዶችን ወደ
 #. text in the browser extension
-#. shown briefly on the download button after it was clicked; keep the name Munazzil as it is
+#. shown briefly on the download button after it was clicked; keep the name SDM as it is
 #, machine
-extension	Sent to Munazzil	ወደ Munazzil ተልኳል
+extension	Sent to SDM	ወደ SDM ተልኳል
 #. text in the browser extension
-#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (Munazzil is free; this is an optional donation)
+#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (SDM is free; this is an optional donation)
 #, machine
-extension	Support Munazzil	MDMን ይደግፉ
+extension	Support SDM	MDMን ይደግፉ
 #. text in the browser extension
 #. check box in the toolbar button's popup: on, downloads go to the app; off, the browser keeps them
 #, machine
@@ -5824,9 +5824,9 @@ extension	Take downloads from this browser	ውርዶችን ከዚህ አሳሽ �
 #, machine
 extension	The Chrome Web Store's rules keep this copy of the add-on away from this site's videos. Help says what you can do.	የChrome Web Store ሕጎች ይህን የተጨማሪ ቅጂ ከዚህ ጣቢያ ቪዲዮዎች ያርቁታል። ምን ማድረግ እንደሚችሉ «እርዳታ» ይነግርዎታል።
 #. text in the browser extension
-#. status when the connection to the app broke off (often security software blocking it); keep the name Munazzil as it is
+#. status when the connection to the app broke off (often security software blocking it); keep the name SDM as it is
 #, machine
-extension	The connection to Munazzil failed	ከMunazzil ጋር ያለው ግንኙነት አልተሳካም
+extension	The connection to SDM failed	ከSDM ጋር ያለው ግንኙነት አልተሳካም
 #. text in the browser extension
 #. shown briefly on the download button over a video when the app's settings keep the button off on this web site
 #, machine
@@ -5844,7 +5844,7 @@ extension	The last download was left to the browser.	የመጨረሻው ማው�
 #, machine
 extension	This browser isn't ticked in Options → General.	ይህ አሳሽ በአማራጮች → አጠቃላይ ውስጥ ምልክት አልተደረገበትም።
 #. text in the browser extension
-#. choice under Send downloads to: the Munazzil on this computer
+#. choice under Send downloads to: the SDM on this computer
 #, machine
 extension	This computer	ይህ ኮምፒውተር
 #. text in the browser extension
@@ -5856,9 +5856,9 @@ extension	This download's details were too large to hand over	የዚህ ውር�
 #, machine
 extension	This page's player streams its video in pieces, so there's no file to list. Point at the video and use its Download video button.	የዚህ ገጽ ማጫወቻ ቪዲዮውን በቁራጭ ያሰራጫል፣ ስለዚህ የሚዘረዘር ፋይል የለም። ወደ ቪዲዮው ያመልክቱና «ቪዲዮ አውርድ» የሚለውን አዝራር ይጠቀሙ።
 #. text in the browser extension
-#. status when the app is older than the extension; keep the name Munazzil as it is
+#. status when the app is older than the extension; keep the name SDM as it is
 #, machine
-extension	Update Munazzil to use everything this extension offers	ይህ ቅጥያ የሚያቀርበውን ሁሉ ለመጠቀም Munazzilን ያዘምኑ
+extension	Update SDM to use everything this extension offers	ይህ ቅጥያ የሚያቀርበውን ሁሉ ለመጠቀም SDMን ያዘምኑ
 #. text in the browser extension
 #. why a download stayed with the browser: the app's setting 'Use advanced browser integration' is off; keep the setting's name as the app shows it
 #, machine
@@ -5974,7 +5974,7 @@ key	Up / Down	ወደ ላይ / ወደ ታች
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	&About Munazzil	ስለ &Munazzil
+menu	&About SDM	ስለ &SDM
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6010,7 +6010,7 @@ menu	&Exit	&ውጣ
 #, machine
 menu	&Import	&አስመጡ
 #. menu command in the main window
-#. View menu: submenu choosing how large Munazzil draws its windows and text (100 % to 200 %), as a browser's zoom
+#. View menu: submenu choosing how large SDM draws its windows and text (100 % to 200 %), as a browser's zoom
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Interface size	የበይነገጽ &መጠን
@@ -6127,9 +6127,9 @@ menu	Adwaita	Adwaita
 #, machine
 menu	Aero	Aero
 #. menu command in the main window
-#. View → Draw with: a greyed note under the choices; the choice takes effect when Munazzil is started again
+#. View → Draw with: a greyed note under the choices; the choice takes effect when SDM is started again
 #, machine
-menu	Applies the next time Munazzil starts	Munazzil በሚቀጥለው ጊዜ ሲጀምር ይተገበራል
+menu	Applies the next time SDM starts	SDM በሚቀጥለው ጊዜ ሲጀምር ይተገበራል
 #. menu command in the main window
 #. View → Theme: a style theme's name (Mac OS X's look), a name: keep "Aqua" as written
 #, machine
@@ -6204,7 +6204,7 @@ menu	C&ustomize URL List...	የ&URL ዝርዝርን ያብጁ...
 #, machine
 menu	Check for &updates...	ለ&ዝማኔዎች ፈትሽ...
 #. menu command in the main window
-#. View → Theme: Munazzil's own look, the default (IDM's layout, Windows 11's controls)
+#. View → Theme: SDM's own look, the default (IDM's layout, Windows 11's controls)
 #, machine
 menu	Classic	ክላሲክ
 #. menu command in the main window
@@ -6250,7 +6250,7 @@ menu	Download &video from a page...	ቪዲዮ ከገጽ &አውርድ...
 #, machine
 menu	Download in order	በቅደም ተከተል አውርድ
 #. menu command in the main window
-#. View menu: submenu choosing what draws Munazzil's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
+#. View menu: submenu choosing what draws SDM's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
 #, machine
 menu	Draw with	በዚህ ይሳሉ
 #. menu command in the main window
@@ -6306,15 +6306,15 @@ menu	Hide drop target	የመጣል ኢላማ ደብቅ
 #, machine
 menu	High contrast	ከፍተኛ ንፅፅር
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in Munazzil's log
+#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in SDM's log
 #, machine
 menu	It couldn't start: the log says why	መጀመር አልቻለም፦ የምዝግብ ማስታወሻው ምክንያቱን ይናገራል
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so Munazzil started again with OpenGL
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so SDM started again with OpenGL
 #, machine
 menu	Its first frame didn't show within 10 seconds	የመጀመሪያው ፍሬም በ10 ሰከንዶች ውስጥ አልታየም
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: Munazzil crashed or was closed while starting with it
+#. View → Draw with: a greyed note under "… didn't start here"; why: SDM crashed or was closed while starting with it
 #, machine
 menu	Its last start ended before its first frame	የመጨረሻው ጅምር የመጀመሪያው ፍሬም ከመታየቱ በፊት አብቅቷል
 #. menu command in the main window
@@ -6336,7 +6336,7 @@ menu	Metro	ሜትሮ
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Munazzil &Home Page	Munazzil &መነሻ ገጽ
+menu	SDM &Home Page	SDM &መነሻ ገጽ
 #. menu command in the main window
 #, machine
 menu	Move/Rename (Ctrl-M)	አንቀሳቅስ/ዳግም ሰይም (Ctrl-M)
@@ -6449,7 +6449,7 @@ menu	Select &all	ሁሉንም &ምረጥ
 menu	Show &drop target	የመጣል &ዒላማ አሳይ
 #. menu command in the main window
 #, machine
-menu	Show Munazzil	Munazzil አሳይ
+menu	Show SDM	SDM አሳይ
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6471,7 +6471,7 @@ menu	Stop Download	ማውረድ አቁም
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Support &Munazzil	MDMን ይ&ደግፉ
+menu	Support &SDM	MDMን ይ&ደግፉ
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6481,7 +6481,7 @@ menu	Tell a &friend	ለ&ጓደኛ ንገር
 #, machine
 menu	The graphics card was lost twice in 10 minutes	የግራፊክስ ካርዱ በ10 ደቂቃ ውስጥ ሁለት ጊዜ ጠፍቷል
 #. menu command in the main window
-#. View menu: submenu choosing Munazzil's look (colours, sizes, icons): Classic, Native…
+#. View menu: submenu choosing SDM's look (colours, sizes, icons): Classic, Native…
 #, machine
 menu	Theme	ገጽታ
 #. menu command in the main window
@@ -6605,4 +6605,4 @@ unit	{n} MB	{n} ሜባ
 #. {n} = a number (keep the braces as they are)
 #, machine
 unit	{n} MB/sec	{n} ሜባ/ሰከንድ
-	Support Munazzil	MDMን ይደግፉ
+	Support SDM	MDMን ይደግፉ

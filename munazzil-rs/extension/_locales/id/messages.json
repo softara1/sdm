@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Menyerahkan unduhan dari browser ke Munazzil."
+    "message": "Menyerahkan unduhan dari browser ke SDM."
   },
   "menu": {
-    "message": "Unduh dengan Munazzil"
+    "message": "Unduh dengan SDM"
   },
   "video_download": {
     "message": "Unduh video"
@@ -30,25 +30,25 @@
     "message": "Pengaturan tombol..."
   },
   "video_sent": {
-    "message": "Dikirim ke Munazzil"
+    "message": "Dikirim ke SDM"
   },
   "video_failed": {
-    "message": "Munazzil tidak terinstal atau tidak dimulai"
+    "message": "SDM tidak terinstal atau tidak dimulai"
   },
   "video_drag": {
     "message": "Seret untuk memindahkannya di sepanjang tepi video"
   },
   "menu_selected": {
-    "message": "Unduh tautan yang dipilih dengan Munazzil"
+    "message": "Unduh tautan yang dipilih dengan SDM"
   },
   "menu_all": {
-    "message": "Unduh semua tautan dengan Munazzil"
+    "message": "Unduh semua tautan dengan SDM"
   },
   "status_connected": {
-    "message": "Terhubung ke Munazzil"
+    "message": "Terhubung ke SDM"
   },
   "status_connected_version": {
-    "message": "Terhubung ke Munazzil $version$",
+    "message": "Terhubung ke SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Dijeda: unduhan tetap di browser"
   },
   "status_not_installed": {
-    "message": "Munazzil tidak terinstal, atau integrasi browsernya tidak diatur"
+    "message": "SDM tidak terinstal, atau integrasi browsernya tidak diatur"
   },
   "status_forbidden": {
-    "message": "Munazzil tidak menerima salinan ekstensi ini"
+    "message": "SDM tidak menerima salinan ekstensi ini"
   },
   "status_not_running": {
-    "message": "Munazzil tidak dimulai tepat waktu"
+    "message": "SDM tidak dimulai tepat waktu"
   },
   "status_host_failed": {
-    "message": "Koneksi ke Munazzil gagal"
+    "message": "Koneksi ke SDM gagal"
   },
   "status_too_large": {
     "message": "Detail unduhan ini terlalu besar untuk diserahkan"
   },
   "status_update_app": {
-    "message": "Perbarui Munazzil untuk menggunakan semua yang ditawarkan ekstensi ini"
+    "message": "Perbarui SDM untuk menggunakan semua yang ditawarkan ekstensi ini"
   },
   "popup_take": {
     "message": "Ambil unduhan dari browser ini"
@@ -84,10 +84,10 @@
     "message": "Kirim unduhan melalui proxy atau ekstensi VPN browser ini"
   },
   "popup_proxy_title": {
-    "message": "Munazzil kemudian mengunduh melalui proxy yang sama dengan browser ini. Browser meminta Anda sekali untuk mengizinkannya; mematikan ini akan membatalkannya."
+    "message": "SDM kemudian mengunduh melalui proxy yang sama dengan browser ini. Browser meminta Anda sekali untuk mengizinkannya; mematikan ini akan membatalkannya."
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil kemudian mengunduh melalui proxy yang sama dengan browser ini. Saat opsi ini nonaktif, ekstensi tidak membaca proxy browser."
+    "message": "SDM kemudian mengunduh melalui proxy yang sama dengan browser ini. Saat opsi ini nonaktif, ekstensi tidak membaca proxy browser."
   },
   "popup_exclude_site": {
     "message": "Jangan pernah mengambil unduhan dari $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Buka Munazzil"
+    "message": "Buka SDM"
   },
   "popup_options": {
     "message": "Opsi..."
@@ -117,7 +117,7 @@
     "message": "Bantuan"
   },
   "popup_support": {
-    "message": "Dukung Munazzil"
+    "message": "Dukung SDM"
   },
   "popup_fix": {
     "message": "Cara memperbaikinya"
@@ -195,7 +195,7 @@
     "message": "Komputer ini"
   },
   "popup_send_remote": {
-    "message": "Munazzil lain (server)"
+    "message": "SDM lain (server)"
   },
   "popup_remote_code": {
     "message": "Kode pemasangan"

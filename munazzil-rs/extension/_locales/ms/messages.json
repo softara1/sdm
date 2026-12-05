@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Menyerahkan muat turun daripada pelayar kepada Munazzil."
+    "message": "Menyerahkan muat turun daripada pelayar kepada SDM."
   },
   "menu": {
-    "message": "Muat turun dengan Munazzil"
+    "message": "Muat turun dengan SDM"
   },
   "video_download": {
     "message": "Muat turun video"
@@ -30,25 +30,25 @@
     "message": "Tetapan butang..."
   },
   "video_sent": {
-    "message": "Dihantar ke Munazzil"
+    "message": "Dihantar ke SDM"
   },
   "video_failed": {
-    "message": "Munazzil tidak dipasang atau tidak bermula"
+    "message": "SDM tidak dipasang atau tidak bermula"
   },
   "video_drag": {
     "message": "Seret untuk mengalihkannya di sepanjang tepi video"
   },
   "menu_selected": {
-    "message": "Muat turun pautan terpilih dengan Munazzil"
+    "message": "Muat turun pautan terpilih dengan SDM"
   },
   "menu_all": {
-    "message": "Muat turun semua pautan dengan Munazzil"
+    "message": "Muat turun semua pautan dengan SDM"
   },
   "status_connected": {
-    "message": "Bersambung ke Munazzil"
+    "message": "Bersambung ke SDM"
   },
   "status_connected_version": {
-    "message": "Bersambung ke Munazzil $version$",
+    "message": "Bersambung ke SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Dijeda: muat turun kekal bersama penyemak imbas"
   },
   "status_not_installed": {
-    "message": "Munazzil tidak dipasang, atau penyepaduan penyemak imbasnya tidak disediakan"
+    "message": "SDM tidak dipasang, atau penyepaduan penyemak imbasnya tidak disediakan"
   },
   "status_forbidden": {
-    "message": "Munazzil tidak menerima salinan sambungan ini"
+    "message": "SDM tidak menerima salinan sambungan ini"
   },
   "status_not_running": {
-    "message": "Munazzil tidak bermula tepat pada masanya"
+    "message": "SDM tidak bermula tepat pada masanya"
   },
   "status_host_failed": {
-    "message": "Sambungan ke Munazzil gagal"
+    "message": "Sambungan ke SDM gagal"
   },
   "status_too_large": {
     "message": "Butiran muat turun ini terlalu besar untuk diserahkan"
   },
   "status_update_app": {
-    "message": "Kemas kini Munazzil untuk menggunakan semua yang ditawarkan oleh sambungan ini"
+    "message": "Kemas kini SDM untuk menggunakan semua yang ditawarkan oleh sambungan ini"
   },
   "popup_take": {
     "message": "Ambil muat turun daripada penyemak imbas ini"
@@ -84,10 +84,10 @@
     "message": "Hantar muat turun melalui proksi atau sambungan VPN pelayar ini"
   },
   "popup_proxy_title": {
-    "message": "Munazzil kemudian memuat turun melalui proksi yang sama seperti pelayar ini. Pelayar meminta anda sekali untuk membenarkannya; mematikan ini akan menarik balik kebenaran itu."
+    "message": "SDM kemudian memuat turun melalui proksi yang sama seperti pelayar ini. Pelayar meminta anda sekali untuk membenarkannya; mematikan ini akan menarik balik kebenaran itu."
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil kemudian memuat turun melalui proksi yang sama dengan pelayar ini. Apabila pilihan ini dimatikan, sambungan tidak membaca proksi pelayar."
+    "message": "SDM kemudian memuat turun melalui proksi yang sama dengan pelayar ini. Apabila pilihan ini dimatikan, sambungan tidak membaca proksi pelayar."
   },
   "popup_exclude_site": {
     "message": "Jangan sekali-kali mengambil muat turun daripada $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Buka Munazzil"
+    "message": "Buka SDM"
   },
   "popup_options": {
     "message": "Pilihan..."
@@ -117,7 +117,7 @@
     "message": "Bantuan"
   },
   "popup_support": {
-    "message": "Sokong Munazzil"
+    "message": "Sokong SDM"
   },
   "popup_fix": {
     "message": "Cara membetulkannya"
@@ -195,7 +195,7 @@
     "message": "Komputer ini"
   },
   "popup_send_remote": {
-    "message": "Munazzil lain (pelayan)"
+    "message": "SDM lain (pelayan)"
   },
   "popup_remote_code": {
     "message": "Kod pasangan"

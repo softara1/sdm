@@ -1,10 +1,10 @@
-﻿; Munazzil's installer in French (France): tools/installer/languages.py
+﻿; SDM's installer in French (France): tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [CustomMessages]
 TaskBrowser=Configurer l’intégration au &navigateur (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Ouvrir les fichiers .&torrent et les liens magnet avec Munazzil
-TaskStartup=Démarrer Munazzil au démarrage de &Windows
+TaskTorrents=Ouvrir les fichiers .&torrent et les liens magnet avec SDM
+TaskStartup=Démarrer SDM au démarrage de &Windows
 TaskGroupOther=Autre :
-Launch=Démarrer Munazzil
+Launch=Démarrer SDM
 KeepData=Supprimer également votre liste de téléchargements et vos paramètres ?%n%nVos fichiers téléchargés ne seront pas affectés, quelle que soit votre décision.

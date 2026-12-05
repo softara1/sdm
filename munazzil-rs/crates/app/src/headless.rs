@@ -1,4 +1,4 @@
-//! `munazzil --headless` (#157): Munazzil on a server (a NAS, Docker, Unraid), without a
+//! `munazzil --headless` (#157): SDM on a server (a NAS, Docker, Unraid), without a
 //! window. The same app runs (its list, queues, Scheduler, limits, torrents, the automation API
 //! and the remote control), driven by a loop instead of the window's frames; downloads come from
 //! the remote control's page, the browser extension pointed at it, or the command line.
@@ -66,14 +66,14 @@ pub fn main(args: Vec<String>) -> ExitCode {
     }
     let Some(_instance) = mdm_ipc::instance_lock() else {
         eprintln!(
-            "Another Munazzil uses the data folder {}.",
+            "Another SDM uses the data folder {}.",
             data.display()
         );
         return ExitCode::FAILURE;
     };
     mdm_crash::logs::init(&data, mdm_crash::logs::APP);
     tracing::info!(
-        "Munazzil {} ({}) starting without a window",
+        "SDM {} ({}) starting without a window",
         crate::help::VERSION,
         crate::help::COMMIT
     );
@@ -174,7 +174,7 @@ pub fn main(args: Vec<String>) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-/// The folder, made if it isn't there, and a file written in it: a folder Munazzil can't write fails
+/// The folder, made if it isn't there, and a file written in it: a folder SDM can't write fails
 /// at start, not at each download.
 fn writable(dir: &std::path::Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
@@ -184,10 +184,10 @@ fn writable(dir: &std::path::Path) -> std::io::Result<()> {
 }
 
 /// What to do when a folder belongs to another user: Docker makes a folder it mounts that isn't
-/// there yet (`-v /srv/mdm-config:/config`) as root's, and Munazzil runs as another user.
+/// there yet (`-v /srv/mdm-config:/config`) as root's, and SDM runs as another user.
 fn not_ours(e: &std::io::Error) -> &'static str {
     if e.kind() == std::io::ErrorKind::PermissionDenied {
-        "\nIt belongs to another user: make it before the first start, owned by the user Munazzil runs \
+        "\nIt belongs to another user: make it before the first start, owned by the user SDM runs \
          as (`mkdir`, then `chown` it or give Docker that user with `--user`)."
     } else {
         ""

@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Irish: tools/installer/languages.py
+﻿; SDM's installer in Irish: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Ag díshuiteáil %1.
 
 [CustomMessages]
 TaskBrowser=Cumasaigh comhtháthú &brabhsálaí (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Oscail comhaid .&torrent agus naisc mhaighnéadacha le Munazzil
-TaskStartup=Tosaigh Munazzil nuair a thosaíonn &Windows
+TaskTorrents=Oscail comhaid .&torrent agus naisc mhaighnéadacha le SDM
+TaskStartup=Tosaigh SDM nuair a thosaíonn &Windows
 TaskGroupOther=Eile:
-Launch=Tosaigh Munazzil
+Launch=Tosaigh SDM
 KeepData=Scrios do liosta íoslódálacha agus socruithe freisin?%n%nNí dhéantar teagmháil le do chuid comhad íoslódáilte ar aon nós.

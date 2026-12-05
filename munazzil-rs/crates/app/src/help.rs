@@ -13,7 +13,7 @@ use crate::winui::{self, ButtonKind, r};
 
 /// The repository: problem reports, releases, source, licences.
 pub const REPO: &str = "https://github.com/softara1/munazzil";
-/// The creator's GitHub Sponsors page: Help → Support Munazzil, About's last line. The website, the
+/// The creator's GitHub Sponsors page: Help → Support SDM, About's last line. The website, the
 /// extension's popup and the repository's Sponsor button (.github/FUNDING.yml) point there too.
 pub const SPONSORS: &str = "https://softara.yoo7.com/";
 /// The Softara forum, About's link.
@@ -21,7 +21,7 @@ pub const FORUM: &str = "https://softara.yoo7.com/";
 const LATEST: &str = "https://api.github.com/repos/softara1/munazzil/releases/latest";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const COMMIT: &str = env!("MDM_COMMIT");
-/// While Munazzil runs, the automatic check comes again this often (it also checks at every start).
+/// While SDM runs, the automatic check comes again this often (it also checks at every start).
 pub const CHECK_EVERY: i64 = 24 * 3600;
 /// The check at start waits this long (the window, the list and the downloads first).
 pub const CHECK_AFTER_START: std::time::Duration = std::time::Duration::from_secs(5);
@@ -75,7 +75,7 @@ pub fn page_url(doc: &str, lang: &str) -> String {
 pub fn open_page(doc: &str) {
     if !crate::offscreen() {
         if doc.is_empty() {
-            // Munazzil's own home is the Softara forum.
+            // SDM's own home is the Softara forum.
             crate::launch::open("https://softara.yoo7.com/");
             return;
         }
@@ -83,7 +83,7 @@ pub fn open_page(doc: &str) {
     }
 }
 
-/// Help → Support Munazzil and About's link: the Sponsors page in the browser. Asked for only: Munazzil
+/// Help → Support SDM and About's link: the Sponsors page in the browser. Asked for only: SDM
 /// never brings it up by itself, and never in an off-screen test run (MDM_OFFSCREEN), whose
 /// clicks come from scripts, not from a person at the browser.
 pub fn support() {
@@ -93,7 +93,7 @@ pub fn support() {
 }
 
 /// A new GitHub issue on the Bug report form (.github/ISSUE_TEMPLATE/bug.yml), filled with
-/// what Munazzil knows: its version, the system and its version, how it was installed, the
+/// what SDM knows: its version, the system and its version, how it was installed, the
 /// language. The parameters are the form's field ids (all text fields: GitHub's page drops a
 /// dropdown's value from the address).
 pub fn report_problem() {
@@ -112,7 +112,7 @@ pub fn report_problem() {
         });
 }
 
-/// The Bug report form's fields Munazzil fills in: (field id, value).
+/// The Bug report form's fields SDM fills in: (field id, value).
 fn report_fields() -> Vec<(&'static str, String)> {
     #[cfg(windows)]
     let os_version = crate::win32::windows_version();
@@ -191,7 +191,7 @@ async fn latest() -> Result<Found, String> {
     // The chosen DNS and network adapter, as downloads have them (#36, #35).
     let client = mdm_engine::net::client_builder(&net.dns, &net.route, &feed)
         .map_err(|e| e.to_string())?
-        .user_agent(concat!("Munazzil/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("SDM/", env!("CARGO_PKG_VERSION")))
         .timeout(Duration::from_secs(20))
         .build()
         .map_err(|e| e.to_string())?;
@@ -273,7 +273,7 @@ pub struct Updates {
     result: Option<Result<Found, String>>,
     /// Update now: the release file on its way (crate::update).
     job: Option<crate::update::Job>,
-    /// What Update now came to, when it didn't close Munazzil.
+    /// What Update now came to, when it didn't close SDM.
     status: Option<UpdateStatus>,
     /// Update now pressed by a test (`/show update-now`, feature `test-update`).
     press: bool,
@@ -315,7 +315,7 @@ impl Updates {
     }
 
     /// `weekly`: the automatic check (its switch is here, under the answer). `Done(true)`:
-    /// the update is going in place, Munazzil closes for it (and starts again).
+    /// the update is going in place, SDM closes for it (and starts again).
     pub fn show(
         &mut self,
         ctx: &egui::Context,
@@ -327,7 +327,7 @@ impl Updates {
             self.slot = None;
         }
         let install = mdm_tools::update::Install::detect();
-        // The release file arrived (checked) and is in place (on the job's thread): Munazzil closes
+        // The release file arrived (checked) and is in place (on the job's thread): SDM closes
         // once the new copy (or the installer) has started.
         if let Some(res) = self.job.as_ref().and_then(crate::update::Job::result) {
             self.job = None;
@@ -378,7 +378,7 @@ impl Updates {
                     Some(Ok(Found::Latest)) => {
                         let line = crate::i18n::fmt(
                             crate::i18n::t(
-                                "You have the latest version of Munazzil ({version}).",
+                                "You have the latest version of SDM ({version}).",
                             ),
                             &[("version", VERSION)],
                         );
@@ -398,7 +398,7 @@ impl Updates {
                     Some(Ok(Found::Newer(rel))) => {
                         let line = crate::i18n::fmt(
                             crate::i18n::t(
-                                "Munazzil {version} is available (released {date}).",
+                                "SDM {version} is available (released {date}).",
                             ),
                             &[("version", &rel.version), ("date", &rel.date)],
                         );
@@ -415,7 +415,7 @@ impl Updates {
                         // A package of another package manager (pacman, …): that one updates it.
                         let have = if install == mdm_tools::update::Install::System {
                             crate::i18n::fmt(
-                                // i18n: Check for updates, under the new version's line, when Munazzil was installed by the Linux system's package manager (pacman, ...), which Munazzil can't update itself
+                                // i18n: Check for updates, under the new version's line, when SDM was installed by the Linux system's package manager (pacman, ...), which SDM can't update itself
                                 crate::i18n::t(
                                     "You have version {version}, from your system's package manager: update it there.",
                                 ),
@@ -569,7 +569,7 @@ impl Updates {
                         ui,
                         o + vec2(11.0, bottom + 4.0),
                         weekly,
-                        // i18n: check box in the update window: look for a new version every time Munazzil starts
+                        // i18n: check box in the update window: look for a new version every time SDM starts
                         "Check for updates at every start",
                         true,
                         Some(o.x + status_right),
@@ -720,7 +720,7 @@ impl About {
         window(
             ctx,
             "about",
-            "About Munazzil",
+            "About SDM",
             [420.0, 236.0 + extra],
             false,
             winui::BG(),
@@ -736,7 +736,7 @@ impl About {
                     &p,
                     o.x + 80.0,
                     o.y + 28.0,
-                    crate::i18n::t("Munazzil"),
+                    crate::i18n::t("Sudan Download Manager"),
                     ink,
                 );
                 let version = crate::i18n::fmt(
@@ -790,22 +790,22 @@ impl About {
                 ) {
                     crate::launch::open(format!("{REPO}/blob/main/ATTRIBUTION.md"));
                 }
-                // Its own row under them: the creator's Sponsors page (Help → Support Munazzil).
+                // Its own row under them: the creator's Sponsors page (Help → Support SDM).
                 y += 22.0;
                 if winui::link(
                     ui,
                     &p,
                     o.x + 80.0,
                     y,
-                    "Support Munazzil",
+                    "Support SDM",
                     "support",
                 ) {
                     support();
                 }
-                // Credits Munazzil gives and owes: its own team, the program it is based on, and
+                // Credits SDM gives and owes: its own team, the program it is based on, and
                 // the team's forum.
                 y += 24.0;
-                winui::text(&p, o.x + 80.0, y, crate::i18n::t("Munazzil by the Softara team"), ink);
+                winui::text(&p, o.x + 80.0, y, crate::i18n::t("SDM by the Softara team"), ink);
                 y += 16.0;
                 winui::text(
                     &p,
@@ -971,7 +971,7 @@ impl TellFriend {
     fn message() -> String {
         crate::i18n::fmt(
             crate::i18n::t(
-                "I download with Munazzil: fast, free, and it looks like the download manager you already know. {link}",
+                "I download with SDM: fast, free, and it looks like the download manager you already know. {link}",
             ),
             &[("link", SITE)],
         )
@@ -1090,7 +1090,7 @@ impl TellFriend {
                             .collect::<String>()
                             .replace('+', "%20")
                     };
-                    let subject = crate::i18n::t("Munazzil");
+                    let subject = crate::i18n::t("Sudan Download Manager");
                     let opened = open::that_detached(format!(
                         "mailto:?subject={}&body={}",
                         enc(subject),

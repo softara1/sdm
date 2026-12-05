@@ -1,15 +1,15 @@
 {
   "name": {
-    "message": "Munazzil",
-    "description": "the extension's name in the browser's list of extensions and on its toolbar button; keep the name Munazzil as it is"
+    "message": "SDM - Sudan Download Manager",
+    "description": "the extension's name in the browser's list of extensions and on its toolbar button; keep the name SDM as it is"
   },
   "description": {
-    "message": "Hands downloads from the browser to Munazzil.",
-    "description": "the extension's description in the browser's list of extensions; keep the name Munazzil as it is"
+    "message": "Hands downloads from the browser to SDM.",
+    "description": "the extension's description in the browser's list of extensions; keep the name SDM as it is"
   },
   "menu": {
-    "message": "Download with Munazzil",
-    "description": "command in the browser's right-click menu on a link, picture, video or sound; keep the name Munazzil as it is"
+    "message": "Download with SDM",
+    "description": "command in the browser's right-click menu on a link, picture, video or sound; keep the name SDM as it is"
   },
   "video_download": {
     "message": "Download video",
@@ -35,35 +35,35 @@
   },
   "video_settings": {
     "message": "Button settings...",
-    "description": "menu command of the download button over a video: opens its settings in Munazzil"
+    "description": "menu command of the download button over a video: opens its settings in SDM"
   },
   "video_sent": {
-    "message": "Sent to Munazzil",
-    "description": "shown briefly on the download button after it was clicked; keep the name Munazzil as it is"
+    "message": "Sent to SDM",
+    "description": "shown briefly on the download button after it was clicked; keep the name SDM as it is"
   },
   "video_failed": {
-    "message": "Munazzil isn't installed or didn't start",
-    "description": "shown briefly on the download button when the app could not be reached; keep the name Munazzil as it is"
+    "message": "SDM isn't installed or didn't start",
+    "description": "shown briefly on the download button when the app could not be reached; keep the name SDM as it is"
   },
   "video_drag": {
     "message": "Drag to move it along the video's edge",
     "description": "tooltip of the download button over a video: it can be dragged to another place on the video's edge"
   },
   "menu_selected": {
-    "message": "Download selected links with Munazzil",
-    "description": "command in the browser's right-click menu on selected text: download the links in the selection; keep the name Munazzil as it is"
+    "message": "Download selected links with SDM",
+    "description": "command in the browser's right-click menu on selected text: download the links in the selection; keep the name SDM as it is"
   },
   "menu_all": {
-    "message": "Download all links with Munazzil",
-    "description": "command in the browser's right-click menu on a page: download the links of the whole page; keep the name Munazzil as it is"
+    "message": "Download all links with SDM",
+    "description": "command in the browser's right-click menu on a page: download the links of the whole page; keep the name SDM as it is"
   },
   "status_connected": {
-    "message": "Connected to Munazzil",
-    "description": "the toolbar button's status when the browser reaches the app; keep the name Munazzil as it is"
+    "message": "Connected to SDM",
+    "description": "the toolbar button's status when the browser reaches the app; keep the name SDM as it is"
   },
   "status_connected_version": {
-    "message": "Connected to Munazzil $version$",
-    "description": "the toolbar button's status when the browser reaches the app, with the app's version number; keep the name Munazzil as it is",
+    "message": "Connected to SDM $version$",
+    "description": "the toolbar button's status when the browser reaches the app, with the app's version number; keep the name SDM as it is",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -76,28 +76,28 @@
     "description": "status when the user switched off taking downloads in the toolbar button's popup"
   },
   "status_not_installed": {
-    "message": "Munazzil isn't installed, or its browser integration isn't set up",
-    "description": "status when the browser can't find the app's connection; keep the name Munazzil as it is"
+    "message": "SDM isn't installed, or its browser integration isn't set up",
+    "description": "status when the browser can't find the app's connection; keep the name SDM as it is"
   },
   "status_forbidden": {
-    "message": "Munazzil doesn't accept this copy of the extension",
-    "description": "status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name Munazzil as it is"
+    "message": "SDM doesn't accept this copy of the extension",
+    "description": "status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name SDM as it is"
   },
   "status_not_running": {
-    "message": "Munazzil didn't start in time",
-    "description": "status when the app was started for a download but didn't answer in time; keep the name Munazzil as it is"
+    "message": "SDM didn't start in time",
+    "description": "status when the app was started for a download but didn't answer in time; keep the name SDM as it is"
   },
   "status_host_failed": {
-    "message": "The connection to Munazzil failed",
-    "description": "status when the connection to the app broke off (often security software blocking it); keep the name Munazzil as it is"
+    "message": "The connection to SDM failed",
+    "description": "status when the connection to the app broke off (often security software blocking it); keep the name SDM as it is"
   },
   "status_too_large": {
     "message": "This download's details were too large to hand over",
     "description": "status when a download carried too much data (very large cookies) to give to the app"
   },
   "status_update_app": {
-    "message": "Update Munazzil to use everything this extension offers",
-    "description": "status when the app is older than the extension; keep the name Munazzil as it is"
+    "message": "Update SDM to use everything this extension offers",
+    "description": "status when the app is older than the extension; keep the name SDM as it is"
   },
   "popup_take": {
     "message": "Take downloads from this browser",
@@ -108,12 +108,12 @@
     "description": "switch in the toolbar button's popup: on, the app downloads through the same proxy the browser uses (one a VPN or proxy extension sets); the browser then asks once to allow reading it"
   },
   "popup_proxy_title": {
-    "message": "Munazzil then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.",
-    "description": "tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name Munazzil as it is"
+    "message": "SDM then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.",
+    "description": "tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name SDM as it is"
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.",
-    "description": "tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name Munazzil as it is"
+    "message": "SDM then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.",
+    "description": "tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name SDM as it is"
   },
   "popup_exclude_site": {
     "message": "Never take downloads from $site$",
@@ -136,8 +136,8 @@
     }
   },
   "popup_open": {
-    "message": "Open Munazzil",
-    "description": "button in the toolbar button's popup; keep the name Munazzil as it is"
+    "message": "Open SDM",
+    "description": "button in the toolbar button's popup; keep the name SDM as it is"
   },
   "popup_options": {
     "message": "Options...",
@@ -148,8 +148,8 @@
     "description": "link in the toolbar button's popup to the help page"
   },
   "popup_support": {
-    "message": "Support Munazzil",
-    "description": "link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (Munazzil is free; this is an optional donation)"
+    "message": "Support SDM",
+    "description": "link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (SDM is free; this is an optional donation)"
   },
   "popup_fix": {
     "message": "How to fix it",
@@ -247,23 +247,23 @@
   },
   "popup_send_here": {
     "message": "This computer",
-    "description": "choice under Send downloads to: the Munazzil on this computer"
+    "description": "choice under Send downloads to: the SDM on this computer"
   },
   "popup_send_remote": {
-    "message": "Another Munazzil (a server)",
-    "description": "choice under Send downloads to: an Munazzil running on another computer of the network, such as a home server; keep the name Munazzil as it is"
+    "message": "Another SDM (a server)",
+    "description": "choice under Send downloads to: an SDM running on another computer of the network, such as a home server; keep the name SDM as it is"
   },
   "popup_remote_code": {
     "message": "Pairing code",
-    "description": "placeholder of the box for the 8-digit code the other Munazzil shows"
+    "description": "placeholder of the box for the 8-digit code the other SDM shows"
   },
   "popup_remote_open": {
     "message": "Open it",
-    "description": "button: open the other Munazzil's address in a tab (to accept its certificate once)"
+    "description": "button: open the other SDM's address in a tab (to accept its certificate once)"
   },
   "popup_remote_pair": {
     "message": "Pair",
-    "description": "button: pair this browser with the other Munazzil using the code"
+    "description": "button: pair this browser with the other SDM using the code"
   },
   "popup_remote_help": {
     "message": "Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or munazzil-cli pair).",
@@ -271,7 +271,7 @@
   },
   "status_remote": {
     "message": "Downloads go to $address$",
-    "description": "the toolbar button's status while downloads go to another Munazzil",
+    "description": "the toolbar button's status while downloads go to another SDM",
     "placeholders": {
       "address": {
         "content": "$1",
@@ -285,7 +285,7 @@
   },
   "remote_unreachable": {
     "message": "Not reached. Open its address once in this browser and accept its certificate, then try again.",
-    "description": "pairing failed: the other Munazzil didn't answer"
+    "description": "pairing failed: the other SDM didn't answer"
   },
   "remote_wrong_code": {
     "message": "Wrong code.",
@@ -293,7 +293,7 @@
   },
   "remote_no_code": {
     "message": "It shows no code now: click Pair a device there first.",
-    "description": "pairing failed: the other Munazzil shows no pairing code; Pair a device is its button"
+    "description": "pairing failed: the other SDM shows no pairing code; Pair a device is its button"
   },
   "remote_too_soon": {
     "message": "Wait a moment, then try again.",
@@ -305,7 +305,7 @@
   },
   "remote_device_name": {
     "message": "Browser extension",
-    "description": "the name this browser gets in the other Munazzil's list of paired devices"
+    "description": "the name this browser gets in the other SDM's list of paired devices"
   },
   "popup_media_title_name": {
     "message": "Prefix media file names with the page title",

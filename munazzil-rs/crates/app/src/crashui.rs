@@ -1,6 +1,6 @@
 //! The crash monitor's process (`--crash-monitor`, started by crash.rs) and its report window.
 //!
-//! The monitor waits without a window. When Munazzil crashes, panics or freezes, mdm-crash writes the
+//! The monitor waits without a window. When SDM crashes, panics or freezes, mdm-crash writes the
 //! dump and this window opens: what happened, a box for what the user was doing, the whole report
 //! to read, and Send on GitHub (the browser opens the Crash report form filled in; nothing is sent
 //! by itself). Behind it, the report is made readable: the release's symbols are fetched when the
@@ -69,7 +69,7 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
                 if !clean && notes.session.is_some() {
                     // Kept for a later look, without a window (a shutdown can look the same).
                     let made = report::make(None, Kind::Exit, notes, &m.data, &[]);
-                    tracing::warn!("Munazzil ended unexpectedly: {}", made.path.display());
+                    tracing::warn!("SDM ended unexpectedly: {}", made.path.display());
                 }
                 return Ok(());
             }
@@ -83,7 +83,7 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
     };
     tracing::warn!("crash monitor: {} report", kind.word());
 
-    // The window speaks Munazzil's language and follows its theme. The language first: the title
+    // The window speaks SDM's language and follows its theme. The language first: the title
     // below is translated before the window exists, and Windows' caption is found by it
     // (`win32::caption_dark` in `update`).
     let settings = crate::store::load().settings;
@@ -93,7 +93,7 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
     let zoom = crate::scale::startup(settings.interface_size);
     let builder = crate::quiet(
         ViewportBuilder::default()
-            .with_title(crate::i18n::t("Munazzil crash report"))
+            .with_title(crate::i18n::t("SDM crash report"))
             .with_inner_size([CLIENT[0] * zoom, CLIENT[1] * zoom])
             .with_resizable(false)
             .with_maximize_button(false)
@@ -250,7 +250,7 @@ fn prepare(job: &Job, shared: Arc<Mutex<Shared>>, ctx: egui::Context) {
             return;
         };
         let Ok(http) = reqwest::Client::builder()
-            .user_agent(concat!("Munazzil/", env!("CARGO_PKG_VERSION")))
+            .user_agent(concat!("SDM/", env!("CARGO_PKG_VERSION")))
             .timeout(Duration::from_secs(120))
             .build()
         else {
@@ -309,7 +309,7 @@ fn set(shared: &Mutex<Shared>, ctx: &egui::Context, f: impl FnOnce(&mut Shared))
 
 impl eframe::App for ReportWindow {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
-        // The caption in the window's light or dark, as every Munazzil window's (Windows would draw
+        // The caption in the window's light or dark, as every SDM window's (Windows would draw
         // it in its own app mode).
         if !self.caption_set {
             // As the app logs its windows (crash.rs), for the log and the tests.
@@ -328,7 +328,7 @@ impl eframe::App for ReportWindow {
         // Re-asserted as the main window does (winit can set it back from Windows' own mode).
         #[cfg(windows)]
         crate::win32::caption_dark(
-            crate::i18n::t("Munazzil crash report"),
+            crate::i18n::t("SDM crash report"),
             crate::theme::dark_surface(),
         );
         while let Ok(e) = self.events.try_recv() {
@@ -336,7 +336,7 @@ impl eframe::App for ReportWindow {
                 self.recovered = true;
             }
         }
-        // Munazzil's state is checked now and then (a frozen one may recover or be ended).
+        // SDM's state is checked now and then (a frozen one may recover or be ended).
         ui.ctx().request_repaint_after(Duration::from_secs(1));
         egui::CentralPanel::no_frame()
             .frame(egui::Frame::new().fill(winui::BG()))
@@ -353,16 +353,16 @@ impl eframe::App for ReportWindow {
 impl ReportWindow {
     fn heading(&self, alive: bool) -> &'static str {
         match self.job.kind {
-            // i18n: crash report window heading: the window of Munazzil stopped answering, then answered again
+            // i18n: crash report window heading: the window of SDM stopped answering, then answered again
             Kind::Freeze if self.recovered => {
-                crate::i18n::t("Munazzil stopped responding for a while")
+                crate::i18n::t("SDM stopped responding for a while")
             }
-            // i18n: crash report window heading: Munazzil's window doesn't answer (frozen)
-            Kind::Freeze => crate::i18n::t("Munazzil stopped responding"),
-            // i18n: crash report window heading: an internal error, Munazzil still running
-            Kind::Panic if alive => crate::i18n::t("Munazzil hit an internal error"),
-            // i18n: crash report window heading: Munazzil crashed and is gone
-            _ => crate::i18n::t("Munazzil closed unexpectedly"),
+            // i18n: crash report window heading: SDM's window doesn't answer (frozen)
+            Kind::Freeze => crate::i18n::t("SDM stopped responding"),
+            // i18n: crash report window heading: an internal error, SDM still running
+            Kind::Panic if alive => crate::i18n::t("SDM hit an internal error"),
+            // i18n: crash report window heading: SDM crashed and is gone
+            _ => crate::i18n::t("SDM closed unexpectedly"),
         }
     }
 
@@ -512,7 +512,7 @@ impl ReportWindow {
                 ui,
                 o + egui::vec2(16.0, 462.0),
                 &mut self.attach,
-                // i18n: crash report window: checkbox; the .dmp file holds what Munazzil had in memory
+                // i18n: crash report window: checkbox; the .dmp file holds what SDM had in memory
                 "Also attach the crash data (.dmp): it may hold addresses, cookies and passwords",
                 true,
             );
@@ -528,14 +528,14 @@ impl ReportWindow {
             // i18n: crash report window button: open GitHub's crash report form filled in
             "Send on GitHub"
         };
-        // A frozen Munazzil can be ended; a gone one started again.
+        // A frozen SDM can be ended; a gone one started again.
         let frozen = self.job.kind == Kind::Freeze && alive && !self.recovered;
         let restart_label = if frozen {
-            // i18n: crash report window button: end the frozen Munazzil and start it again
-            "End and restart Munazzil"
+            // i18n: crash report window button: end the frozen SDM and start it again
+            "End and restart SDM"
         } else {
-            // i18n: crash report window button: start Munazzil again
-            "Restart Munazzil"
+            // i18n: crash report window button: start SDM again
+            "Restart SDM"
         };
         let [send_at, copy_at, folder_at, restart_at, close_at] = winui::button_row(
             &p,

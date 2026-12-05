@@ -1,5 +1,5 @@
 #!/bin/bash
-# #176 on X11: a minimized Munazzil keeps working. Minimize to the notification area off, the main
+# #176 on X11: a minimized SDM keeps working. Minimize to the notification area off, the main
 # queue set to one file at a time and to start 75 s from now; three lab files (throttled, a few
 # seconds each) added to it, then the window minimized. Prints when the queue started, each
 # file's completion (order, time) and each "Download complete" window, and the main window's state.
@@ -29,7 +29,7 @@ cd ~; setsid -f "$app" >/dev/null 2>&1 </dev/null
 main=""
 for _ in $(seq 60); do
   pid=$(pgrep -f "^$app$" | head -1)
-  [ -n "$pid" ] && main=$(wmctrl -lp | awk -v p="$pid" '$3 == p && /Munazzil 0\./ {print $1}' | head -1)
+  [ -n "$pid" ] && main=$(wmctrl -lp | awk -v p="$pid" '$3 == p && /SDM 0\./ {print $1}' | head -1)
   [ -n "$main" ] && break; sleep 1
 done
 sleep 4

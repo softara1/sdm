@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Vietnamese: tools/installer/languages.py
+﻿; SDM's installer in Vietnamese: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Đang gỡ cài đặt %1.
 
 [CustomMessages]
 TaskBrowser=Thiết lập tích hợp &trình duyệt (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Mở tệp .&torrent và liên kết magnet bằng Munazzil
-TaskStartup=Khởi động Munazzil khi &Windows khởi động
+TaskTorrents=Mở tệp .&torrent và liên kết magnet bằng SDM
+TaskStartup=Khởi động SDM khi &Windows khởi động
 TaskGroupOther=Khác:
-Launch=Khởi động Munazzil
+Launch=Khởi động SDM
 KeepData=Bạn cũng muốn xóa danh sách tải xuống và cài đặt của mình không?%n%nCác tệp đã tải xuống của bạn sẽ không bị ảnh hưởng.

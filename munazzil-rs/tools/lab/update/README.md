@@ -8,19 +8,19 @@ Checks **Help → Check for updates → Update now** the way a user's update goe
 4. put it in place;
 5. start the new copy (`/updated`) while the old one closes.
 
-They also check that Munazzil refuses a release whose checksum is wrong or whose list is signed by another key, and that closing the window half-way starts nothing.
+They also check that SDM refuses a release whose checksum is wrong or whose list is signed by another key, and that closing the window half-way starts nothing.
 
-Nothing here touches the installed Munazzil or the real releases:
+Nothing here touches the installed SDM or the real releases:
 
 - **The test copies.** Each run starts a copy of the given build in a folder of its own, off-screen (`MDM_OFFSCREEN=1`).
 - **The releases.** They are fake 9.9.9 ones made by `mkrel.py`, served by the lab server on 127.0.0.1 (`--files`). Their `latest.json` is the release feed (`MDM_UPDATE_FEED`).
-- **The keys.** The checksum lists are signed with two throwaway Ed25519 keys made for each run in its work folder: "test" and "other". Munazzil's release key is never read or needed.
+- **The keys.** The checksum lists are signed with two throwaway Ed25519 keys made for each run in its work folder: "test" and "other". SDM's release key is never read or needed.
 
 ## The build
 
 These checks need the **`test-update`** cargo feature. It is off by default, and no release build turns it on. It adds:
 
-- `MDM_TEST_UPDATE_KEY`: a public key the release's checksum list may be signed with, besides Munazzil's own.
+- `MDM_TEST_UPDATE_KEY`: a public key the release's checksum list may be signed with, besides SDM's own.
 - `/show update-now`: Update now pressed, with no clicks, in the window `/show updates` opens (that one every build has).
 - `MDM_TEST_UPDATE_HOLD=N`: holds "Installing the update..." for N seconds.
 

@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Chinese (Simplified): tools/installer/languages.py
+﻿; SDM's installer in Chinese (Simplified): tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=正在卸载 %1。
 
 [CustomMessages]
 TaskBrowser=设置浏览器集成(&B) (Chrome、Edge、Brave、Firefox)
-TaskTorrents=用 Munazzil 打开 .&torrent 文件和磁力链接
-TaskStartup=在 &Windows 启动时启动 Munazzil
+TaskTorrents=用 SDM 打开 .&torrent 文件和磁力链接
+TaskStartup=在 &Windows 启动时启动 SDM
 TaskGroupOther=其他:
-Launch=启动 Munazzil
+Launch=启动 SDM
 KeepData=是否同时删除下载列表和设置?%n%n无论如何，您的下载文件都不会被触及。

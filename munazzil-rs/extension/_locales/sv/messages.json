@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Överför nedladdningar från webbläsaren till Munazzil."
+    "message": "Överför nedladdningar från webbläsaren till SDM."
   },
   "menu": {
-    "message": "Ladda ned med Munazzil"
+    "message": "Ladda ned med SDM"
   },
   "video_download": {
     "message": "Hämta video"
@@ -30,25 +30,25 @@
     "message": "Knappinställningar..."
   },
   "video_sent": {
-    "message": "Skickades till Munazzil"
+    "message": "Skickades till SDM"
   },
   "video_failed": {
-    "message": "Munazzil är inte installerad eller startade inte"
+    "message": "SDM är inte installerad eller startade inte"
   },
   "video_drag": {
     "message": "Dra för att flytta den längs videons kant"
   },
   "menu_selected": {
-    "message": "Ladda ner valda länkar med Munazzil"
+    "message": "Ladda ner valda länkar med SDM"
   },
   "menu_all": {
-    "message": "Ladda ner alla länkar med Munazzil"
+    "message": "Ladda ner alla länkar med SDM"
   },
   "status_connected": {
-    "message": "Ansluten till Munazzil"
+    "message": "Ansluten till SDM"
   },
   "status_connected_version": {
-    "message": "Ansluten till Munazzil $version$",
+    "message": "Ansluten till SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Pausad: nedladdningar stannar i webbläsaren"
   },
   "status_not_installed": {
-    "message": "Munazzil är inte installerad, eller dess webbläsarintegrering är inte inställd"
+    "message": "SDM är inte installerad, eller dess webbläsarintegrering är inte inställd"
   },
   "status_forbidden": {
-    "message": "Munazzil accepterar inte den här kopian av tillägget"
+    "message": "SDM accepterar inte den här kopian av tillägget"
   },
   "status_not_running": {
-    "message": "Munazzil startade inte i tid"
+    "message": "SDM startade inte i tid"
   },
   "status_host_failed": {
-    "message": "Anslutningen till Munazzil misslyckades"
+    "message": "Anslutningen till SDM misslyckades"
   },
   "status_too_large": {
     "message": "Informationen om den här nedladdningen var för stor för att överlämnas"
   },
   "status_update_app": {
-    "message": "Uppdatera Munazzil för att använda allt som det här tillägget erbjuder"
+    "message": "Uppdatera SDM för att använda allt som det här tillägget erbjuder"
   },
   "popup_take": {
     "message": "Ta nedladdningar från den här webbläsaren"
@@ -84,10 +84,10 @@
     "message": "Skicka nedladdningar via den här webbläsarens proxy- eller VPN-tillägg"
   },
   "popup_proxy_title": {
-    "message": "Munazzil laddar sedan ned via samma proxy som den här webbläsaren. Webbläsaren frågar dig en gång om du vill tillåta det. Om du inaktiverar detta tas det tillbaka."
+    "message": "SDM laddar sedan ned via samma proxy som den här webbläsaren. Webbläsaren frågar dig en gång om du vill tillåta det. Om du inaktiverar detta tas det tillbaka."
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil hämtar sedan via samma proxy som den här webbläsaren. När detta är inaktiverat läser tillägget inte webbläsarens proxy."
+    "message": "SDM hämtar sedan via samma proxy som den här webbläsaren. När detta är inaktiverat läser tillägget inte webbläsarens proxy."
   },
   "popup_exclude_site": {
     "message": "Ta aldrig nedladdningar från $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Öppna Munazzil"
+    "message": "Öppna SDM"
   },
   "popup_options": {
     "message": "Alternativ..."
@@ -117,7 +117,7 @@
     "message": "Hjälp"
   },
   "popup_support": {
-    "message": "Stöd Munazzil"
+    "message": "Stöd SDM"
   },
   "popup_fix": {
     "message": "Så här åtgärdar du det"
@@ -195,7 +195,7 @@
     "message": "Den här datorn"
   },
   "popup_send_remote": {
-    "message": "En annan Munazzil (en server)"
+    "message": "En annan SDM (en server)"
   },
   "popup_remote_code": {
     "message": "Kopplingskod"

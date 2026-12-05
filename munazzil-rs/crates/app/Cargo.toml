@@ -1,6 +1,6 @@
 [package]
 name = "mdm-app"
-description = "Munazzil, desktop app (egui)"
+description = "SDM, desktop app (egui)"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

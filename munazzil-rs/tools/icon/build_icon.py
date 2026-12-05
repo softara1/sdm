@@ -1,4 +1,4 @@
-"""Builds every app icon size from art/Munazzil.png (made with ChatGPT).
+"""Builds every app icon size from art/SDM.png (made with ChatGPT).
 
 - 48 px and up: the full artwork (globe, hat, moustache, arrow and pixel trail).
 - 16-32 px: a tighter crop on the globe, hat and moustache; the fine trail and thin arrow
@@ -6,7 +6,7 @@
 - The source's solid areas are ~1 % transparent (alpha 252-253); they are made opaque so
   the taskbar never shows through.
 
-Writes crates/app/assets/icons/app/mdm-<size>.png, Munazzil.ico (all sizes) and the
+Writes crates/app/assets/icons/app/mdm-<size>.png, SDM.ico (all sizes) and the
 browser extension's icons. Run from the repository root: python -I tools/icon/build_icon.py
 """
 
@@ -15,7 +15,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-SRC = ROOT / "art" / "Munazzil.png"
+SRC = ROOT / "art" / "SDM.png"
 APP = ROOT / "crates" / "app" / "assets" / "icons" / "app"
 EXT = ROOT / "extension" / "icons"
 SIZES = [16, 20, 24, 32, 48, 64, 128, 256]

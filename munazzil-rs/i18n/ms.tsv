@@ -1,4 +1,4 @@
-# Munazzil in Malay (Bahasa Melayu): tools/i18n/translate.py
+# SDM in Malay (Bahasa Melayu): tools/i18n/translate.py
 # writes the rows marked '#, machine'; a native speaker deletes that line after checking.
 # context	source	translation (craft-i18n format, rows as in en.tsv)
 @id	language.name	Bahasa Melayu
@@ -11,7 +11,7 @@
 #. never shown for a single download
 #. {n} = a number (keep the braces as they are)
 #, machine
-@plural	Are you sure you want to delete {n} download from Munazzil list of downloads?|Are you sure you want to delete these {n} downloads from Munazzil list of downloads?	Adakah anda mahu memadamkan {n} muat turun daripada senarai muat turun Munazzil?
+@plural	Are you sure you want to delete {n} download from SDM list of downloads?|Are you sure you want to delete these {n} downloads from SDM list of downloads?	Adakah anda mahu memadamkan {n} muat turun daripada senarai muat turun SDM?
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
 #. {n} = a number (keep the braces as they are)
@@ -186,7 +186,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives Munazzil a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Perkhidmatan debrid memuat turun fail daripada pautan hos fail menggunakan akaun berbayar anda sendiri, kemudian memberikan pautan terus kepada Munazzil. Gunakan akaun anda sendiri sahaja: berkongsi akaun atau pautannya melanggar syarat perkhidmatan dan boleh menyebabkan akaun digantung. Muat turun yang telah dimulakan oleh pelayar kekal seperti sedia kala.
+	A debrid service downloads a file host's link with your own paid account and gives SDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Perkhidmatan debrid memuat turun fail daripada pautan hos fail menggunakan akaun berbayar anda sendiri, kemudian memberikan pautan terus kepada SDM. Gunakan akaun anda sendiri sahaja: berkongsi akaun atau pautannya melanggar syarat perkhidmatan dan boleh menyebabkan akaun digantung. Muat turun yang telah dimulakan oleh pelayar kekal seperti sedia kala.
 #. text in errors.rs
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
@@ -217,7 +217,7 @@
 #, machine
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	pelayan pada komputer ini menghantar muat turun ke tempat lain, yang tidak akan melalui {adapter}
 #. text in the Add torrent window
-#. Add trackers: Munazzil never contacts a tracker on this computer or the local network
+#. Add trackers: SDM never contacts a tracker on this computer or the local network
 #, machine
 	A tracker on this computer or the local network is never contacted: {line}	Penjejak pada komputer ini atau rangkaian tempatan tidak pernah dihubungi: {line}
 #. text in extracting archives (a download's log, the Archive password window)
@@ -226,7 +226,7 @@
 	a volume of it is missing	satu jilidnya tiada
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	About Munazzil	Perihal Munazzil
+	About SDM	Perihal SDM
 #. text in whereis.rs
 #. a download's server's round trip: {ms} a number of milliseconds, {reach} near, medium or far
 #, machine
@@ -280,7 +280,7 @@
 #. window title in extension.rs
 #. title of the window that offers the browser extension
 #, machine
-	Add Munazzil to your browser	Tambah Munazzil pada pelayar anda
+	Add SDM to your browser	Tambah SDM pada pelayar anda
 #. message or event log entry in the main window; text in the tray icon's menu
 #. link in the empty download list: opens Add URL
 #, machine
@@ -342,9 +342,9 @@
 #, machine
 	Added.	Ditambah.
 #. text in remote.rs
-#. remote control page (on a phone): a magnet link or .torrent file was added; Munazzil reads the torrent's files first
+#. remote control page (on a phone): a magnet link or .torrent file was added; SDM reads the torrent's files first
 #, machine
-	Added. Munazzil is reading the torrent: it joins the list in a moment.	Ditambah. Munazzil sedang membaca torrent: ia akan menyertai senarai sebentar lagi.
+	Added. SDM is reading the torrent: it joins the list in a moment.	Ditambah. SDM sedang membaca torrent: ia akan menyertai senarai sebentar lagi.
 #. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window
 #. noun: the web address (URL)
 #. column title: the web address (URL)
@@ -428,7 +428,7 @@
 #, machine
 	Already reported as issue #{number}: {title}	Telah dilaporkan sebagai isu #{number}: {title}
 #. checkbox in crashui.rs
-#. crash report window: checkbox; the .dmp file holds what Munazzil had in memory
+#. crash report window: checkbox; the .dmp file holds what SDM had in memory
 #, machine
 	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords	Lampirkan juga data ranap (.dmp): ia mungkin mengandungi alamat, kuki dan kata laluan
 #. text in a dialog box
@@ -447,7 +447,7 @@
 	Always into a folder named after it	Sentiasa dalam folder yang dinamakan sempena arkib
 #. checkbox in a dialog box
 #, machine
-	Always turn on Speed Limiter on Munazzil startup	Sentiasa hidupkan Pengehad Kelajuan apabila Munazzil dimulakan
+	Always turn on Speed Limiter on SDM startup	Sentiasa hidupkan Pengehad Kelajuan apabila SDM dimulakan
 #. text in regional.rs; text in the Scheduler window
 #. before noon, after a time of day (12-hour clock). Its pair is "PM": write both the same way (this language's own short marks, or both kept as AM and PM)
 #, machine
@@ -513,7 +513,7 @@
 #. text in a dialog box
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	Are you sure you want to delete "{name}" from Munazzil list of downloads?	Adakah anda pasti mahu memadamkan "{name}" daripada senarai muat turun Munazzil?
+	Are you sure you want to delete "{name}" from SDM list of downloads?	Adakah anda pasti mahu memadamkan "{name}" daripada senarai muat turun SDM?
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -652,7 +652,7 @@
 	Bosnia and Herzegovina	Bosnia dan Herzegovina
 #. text in helpers.rs
 #, machine
-	Both are open source. Munazzil gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	Kedua-duanya adalah sumber terbuka. Munazzil mendapatkannya daripada keluaran rasmi mereka dengan pemuat turunnya sendiri dan menyemak tandatangan setiap fail sebelum ia dijalankan. Kira-kira 100 MB, sekali.
+	Both are open source. SDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	Kedua-duanya adalah sumber terbuka. SDM mendapatkannya daripada keluaran rasmi mereka dengan pemuat turunnya sendiri dan menyemak tandatangan setiap fail sebelum ia dijalankan. Kira-kira 100 MB, sekali.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -682,7 +682,7 @@
 	Browse...	Semak imbas...
 #. text in extension.rs
 #, machine
-	Browser integration isn't set up on this computer, so no browser can reach Munazzil yet.	Penyepaduan penyemak imbas tidak disediakan pada komputer ini, jadi tiada penyemak imbas boleh mencapai Munazzil lagi.
+	Browser integration isn't set up on this computer, so no browser can reach SDM yet.	Penyepaduan penyemak imbas tidak disediakan pada komputer ini, jadi tiada penyemak imbas boleh mencapai SDM lagi.
 #. page title in the Options window
 #, machine
 	Browser/System Integration	Penyepaduan Pelayar/Sistem
@@ -814,16 +814,16 @@
 #, machine
 	Check for updates	Semak kemas kini
 #. checkbox in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. check box in the update window: look for a new version every time Munazzil starts
+#. check box in the update window: look for a new version every time SDM starts
 #, machine
 	Check for updates at every start	Semak kemas kini pada setiap permulaan
 #. text in helpers.rs
 #, machine
 	Check your connection, then try again, or get them later from the video window.	Semak sambungan anda, kemudian cuba lagi, atau dapatkannya kemudian daripada tetingkap video.
 #. text in the Options window
-#. tooltip of the close-setting: checked keeps Munazzil running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
+#. tooltip of the close-setting: checked keeps SDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
-	Checked, closing the window keeps Munazzil running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits Munazzil	Jika ditandai, Munazzil terus berjalan apabila tetingkap ditutup: Munazzil disembunyikan di kawasan pemberitahuan jika tersedia, atau diminimumkan ke bar tugas jika tidak, dan muat turun diteruskan; jika tidak ditandai, Munazzil akan ditutup
+	Checked, closing the window keeps SDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits SDM	Jika ditandai, SDM terus berjalan apabila tetingkap ditutup: SDM disembunyikan di kawasan pemberitahuan jika tersedia, atau diminimumkan ke bar tugas jika tidak, dan muat turun diteruskan; jika tidak ditandai, SDM akan ditutup
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -882,7 +882,7 @@
 	Choose a language	Pilih bahasa
 #. text in langpick.rs
 #, machine
-	Choose the language Munazzil shows its windows in:	Pilih bahasa yang Munazzil paparkan tetingkapnya:
+	Choose the language SDM shows its windows in:	Pilih bahasa yang SDM paparkan tetingkapnya:
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the title of the window, and the tooltip of the button, that pick a browser profile's folder
 #, machine
@@ -962,7 +962,7 @@
 #, machine
 	Congo	Congo
 #. text in extension.rs
-#. in the browser extension's window, beside a browser whose extension reached Munazzil
+#. in the browser extension's window, beside a browser whose extension reached SDM
 #, machine
 	Connected	Bersambung
 #. text in extension.rs
@@ -1038,13 +1038,13 @@
 	Customize "Download progress" dialog	Sesuaikan dialog "Kemajuan muat turun"
 #. text in the Options window
 #, machine
-	Customize keys to prevent or force downloading with Munazzil	Sesuaikan kekunci untuk menghalang atau memaksa muat turun dengan Munazzil
+	Customize keys to prevent or force downloading with SDM	Sesuaikan kekunci untuk menghalang atau memaksa muat turun dengan SDM
 #. text in the Options window
 #, machine
-	Customize Munazzil Download panels in browsers	Sesuaikan panel Muat Turun Munazzil dalam pelayar
+	Customize SDM Download panels in browsers	Sesuaikan panel Muat Turun SDM dalam pelayar
 #. text in the Options window
 #, machine
-	Customize Munazzil menu items in context menu of browsers	Sesuaikan item menu Munazzil dalam menu konteks pelayar
+	Customize SDM menu items in context menu of browsers	Sesuaikan item menu SDM dalam menu konteks pelayar
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1417,9 +1417,9 @@
 #, machine
 	Empty: all of them. On most sites the newest come first.	Kosong: semuanya. Di kebanyakan tapak, yang terbaharu didahulukan.
 #. text in crashui.rs
-#. crash report window button: end the frozen Munazzil and start it again
+#. crash report window button: end the frozen SDM and start it again
 #, machine
-	End and restart Munazzil	Tamatkan dan mulakan semula Munazzil
+	End and restart SDM	Tamatkan dan mulakan semula SDM
 #. text in the Add torrent window
 #, machine
 	Enter a magnet link or choose a .torrent file	Masukkan pautan magnet atau pilih fail .torrent
@@ -1502,7 +1502,7 @@
 	Exit	Keluar
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 #, machine
-	Exit Munazzil when done	Keluar daripada Munazzil apabila selesai
+	Exit SDM when done	Keluar daripada SDM apabila selesai
 #. text in the Checksum window
 #, machine
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	Jumlah hasil semak yang dijangka (MD5, SHA-1, SHA-256, SHA-512 atau CRC32):
@@ -1688,7 +1688,7 @@
 #, machine
 	For example:  {address}	Contoh: {address}
 #. text in the Add torrent window
-#. Torrent settings, under the switch that makes Munazzil open magnet links and .torrent files (macOS, Linux)
+#. Torrent settings, under the switch that makes SDM open magnet links and .torrent files (macOS, Linux)
 #, machine
 	For your account only. Another app set as the default stays first.	Untuk akaun anda sahaja. Apl lain yang ditetapkan sebagai lalai kekal diutamakan.
 #. text in the Add torrent window
@@ -1698,7 +1698,7 @@
 #, machine
 	Force processes to terminate	Paksa proses untuk ditamatkan
 #. text in remote.rs
-#. remote control page (on a phone): menu command: unpair this phone or computer from Munazzil
+#. remote control page (on a phone): menu command: unpair this phone or computer from SDM
 #, machine
 	Forget this device	Lupakan peranti ini
 #. text in remote.rs
@@ -1909,11 +1909,11 @@
 #, machine
 	Help	Bantuan
 #. window title in helpers.rs
-#. window title: where Munazzil takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where SDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
 #, machine
 	Helpers	Pembantu
 #. button in gallerydlg.rs; button in the Download video window
-#. button in Download video: where Munazzil takes yt-dlp and ffmpeg from
+#. button in Download video: where SDM takes yt-dlp and ffmpeg from
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Helpers...	Pembantu...
@@ -1938,7 +1938,7 @@
 	Hide web pages	Sembunyikan halaman web
 #. text in the Options window
 #, machine
-	Hold Alt while clicking a link to let the browser download it instead of Munazzil.	Pegang Alt sambil mengklik pautan untuk membiarkan penyemak imbas memuat turunnya dan bukannya Munazzil.
+	Hold Alt while clicking a link to let the browser download it instead of SDM.	Pegang Alt sambil mengklik pautan untuk membiarkan penyemak imbas memuat turunnya dan bukannya SDM.
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Home page	Halaman utama
@@ -1974,7 +1974,7 @@
 	Hungary	Hungary
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	I download with Munazzil: fast, free, and it looks like the download manager you already know. {link}	Saya memuat turun dengan Munazzil: pantas, percuma, dan ia kelihatan seperti pengurus muat turun yang anda sudah tahu. {link}
+	I download with SDM: fast, free, and it looks like the download manager you already know. {link}	Saya memuat turun dengan SDM: pantas, percuma, dan ia kelihatan seperti pengurus muat turun yang anda sudah tahu. {link}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2002,7 +2002,7 @@
 #, machine
 	In the categories: the selected category's menu	Dalam kategori: menu kategori yang dipilih
 #. text in the Options window
-#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; Munazzil never unlocks it
+#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; SDM never unlocks it
 #, machine
 	in the locked keyring	dalam rantai kunci yang terkunci
 #. text in standard windows
@@ -2042,7 +2042,7 @@
 #, machine
 	Install it by hand	Pasang secara manual
 #. text in unix.rs
-#. Linux, after a missing library's name, on a distribution Munazzil doesn't know
+#. Linux, after a missing library's name, on a distribution SDM doesn't know
 #, machine
 	Install what's missing from your distribution's packages.	Pasang apa yang tiada daripada pakej pengedaran anda.
 #. text in the Download video window
@@ -2101,7 +2101,7 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
-	it is not an archive Munazzil extracts	ia bukan jenis arkib yang boleh diekstrak oleh Munazzil
+	it is not an archive SDM extracts	ia bukan jenis arkib yang boleh diekstrak oleh SDM
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -2122,7 +2122,7 @@
 #. text in the Batch download window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to Munazzil download queue. Use the asterisk wildcard for the file name pattern.	Anda boleh menambah kumpulan nama fail berjujukan seperti img001.jpg, img002.jpg, dsb.,\nimg100.jpg ke baris gilir muat turun Munazzil. Gunakan kad bebas asterisk untuk corak nama fail.
+	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to SDM download queue. Use the asterisk wildcard for the file name pattern.	Anda boleh menambah kumpulan nama fail berjujukan seperti img001.jpg, img002.jpg, dsb.,\nimg100.jpg ke baris gilir muat turun SDM. Gunakan kad bebas asterisk untuk corak nama fail.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2170,7 +2170,7 @@
 #, machine
 	KBytes/sec	KBait/saat
 #. text in the Options window
-#. checkbox: closing keeps Munazzil running, in the notification area when available or else the taskbar, instead of quitting
+#. checkbox: closing keeps SDM running, in the notification area when available or else the taskbar, instead of quitting
 #, machine
 	Keep running when closing the window	Terus berjalan apabila tetingkap ditutup
 #. checkbox in the Add torrent window
@@ -2188,7 +2188,7 @@
 #, machine
 	Keyboard shortcuts	Pintasan papan kekunci
 #. window title in the Options window
-#. window title: the keys that force or prevent downloading with Munazzil
+#. window title: the keys that force or prevent downloading with SDM
 #, machine
 	Keys	Kekunci
 #. button in the Options window
@@ -2224,14 +2224,14 @@
 #, machine
 	Laos	Laos
 #. message or event log entry in the main window
-#. RSS: a feed bigger than Munazzil reads (5 MB)
+#. RSS: a feed bigger than SDM reads (5 MB)
 #, machine
 	larger than a feed can be	lebih besar daripada saiz suapan yang boleh dibaca
 #. text in the Batch download window
 #, machine
 	Last file:	Fail terakhir:
 #. text in the Options window
-#. column title: when the device last reached Munazzil
+#. column title: when the device last reached SDM
 #, machine
 	Last seen	Terakhir dilihat
 #. text in a download's Properties window
@@ -2249,7 +2249,7 @@
 	Latvia	Latvia
 #. text in the Options window
 #, machine
-	Launch Munazzil on startup	Lancarkan Munazzil semasa permulaan
+	Launch SDM on startup	Lancarkan SDM semasa permulaan
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2261,7 +2261,7 @@
 #. checkbox in the Options window
 #. Options → Remote check box (off by default)
 #, machine
-	Let phones and computers on the local network control Munazzil	Benarkan telefon dan komputer pada rangkaian tempatan mengawal Munazzil
+	Let phones and computers on the local network control SDM	Benarkan telefon dan komputer pada rangkaian tempatan mengawal SDM
 #. option (radio button) in the Batch download window
 #. the * in the address runs through letters
 #, machine
@@ -2310,7 +2310,7 @@
 #, machine
 	List the rest	Senaraikan selebihnya
 #. text in the Options window
-#. Options → Remote: label before the choice of the address Munazzil listens on
+#. Options → Remote: label before the choice of the address SDM listens on
 #, machine
 	Listen on:	Dengar pada:
 #. text in playlistdlg.rs
@@ -2479,32 +2479,32 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: the remote control isn't listening (no network, port taken): the Remote page says why
 #, machine
-	Munazzil can't be reached on the network now: Options → Remote says why.	Munazzil tidak dapat dicapai pada rangkaian sekarang: Pilihan → Jauh menyatakan sebabnya.
+	SDM can't be reached on the network now: Options → Remote says why.	SDM tidak dapat dicapai pada rangkaian sekarang: Pilihan → Jauh menyatakan sebabnya.
 #. text in remote.rs
-#. remote control page (on a phone): the address typed isn't one Munazzil downloads (not http, https, ftp or magnet)
+#. remote control page (on a phone): the address typed isn't one SDM downloads (not http, https, ftp or magnet)
 #, machine
-	Munazzil cannot download this address.	Munazzil tidak dapat memuat turun alamat ini.
+	SDM cannot download this address.	SDM tidak dapat memuat turun alamat ini.
 #. text in remote.rs
 #. remote control page (on a phone): adding a download failed
 #, machine
-	Munazzil could not add it.	Munazzil tidak dapat menambahnya.
+	SDM could not add it.	SDM tidak dapat menambahnya.
 #. text in remote.rs
 #. remote control page (on a phone): an action failed
 #, machine
-	Munazzil could not do it.	Munazzil tidak dapat melakukannya.
+	SDM could not do it.	SDM tidak dapat melakukannya.
 #. text in remote.rs
-#. remote control page (on a phone): Munazzil can't be reached while pairing
+#. remote control page (on a phone): SDM can't be reached while pairing
 #, machine
-	Munazzil does not answer. Check that it is running and on the same network.	Munazzil tidak menjawab. Semak bahawa ia sedang berjalan dan pada rangkaian yang sama.
+	SDM does not answer. Check that it is running and on the same network.	SDM tidak menjawab. Semak bahawa ia sedang berjalan dan pada rangkaian yang sama.
 #. text in remote.rs
-#. remote control page (on a phone): Munazzil can't be reached now; the page keeps trying by itself
+#. remote control page (on a phone): SDM can't be reached now; the page keeps trying by itself
 #. the trailing ... means it is still going on: keep it
 #, machine
-	Munazzil does not answer. Trying again...	Munazzil tidak menjawab. Mencuba lagi...
+	SDM does not answer. Trying again...	SDM tidak menjawab. Mencuba lagi...
 #. text in remote.rs
-#. remote control page (on a phone): no pairing code is shown in Munazzil; "Pair a device" is Munazzil's button
+#. remote control page (on a phone): no pairing code is shown in SDM; "Pair a device" is SDM's button
 #, machine
-	Munazzil shows no code now. Click Pair a device there first.	Munazzil tidak menunjukkan kod sekarang. Klik Pasangkan peranti di sana dahulu.
+	SDM shows no code now. Click Pair a device there first.	SDM tidak menunjukkan kod sekarang. Klik Pasangkan peranti di sana dahulu.
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 #, machine
@@ -2522,7 +2522,7 @@
 #, machine
 	Minimize	Minimumkan
 #. text in the Options window
-#. checkbox: the Minimize button hides Munazzil's windows to the notification area (system tray) instead of the taskbar
+#. checkbox: the Minimize button hides SDM's windows to the notification area (system tray) instead of the taskbar
 #, machine
 	Minimize to the notification area	Minimumkan ke kawasan pemberitahuan
 #. text in rssdlg.rs; text in the Add torrent window
@@ -2536,54 +2536,54 @@
 	Missing	Belum dimuat turun
 #. message or event log entry in the main window; window title in a dialog box; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Munazzil	Munazzil
+	Sudan Download Manager	SDM
 #. text in unix.rs
 #. Linux, at start, on the terminal and in a message box: a library the window needs isn't installed; {libraries} = its file names (libxkbcommon-x11.so.0…), left as they are
 #, machine
-	Munazzil can't open its window: this system lacks {libraries}.	Munazzil tidak dapat membuka tetingkapnya: sistem ini tiada {libraries}.
+	SDM can't open its window: this system lacks {libraries}.	SDM tidak dapat membuka tetingkapnya: sistem ini tiada {libraries}.
 #. text in crashui.rs
-#. crash report window heading: Munazzil crashed and is gone
+#. crash report window heading: SDM crashed and is gone
 #, machine
-	Munazzil closed unexpectedly	Munazzil ditutup secara tidak dijangka
+	SDM closed unexpectedly	SDM ditutup secara tidak dijangka
 #. window title in the Options window
 #, machine
-	Munazzil Configuration	Konfigurasi Munazzil
+	SDM Configuration	Konfigurasi SDM
 #. text in crashui.rs
 #, machine
-	Munazzil crash report	Laporan ranap Munazzil
+	SDM crash report	Laporan ranap SDM
 #. text in crashui.rs
-#. crash report window heading: an internal error, Munazzil still running
+#. crash report window heading: an internal error, SDM still running
 #, machine
-	Munazzil hit an internal error	Munazzil mengalami ralat dalaman
+	SDM hit an internal error	SDM mengalami ralat dalaman
 #. text in wake.rs
 #. why the computer isn't going to sleep, in the system's list of programs that keep it awake; {queue} = the queue's name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
-	Munazzil is running the queue "{queue}"	Munazzil sedang menjalankan baris gilir "{queue}"
+	SDM is running the queue "{queue}"	SDM sedang menjalankan baris gilir "{queue}"
 #. text in crashui.rs
-#. crash report window heading: Munazzil's window doesn't answer (frozen)
+#. crash report window heading: SDM's window doesn't answer (frozen)
 #, machine
-	Munazzil stopped responding	Munazzil berhenti bertindak balas
+	SDM stopped responding	SDM berhenti bertindak balas
 #. text in crashui.rs
 #, machine
-	Munazzil stopped responding for a while	Munazzil berhenti bertindak balas seketika
+	SDM stopped responding for a while	SDM berhenti bertindak balas seketika
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	Munazzil writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	Munazzil menulis setiap sambungan terus ke dalam fail akhir\n(fail bahagian jarang di sebelahnya), jadi tiada direktori sementara dan tiada\nlangkah pemasangan diperlukan.
+	SDM writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	SDM menulis setiap sambungan terus ke dalam fail akhir\n(fail bahagian jarang di sebelahnya), jadi tiada direktori sementara dan tiada\nlangkah pemasangan diperlukan.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Munazzil {version} is available (released {date}).	Munazzil {version} tersedia (dikeluarkan {date}).
+	SDM {version} is available (released {date}).	SDM {version} tersedia (dikeluarkan {date}).
 #. text in helpers.rs
-#. Video helpers: {version} = the version of Munazzil's own copy
+#. Video helpers: {version} = the version of SDM's own copy
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Munazzil's own copy, version {version}	Salinan Munazzil sendiri, versi {version}
+	SDM's own copy, version {version}	Salinan SDM sendiri, versi {version}
 #. text in unix.rs
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
-	Munazzil's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	Tetingkap X11 Munazzil memerlukan {libraries}, yang tiada pada sistem ini: tetingkap dibuka melalui Wayland, yang menyebabkan menunya mungkin muncul jauh daripada tajuknya.
+	SDM's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	Tetingkap X11 SDM memerlukan {libraries}, yang tiada pada sistem ini: tetingkap dibuka melalui Wayland, yang menyebabkan menunya mungkin muncul jauh daripada tajuknya.
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -2788,11 +2788,11 @@
 #, machine
 	No addresses yet	Tiada alamat lagi
 #. text in extension.rs
-#. a check of Test browser integration (Linux, macOS): Munazzil found no browser it can connect to (one installed as a Flatpak isn't found)
+#. a check of Test browser integration (Linux, macOS): SDM found no browser it can connect to (one installed as a Flatpak isn't found)
 #, machine
-	No browser Munazzil can connect to was found	Tiada pelayar yang boleh disambungkan oleh Munazzil ditemui
+	No browser SDM can connect to was found	Tiada pelayar yang boleh disambungkan oleh SDM ditemui
 #. text in extension.rs
-#. a check of Test browser integration: no browser's extension has reached Munazzil
+#. a check of Test browser integration: no browser's extension has reached SDM
 #, machine
 	No browser's extension has connected yet	Tiada sambungan sambungan penyemak imbas lagi
 #. text in torrent downloads
@@ -2858,9 +2858,9 @@
 #, machine
 	No proxy/socks	Tiada proksi/socks
 #. text in the Options window
-#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in Munazzil's settings folder, which only the user's account may read
+#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in SDM's settings folder, which only the user's account may read
 #, machine
-	No system keyring answered, so sign-ins and passwords are kept in Munazzil's settings, which only you can read.	Tiada rantai kunci sistem menjawab, jadi log masuk dan kata laluan disimpan dalam tetapan Munazzil, yang hanya anda boleh baca.
+	No system keyring answered, so sign-ins and passwords are kept in SDM's settings, which only you can read.	Tiada rantai kunci sistem menjawab, jadi log masuk dan kata laluan disimpan dalam tetapan SDM, yang hanya anda boleh baca.
 #. message or event log entry in the main window
 #. event log entry: Add trackers changed nothing, the torrent had them all
 #, machine
@@ -2991,7 +2991,7 @@
 #. text in the Options window
 #. Options → Remote → Status: the remote control is off
 #, machine
-	Off: nothing on the network can reach Munazzil.	Mati: tiada apa-apa pada rangkaian boleh mencapai Munazzil.
+	Off: nothing on the network can reach SDM.	Mati: tiada apa-apa pada rangkaian boleh mencapai SDM.
 #. text in the Options window
 #, machine
 	Offer to download links copied to the clipboard	Tawarkan untuk memuat turun pautan yang disalin ke papan keratan
@@ -3018,7 +3018,7 @@
 #, machine
 	On macOS, only an administrator can schedule a wake	Pada macOS, hanya pentadbir boleh menjadualkan bangun
 #. text in remote.rs
-#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are Munazzil's dialog, tab and button
+#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are SDM's dialog, tab and button
 #, machine
 	On the computer, open Options, then Remote, and click Pair a device. Enter the code it shows.	Pada komputer, buka Pilihan, kemudian Jauh, dan klik Pasangkan peranti. Masukkan kod yang ditunjukkan.
 #. text in the Options window
@@ -3067,9 +3067,9 @@
 #. text in the Options window
 #. Options → Remote, at the bottom of the page
 #, machine
-	Only paired devices see or change anything. The first time, the phone's browser warns about Munazzil's own certificate: its fingerprint is the one above.	Hanya peranti berpasangan melihat atau mengubah apa-apa. Kali pertama, pelayar telefon memberi amaran tentang sijil Munazzil sendiri: cap jarinya adalah yang di atas.
+	Only paired devices see or change anything. The first time, the phone's browser warns about SDM's own certificate: its fingerprint is the one above.	Hanya peranti berpasangan melihat atau mengubah apa-apa. Kali pertama, pelayar telefon memberi amaran tentang sijil SDM sendiri: cap jarinya adalah yang di atas.
 #. text in playlistdlg.rs
-#. in Download video, a list longer than Munazzil lists: only its first {n} videos are shown
+#. in Download video, a list longer than SDM lists: only its first {n} videos are shown
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Only the first {n} videos are listed.	Hanya {n} video pertama disenaraikan.
@@ -3089,10 +3089,10 @@
 	Open folder	Buka folder
 #. checkbox in the Add torrent window
 #, machine
-	Open magnet links and .torrent files with Munazzil	Buka pautan magnet dan fail .torrent dengan Munazzil
+	Open magnet links and .torrent files with SDM	Buka pautan magnet dan fail .torrent dengan SDM
 #. text in the tray icon's menu
 #, machine
-	Open Munazzil	Buka Munazzil
+	Open SDM	Buka SDM
 #. text in extension.rs
 #. step 2 of turning on the Safari extension; Cmd is the Command key
 #, machine
@@ -3148,7 +3148,7 @@
 #, machine
 	Page address	Alamat halaman
 #. text in remote.rs
-#. remote control page (on a phone): button: pair this phone with Munazzil
+#. remote control page (on a phone): button: pair this phone with SDM
 #, machine
 	Pair	Pasangkan
 #. window title in the Options window
@@ -3163,7 +3163,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): title of the pairing screen
 #, machine
-	Pair with Munazzil	Gandingkan dengan Munazzil
+	Pair with SDM	Gandingkan dengan SDM
 #. text in the Options window
 #. column title: when the device was paired
 #, machine
@@ -3446,11 +3446,11 @@
 #, machine
 	Remember this path for "{category}" category	Ingat laluan ini untuk kategori "{category}"
 #. text in the Options window
-#. tab title: control Munazzil from a phone or another computer on the local network
+#. tab title: control SDM from a phone or another computer on the local network
 #, machine
 	Remote	Jauh
 #. text in the Options window
-#. Options page title: control Munazzil from a phone or another computer on the local network
+#. Options page title: control SDM from a phone or another computer on the local network
 #, machine
 	Remote control	Kawalan jauh
 #. button in the Options window; text in remote.rs; button in rssdlg.rs
@@ -3476,9 +3476,9 @@
 #, machine
 	Replace asterisk to	Gantikan asterisk kepada
 #. text in crashui.rs
-#. crash report window button: start Munazzil again
+#. crash report window button: start SDM again
 #, machine
-	Restart Munazzil	Mulakan semula Munazzil
+	Restart SDM	Mulakan semula SDM
 #. button in the Options window; text in the Options window
 #, machine
 	Restore the built-in categories	Pulihkan kategori terbina dalam
@@ -3649,7 +3649,7 @@
 	Select or unselect the download with the dotted outline	Pilih atau nyahpilih muat turun dengan garis putus-putus
 #. group box title in the Options window
 #, machine
-	Select sounds for Munazzil events	Pilih bunyi untuk acara Munazzil
+	Select sounds for SDM events	Pilih bunyi untuk acara SDM
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Select the downloads in the box	Pilih muat turun dalam kotak
@@ -3672,7 +3672,7 @@
 #, machine
 	Send this to a friend:	Hantar ini kepada rakan:
 #. text in the Options window
-#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; Munazzil then downloads the files from it (no connections to peers)
+#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; SDM then downloads the files from it (no connections to peers)
 #, machine
 	Send torrents and magnet links to the first account instead of to peers	Hantar torrent dan pautan magnet ke akaun pertama dan bukannya ke rakan sebaya
 #. text in countries.rs
@@ -3717,8 +3717,8 @@
 #, machine
 	Set file creation date as provided by the server	Tetapkan tarikh penciptaan fail seperti yang disediakan oleh pelayan
 #. button in extension.rs; button in the Options window
-#. button in the browser extension's window: register Munazzil's helper with the browsers
-#. button in Test browser integration: register Munazzil's helper with the browsers
+#. button in the browser extension's window: register SDM's helper with the browsers
+#. button in Test browser integration: register SDM's helper with the browsers
 #, machine
 	Set it up	Sediakannya
 #. message or event log entry in the main window
@@ -3865,7 +3865,7 @@
 	Sites Logins	Log Masuk Tapak
 #. text in helpers.rs
 #, machine
-	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system Munazzil uses yours: install ffmpeg with your package manager.	Tapak menghantar kualiti terbaik mereka sebagai video dan audio berasingan, dan ffmpeg menyertai mereka. Pada sistem ini Munazzil menggunakan milik anda: pasang ffmpeg dengan pengurus pakej anda.
+	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system SDM uses yours: install ffmpeg with your package manager.	Tapak menghantar kualiti terbaik mereka sebagai video dan audio berasingan, dan ffmpeg menyertai mereka. Pada sistem ini SDM menggunakan milik anda: pasang ffmpeg dengan pengurus pakej anda.
 #. text in helpers.rs
 #, machine
 	Sites send their best quality as separate video and audio. ffmpeg puts them together into one file that plays anywhere.	Tapak menghantar kualiti terbaik mereka sebagai video dan audio berasingan. ffmpeg menyatukannya menjadi satu fail yang boleh dimainkan di mana-mana sahaja.
@@ -3975,7 +3975,7 @@
 	Start download at	Mulakan muat turun pada
 #. checkbox in the Scheduler window
 #, machine
-	Start download on Munazzil startup	Mulakan muat turun apabila Munazzil bermula
+	Start download on SDM startup	Mulakan muat turun apabila SDM bermula
 #. checkbox in the Options window
 #, machine
 	Start downloading immediately while displaying "Download File Info" dialog	Mulakan muat turun serta-merta sambil memaparkan dialog "Maklumat Fail Muat Turun"
@@ -4006,11 +4006,11 @@
 #, machine
 	Started with gallery-dl {version}	Dimulakan dengan gallery-dl {version}
 #. text in the Options window
-#. the same tooltip where no notification area (system tray) shows Munazzil's icon (some Linux desktops): its window starts minimized instead
+#. the same tooltip where no notification area (system tray) shows SDM's icon (some Linux desktops): its window starts minimized instead
 #, machine
 	Started with the computer, it starts minimized: no notification area shows its icon here	Dimulakan bersama komputer, tetingkapnya bermula dalam keadaan diminimumkan: tiada kawasan pemberitahuan memaparkan ikonnya di sini
 #. text in the Options window
-#. tooltip of "Launch Munazzil on startup": started with the computer, Munazzil's window stays hidden, its icon in the notification area (system tray)
+#. tooltip of "Launch SDM on startup": started with the computer, SDM's window stays hidden, its icon in the notification area (system tray)
 #, machine
 	Started with the computer, it waits in the notification area	Dimulakan bersama komputer, ia menunggu di kawasan pemberitahuan
 #. message or event log entry in the main window
@@ -4224,13 +4224,13 @@
 #, machine
 	The best qualities, MP3, Opus and FLAC need ffmpeg: install it with your system's package manager (or Homebrew).	Kualiti terbaik, MP3, Opus dan FLAC memerlukan ffmpeg: pasangkannya dengan pengurus pakej sistem anda (atau Homebrew).
 #. text in the settings
-#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and Munazzil can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
+#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and SDM can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
 #, machine
 	the browser's proxy (a VPN or proxy extension) asks for a login only that extension has: use the VPN's own app, or choose its network adapter in Options → Proxy / Socks	proksi pelayar (sambungan VPN atau proksi) meminta log masuk yang hanya ada pada sambungan itu: gunakan apl VPN sendiri, atau pilih penyesuai rangkaiannya dalam Pilihan → Proksi / Socks
 #. text in extension.rs
-#. a check of Test browser integration: the browsers find Munazzil's helper program
+#. a check of Test browser integration: the browsers find SDM's helper program
 #, machine
-	The browsers can find Munazzil	Penyemak imbas boleh mencari Munazzil
+	The browsers can find SDM	Penyemak imbas boleh mencari SDM
 #. text in the Options window
 #. Options → Remote → Status: the settings were changed; they apply on OK
 #, machine
@@ -4254,7 +4254,7 @@
 #. text in the Scheduler window
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 #, machine
-	The computer is woken a minute before the start time and kept awake while the queue runs. Munazzil has to be running (it can wait in the notification area).	Komputer akan dibangunkan seminit sebelum waktu mula dan dikekalkan terjaga semasa baris gilir berjalan. Munazzil perlu berjalan (ia boleh menunggu di kawasan pemberitahuan).
+	The computer is woken a minute before the start time and kept awake while the queue runs. SDM has to be running (it can wait in the notification area).	Komputer akan dibangunkan seminit sebelum waktu mula dan dikekalkan terjaga semasa baris gilir berjalan. SDM perlu berjalan (ia boleh menunggu di kawasan pemberitahuan).
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -4299,7 +4299,7 @@
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
-	The download list could not be saved: {error}. Changes are kept while Munazzil runs.	Senarai muat turun tidak dapat disimpan: {error}. Perubahan disimpan semasa Munazzil berjalan.
+	The download list could not be saved: {error}. Changes are kept while SDM runs.	Senarai muat turun tidak dapat disimpan: {error}. Perubahan disimpan semasa SDM berjalan.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit.	Pengurus muat turun yang anda sudah tahu, dibina semula untuk menjadi lebih pantas. Percuma dan sumber terbuka di bawah GNU GPL, versi 3 atau lebih baru. Video ditemui oleh yt-dlp; torrent berjalan pada librqbit.
@@ -4425,7 +4425,7 @@
 #. text in a dialog box
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	The selected download is not complete. Are you sure you want to delete\nit from Munazzil list of downloads?	Muat turun yang dipilih belum selesai. Adakah anda pasti ingin memadamkannya\ndaripada senarai muat turun Munazzil?
+	The selected download is not complete. Are you sure you want to delete\nit from SDM list of downloads?	Muat turun yang dipilih belum selesai. Adakah anda pasti ingin memadamkannya\ndaripada senarai muat turun SDM?
 #. text in errors.rs
 #, machine
 	the server answered {status}	pelayan menjawab {status}
@@ -4460,9 +4460,9 @@
 #, machine
 	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).	Simbol tidak dapat diambil: beberapa baris laporan menunjukkan alamat dan bukannya nama (pembangun masih boleh membacanya).
 #. text in the Options window
-#. Options → Accounts (Linux): the system keyring is locked (Munazzil never unlocks it: that would ask for its password), so the sign-ins stay in Munazzil's settings folder, which only the user's account may read
+#. Options → Accounts (Linux): the system keyring is locked (SDM never unlocks it: that would ask for its password), so the sign-ins stay in SDM's settings folder, which only the user's account may read
 #, machine
-	The system keyring is locked and Munazzil doesn't unlock it, so sign-ins and passwords are kept in Munazzil's settings, which only you can read.	Rantai kunci sistem dikunci dan Munazzil tidak membukanya, jadi log masuk dan kata laluan disimpan dalam tetapan Munazzil, yang hanya anda boleh baca.
+	The system keyring is locked and SDM doesn't unlock it, so sign-ins and passwords are kept in SDM's settings, which only you can read.	Rantai kunci sistem dikunci dan SDM tidak membukanya, jadi log masuk dan kata laluan disimpan dalam tetapan SDM, yang hanya anda boleh baca.
 #. text in the Options window
 #. Options → Connection → DNS: the operating system's own DNS (the default)
 #, machine
@@ -4494,7 +4494,7 @@
 #, machine
 	The web page from which this file was obtained:	Halaman web dari mana fail ini diperoleh:
 #. message or event log entry in the main window
-#. the kind of file View → Theme → Add a theme file lists: Munazzil's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
+#. the kind of file View → Theme → Add a theme file lists: SDM's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
 #, machine
 	Themes and colour schemes	Tema dan skema warna
 #. text in the Options window
@@ -4553,7 +4553,7 @@
 #, machine
 	This date has passed: the queue will not start	Tarikh ini telah berlalu: baris gilir tidak akan bermula
 #. text in remote.rs
-#. remote control page (on a phone): label of the box naming this phone (shown in Munazzil's list of paired devices)
+#. remote control page (on a phone): label of the box naming this phone (shown in SDM's list of paired devices)
 #, machine
 	This device's name	Nama peranti ini
 #. message or event log entry in the main window
@@ -4652,7 +4652,7 @@
 #. message or event log entry in the main window
 #. event log: a torrent goes through the user's debrid account, not to peers; {service} its name ("Real-Debrid")
 #, machine
-	Through {service}: the service downloads the torrent, then Munazzil its files	Melalui {service}: perkhidmatan memuat turun torrent, kemudian Munazzil memuat turun failnya
+	Through {service}: the service downloads the torrent, then SDM its files	Melalui {service}: perkhidmatan memuat turun torrent, kemudian SDM memuat turun failnya
 #. text in the Scheduler window
 #, machine
 	Thursday	Khamis
@@ -4789,7 +4789,7 @@
 #. text in extension.rs
 #. step 8 of turning on the Safari extension
 #, machine
-	Turn on "Munazzil" and allow it on all websites.	Hidupkan "Munazzil" dan benarkan pada semua tapak web.
+	Turn on "SDM" and allow it on all websites.	Hidupkan "SDM" dan benarkan pada semua tapak web.
 #. text in extension.rs
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 #, machine
@@ -4845,7 +4845,7 @@
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
 #, machine
-	Type this code at {page} and allow Munazzil; waiting for you (the code expires in {time}).	Taip kod ini di {page} dan benarkan Munazzil; menunggu anda (kod tamat tempoh dalam {time}).
+	Type this code at {page} and allow SDM; waiting for you (the code expires in {time}).	Taip kod ini di {page} dan benarkan SDM; menunggu anda (kod tamat tempoh dalam {time}).
 #. tooltip (why a control is greyed) in the Find window
 #. tooltip of the greyed Find button
 #, machine
@@ -4940,9 +4940,9 @@
 #, machine
 	Use FTP in PASV mode	Gunakan FTP dalam mod PASV
 #. button in helpers.rs
-#. Video helpers: button: go back to the copy Munazzil downloads and checks itself
+#. Video helpers: button: go back to the copy SDM downloads and checks itself
 #, machine
-	Use Munazzil's own copy	Gunakan salinan Munazzil sendiri
+	Use SDM's own copy	Gunakan salinan SDM sendiri
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
@@ -5136,9 +5136,9 @@
 #, machine
 	Windows allows wake timers only while plugged in	Windows membenarkan pemasa bangun hanya semasa dipasang
 #. text in the Options window
-#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in Munazzil's settings, encrypted so that only this Windows account can read them
+#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in SDM's settings, encrypted so that only this Windows account can read them
 #, machine
-	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in Munazzil's settings, encrypted for your Windows account.	Pengurus Kelayakan Windows tidak menjawab, jadi log masuk dan kata laluan disimpan dalam tetapan Munazzil, disulitkan untuk akaun Windows anda.
+	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in SDM's settings, encrypted for your Windows account.	Pengurus Kelayakan Windows tidak menjawab, jadi log masuk dan kata laluan disimpan dalam tetapan SDM, disulitkan untuk akaun Windows anda.
 #. text in a dialog box
 #. why the computer could not be put to sleep (fills {error})
 #, machine
@@ -5170,7 +5170,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed and the code is void now
 #, machine
-	Wrong code. Show a new code in Munazzil and try again.	Kod salah. Tunjukkan kod baharu dalam Munazzil dan cuba lagi.
+	Wrong code. Show a new code in SDM and try again.	Kod salah. Tunjukkan kod baharu dalam SDM dan cuba lagi.
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed; {n} = how many more codes may be tried
 #. {n} = a number (keep the braces as they are)
@@ -5202,9 +5202,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	You have the latest version of Munazzil ({version}).	Anda mempunyai versi terkini Munazzil ({version}).
+	You have the latest version of SDM ({version}).	Anda mempunyai versi terkini SDM ({version}).
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. Check for updates, under the new version's line, when Munazzil was installed by the Linux system's package manager (pacman, ...), which Munazzil can't update itself
+#. Check for updates, under the new version's line, when SDM was installed by the Linux system's package manager (pacman, ...), which SDM can't update itself
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	You have version {version}, from your system's package manager: update it there.	Anda menggunakan versi {version} daripada pengurus pakej sistem anda: kemas kininya di sana.
@@ -5225,10 +5225,10 @@
 #, machine
 	your Google account has no access to this file, or its owner turned off downloading	akaun Google anda tiada akses kepada fail ini, atau pemiliknya mematikan muat turun
 #. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest Munazzil can use
+#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest SDM can use
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Your own program ({version}) is too old: Munazzil needs {oldest} or newer	Program anda sendiri ({version}) terlalu lama: Munazzil memerlukan {oldest} atau yang lebih baharu
+	Your own program ({version}) is too old: SDM needs {oldest} or newer	Program anda sendiri ({version}) terlalu lama: SDM memerlukan {oldest} atau yang lebih baharu
 #. text in helpers.rs
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
@@ -5323,7 +5323,7 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: done; {device} = the name it was given
 #, machine
-	{device} is paired. It can control Munazzil now.	{device} digandingkan. Ia boleh mengawal Munazzil sekarang.
+	{device} is paired. It can control SDM now.	{device} digandingkan. Ia boleh mengawal SDM sekarang.
 #. text in remote.rs
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -5403,7 +5403,7 @@
 #. in the "7-Zip needed" window: {name} is the archive's file name; 7-Zip is a program's name
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	{name} is a 7z or RAR archive. Munazzil extracts those with 7-Zip, which isn't installed.	{name} ialah arkib 7z atau RAR. Munazzil mengekstraknya dengan 7-Zip, yang tidak dipasang.
+	{name} is a 7z or RAR archive. SDM extracts those with 7-Zip, which isn't installed.	{name} ialah arkib 7z atau RAR. SDM mengekstraknya dengan 7-Zip, yang tidak dipasang.
 #. text in extracting archives (a download's log, the Archive password window)
 #. in Archive password: {name} is the archive's file name
 #. {name} = a file name (keep the braces as they are)
@@ -5415,10 +5415,10 @@
 #, machine
 	{name} isn't offered as {how}.	{name} tidak ditawarkan sebagai {how}.
 #. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one Munazzil can use
+#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one SDM can use
 #. {name} = a file name; {version} = a version number (keep the braces as they are)
 #, machine
-	{name} {version} is too old: Munazzil needs {oldest} or newer	{name} {version} terlalu lama: Munazzil memerlukan {oldest} atau yang lebih baharu
+	{name} {version} is too old: SDM needs {oldest} or newer	{name} {version} terlalu lama: SDM memerlukan {oldest} atau yang lebih baharu
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -5434,16 +5434,16 @@
 #, machine
 	{n} of {total} selected	{n} daripada {total} dipilih
 #. text in the download list (sizes, speeds, status)
-#. a torrent's status while the user's debrid service downloads it, before Munazzil gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
+#. a torrent's status while the user's debrid service downloads it, before SDM gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
 #, machine
 	{percent} at {service}	{percent} di {service}
 #. text in errors.rs
 #, machine
 	{problem} ({cause})	{problem} ({cause})
 #. text in errors.rs
-#. a debrid service's error: too many requests; Munazzil waits and retries
+#. a debrid service's error: too many requests; SDM waits and retries
 #, machine
-	{service} asks to slow down; Munazzil will try again in a minute	{service} meminta untuk memperlahankan; Munazzil akan cuba lagi dalam seminit
+	{service} asks to slow down; SDM will try again in a minute	{service} meminta untuk memperlahankan; SDM akan cuba lagi dalam seminit
 #. text in errors.rs
 #. a debrid service's error: it wants the user to allow this computer (it sent an email)
 #, machine
@@ -5453,7 +5453,7 @@
 	{service} can't get this torrent: nobody shares it, or its link can't be read	{service} tidak dapat mendapatkan torrent ini: tiada siapa yang berkongsinya, atau pautannya tidak dapat dibaca
 #. text in errors.rs
 #, machine
-	{service} can't reach this file host right now; Munazzil will try again later	{service} tidak dapat mencapai hos fail ini sekarang; Munazzil akan cuba lagi nanti
+	{service} can't reach this file host right now; SDM will try again later	{service} tidak dapat mencapai hos fail ini sekarang; SDM akan cuba lagi nanti
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 #, machine
@@ -5488,7 +5488,7 @@
 	{service}: this needs a premium account	{service}: ini memerlukan akaun premium
 #. text in errors.rs
 #, machine
-	{service}: too many downloads at once through your account; Munazzil will try again	{service}: terlalu banyak muat turun serentak melalui akaun anda; Munazzil akan cuba lagi
+	{service}: too many downloads at once through your account; SDM will try again	{service}: terlalu banyak muat turun serentak melalui akaun anda; SDM akan cuba lagi
 #. text in errors.rs
 #. a debrid service's error: the account's limit (traffic) for this host is used up
 #, machine
@@ -5523,7 +5523,7 @@
 #, machine
 	{title}: already in the list	{title}: sudah ada dalam senarai
 #. message or event log entry in the main window
-#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (Munazzil never writes into them unasked)
+#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (SDM never writes into them unasked)
 #, machine
 	{title}: not added: files of its names are already in {folder}	{title}: tidak ditambah: fail dengan nama yang sama sudah ada dalam {folder}
 #. message or event log entry in the main window
@@ -5578,15 +5578,15 @@ column	Time left	Masa tinggal
 #. column title in the download list in the download list
 column	Transfer rate	Kadar pemindahan
 #. text in the browser extension
-#. choice under Send downloads to: an Munazzil running on another computer of the network, such as a home server; keep the name Munazzil as it is
+#. choice under Send downloads to: an SDM running on another computer of the network, such as a home server; keep the name SDM as it is
 #, machine
-extension	Another Munazzil (a server)	Munazzil lain (pelayan)
+extension	Another SDM (a server)	SDM lain (pelayan)
 #. text in the browser extension
-#. the name this browser gets in the other Munazzil's list of paired devices
+#. the name this browser gets in the other SDM's list of paired devices
 #, machine
 extension	Browser extension	Sambungan pelayar
 #. text in the browser extension
-#. menu command of the download button over a video: opens its settings in Munazzil
+#. menu command of the download button over a video: opens its settings in SDM
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Button settings...	Tetapan butang...
@@ -5595,41 +5595,41 @@ extension	Button settings...	Tetapan butang...
 #, machine
 extension	Can't tell which video this is: open its own page and try there	Tidak dapat dipastikan video yang mana ini: buka halamannya sendiri dan cuba di sana
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app; keep the name Munazzil as it is
+#. the toolbar button's status when the browser reaches the app; keep the name SDM as it is
 #, machine
-extension	Connected to Munazzil	Bersambung ke Munazzil
+extension	Connected to SDM	Bersambung ke SDM
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name Munazzil as it is
+#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name SDM as it is
 #. {version} = a version number (keep the braces as they are)
 #, machine
-extension	Connected to Munazzil {version}	Bersambung ke Munazzil {version}
+extension	Connected to SDM {version}	Bersambung ke SDM {version}
 #. text in the browser extension
 #. button beside a video, sound or stream in the toolbar button's popup: download it with the app; verb; short
 #, machine
 extension	Download	Muat turun
 #. text in the browser extension
-#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name Munazzil as it is
+#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name SDM as it is
 #, machine
-extension	Download all links with Munazzil	Muat turun semua pautan dengan Munazzil
+extension	Download all links with SDM	Muat turun semua pautan dengan SDM
 #. text in the browser extension
-#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name Munazzil as it is
+#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name SDM as it is
 #, machine
-extension	Download selected links with Munazzil	Muat turun pautan terpilih dengan Munazzil
+extension	Download selected links with SDM	Muat turun pautan terpilih dengan SDM
 #. text in the browser extension
 #. the button over a video on a web page that downloads it; verb; short (it sits on the video)
 #, machine
 extension	Download video	Muat turun video
 #. text in the browser extension
-#. command in the browser's right-click menu on a link, picture, video or sound; keep the name Munazzil as it is
+#. command in the browser's right-click menu on a link, picture, video or sound; keep the name SDM as it is
 #, machine
-extension	Download with Munazzil	Muat turun dengan Munazzil
+extension	Download with SDM	Muat turun dengan SDM
 #. text in the browser extension
 #. shown in the toolbar button's popup after the site was excluded
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 extension	Downloads from {site} stay with the browser	Muat turun daripada {site} kekal dengan penyemak imbas
 #. text in the browser extension
-#. the toolbar button's status while downloads go to another Munazzil
+#. the toolbar button's status while downloads go to another SDM
 #, machine
 extension	Downloads go to {address}	Muat turun pergi ke {address}
 #. text in the browser extension
@@ -5641,9 +5641,9 @@ extension	Drag to move it along the video's edge	Seret untuk mengalihkannya di s
 #, machine
 extension	Enter its https:// address.	Masukkan alamat https://nya.
 #. text in the browser extension
-#. the extension's description in the browser's list of extensions; keep the name Munazzil as it is
+#. the extension's description in the browser's list of extensions; keep the name SDM as it is
 #, machine
-extension	Hands downloads from the browser to Munazzil.	Menyerahkan muat turun daripada pelayar kepada Munazzil.
+extension	Hands downloads from the browser to SDM.	Menyerahkan muat turun daripada pelayar kepada SDM.
 #. text in the browser extension
 #. link in the toolbar button's popup to the help page
 #, machine
@@ -5665,7 +5665,7 @@ extension	How to fix it	Cara membetulkannya
 #, machine
 extension	It didn't work. Try again.	Ia tidak berfungsi. Cuba lagi.
 #. text in the browser extension
-#. pairing failed: the other Munazzil shows no pairing code; Pair a device is its button
+#. pairing failed: the other SDM shows no pairing code; Pair a device is its button
 #, machine
 extension	It shows no code now: click Pair a device there first.	Ia tidak menunjukkan kod sekarang: klik Pasangkan peranti di sana dahulu.
 #. text in the browser extension
@@ -5698,33 +5698,33 @@ extension	Live	Langsung
 #, machine
 extension	Media on this page	Media pada halaman ini
 #. text in the browser extension
-#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name Munazzil as it is
+#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name SDM as it is
 #, machine
-extension	Munazzil	Munazzil
+extension	SDM	SDM
 #. text in the browser extension
-#. status when the app was started for a download but didn't answer in time; keep the name Munazzil as it is
+#. status when the app was started for a download but didn't answer in time; keep the name SDM as it is
 #, machine
-extension	Munazzil didn't start in time	Munazzil tidak bermula tepat pada masanya
+extension	SDM didn't start in time	SDM tidak bermula tepat pada masanya
 #. text in the browser extension
-#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name Munazzil as it is
+#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name SDM as it is
 #, machine
-extension	Munazzil doesn't accept this copy of the extension	Munazzil tidak menerima salinan sambungan ini
+extension	SDM doesn't accept this copy of the extension	SDM tidak menerima salinan sambungan ini
 #. text in the browser extension
-#. shown briefly on the download button when the app could not be reached; keep the name Munazzil as it is
+#. shown briefly on the download button when the app could not be reached; keep the name SDM as it is
 #, machine
-extension	Munazzil isn't installed or didn't start	Munazzil tidak dipasang atau tidak bermula
+extension	SDM isn't installed or didn't start	SDM tidak dipasang atau tidak bermula
 #. text in the browser extension
-#. status when the browser can't find the app's connection; keep the name Munazzil as it is
+#. status when the browser can't find the app's connection; keep the name SDM as it is
 #, machine
-extension	Munazzil isn't installed, or its browser integration isn't set up	Munazzil tidak dipasang, atau penyepaduan penyemak imbasnya tidak disediakan
+extension	SDM isn't installed, or its browser integration isn't set up	SDM tidak dipasang, atau penyepaduan penyemak imbasnya tidak disediakan
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name Munazzil as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name SDM as it is
 #, machine
-extension	Munazzil then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	Munazzil kemudian memuat turun melalui proksi yang sama seperti pelayar ini. Pelayar meminta anda sekali untuk membenarkannya; mematikan ini akan menarik balik kebenaran itu.
+extension	SDM then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	SDM kemudian memuat turun melalui proksi yang sama seperti pelayar ini. Pelayar meminta anda sekali untuk membenarkannya; mematikan ini akan menarik balik kebenaran itu.
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name Munazzil as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name SDM as it is
 #, machine
-extension	Munazzil then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	Munazzil kemudian memuat turun melalui proksi yang sama dengan pelayar ini. Apabila pilihan ini dimatikan, sambungan tidak membaca proksi pelayar.
+extension	SDM then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	SDM kemudian memuat turun melalui proksi yang sama dengan pelayar ini. Apabila pilihan ini dimatikan, sambungan tidak membaca proksi pelayar.
 #. text in the browser extension
 #. the small arrow next to the Download video button that opens its menu (read aloud by screen readers)
 #, machine
@@ -5744,11 +5744,11 @@ extension	Never take downloads from {site}	Jangan sekali-kali mengambil muat tur
 #, machine
 extension	No video or sound found on this page yet. Play it, then open this again.	Tiada video atau bunyi ditemui pada halaman ini lagi. Mainkannya, kemudian buka ini semula.
 #. text in the browser extension
-#. pairing failed: the other Munazzil didn't answer
+#. pairing failed: the other SDM didn't answer
 #, machine
 extension	Not reached. Open its address once in this browser and accept its certificate, then try again.	Tidak dicapai. Buka alamatnya sekali dalam pelayar ini dan terima sijilnya, kemudian cuba lagi.
 #. text in the browser extension
-#. button: open the other Munazzil's address in a tab (to accept its certificate once)
+#. button: open the other SDM's address in a tab (to accept its certificate once)
 #, machine
 extension	Open it	Buka
 #. text in the browser extension
@@ -5756,20 +5756,20 @@ extension	Open it	Buka
 #, machine
 extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or munazzil-cli pair).	Buka alamatnya sekali dan terima sijilnya, kemudian masukkan kod dari Pilihannya, Jauh, Pasangkan peranti (atau munazzil-cli pair).
 #. text in the browser extension
-#. button in the toolbar button's popup; keep the name Munazzil as it is
+#. button in the toolbar button's popup; keep the name SDM as it is
 #, machine
-extension	Open Munazzil	Buka Munazzil
+extension	Open SDM	Buka SDM
 #. text in the browser extension
 #. button in the toolbar button's popup: open the app's Options
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Options...	Pilihan...
 #. text in the browser extension
-#. button: pair this browser with the other Munazzil using the code
+#. button: pair this browser with the other SDM using the code
 #, machine
 extension	Pair	Pasangkan
 #. text in the browser extension
-#. placeholder of the box for the 8-digit code the other Munazzil shows
+#. placeholder of the box for the 8-digit code the other SDM shows
 #, machine
 extension	Pairing code	Kod pasangan
 #. text in the browser extension
@@ -5797,13 +5797,13 @@ extension	Send downloads through this browser's proxy or VPN extension	Hantar mu
 #, machine
 extension	Send downloads to	Hantar muat turun ke
 #. text in the browser extension
-#. shown briefly on the download button after it was clicked; keep the name Munazzil as it is
+#. shown briefly on the download button after it was clicked; keep the name SDM as it is
 #, machine
-extension	Sent to Munazzil	Dihantar ke Munazzil
+extension	Sent to SDM	Dihantar ke SDM
 #. text in the browser extension
-#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (Munazzil is free; this is an optional donation)
+#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (SDM is free; this is an optional donation)
 #, machine
-extension	Support Munazzil	Sokong Munazzil
+extension	Support SDM	Sokong SDM
 #. text in the browser extension
 #. check box in the toolbar button's popup: on, downloads go to the app; off, the browser keeps them
 #, machine
@@ -5813,9 +5813,9 @@ extension	Take downloads from this browser	Ambil muat turun daripada penyemak im
 #, machine
 extension	The Chrome Web Store's rules keep this copy of the add-on away from this site's videos. Help says what you can do.	Peraturan Chrome Web Store menjauhkan salinan alat tambah ini daripada video tapak ini. Bantuan menerangkan perkara yang boleh anda lakukan.
 #. text in the browser extension
-#. status when the connection to the app broke off (often security software blocking it); keep the name Munazzil as it is
+#. status when the connection to the app broke off (often security software blocking it); keep the name SDM as it is
 #, machine
-extension	The connection to Munazzil failed	Sambungan ke Munazzil gagal
+extension	The connection to SDM failed	Sambungan ke SDM gagal
 #. text in the browser extension
 #. shown briefly on the download button over a video when the app's settings keep the button off on this web site
 #, machine
@@ -5833,7 +5833,7 @@ extension	The last download was left to the browser.	Muat turun terakhir diserah
 #, machine
 extension	This browser isn't ticked in Options → General.	Penyemak imbas ini tidak ditandakan dalam Pilihan → Umum.
 #. text in the browser extension
-#. choice under Send downloads to: the Munazzil on this computer
+#. choice under Send downloads to: the SDM on this computer
 #, machine
 extension	This computer	Komputer ini
 #. text in the browser extension
@@ -5845,9 +5845,9 @@ extension	This download's details were too large to hand over	Butiran muat turun
 #, machine
 extension	This page's player streams its video in pieces, so there's no file to list. Point at the video and use its Download video button.	Pemain halaman ini menstrim video secara berkeping-keping, jadi tiada fail untuk disenaraikan. Tuding pada video dan gunakan butang Muat turun videonya.
 #. text in the browser extension
-#. status when the app is older than the extension; keep the name Munazzil as it is
+#. status when the app is older than the extension; keep the name SDM as it is
 #, machine
-extension	Update Munazzil to use everything this extension offers	Kemas kini Munazzil untuk menggunakan semua yang ditawarkan oleh sambungan ini
+extension	Update SDM to use everything this extension offers	Kemas kini SDM untuk menggunakan semua yang ditawarkan oleh sambungan ini
 #. text in the browser extension
 #. why a download stayed with the browser: the app's setting 'Use advanced browser integration' is off; keep the setting's name as the app shows it
 #, machine
@@ -5962,7 +5962,7 @@ key	Type a name	Taip nama
 key	Up / Down	Atas / Bawah
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
-menu	&About Munazzil	&Perihal Munazzil
+menu	&About SDM	&Perihal SDM
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Add new download	&Tambah muat turun baharu
@@ -5990,7 +5990,7 @@ menu	&Exit	&Keluar
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Import	&Import
 #. menu command in the main window
-#. View menu: submenu choosing how large Munazzil draws its windows and text (100 % to 200 %), as a browser's zoom
+#. View menu: submenu choosing how large SDM draws its windows and text (100 % to 200 %), as a browser's zoom
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Interface size	Saiz &antara muka
 #. menu command in the main window
@@ -6081,8 +6081,8 @@ menu	Adwaita	Adwaita
 #. View → Theme: a style theme's name (Windows 7's glassy look), a name: keep "Aero" as written
 menu	Aero	Aero
 #. menu command in the main window
-#. View → Draw with: a greyed note under the choices; the choice takes effect when Munazzil is started again
-menu	Applies the next time Munazzil starts	Digunakan pada kali berikutnya Munazzil dimulakan
+#. View → Draw with: a greyed note under the choices; the choice takes effect when SDM is started again
+menu	Applies the next time SDM starts	Digunakan pada kali berikutnya SDM dimulakan
 #. menu command in the main window
 #. View → Theme: a style theme's name (Mac OS X's look), a name: keep "Aqua" as written
 menu	Aqua	Aqua
@@ -6139,7 +6139,7 @@ menu	C&ustomize URL List...	Ses&uaikan Senarai URL...
 #. the trailing ... means it opens a window: keep it
 menu	Check for &updates...	Semak kemas &kini...
 #. menu command in the main window
-#. View → Theme: Munazzil's own look, the default (IDM's layout, Windows 11's controls)
+#. View → Theme: SDM's own look, the default (IDM's layout, Windows 11's controls)
 menu	Classic	Klasik
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -6173,7 +6173,7 @@ menu	Download &video from a page...	Muat turun &video daripada halaman...
 #. right-click → Torrent, a choice with a check mark: download the torrent's files from their start, to watch a video while it downloads
 menu	Download in order	Muat turun mengikut tertib
 #. menu command in the main window
-#. View menu: submenu choosing what draws Munazzil's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
+#. View menu: submenu choosing what draws SDM's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
 menu	Draw with	Lukis dengan
 #. menu command in the main window
 #. verb: save the download list to a file
@@ -6216,13 +6216,13 @@ menu	Hide drop target	Sembunyikan sasaran lepas
 #. View → Theme: black and white with strong edges, for low vision
 menu	High contrast	Kontras tinggi
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in Munazzil's log
+#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in SDM's log
 menu	It couldn't start: the log says why	Ia tidak dapat dimulakan: log menyatakan sebabnya
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so Munazzil started again with OpenGL
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so SDM started again with OpenGL
 menu	Its first frame didn't show within 10 seconds	Bingkai pertamanya tidak muncul dalam 10 saat
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: Munazzil crashed or was closed while starting with it
+#. View → Draw with: a greyed note under "… didn't start here"; why: SDM crashed or was closed while starting with it
 menu	Its last start ended before its first frame	Permulaan terakhirnya berakhir sebelum bingkai pertamanya
 #. menu command in the main window
 #. View → Theme: a style theme's name (Windows XP's look), a name: keep "Luna" as written
@@ -6238,7 +6238,7 @@ menu	Metal didn't start here: OpenGL draws	Metal tidak dapat dimulakan di sini: 
 menu	Metro	Metro
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
-menu	Munazzil &Home Page	&Halaman Utama Munazzil
+menu	SDM &Home Page	&Halaman Utama SDM
 #. menu command in the main window
 menu	Move/Rename (Ctrl-M)	Alih/Namakan Semula (Ctrl-M)
 #. menu command in the main window
@@ -6323,7 +6323,7 @@ menu	Select &all	Pilih &semua
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Show &drop target	Tunjukkan sasaran &lepas
 #. menu command in the main window
-menu	Show Munazzil	Tunjukkan Munazzil
+menu	Show SDM	Tunjukkan SDM
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Speed &Limiter	Pengehad &Kelajuan
@@ -6339,7 +6339,7 @@ menu	Stop	Hentikan
 menu	Stop Download	Hentikan muat turun
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
-menu	Support &Munazzil	Sokong &Munazzil
+menu	Support &SDM	Sokong &SDM
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Tell a &friend	Beritahu &rakan
@@ -6347,7 +6347,7 @@ menu	Tell a &friend	Beritahu &rakan
 #. View → Draw with: a greyed note under "… didn't start here"; why: the graphics card stopped working twice (a driver update or reset)
 menu	The graphics card was lost twice in 10 minutes	Kad grafik hilang dua kali dalam 10 minit
 #. menu command in the main window
-#. View menu: submenu choosing Munazzil's look (colours, sizes, icons): Classic, Native…
+#. View menu: submenu choosing SDM's look (colours, sizes, icons): Classic, Native…
 menu	Theme	Tema
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -6444,4 +6444,4 @@ unit	{n} MB	{n} MB
 #. {n} = a number (keep the braces as they are)
 #, machine
 unit	{n} MB/sec	{n} MB/s
-	Support Munazzil	Sokong Munazzil
+	Support SDM	Sokong SDM

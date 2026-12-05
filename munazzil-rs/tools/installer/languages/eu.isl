@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Basque: tools/installer/languages.py
+﻿; SDM's installer in Basque: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=%1 desinstalatzen.
 
 [CustomMessages]
 TaskBrowser=Arakatzailearen integrazioa konfiguratu (&B) (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Ireki .&torrent fitxategiak eta magnet estekak Munazzil aplikazioarekin
-TaskStartup=Abiarazi Munazzil &Windows abiaraztean
+TaskTorrents=Ireki .&torrent fitxategiak eta magnet estekak SDM aplikazioarekin
+TaskStartup=Abiarazi SDM &Windows abiaraztean
 TaskGroupOther=Bestelakoak:
-Launch=Abiarazi Munazzil
+Launch=Abiarazi SDM
 KeepData=Zure deskarga-zerrenda eta ezarpenak ere ezabatu?%n%nDeskargatutako fitxategiak ez dira ukitzen, edonola ere.

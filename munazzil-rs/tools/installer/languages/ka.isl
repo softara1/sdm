@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Georgian: tools/installer/languages.py
+﻿; SDM's installer in Georgian: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=%1-ის დეინსტალაცი�
 
 [CustomMessages]
 TaskBrowser=დააყენეთ &ბრაუზერის ინტეგრაცია (Chrome, Edge, Brave, Firefox)
-TaskTorrents=.&torrent ფაილების და მაგნიტური ბმულების გახსნა Munazzil-ით
-TaskStartup=Munazzil-ის გაშვება &Windows-ის გაშვებისას
+TaskTorrents=.&torrent ფაილების და მაგნიტური ბმულების გახსნა SDM-ით
+TaskStartup=SDM-ის გაშვება &Windows-ის გაშვებისას
 TaskGroupOther=სხვა:
-Launch=გაუშვით Munazzil
+Launch=გაუშვით SDM
 KeepData=ასევე წაიშალოს თქვენი ჩამოტვირთვების სია და პარამეტრები?%n%nთქვენს ჩამოტვირთულ ფაილებს არ შეეხება არც ერთი გზით.

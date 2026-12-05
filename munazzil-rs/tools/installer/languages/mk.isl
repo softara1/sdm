@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Macedonian: tools/installer/languages.py
+﻿; SDM's installer in Macedonian: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Деинсталирање на %1.
 
 [CustomMessages]
 TaskBrowser=Постави интеграција со &прелистувач (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Отвори .&torrent-датотеки и магнетни врски со Munazzil
-TaskStartup=Стартувај го Munazzil кога ќе се стартува &Windows
+TaskTorrents=Отвори .&torrent-датотеки и магнетни врски со SDM
+TaskStartup=Стартувај го SDM кога ќе се стартува &Windows
 TaskGroupOther=Друго:
-Launch=Стартувај го Munazzil
+Launch=Стартувај го SDM
 KeepData=Дали да се избришат и списокот за преземање и поставките?%n%nПреземените датотеки не се допираат во секој случај.

@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Átadja a letöltéseket a böngészőből a(z) Munazzil alkalmazásnak."
+    "message": "Átadja a letöltéseket a böngészőből a(z) SDM alkalmazásnak."
   },
   "menu": {
-    "message": "Letöltés a(z) Munazzil alkalmazással"
+    "message": "Letöltés a(z) SDM alkalmazással"
   },
   "video_download": {
     "message": "Videó letöltése"
@@ -30,25 +30,25 @@
     "message": "Gombbeállítások..."
   },
   "video_sent": {
-    "message": "Elküldve a következőnek: Munazzil"
+    "message": "Elküldve a következőnek: SDM"
   },
   "video_failed": {
-    "message": "Az Munazzil nincs telepítve, vagy nem indult el"
+    "message": "Az SDM nincs telepítve, vagy nem indult el"
   },
   "video_drag": {
     "message": "Húzza a videó szélére a mozgatáshoz"
   },
   "menu_selected": {
-    "message": "Kijelölt hivatkozások letöltése az Munazzil alkalmazással"
+    "message": "Kijelölt hivatkozások letöltése az SDM alkalmazással"
   },
   "menu_all": {
-    "message": "Összes hivatkozás letöltése az Munazzil alkalmazással"
+    "message": "Összes hivatkozás letöltése az SDM alkalmazással"
   },
   "status_connected": {
-    "message": "Csatlakoztatva az Munazzil alkalmazáshoz"
+    "message": "Csatlakoztatva az SDM alkalmazáshoz"
   },
   "status_connected_version": {
-    "message": "Csatlakoztatva az Munazzil $version$ alkalmazáshoz",
+    "message": "Csatlakoztatva az SDM $version$ alkalmazáshoz",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Szüneteltetve: a letöltések a böngészőben maradnak"
   },
   "status_not_installed": {
-    "message": "Az Munazzil nincs telepítve, vagy a böngészőintegrációja nincs beállítva"
+    "message": "Az SDM nincs telepítve, vagy a böngészőintegrációja nincs beállítva"
   },
   "status_forbidden": {
-    "message": "Az Munazzil nem fogadja el a bővítmény ezen másolatát"
+    "message": "Az SDM nem fogadja el a bővítmény ezen másolatát"
   },
   "status_not_running": {
-    "message": "Az Munazzil nem indult el időben"
+    "message": "Az SDM nem indult el időben"
   },
   "status_host_failed": {
-    "message": "Nem sikerült csatlakozni az Munazzil alkalmazáshoz"
+    "message": "Nem sikerült csatlakozni az SDM alkalmazáshoz"
   },
   "status_too_large": {
     "message": "A letöltés részletei túl nagyok voltak az átadáshoz"
   },
   "status_update_app": {
-    "message": "Frissítse a(z) Munazzil alkalmazást, hogy használhassa a bővítmény összes funkcióját"
+    "message": "Frissítse a(z) SDM alkalmazást, hogy használhassa a bővítmény összes funkcióját"
   },
   "popup_take": {
     "message": "Letöltések átvétele ebből a böngészőből"
@@ -84,10 +84,10 @@
     "message": "Letöltések küldése a böngésző proxy- vagy VPN-bővítményén keresztül"
   },
   "popup_proxy_title": {
-    "message": "Az Munazzil ezután ugyanazon a proxyn keresztül tölt le, mint ez a böngésző. A böngésző egyszer engedélyt kér erre; ennek kikapcsolásával visszavonhatja az engedélyt."
+    "message": "Az SDM ezután ugyanazon a proxyn keresztül tölt le, mint ez a böngésző. A böngésző egyszer engedélyt kér erre; ennek kikapcsolásával visszavonhatja az engedélyt."
   },
   "popup_proxy_title_chromium": {
-    "message": "Ekkor a(z) Munazzil ugyanazon a proxyn keresztül tölt le, mint ez a böngésző. Ha ez ki van kapcsolva, a bővítmény nem olvassa be a böngésző proxyját."
+    "message": "Ekkor a(z) SDM ugyanazon a proxyn keresztül tölt le, mint ez a böngésző. Ha ez ki van kapcsolva, a bővítmény nem olvassa be a böngésző proxyját."
   },
   "popup_exclude_site": {
     "message": "Soha ne töltsön le fájlokat a(z) $site$ webhelyről",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Megnyitás: Munazzil"
+    "message": "Megnyitás: SDM"
   },
   "popup_options": {
     "message": "Beállítások..."
@@ -117,7 +117,7 @@
     "message": "Súgó"
   },
   "popup_support": {
-    "message": "Munazzil támogatása"
+    "message": "SDM támogatása"
   },
   "popup_fix": {
     "message": "Hogyan javítható"
@@ -195,7 +195,7 @@
     "message": "Ez a számítógép"
   },
   "popup_send_remote": {
-    "message": "Másik Munazzil (kiszolgáló)"
+    "message": "Másik SDM (kiszolgáló)"
   },
   "popup_remote_code": {
     "message": "Párosítási kód"

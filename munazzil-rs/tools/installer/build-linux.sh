@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Builds the Linux release into target/dist/ (up to 0.2.4, each name ended in "-experimental"):
-#   Munazzil-<version>-linux-x86_64.AppImage        runs on most distros
-#   Munazzil-<version>-linux-x86_64.AppImage.zsync  its updates (AppImage tools)
-#   Munazzil-<version>-linux-x86_64.tar.gz          the plain programs
-#   Munazzil-<version>-linux-x86_64.deb             Debian, Ubuntu, Mint
-#   Munazzil-<version>-linux-x86_64.rpm             Fedora, RHEL, openSUSE
+#   SDM-<version>-linux-x86_64.AppImage        runs on most distros
+#   SDM-<version>-linux-x86_64.AppImage.zsync  its updates (AppImage tools)
+#   SDM-<version>-linux-x86_64.tar.gz          the plain programs
+#   SDM-<version>-linux-x86_64.deb             Debian, Ubuntu, Mint
+#   SDM-<version>-linux-x86_64.rpm             Fedora, RHEL, openSUSE
 # Update now (crates/tools/src/update.rs), the website (tools/website/build.py) and the docs
 # look for these names, and still for the "-experimental" ones of older releases.
 # Needs: cargo, pwsh (the extension), python3 with Pillow (the icon), dpkg-deb, rpmbuild, network access (appimagetool is fetched),
@@ -17,7 +17,7 @@ dist="$root/target/dist"
 bin="$root/target/release"
 version="$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' "$root/Cargo.toml" | head -1)"
 [ -n "$version" ] || { echo "no version in Cargo.toml" >&2; exit 1; }
-name="Munazzil-$version-linux-x86_64"
+name="SDM-$version-linux-x86_64"
 programs=(munazzil munazzil-nmhost munazzil-cli munazzil-mcp)
 
 if [ "${1:-}" != "--no-build" ]; then
@@ -55,7 +55,7 @@ echo "the programs need glibc $glibc or newer"
 cp -r "$root/target/extension/chromium" "$tree/usr/share/misterdownloadmanager/extension-chromium"
 cp "$root/target/extension/mdm-firefox.xpi" "$tree/usr/share/misterdownloadmanager/"
 cp "$root/LICENSE" "$root/ATTRIBUTION.md" "$tree/usr/share/doc/misterdownloadmanager/"
-python3 - "$root/art/Munazzil.png" \
+python3 - "$root/art/SDM.png" \
   "$tree/usr/share/icons/hicolor/256x256/apps/misterdownloadmanager.png" <<'EOF'
 import sys
 from PIL import Image
@@ -64,7 +64,7 @@ EOF
 cat > "$tree/usr/share/applications/misterdownloadmanager.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Munazzil
+Name=SDM
 Comment=Download manager
 Exec=munazzil %U
 Icon=munazzil
@@ -83,13 +83,13 @@ cp "$root/LICENSE" "$root/ATTRIBUTION.md" "$plain/"
 tar -C "$stage" -czf "$dist/$name.tar.gz" "$name"
 
 # .deb. Its dependencies, and the .rpm's: the libraries the window loads at run time. Without
-# libxkbcommon-x11 (winit's keyboard under X11, and XWayland, Munazzil's default in a Wayland session)
+# libxkbcommon-x11 (winit's keyboard under X11, and XWayland, SDM's default in a Wayland session)
 # the window panics at start; EGL draws Wayland windows; without the CA certificates no download
 # starts, HTTP ones too ("No CA certificates were loaded from the system"). GTK pulls in the rest.
 # The browsers' host manifests for everyone (#266), in the .deb and .rpm only: each folder the
 # browsers read them from (/etc/opt/chrome, /etc/chromium, /etc/opt/edge, /usr/lib/mozilla and
 # /usr/lib64/mozilla), naming /usr/bin/misterdownloadmanager-nmhost. The package owns them, so
-# uninstalling it removes them (not conffiles: `apt remove` takes them too), and Munazzil writes none
+# uninstalling it removes them (not conffiles: `apt remove` takes them too), and SDM writes none
 # in the home folder for a browser that reads them. The AppImage and the tar.gz register per user.
 system="$stage/system"
 "$tree/usr/bin/misterdownloadmanager-nmhost" --package-manifests "$system"
@@ -103,7 +103,7 @@ cat > "$deb/DEBIAN/control" <<EOF
 Package: munazzil
 Version: $version
 Architecture: amd64
-Maintainer: Munazzil <https://github.com/anefzaoui/misterdownloadmanager>
+Maintainer: SDM <https://github.com/anefzaoui/misterdownloadmanager>
 Depends: libc6 (>= $glibc), libgtk-3-0, libgl1, libegl1, libxkbcommon0, libxkbcommon-x11-0, ca-certificates
 Section: net
 Priority: optional
@@ -160,9 +160,9 @@ tool="$stage/appimagetool"
 python3 "$root/tools/installer/fetch_release.py" AppImage/appimagetool continuous appimagetool-x86_64.AppImage "$tool"
 chmod +x "$tool"
 # Update information (#24): AppImageLauncher, Gear Lever and AppImageUpdate read it from the
-# AppImage, find the latest release's .zsync and download only the parts that changed. Munazzil's own
+# AppImage, find the latest release's .zsync and download only the parts that changed. SDM's own
 # Update now doesn't need it. The pattern also matches the names up to 0.2.4, with "-experimental".
-update="gh-releases-zsync|anefzaoui|munazzil|latest|Munazzil-*-linux-x86_64*.AppImage.zsync"
+update="gh-releases-zsync|anefzaoui|munazzil|latest|SDM-*-linux-x86_64*.AppImage.zsync"
 # No FUSE on CI runners: the tool runs from its own extracted copy.
 # zstd at its strongest level (#25; unpacking is as fast): the tool's 128K blocks stay, as 1M
 # blocks make the AppImage start slower (AppImage/appimagetool#64).

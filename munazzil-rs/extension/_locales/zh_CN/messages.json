@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "将下载从浏览器交给 Munazzil。"
+    "message": "将下载从浏览器交给 SDM。"
   },
   "menu": {
-    "message": "使用 Munazzil 下载"
+    "message": "使用 SDM 下载"
   },
   "video_download": {
     "message": "下载视频"
@@ -30,25 +30,25 @@
     "message": "按钮设置..."
   },
   "video_sent": {
-    "message": "已发送到 Munazzil"
+    "message": "已发送到 SDM"
   },
   "video_failed": {
-    "message": "Munazzil 未安装或未启动"
+    "message": "SDM 未安装或未启动"
   },
   "video_drag": {
     "message": "拖动以沿视频边缘移动"
   },
   "menu_selected": {
-    "message": "使用 Munazzil 下载选定链接"
+    "message": "使用 SDM 下载选定链接"
   },
   "menu_all": {
-    "message": "使用 Munazzil 下载所有链接"
+    "message": "使用 SDM 下载所有链接"
   },
   "status_connected": {
-    "message": "已连接到 Munazzil"
+    "message": "已连接到 SDM"
   },
   "status_connected_version": {
-    "message": "已连接到 Munazzil $version$",
+    "message": "已连接到 SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "已暂停: 下载保留在浏览器中"
   },
   "status_not_installed": {
-    "message": "Munazzil 未安装，或其浏览器集成未设置"
+    "message": "SDM 未安装，或其浏览器集成未设置"
   },
   "status_forbidden": {
-    "message": "Munazzil 不接受此扩展副本"
+    "message": "SDM 不接受此扩展副本"
   },
   "status_not_running": {
-    "message": "Munazzil 未及时启动"
+    "message": "SDM 未及时启动"
   },
   "status_host_failed": {
-    "message": "与 Munazzil 的连接失败"
+    "message": "与 SDM 的连接失败"
   },
   "status_too_large": {
     "message": "此下载的详细信息过大，无法移交"
   },
   "status_update_app": {
-    "message": "更新 Munazzil 以使用此扩展提供的所有功能"
+    "message": "更新 SDM 以使用此扩展提供的所有功能"
   },
   "popup_take": {
     "message": "从此浏览器接管下载"
@@ -84,10 +84,10 @@
     "message": "通过此浏览器的代理或 VPN 扩展发送下载"
   },
   "popup_proxy_title": {
-    "message": "Munazzil 将通过与此浏览器相同的代理下载。浏览器会要求您允许一次；关闭此功能将撤销该权限。"
+    "message": "SDM 将通过与此浏览器相同的代理下载。浏览器会要求您允许一次；关闭此功能将撤销该权限。"
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil 将通过此浏览器使用的相同代理下载。关闭此选项时，扩展程序不会读取浏览器的代理设置。"
+    "message": "SDM 将通过此浏览器使用的相同代理下载。关闭此选项时，扩展程序不会读取浏览器的代理设置。"
   },
   "popup_exclude_site": {
     "message": "永不从 $site$ 获取下载",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "打开 Munazzil"
+    "message": "打开 SDM"
   },
   "popup_options": {
     "message": "选项..."
@@ -117,7 +117,7 @@
     "message": "帮助"
   },
   "popup_support": {
-    "message": "支持 Munazzil"
+    "message": "支持 SDM"
   },
   "popup_fix": {
     "message": "如何修复"
@@ -195,7 +195,7 @@
     "message": "此电脑"
   },
   "popup_send_remote": {
-    "message": "另一个 Munazzil（服务器）"
+    "message": "另一个 SDM（服务器）"
   },
   "popup_remote_code": {
     "message": "配对代码"

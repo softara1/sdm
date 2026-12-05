@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Передает загрузки из браузера в Munazzil."
+    "message": "Передает загрузки из браузера в SDM."
   },
   "menu": {
-    "message": "Загрузить с помощью Munazzil"
+    "message": "Загрузить с помощью SDM"
   },
   "video_download": {
     "message": "Скачать видео"
@@ -30,25 +30,25 @@
     "message": "Настройки кнопки..."
   },
   "video_sent": {
-    "message": "Отправлено в Munazzil"
+    "message": "Отправлено в SDM"
   },
   "video_failed": {
-    "message": "Munazzil не установлен или не запустился"
+    "message": "SDM не установлен или не запустился"
   },
   "video_drag": {
     "message": "Перетащите, чтобы переместить по краю видео"
   },
   "menu_selected": {
-    "message": "Загрузить выбранные ссылки с Munazzil"
+    "message": "Загрузить выбранные ссылки с SDM"
   },
   "menu_all": {
-    "message": "Загрузить все ссылки с Munazzil"
+    "message": "Загрузить все ссылки с SDM"
   },
   "status_connected": {
-    "message": "Подключено к Munazzil"
+    "message": "Подключено к SDM"
   },
   "status_connected_version": {
-    "message": "Подключено к Munazzil $version$",
+    "message": "Подключено к SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Приостановлено: загрузки остаются в браузере"
   },
   "status_not_installed": {
-    "message": "Munazzil не установлен или его интеграция с браузером не настроена"
+    "message": "SDM не установлен или его интеграция с браузером не настроена"
   },
   "status_forbidden": {
-    "message": "Munazzil не принимает эту копию расширения"
+    "message": "SDM не принимает эту копию расширения"
   },
   "status_not_running": {
-    "message": "Munazzil не запустился вовремя"
+    "message": "SDM не запустился вовремя"
   },
   "status_host_failed": {
-    "message": "Не удалось подключиться к Munazzil"
+    "message": "Не удалось подключиться к SDM"
   },
   "status_too_large": {
     "message": "Сведения об этой загрузке были слишком велики для передачи"
   },
   "status_update_app": {
-    "message": "Обновите Munazzil, чтобы использовать все возможности этого расширения"
+    "message": "Обновите SDM, чтобы использовать все возможности этого расширения"
   },
   "popup_take": {
     "message": "Перехватывать загрузки из этого браузера"
@@ -84,10 +84,10 @@
     "message": "Отправлять загрузки через прокси-сервер или расширение VPN этого браузера"
   },
   "popup_proxy_title": {
-    "message": "Munazzil загружает файлы через тот же прокси-сервер, что и этот браузер. Браузер один раз запросит у вас разрешение; отключение этой функции отменяет это разрешение."
+    "message": "SDM загружает файлы через тот же прокси-сервер, что и этот браузер. Браузер один раз запросит у вас разрешение; отключение этой функции отменяет это разрешение."
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil будет загружать файлы через тот же прокси-сервер, что и этот браузер. Если этот параметр отключен, расширение не будет считывать прокси-сервер браузера."
+    "message": "SDM будет загружать файлы через тот же прокси-сервер, что и этот браузер. Если этот параметр отключен, расширение не будет считывать прокси-сервер браузера."
   },
   "popup_exclude_site": {
     "message": "Никогда не загружать с $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Открыть Munazzil"
+    "message": "Открыть SDM"
   },
   "popup_options": {
     "message": "Параметры..."
@@ -117,7 +117,7 @@
     "message": "Справка"
   },
   "popup_support": {
-    "message": "Поддержать Munazzil"
+    "message": "Поддержать SDM"
   },
   "popup_fix": {
     "message": "Как исправить"
@@ -195,7 +195,7 @@
     "message": "Этот компьютер"
   },
   "popup_send_remote": {
-    "message": "Другой Munazzil (сервер)"
+    "message": "Другой SDM (сервер)"
   },
   "popup_remote_code": {
     "message": "Код сопряжения"

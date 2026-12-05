@@ -1,12 +1,12 @@
-# Munazzil (Munazzil) — agent guide
+# SDM (SDM) — agent guide
 
-Munazzil (Munazzil) is a download manager for Windows in Rust (egui + storytold
+SDM (SDM) is a download manager for Windows in Rust (egui + storytold
 craft-libs), laid out the way Internet Download Manager users expect. Start by reading
 [README.md](README.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Rules
 
-1. **Clean room.** Munazzil contains no code, binaries, artwork, icons, sounds or text from
+1. **Clean room.** SDM contains no code, binaries, artwork, icons, sounds or text from
    Internet Download Manager or any other download manager. Never disassemble, decompile,
    debug-attach or patch any IDM file, and never bypass its licensing or trial. Behaviour is
    learned only from public documentation, screenshots and black-box use of a licensed copy.

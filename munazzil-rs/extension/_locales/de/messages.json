@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Übergibt Downloads vom Browser an Munazzil."
+    "message": "Übergibt Downloads vom Browser an SDM."
   },
   "menu": {
-    "message": "Mit Munazzil herunterladen"
+    "message": "Mit SDM herunterladen"
   },
   "video_download": {
     "message": "Video herunterladen"
@@ -30,25 +30,25 @@
     "message": "Schaltflächeneinstellungen..."
   },
   "video_sent": {
-    "message": "An Munazzil gesendet"
+    "message": "An SDM gesendet"
   },
   "video_failed": {
-    "message": "Munazzil ist nicht installiert oder wurde nicht gestartet"
+    "message": "SDM ist nicht installiert oder wurde nicht gestartet"
   },
   "video_drag": {
     "message": "Ziehen, um es am Videorand zu verschieben"
   },
   "menu_selected": {
-    "message": "Ausgewählte Links mit Munazzil herunterladen"
+    "message": "Ausgewählte Links mit SDM herunterladen"
   },
   "menu_all": {
-    "message": "Alle Links mit Munazzil herunterladen"
+    "message": "Alle Links mit SDM herunterladen"
   },
   "status_connected": {
-    "message": "Mit Munazzil verbunden"
+    "message": "Mit SDM verbunden"
   },
   "status_connected_version": {
-    "message": "Mit Munazzil $version$ verbunden",
+    "message": "Mit SDM $version$ verbunden",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Angehalten: Downloads verbleiben im Browser"
   },
   "status_not_installed": {
-    "message": "Munazzil ist nicht installiert oder die Browserintegration ist nicht eingerichtet"
+    "message": "SDM ist nicht installiert oder die Browserintegration ist nicht eingerichtet"
   },
   "status_forbidden": {
-    "message": "Munazzil akzeptiert diese Kopie der Erweiterung nicht"
+    "message": "SDM akzeptiert diese Kopie der Erweiterung nicht"
   },
   "status_not_running": {
-    "message": "Munazzil wurde nicht rechtzeitig gestartet"
+    "message": "SDM wurde nicht rechtzeitig gestartet"
   },
   "status_host_failed": {
-    "message": "Die Verbindung zu Munazzil ist fehlgeschlagen"
+    "message": "Die Verbindung zu SDM ist fehlgeschlagen"
   },
   "status_too_large": {
     "message": "Die Details dieses Downloads waren zu groß, um sie zu übergeben"
   },
   "status_update_app": {
-    "message": "Aktualisieren Sie Munazzil, um alle Funktionen dieser Erweiterung nutzen zu können"
+    "message": "Aktualisieren Sie SDM, um alle Funktionen dieser Erweiterung nutzen zu können"
   },
   "popup_take": {
     "message": "Downloads von diesem Browser übernehmen"
@@ -84,10 +84,10 @@
     "message": "Downloads über den Proxy oder die VPN-Erweiterung dieses Browsers senden"
   },
   "popup_proxy_title": {
-    "message": "Munazzil lädt dann über denselben Proxy wie dieser Browser herunter. Der Browser fordert Sie einmal auf, dies zuzulassen; wenn Sie dies deaktivieren, wird dies rückgängig gemacht."
+    "message": "SDM lädt dann über denselben Proxy wie dieser Browser herunter. Der Browser fordert Sie einmal auf, dies zuzulassen; wenn Sie dies deaktivieren, wird dies rückgängig gemacht."
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil lädt dann über denselben Proxy wie dieser Browser herunter. Wenn diese Option deaktiviert ist, liest die Erweiterung die Proxy-Einstellungen des Browsers nicht."
+    "message": "SDM lädt dann über denselben Proxy wie dieser Browser herunter. Wenn diese Option deaktiviert ist, liest die Erweiterung die Proxy-Einstellungen des Browsers nicht."
   },
   "popup_exclude_site": {
     "message": "Niemals Downloads von $site$ übernehmen",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Munazzil öffnen"
+    "message": "SDM öffnen"
   },
   "popup_options": {
     "message": "Optionen..."
@@ -117,7 +117,7 @@
     "message": "Hilfe"
   },
   "popup_support": {
-    "message": "Munazzil unterstützen"
+    "message": "SDM unterstützen"
   },
   "popup_fix": {
     "message": "So beheben Sie es"
@@ -195,7 +195,7 @@
     "message": "Dieser Computer"
   },
   "popup_send_remote": {
-    "message": "Ein anderer Munazzil (ein Server)"
+    "message": "Ein anderer SDM (ein Server)"
   },
   "popup_remote_code": {
     "message": "Kopplungscode"

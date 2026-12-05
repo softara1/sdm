@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Indonesian: tools/installer/languages.py
+﻿; SDM's installer in Indonesian: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Menghapus instalasi %1.
 
 [CustomMessages]
 TaskBrowser=Siapkan integrasi &browser (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Buka file .&torrent dan tautan magnet dengan Munazzil
-TaskStartup=Mulai Munazzil saat &Windows dimulai
+TaskTorrents=Buka file .&torrent dan tautan magnet dengan SDM
+TaskStartup=Mulai SDM saat &Windows dimulai
 TaskGroupOther=Lainnya:
-Launch=Mulai Munazzil
+Launch=Mulai SDM
 KeepData=Hapus juga daftar unduhan dan pengaturan Anda?%n%nFile yang Anda unduh tidak akan tersentuh.

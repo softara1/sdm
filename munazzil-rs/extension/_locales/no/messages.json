@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Sender nedlastinger fra nettleseren til Munazzil."
+    "message": "Sender nedlastinger fra nettleseren til SDM."
   },
   "menu": {
-    "message": "Last ned med Munazzil"
+    "message": "Last ned med SDM"
   },
   "video_download": {
     "message": "Last ned video"
@@ -30,25 +30,25 @@
     "message": "Knappeinnstillinger ..."
   },
   "video_sent": {
-    "message": "Sendt til Munazzil"
+    "message": "Sendt til SDM"
   },
   "video_failed": {
-    "message": "Munazzil er ikke installert eller startet ikke"
+    "message": "SDM er ikke installert eller startet ikke"
   },
   "video_drag": {
     "message": "Dra for å flytte den langs videokanten"
   },
   "menu_selected": {
-    "message": "Last ned valgte koblinger med Munazzil"
+    "message": "Last ned valgte koblinger med SDM"
   },
   "menu_all": {
-    "message": "Last ned alle koblinger med Munazzil"
+    "message": "Last ned alle koblinger med SDM"
   },
   "status_connected": {
-    "message": "Tilkoblet Munazzil"
+    "message": "Tilkoblet SDM"
   },
   "status_connected_version": {
-    "message": "Tilkoblet Munazzil $version$",
+    "message": "Tilkoblet SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Pauset: nedlastingene blir i nettleseren"
   },
   "status_not_installed": {
-    "message": "Munazzil er ikke installert, eller nettleserintegrasjonen er ikke konfigurert"
+    "message": "SDM er ikke installert, eller nettleserintegrasjonen er ikke konfigurert"
   },
   "status_forbidden": {
-    "message": "Munazzil godtar ikke denne kopien av utvidelsen"
+    "message": "SDM godtar ikke denne kopien av utvidelsen"
   },
   "status_not_running": {
-    "message": "Munazzil startet ikke i tide"
+    "message": "SDM startet ikke i tide"
   },
   "status_host_failed": {
-    "message": "Tilkoblingen til Munazzil mislyktes"
+    "message": "Tilkoblingen til SDM mislyktes"
   },
   "status_too_large": {
     "message": "Detaljene for denne nedlastingen var for store til å overføre"
   },
   "status_update_app": {
-    "message": "Oppdater Munazzil for å bruke alt denne utvidelsen tilbyr"
+    "message": "Oppdater SDM for å bruke alt denne utvidelsen tilbyr"
   },
   "popup_take": {
     "message": "Ta nedlastinger fra denne nettleseren"
@@ -84,10 +84,10 @@
     "message": "Send nedlastinger via denne nettleserens proxy- eller VPN-utvidelse"
   },
   "popup_proxy_title": {
-    "message": "Munazzil laster da ned via samme proxy som denne nettleseren. Nettleseren spør deg én gang om å tillate det; hvis du slår dette av, trekkes tillatelsen tilbake."
+    "message": "SDM laster da ned via samme proxy som denne nettleseren. Nettleseren spør deg én gang om å tillate det; hvis du slår dette av, trekkes tillatelsen tilbake."
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil laster da ned via samme proxy som denne nettleseren. Når dette er slått av, leser ikke utvidelsen nettleserens proxy."
+    "message": "SDM laster da ned via samme proxy som denne nettleseren. Når dette er slått av, leser ikke utvidelsen nettleserens proxy."
   },
   "popup_exclude_site": {
     "message": "Aldri ta nedlastinger fra $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Åpne Munazzil"
+    "message": "Åpne SDM"
   },
   "popup_options": {
     "message": "Alternativer..."
@@ -117,7 +117,7 @@
     "message": "Hjelp"
   },
   "popup_support": {
-    "message": "Støtt Munazzil"
+    "message": "Støtt SDM"
   },
   "popup_fix": {
     "message": "Hvordan fikse det"
@@ -195,7 +195,7 @@
     "message": "Denne datamaskinen"
   },
   "popup_send_remote": {
-    "message": "En annen Munazzil (en server)"
+    "message": "En annen SDM (en server)"
   },
   "popup_remote_code": {
     "message": "Paringskode"

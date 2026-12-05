@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Assamese: tools/installer/languages.py
+﻿; SDM's installer in Assamese: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=%1 আনইনষ্টল কৰা হৈ�
 
 [CustomMessages]
 TaskBrowser=ব্ৰাউজাৰ ইণ্টিগ্ৰেচন ছেট আপ কৰক (&browser integration) (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Munazzil ৰ সৈতে .&torrent ফাইল আৰু মেগনেট লিংক খোলক
-TaskStartup=যেতিয়া &Windows আৰম্ভ হয় তেতিয়া Munazzil আৰম্ভ কৰক
+TaskTorrents=SDM ৰ সৈতে .&torrent ফাইল আৰু মেগনেট লিংক খোলক
+TaskStartup=যেতিয়া &Windows আৰম্ভ হয় তেতিয়া SDM আৰম্ভ কৰক
 TaskGroupOther=অন্যান্য:
-Launch=Munazzil আৰম্ভ কৰক
+Launch=SDM আৰম্ভ কৰক
 KeepData=আপোনাৰ ডাউনলোড তালিকা আৰু ছেটিংছও বিলোপ কৰিবনে?%n%nআপোনাৰ ডাউনলোড কৰা ফাইলবোৰ কোনো ধৰণে স্পৰ্শ কৰা নহ'ব।

@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Greek: tools/installer/languages.py
+﻿; SDM's installer in Greek: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Απεγκατάσταση %1.
 
 [CustomMessages]
 TaskBrowser=Ρύθμιση ενσωμάτωσης &προγράμματος περιήγησης (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Άνοιγμα αρχείων .&torrent και συνδέσεων magnet με το Munazzil
-TaskStartup=Εκκίνηση του Munazzil όταν ξεκινά το &Windows
+TaskTorrents=Άνοιγμα αρχείων .&torrent και συνδέσεων magnet με το SDM
+TaskStartup=Εκκίνηση του SDM όταν ξεκινά το &Windows
 TaskGroupOther=Άλλα:
-Launch=Εκκίνηση του Munazzil
+Launch=Εκκίνηση του SDM
 KeepData=Να διαγραφεί επίσης η λίστα λήψεων και οι ρυθμίσεις σας;%n%nΤα αρχεία που έχετε κατεβάσει δεν επηρεάζονται σε καμία περίπτωση.

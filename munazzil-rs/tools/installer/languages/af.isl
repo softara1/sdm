@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Afrikaans: tools/installer/languages.py
+﻿; SDM's installer in Afrikaans: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Deïnstalleer %1.
 
 [CustomMessages]
 TaskBrowser=Stel &blaaierintegrasie op (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Maak .&torrent-lêers en magneetskakels oop met Munazzil
-TaskStartup=Begin Munazzil wanneer &Windows begin
+TaskTorrents=Maak .&torrent-lêers en magneetskakels oop met SDM
+TaskStartup=Begin SDM wanneer &Windows begin
 TaskGroupOther=Ander:
-Launch=Begin Munazzil
+Launch=Begin SDM
 KeepData=Vee ook jou aflaailys en instellings uit?%n%nJou afgelaaide lêers word in elk geval nie aangeraak nie.

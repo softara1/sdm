@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "מעביר הורדות מהדפדפן אל Munazzil."
+    "message": "מעביר הורדות מהדפדפן אל SDM."
   },
   "menu": {
-    "message": "הורד באמצעות Munazzil"
+    "message": "הורד באמצעות SDM"
   },
   "video_download": {
     "message": "הורד סרטון"
@@ -30,25 +30,25 @@
     "message": "הגדרות לחצן..."
   },
   "video_sent": {
-    "message": "נשלח אל Munazzil"
+    "message": "נשלח אל SDM"
   },
   "video_failed": {
-    "message": "Munazzil אינו מותקן או לא הופעל"
+    "message": "SDM אינו מותקן או לא הופעל"
   },
   "video_drag": {
     "message": "גרור כדי להזיז אותו לאורך קצה הסרטון"
   },
   "menu_selected": {
-    "message": "הורד את הקישורים שנבחרו באמצעות Munazzil"
+    "message": "הורד את הקישורים שנבחרו באמצעות SDM"
   },
   "menu_all": {
-    "message": "הורד את כל הקישורים באמצעות Munazzil"
+    "message": "הורד את כל הקישורים באמצעות SDM"
   },
   "status_connected": {
-    "message": "מחובר אל Munazzil"
+    "message": "מחובר אל SDM"
   },
   "status_connected_version": {
-    "message": "מחובר אל Munazzil $version$",
+    "message": "מחובר אל SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "מושהה: ההורדות נשארות בדפדפן"
   },
   "status_not_installed": {
-    "message": "Munazzil אינו מותקן, או ששילוב הדפדפן שלו אינו מוגדר"
+    "message": "SDM אינו מותקן, או ששילוב הדפדפן שלו אינו מוגדר"
   },
   "status_forbidden": {
-    "message": "Munazzil אינו מקבל עותק זה של ההרחבה"
+    "message": "SDM אינו מקבל עותק זה של ההרחבה"
   },
   "status_not_running": {
-    "message": "Munazzil לא הופעל בזמן"
+    "message": "SDM לא הופעל בזמן"
   },
   "status_host_failed": {
-    "message": "החיבור ל- Munazzil נכשל"
+    "message": "החיבור ל- SDM נכשל"
   },
   "status_too_large": {
     "message": "פרטי ההורדה הזו היו גדולים מדי למסירה"
   },
   "status_update_app": {
-    "message": "עדכן את Munazzil כדי להשתמש בכל מה שתוסף זה מציע"
+    "message": "עדכן את SDM כדי להשתמש בכל מה שתוסף זה מציע"
   },
   "popup_take": {
     "message": "קבל הורדות מדפדפן זה"
@@ -84,10 +84,10 @@
     "message": "שלח הורדות דרך שרת ה-Proxy או הרחבת ה-VPN של דפדפן זה"
   },
   "popup_proxy_title": {
-    "message": "Munazzil מוריד אז דרך אותו שרת Proxy כמו הדפדפן הזה. הדפדפן יבקש ממך פעם אחת לאפשר זאת; כיבוי אפשרות זו מבטל זאת."
+    "message": "SDM מוריד אז דרך אותו שרת Proxy כמו הדפדפן הזה. הדפדפן יבקש ממך פעם אחת לאפשר זאת; כיבוי אפשרות זו מבטל זאת."
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil יוריד אז דרך אותו שרת proxy שבו משתמש הדפדפן הזה. כשהאפשרות הזו כבויה, התוסף לא קורא את שרת ה-proxy של הדפדפן."
+    "message": "SDM יוריד אז דרך אותו שרת proxy שבו משתמש הדפדפן הזה. כשהאפשרות הזו כבויה, התוסף לא קורא את שרת ה-proxy של הדפדפן."
   },
   "popup_exclude_site": {
     "message": "לעולם אל תיקח הורדות מ־$site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "פתח את Munazzil"
+    "message": "פתח את SDM"
   },
   "popup_options": {
     "message": "אפשרויות..."
@@ -117,7 +117,7 @@
     "message": "עזרה"
   },
   "popup_support": {
-    "message": "תמוך ב-Munazzil"
+    "message": "תמוך ב-SDM"
   },
   "popup_fix": {
     "message": "איך לתקן זאת"
@@ -195,7 +195,7 @@
     "message": "מחשב זה"
   },
   "popup_send_remote": {
-    "message": "Munazzil אחר (שרת)"
+    "message": "SDM אחר (שרת)"
   },
   "popup_remote_code": {
     "message": "קוד צימוד"

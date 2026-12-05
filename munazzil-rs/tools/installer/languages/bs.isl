@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Bosnian: tools/installer/languages.py
+﻿; SDM's installer in Bosnian: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Deinstaliranje %1.
 
 [CustomMessages]
 TaskBrowser=Postavi integraciju &preglednika (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Otvorite .&torrent datoteke i magnet veze pomoću Munazzil
-TaskStartup=Pokrenite Munazzil kada se pokrene &Windows
+TaskTorrents=Otvorite .&torrent datoteke i magnet veze pomoću SDM
+TaskStartup=Pokrenite SDM kada se pokrene &Windows
 TaskGroupOther=Ostalo:
-Launch=Pokrenite Munazzil
+Launch=Pokrenite SDM
 KeepData=Izbrisati i listu preuzimanja i postavke?%n%nPreuzete datoteke se ne diraju u svakom slučaju.

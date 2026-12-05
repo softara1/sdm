@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Icelandic: tools/installer/languages.py
+﻿; SDM's installer in Icelandic: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Afskrái %1.
 
 [CustomMessages]
 TaskBrowser=Setja upp samþættingu við &vafra (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Opna .&torrent skrár og segultengla með Munazzil
-TaskStartup=Ræsa Munazzil þegar &Windows ræsir
+TaskTorrents=Opna .&torrent skrár og segultengla með SDM
+TaskStartup=Ræsa SDM þegar &Windows ræsir
 TaskGroupOther=Annað:
-Launch=Ræsa Munazzil
+Launch=Ræsa SDM
 KeepData=Eyða líka niðurhalslistanum þínum og stillingum?%n%nNiðurhalaðar skrár þínar verða ekki snertar hvort sem er.

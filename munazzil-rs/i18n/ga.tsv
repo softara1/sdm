@@ -1,4 +1,4 @@
-# Munazzil in Irish (Gaeilge): tools/i18n/translate.py
+# SDM in Irish (Gaeilge): tools/i18n/translate.py
 # writes the rows marked '#, machine'; a native speaker deletes that line after checking.
 # context	source	translation (craft-i18n format, rows as in en.tsv)
 @id	language.name	Gaeilge
@@ -11,7 +11,7 @@
 #. never shown for a single download
 #. {n} = a number (keep the braces as they are)
 #, machine
-@plural	Are you sure you want to delete {n} download from Munazzil list of downloads?|Are you sure you want to delete these {n} downloads from Munazzil list of downloads?	An bhfuil tú cinnte gur mian leat {n} íoslódáil a scriosadh ó liosta íoslódálacha Munazzil?|An bhfuil tú cinnte gur mian leat na {n} íoslódálacha seo a scriosadh ó liosta íoslódálacha Munazzil?|An bhfuil tú cinnte gur mian leat na {n} n-íoslódálacha seo a scriosadh ó liosta íoslódálacha Munazzil?|An bhfuil tú cinnte gur mian leat na {n} n-íoslódálacha seo a scriosadh ó liosta íoslódálacha Munazzil?|An bhfuil tú cinnte gur mian leat na {n} n-íoslódálacha seo a scriosadh ó liosta íoslódálacha Munazzil?
+@plural	Are you sure you want to delete {n} download from SDM list of downloads?|Are you sure you want to delete these {n} downloads from SDM list of downloads?	An bhfuil tú cinnte gur mian leat {n} íoslódáil a scriosadh ó liosta íoslódálacha SDM?|An bhfuil tú cinnte gur mian leat na {n} íoslódálacha seo a scriosadh ó liosta íoslódálacha SDM?|An bhfuil tú cinnte gur mian leat na {n} n-íoslódálacha seo a scriosadh ó liosta íoslódálacha SDM?|An bhfuil tú cinnte gur mian leat na {n} n-íoslódálacha seo a scriosadh ó liosta íoslódálacha SDM?|An bhfuil tú cinnte gur mian leat na {n} n-íoslódálacha seo a scriosadh ó liosta íoslódálacha SDM?
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
 #. {n} = a number (keep the braces as they are)
@@ -186,7 +186,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives Munazzil a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Íoslódálann seirbhís díbhríde nasc óstach comhaid le do chuntas íoctha féin agus tugann sí nasc díreach do Munazzil. Ná húsáid ach do chuntas féin: má roinneann tú cuntas nó a naisc, sáraíonn tú téarmaí na seirbhísí agus féadfar é a chur ar fionraí. Fanann íoslódálacha a thosaigh an brabhsálaí cheana féin mar atá siad.
+	A debrid service downloads a file host's link with your own paid account and gives SDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Íoslódálann seirbhís díbhríde nasc óstach comhaid le do chuntas íoctha féin agus tugann sí nasc díreach do SDM. Ná húsáid ach do chuntas féin: má roinneann tú cuntas nó a naisc, sáraíonn tú téarmaí na seirbhísí agus féadfar é a chur ar fionraí. Fanann íoslódálacha a thosaigh an brabhsálaí cheana féin mar atá siad.
 #. text in errors.rs
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
@@ -217,7 +217,7 @@
 #, machine
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	sheol freastalaí ar an ríomhaire seo an íoslódáil áit éigin eile, rud nach rachadh trí {adapter}
 #. text in the Add torrent window
-#. Add trackers: Munazzil never contacts a tracker on this computer or the local network
+#. Add trackers: SDM never contacts a tracker on this computer or the local network
 #, machine
 	A tracker on this computer or the local network is never contacted: {line}	Ní dhéantar teagmháil riamh le rianaitheoir ar an ríomhaire seo nó ar an líonra áitiúil: {line}
 #. text in extracting archives (a download's log, the Archive password window)
@@ -226,7 +226,7 @@
 	a volume of it is missing	tá toirt de in easnamh
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	About Munazzil	Maidir le Munazzil
+	About SDM	Maidir le SDM
 #. text in whereis.rs
 #. a download's server's round trip: {ms} a number of milliseconds, {reach} near, medium or far
 #, machine
@@ -280,7 +280,7 @@
 #. window title in extension.rs
 #. title of the window that offers the browser extension
 #, machine
-	Add Munazzil to your browser	Cuir Munazzil le do bhrabhsálaí
+	Add SDM to your browser	Cuir SDM le do bhrabhsálaí
 #. message or event log entry in the main window; text in the tray icon's menu
 #. link in the empty download list: opens Add URL
 #, machine
@@ -342,9 +342,9 @@
 #, machine
 	Added.	Curtha leis.
 #. text in remote.rs
-#. remote control page (on a phone): a magnet link or .torrent file was added; Munazzil reads the torrent's files first
+#. remote control page (on a phone): a magnet link or .torrent file was added; SDM reads the torrent's files first
 #, machine
-	Added. Munazzil is reading the torrent: it joins the list in a moment.	Curtha leis. Tá Munazzil ag léamh an toraidh: beidh sé ar an liosta gan mhoill.
+	Added. SDM is reading the torrent: it joins the list in a moment.	Curtha leis. Tá SDM ag léamh an toraidh: beidh sé ar an liosta gan mhoill.
 #. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window
 #. noun: the web address (URL)
 #. column title: the web address (URL)
@@ -428,7 +428,7 @@
 #, machine
 	Already reported as issue #{number}: {title}	Tuairiscíodh cheana mar eisiúint #{number}: {title}
 #. checkbox in crashui.rs
-#. crash report window: checkbox; the .dmp file holds what Munazzil had in memory
+#. crash report window: checkbox; the .dmp file holds what SDM had in memory
 #, machine
 	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords	Ceangail sonraí an tuairisceáin tuairte (dmp) freisin: d’fhéadfadh seoltaí, fianáin agus pasfhocail a bheith ann
 #. text in a dialog box
@@ -447,7 +447,7 @@
 	Always into a folder named after it	I bhfillteán ainmnithe ina dhiaidh i gcónaí
 #. checkbox in a dialog box
 #, machine
-	Always turn on Speed Limiter on Munazzil startup	Cuir Teorainn Luais ar siúl i gcónaí nuair a thosaíonn Munazzil
+	Always turn on Speed Limiter on SDM startup	Cuir Teorainn Luais ar siúl i gcónaí nuair a thosaíonn SDM
 #. text in regional.rs; text in the Scheduler window
 #. before noon, after a time of day (12-hour clock). Its pair is "PM": write both the same way (this language's own short marks, or both kept as AM and PM)
 #, machine
@@ -513,7 +513,7 @@
 #. text in a dialog box
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	Are you sure you want to delete "{name}" from Munazzil list of downloads?	An bhfuil tú cinnte gur mian leat "{name}" a scriosadh ó liosta íoslódálacha Munazzil?
+	Are you sure you want to delete "{name}" from SDM list of downloads?	An bhfuil tú cinnte gur mian leat "{name}" a scriosadh ó liosta íoslódálacha SDM?
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -652,7 +652,7 @@
 	Bosnia and Herzegovina	An Bhoisnia agus an Heirseagaivéin
 #. text in helpers.rs
 #, machine
-	Both are open source. Munazzil gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	Tá an dá cheann foinse oscailte. Faigheann Munazzil iad óna n-eisiúintí oifigiúla lena íoslódálaí féin agus seiceálann sé síniú gach comhaid sula ritheann sé. Thart ar 100 MB, uair amháin.
+	Both are open source. SDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	Tá an dá cheann foinse oscailte. Faigheann SDM iad óna n-eisiúintí oifigiúla lena íoslódálaí féin agus seiceálann sé síniú gach comhaid sula ritheann sé. Thart ar 100 MB, uair amháin.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -682,7 +682,7 @@
 	Browse...	Brabhsáil...
 #. text in extension.rs
 #, machine
-	Browser integration isn't set up on this computer, so no browser can reach Munazzil yet.	Níl comhtháthú an bhrabhsálaí socraithe ar an ríomhaire seo, mar sin ní féidir le brabhsálaí ar bith Munazzil a shroicheadh fós.
+	Browser integration isn't set up on this computer, so no browser can reach SDM yet.	Níl comhtháthú an bhrabhsálaí socraithe ar an ríomhaire seo, mar sin ní féidir le brabhsálaí ar bith SDM a shroicheadh fós.
 #. page title in the Options window
 #, machine
 	Browser/System Integration	Comhtháthú Brabhsálaí/Córais
@@ -814,16 +814,16 @@
 #, machine
 	Check for updates	Seiceáil le haghaidh nuashonruithe
 #. checkbox in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. check box in the update window: look for a new version every time Munazzil starts
+#. check box in the update window: look for a new version every time SDM starts
 #, machine
 	Check for updates at every start	Seiceáil le haghaidh nuashonruithe ag gach tosú
 #. text in helpers.rs
 #, machine
 	Check your connection, then try again, or get them later from the video window.	Seiceáil do nasc, ansin bain triail as arís, nó faigh iad níos déanaí ón bhfuinneog físeáin.
 #. text in the Options window
-#. tooltip of the close-setting: checked keeps Munazzil running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
+#. tooltip of the close-setting: checked keeps SDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
-	Checked, closing the window keeps Munazzil running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits Munazzil	Má tá sé seiceáilte, coimeádtar Munazzil ag rith nuair a dhúnann tú an fhuinneog: folaíonn sé sa limistéar fógraí nuair atá sé ar fáil, nó íoslaghdaíonn sé go dtí an tascbharra murach sin, agus leanann íoslódálacha ar aghaidh; mura bhfuil sé seiceáilte, scoirtear Munazzil nuair a dhúnann tú é.
+	Checked, closing the window keeps SDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits SDM	Má tá sé seiceáilte, coimeádtar SDM ag rith nuair a dhúnann tú an fhuinneog: folaíonn sé sa limistéar fógraí nuair atá sé ar fáil, nó íoslaghdaíonn sé go dtí an tascbharra murach sin, agus leanann íoslódálacha ar aghaidh; mura bhfuil sé seiceáilte, scoirtear SDM nuair a dhúnann tú é.
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -882,7 +882,7 @@
 	Choose a language	Roghnaigh teanga
 #. text in langpick.rs
 #, machine
-	Choose the language Munazzil shows its windows in:	Roghnaigh an teanga ina dtaispeánann Munazzil a fhuinneoga:
+	Choose the language SDM shows its windows in:	Roghnaigh an teanga ina dtaispeánann SDM a fhuinneoga:
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the title of the window, and the tooltip of the button, that pick a browser profile's folder
 #, machine
@@ -962,7 +962,7 @@
 #, machine
 	Congo	An Congó
 #. text in extension.rs
-#. in the browser extension's window, beside a browser whose extension reached Munazzil
+#. in the browser extension's window, beside a browser whose extension reached SDM
 #, machine
 	Connected	Ceangailte
 #. text in extension.rs
@@ -1038,13 +1038,13 @@
 	Customize "Download progress" dialog	Saincheap dialóg "Dul chun cinn íoslódála"
 #. text in the Options window
 #, machine
-	Customize keys to prevent or force downloading with Munazzil	Saincheap eochracha chun íoslódáil le Munazzil a chosc nó a chur i bhfeidhm
+	Customize keys to prevent or force downloading with SDM	Saincheap eochracha chun íoslódáil le SDM a chosc nó a chur i bhfeidhm
 #. text in the Options window
 #, machine
-	Customize Munazzil Download panels in browsers	Saincheap painéil Íoslódála Munazzil i mbrabhsálaithe
+	Customize SDM Download panels in browsers	Saincheap painéil Íoslódála SDM i mbrabhsálaithe
 #. text in the Options window
 #, machine
-	Customize Munazzil menu items in context menu of browsers	Saincheap míreanna roghchláir Munazzil i roghchlár comhthéacs na mbrabhsálaithe
+	Customize SDM menu items in context menu of browsers	Saincheap míreanna roghchláir SDM i roghchlár comhthéacs na mbrabhsálaithe
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1417,9 +1417,9 @@
 #, machine
 	Empty: all of them. On most sites the newest come first.	Folamh: iad go léir. Ar an gcuid is mó de na suíomhanna tagann na cinn is nua ar dtús.
 #. text in crashui.rs
-#. crash report window button: end the frozen Munazzil and start it again
+#. crash report window button: end the frozen SDM and start it again
 #, machine
-	End and restart Munazzil	Cuir deireadh le Munazzil agus atosaigh é
+	End and restart SDM	Cuir deireadh le SDM agus atosaigh é
 #. text in the Add torrent window
 #, machine
 	Enter a magnet link or choose a .torrent file	Cuir isteach nasc maighnéadach nó roghnaigh comhad .torrent
@@ -1502,7 +1502,7 @@
 	Exit	Scoir
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 #, machine
-	Exit Munazzil when done	Scoir Munazzil nuair a bheidh sé déanta
+	Exit SDM when done	Scoir SDM nuair a bheidh sé déanta
 #. text in the Checksum window
 #, machine
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	Seiceáilsuim ionchais (MD5, SHA-1, SHA-256, SHA-512 nó CRC32):
@@ -1688,7 +1688,7 @@
 #, machine
 	For example:  {address}	Mar shampla: {address}
 #. text in the Add torrent window
-#. Torrent settings, under the switch that makes Munazzil open magnet links and .torrent files (macOS, Linux)
+#. Torrent settings, under the switch that makes SDM open magnet links and .torrent files (macOS, Linux)
 #, machine
 	For your account only. Another app set as the default stays first.	Do do chuntas amháin. Fanann aip eile atá socraithe mar an réamhshocrú ar dtús.
 #. text in the Add torrent window
@@ -1698,7 +1698,7 @@
 #, machine
 	Force processes to terminate	Cuir iallach ar phróisis deireadh a chur leo
 #. text in remote.rs
-#. remote control page (on a phone): menu command: unpair this phone or computer from Munazzil
+#. remote control page (on a phone): menu command: unpair this phone or computer from SDM
 #, machine
 	Forget this device	Déan dearmad ar an ngléas seo
 #. text in remote.rs
@@ -1909,11 +1909,11 @@
 #, machine
 	Help	Cabhair
 #. window title in helpers.rs
-#. window title: where Munazzil takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where SDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
 #, machine
 	Helpers	Cúntóirí
 #. button in gallerydlg.rs; button in the Download video window
-#. button in Download video: where Munazzil takes yt-dlp and ffmpeg from
+#. button in Download video: where SDM takes yt-dlp and ffmpeg from
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Helpers...	Cúntóirí...
@@ -1938,7 +1938,7 @@
 	Hide web pages	Ná taispeáin leathanaigh ghréasáin
 #. text in the Options window
 #, machine
-	Hold Alt while clicking a link to let the browser download it instead of Munazzil.	Coinnigh Alt agus tú ag cliceáil ar nasc chun ligean don bhrabhsálaí é a íoslódáil in ionad Munazzil.
+	Hold Alt while clicking a link to let the browser download it instead of SDM.	Coinnigh Alt agus tú ag cliceáil ar nasc chun ligean don bhrabhsálaí é a íoslódáil in ionad SDM.
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Home page	Leathanach baile
@@ -1974,7 +1974,7 @@
 	Hungary	An Ungáir
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	I download with Munazzil: fast, free, and it looks like the download manager you already know. {link}	Íoslódálaim le Munazzil: tapa, saor in aisce, agus tá cuma air mar an bainisteoir íoslódála atá ar eolas agat cheana féin. {link}
+	I download with SDM: fast, free, and it looks like the download manager you already know. {link}	Íoslódálaim le SDM: tapa, saor in aisce, agus tá cuma air mar an bainisteoir íoslódála atá ar eolas agat cheana féin. {link}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2002,7 +2002,7 @@
 #, machine
 	In the categories: the selected category's menu	Sna catagóirí: roghchlár na catagóire roghnaithe
 #. text in the Options window
-#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; Munazzil never unlocks it
+#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; SDM never unlocks it
 #, machine
 	in the locked keyring	sa chnuas eochracha faoi ghlas
 #. text in standard windows
@@ -2042,7 +2042,7 @@
 #, machine
 	Install it by hand	Suiteáil de láimh é
 #. text in unix.rs
-#. Linux, after a missing library's name, on a distribution Munazzil doesn't know
+#. Linux, after a missing library's name, on a distribution SDM doesn't know
 #, machine
 	Install what's missing from your distribution's packages.	Suiteáil an pacáiste atá in easnamh ó phacáistí do dháileacháin.
 #. text in the Download video window
@@ -2101,7 +2101,7 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
-	it is not an archive Munazzil extracts	ní cartlann é a bhaineann Munazzil
+	it is not an archive SDM extracts	ní cartlann é a bhaineann SDM
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -2122,7 +2122,7 @@
 #. text in the Batch download window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to Munazzil download queue. Use the asterisk wildcard for the file name pattern.	Is féidir grúpa d’ainmneacha comhad seicheamhacha ar nós img001.jpg, img002.jpg, srl.,\nimg100.jpg a chur le scuaine íoslódála Munazzil. Bain úsáid as an gcarachtar fiáin réiltín don phatrún ainm comhaid.
+	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to SDM download queue. Use the asterisk wildcard for the file name pattern.	Is féidir grúpa d’ainmneacha comhad seicheamhacha ar nós img001.jpg, img002.jpg, srl.,\nimg100.jpg a chur le scuaine íoslódála SDM. Bain úsáid as an gcarachtar fiáin réiltín don phatrún ainm comhaid.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2170,7 +2170,7 @@
 #, machine
 	KBytes/sec	KBáit/soic
 #. text in the Options window
-#. checkbox: closing keeps Munazzil running, in the notification area when available or else the taskbar, instead of quitting
+#. checkbox: closing keeps SDM running, in the notification area when available or else the taskbar, instead of quitting
 #, machine
 	Keep running when closing the window	Coimeád ag rith nuair a dhúnann tú an fhuinneog
 #. checkbox in the Add torrent window
@@ -2188,7 +2188,7 @@
 #, machine
 	Keyboard shortcuts	Aicearraí méarchláir
 #. window title in the Options window
-#. window title: the keys that force or prevent downloading with Munazzil
+#. window title: the keys that force or prevent downloading with SDM
 #, machine
 	Keys	Eochracha
 #. button in the Options window
@@ -2224,14 +2224,14 @@
 #, machine
 	Laos	Laos
 #. message or event log entry in the main window
-#. RSS: a feed bigger than Munazzil reads (5 MB)
+#. RSS: a feed bigger than SDM reads (5 MB)
 #, machine
 	larger than a feed can be	níos mó ná mar is féidir le fotha a bheith
 #. text in the Batch download window
 #, machine
 	Last file:	Comhad deireanach:
 #. text in the Options window
-#. column title: when the device last reached Munazzil
+#. column title: when the device last reached SDM
 #, machine
 	Last seen	Feicthe go deireanach
 #. text in a download's Properties window
@@ -2249,7 +2249,7 @@
 	Latvia	An Laitvia
 #. text in the Options window
 #, machine
-	Launch Munazzil on startup	Seol Munazzil ar thosú
+	Launch SDM on startup	Seol SDM ar thosú
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2261,7 +2261,7 @@
 #. checkbox in the Options window
 #. Options → Remote check box (off by default)
 #, machine
-	Let phones and computers on the local network control Munazzil	Lig do ghutháin agus do ríomhairí ar an líonra áitiúil Munazzil a rialú
+	Let phones and computers on the local network control SDM	Lig do ghutháin agus do ríomhairí ar an líonra áitiúil SDM a rialú
 #. option (radio button) in the Batch download window
 #. the * in the address runs through letters
 #, machine
@@ -2310,7 +2310,7 @@
 #, machine
 	List the rest	Liostaigh an chuid eile
 #. text in the Options window
-#. Options → Remote: label before the choice of the address Munazzil listens on
+#. Options → Remote: label before the choice of the address SDM listens on
 #, machine
 	Listen on:	Éist ar:
 #. text in playlistdlg.rs
@@ -2479,32 +2479,32 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: the remote control isn't listening (no network, port taken): the Remote page says why
 #, machine
-	Munazzil can't be reached on the network now: Options → Remote says why.	Ní féidir Munazzil a bhaint amach ar an líonra anois: deir Roghanna → Cianda cén fáth.
+	SDM can't be reached on the network now: Options → Remote says why.	Ní féidir SDM a bhaint amach ar an líonra anois: deir Roghanna → Cianda cén fáth.
 #. text in remote.rs
-#. remote control page (on a phone): the address typed isn't one Munazzil downloads (not http, https, ftp or magnet)
+#. remote control page (on a phone): the address typed isn't one SDM downloads (not http, https, ftp or magnet)
 #, machine
-	Munazzil cannot download this address.	Ní féidir le Munazzil an seoladh seo a íoslódáil.
+	SDM cannot download this address.	Ní féidir le SDM an seoladh seo a íoslódáil.
 #. text in remote.rs
 #. remote control page (on a phone): adding a download failed
 #, machine
-	Munazzil could not add it.	Níorbh fhéidir le Munazzil é a chur leis.
+	SDM could not add it.	Níorbh fhéidir le SDM é a chur leis.
 #. text in remote.rs
 #. remote control page (on a phone): an action failed
 #, machine
-	Munazzil could not do it.	Níorbh fhéidir le Munazzil é a dhéanamh.
+	SDM could not do it.	Níorbh fhéidir le SDM é a dhéanamh.
 #. text in remote.rs
-#. remote control page (on a phone): Munazzil can't be reached while pairing
+#. remote control page (on a phone): SDM can't be reached while pairing
 #, machine
-	Munazzil does not answer. Check that it is running and on the same network.	Ní fhreagraíonn Munazzil. Seiceáil go bhfuil sé ag rith agus ar an líonra céanna.
+	SDM does not answer. Check that it is running and on the same network.	Ní fhreagraíonn SDM. Seiceáil go bhfuil sé ag rith agus ar an líonra céanna.
 #. text in remote.rs
-#. remote control page (on a phone): Munazzil can't be reached now; the page keeps trying by itself
+#. remote control page (on a phone): SDM can't be reached now; the page keeps trying by itself
 #. the trailing ... means it is still going on: keep it
 #, machine
-	Munazzil does not answer. Trying again...	Ní fhreagraíonn Munazzil. Ag iarraidh arís...
+	SDM does not answer. Trying again...	Ní fhreagraíonn SDM. Ag iarraidh arís...
 #. text in remote.rs
-#. remote control page (on a phone): no pairing code is shown in Munazzil; "Pair a device" is Munazzil's button
+#. remote control page (on a phone): no pairing code is shown in SDM; "Pair a device" is SDM's button
 #, machine
-	Munazzil shows no code now. Click Pair a device there first.	Ní thaispeánann Munazzil aon chód anois. Cliceáil Péireáil gléas ansin ar dtús.
+	SDM shows no code now. Click Pair a device there first.	Ní thaispeánann SDM aon chód anois. Cliceáil Péireáil gléas ansin ar dtús.
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 #, machine
@@ -2522,7 +2522,7 @@
 #, machine
 	Minimize	Íosmhéadaigh
 #. text in the Options window
-#. checkbox: the Minimize button hides Munazzil's windows to the notification area (system tray) instead of the taskbar
+#. checkbox: the Minimize button hides SDM's windows to the notification area (system tray) instead of the taskbar
 #, machine
 	Minimize to the notification area	Íoslaghdaigh go dtí an limistéar fógraí
 #. text in rssdlg.rs; text in the Add torrent window
@@ -2536,54 +2536,54 @@
 	Missing	In easnamh
 #. message or event log entry in the main window; window title in a dialog box; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Munazzil	Munazzil
+	Sudan Download Manager	SDM
 #. text in unix.rs
 #. Linux, at start, on the terminal and in a message box: a library the window needs isn't installed; {libraries} = its file names (libxkbcommon-x11.so.0…), left as they are
 #, machine
-	Munazzil can't open its window: this system lacks {libraries}.	Ní féidir le Munazzil a fhuinneog a oscailt: tá {libraries} in easnamh ar an gcóras seo.
+	SDM can't open its window: this system lacks {libraries}.	Ní féidir le SDM a fhuinneog a oscailt: tá {libraries} in easnamh ar an gcóras seo.
 #. text in crashui.rs
-#. crash report window heading: Munazzil crashed and is gone
+#. crash report window heading: SDM crashed and is gone
 #, machine
-	Munazzil closed unexpectedly	Dhún Munazzil gan choinne
+	SDM closed unexpectedly	Dhún SDM gan choinne
 #. window title in the Options window
 #, machine
-	Munazzil Configuration	Cumraíocht Munazzil
+	SDM Configuration	Cumraíocht SDM
 #. text in crashui.rs
 #, machine
-	Munazzil crash report	Tuarascáil tuairteála Munazzil
+	SDM crash report	Tuarascáil tuairteála SDM
 #. text in crashui.rs
-#. crash report window heading: an internal error, Munazzil still running
+#. crash report window heading: an internal error, SDM still running
 #, machine
-	Munazzil hit an internal error	Bhuail Munazzil earráid inmheánach
+	SDM hit an internal error	Bhuail SDM earráid inmheánach
 #. text in wake.rs
 #. why the computer isn't going to sleep, in the system's list of programs that keep it awake; {queue} = the queue's name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
-	Munazzil is running the queue "{queue}"	Tá Munazzil ag rith an scuaine "{queue}"
+	SDM is running the queue "{queue}"	Tá SDM ag rith an scuaine "{queue}"
 #. text in crashui.rs
-#. crash report window heading: Munazzil's window doesn't answer (frozen)
+#. crash report window heading: SDM's window doesn't answer (frozen)
 #, machine
-	Munazzil stopped responding	Stop Munazzil ag freagairt
+	SDM stopped responding	Stop SDM ag freagairt
 #. text in crashui.rs
 #, machine
-	Munazzil stopped responding for a while	Stop Munazzil ag freagairt ar feadh tamaill
+	SDM stopped responding for a while	Stop SDM ag freagairt ar feadh tamaill
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	Munazzil writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	Scríobhann Munazzil gach nasc díreach isteach san\ngcomhad deiridh (comhad páirteach tanaí in aice leis), mar sin níl gá le\neolaire sealadach ná le céim cóimeála.
+	SDM writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	Scríobhann SDM gach nasc díreach isteach san\ngcomhad deiridh (comhad páirteach tanaí in aice leis), mar sin níl gá le\neolaire sealadach ná le céim cóimeála.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Munazzil {version} is available (released {date}).	Tá Munazzil {version} ar fáil (eisithe {date}).
+	SDM {version} is available (released {date}).	Tá SDM {version} ar fáil (eisithe {date}).
 #. text in helpers.rs
-#. Video helpers: {version} = the version of Munazzil's own copy
+#. Video helpers: {version} = the version of SDM's own copy
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Munazzil's own copy, version {version}	Cóip Munazzil féin, leagan {version}
+	SDM's own copy, version {version}	Cóip SDM féin, leagan {version}
 #. text in unix.rs
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
-	Munazzil's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	Teastaíonn {libraries} ó fhuinneog X11 Munazzil, atá in easnamh ar an gcóras seo: osclaíonn sí ar Wayland ina ionad, áit a bhféadfadh a roghchláir oscailt ar shiúl óna dteidil.
+	SDM's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	Teastaíonn {libraries} ó fhuinneog X11 SDM, atá in easnamh ar an gcóras seo: osclaíonn sí ar Wayland ina ionad, áit a bhféadfadh a roghchláir oscailt ar shiúl óna dteidil.
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -2788,11 +2788,11 @@
 #, machine
 	No addresses yet	Gan seoltaí fós
 #. text in extension.rs
-#. a check of Test browser integration (Linux, macOS): Munazzil found no browser it can connect to (one installed as a Flatpak isn't found)
+#. a check of Test browser integration (Linux, macOS): SDM found no browser it can connect to (one installed as a Flatpak isn't found)
 #, machine
-	No browser Munazzil can connect to was found	Níor aimsíodh aon bhrabhsálaí ar féidir le Munazzil ceangal leis
+	No browser SDM can connect to was found	Níor aimsíodh aon bhrabhsálaí ar féidir le SDM ceangal leis
 #. text in extension.rs
-#. a check of Test browser integration: no browser's extension has reached Munazzil
+#. a check of Test browser integration: no browser's extension has reached SDM
 #, machine
 	No browser's extension has connected yet	Níl síneadh brabhsálaí ar bith ceangailte fós
 #. text in torrent downloads
@@ -2858,9 +2858,9 @@
 #, machine
 	No proxy/socks	Gan seachfhreastalaí/SOCKS
 #. text in the Options window
-#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in Munazzil's settings folder, which only the user's account may read
+#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in SDM's settings folder, which only the user's account may read
 #, machine
-	No system keyring answered, so sign-ins and passwords are kept in Munazzil's settings, which only you can read.	Níor fhreagair aon fháinne eochracha córais, mar sin coimeádtar sínithe isteach agus pasfhocail i socruithe Munazzil, nach féidir ach leat a léamh.
+	No system keyring answered, so sign-ins and passwords are kept in SDM's settings, which only you can read.	Níor fhreagair aon fháinne eochracha córais, mar sin coimeádtar sínithe isteach agus pasfhocail i socruithe SDM, nach féidir ach leat a léamh.
 #. message or event log entry in the main window
 #. event log entry: Add trackers changed nothing, the torrent had them all
 #, machine
@@ -2991,7 +2991,7 @@
 #. text in the Options window
 #. Options → Remote → Status: the remote control is off
 #, machine
-	Off: nothing on the network can reach Munazzil.	Múchta: ní féidir le haon rud ar an líonra Munazzil a bhaint amach.
+	Off: nothing on the network can reach SDM.	Múchta: ní féidir le haon rud ar an líonra SDM a bhaint amach.
 #. text in the Options window
 #, machine
 	Offer to download links copied to the clipboard	Tairiscint chun naisc a íoslódáil a chóipeáiltear chuig an ngearrthaisce
@@ -3018,7 +3018,7 @@
 #, machine
 	On macOS, only an administrator can schedule a wake	Ar macOS, ní féidir ach le riarthóir múscailt a sceidealú
 #. text in remote.rs
-#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are Munazzil's dialog, tab and button
+#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are SDM's dialog, tab and button
 #, machine
 	On the computer, open Options, then Remote, and click Pair a device. Enter the code it shows.	Ar an ríomhaire, oscail Roghanna, ansin Cianda, agus cliceáil Péireáil gléas. Cuir isteach an cód a thaispeánann sé.
 #. text in the Options window
@@ -3067,9 +3067,9 @@
 #. text in the Options window
 #. Options → Remote, at the bottom of the page
 #, machine
-	Only paired devices see or change anything. The first time, the phone's browser warns about Munazzil's own certificate: its fingerprint is the one above.	Ní fheiceann ná ní athraíonn ach gléasanna péireáilte aon rud. An chéad uair, tugann brabhsálaí an fhóin rabhadh faoi theastas Munazzil féin: is é an méarlorg an ceann thuas.
+	Only paired devices see or change anything. The first time, the phone's browser warns about SDM's own certificate: its fingerprint is the one above.	Ní fheiceann ná ní athraíonn ach gléasanna péireáilte aon rud. An chéad uair, tugann brabhsálaí an fhóin rabhadh faoi theastas SDM féin: is é an méarlorg an ceann thuas.
 #. text in playlistdlg.rs
-#. in Download video, a list longer than Munazzil lists: only its first {n} videos are shown
+#. in Download video, a list longer than SDM lists: only its first {n} videos are shown
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Only the first {n} videos are listed.	Níl ach na chéad {n} fhíseán liostaithe.
@@ -3089,10 +3089,10 @@
 	Open folder	Oscail fillteán
 #. checkbox in the Add torrent window
 #, machine
-	Open magnet links and .torrent files with Munazzil	Oscail naisc mhaighnéadacha agus comhaid .torrent le Munazzil
+	Open magnet links and .torrent files with SDM	Oscail naisc mhaighnéadacha agus comhaid .torrent le SDM
 #. text in the tray icon's menu
 #, machine
-	Open Munazzil	Oscail Munazzil
+	Open SDM	Oscail SDM
 #. text in extension.rs
 #. step 2 of turning on the Safari extension; Cmd is the Command key
 #, machine
@@ -3148,7 +3148,7 @@
 #, machine
 	Page address	Seoladh leathanaigh
 #. text in remote.rs
-#. remote control page (on a phone): button: pair this phone with Munazzil
+#. remote control page (on a phone): button: pair this phone with SDM
 #, machine
 	Pair	Péireáil
 #. window title in the Options window
@@ -3163,7 +3163,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): title of the pairing screen
 #, machine
-	Pair with Munazzil	Péireáil le Munazzil
+	Pair with SDM	Péireáil le SDM
 #. text in the Options window
 #. column title: when the device was paired
 #, machine
@@ -3446,11 +3446,11 @@
 #, machine
 	Remember this path for "{category}" category	Cuimhnigh ar an gcosán seo don chatagóir "{category}"
 #. text in the Options window
-#. tab title: control Munazzil from a phone or another computer on the local network
+#. tab title: control SDM from a phone or another computer on the local network
 #, machine
 	Remote	Cianda
 #. text in the Options window
-#. Options page title: control Munazzil from a phone or another computer on the local network
+#. Options page title: control SDM from a phone or another computer on the local network
 #, machine
 	Remote control	Cianda-rialú
 #. button in the Options window; text in remote.rs; button in rssdlg.rs
@@ -3476,9 +3476,9 @@
 #, machine
 	Replace asterisk to	Cuir réiltín in ionad
 #. text in crashui.rs
-#. crash report window button: start Munazzil again
+#. crash report window button: start SDM again
 #, machine
-	Restart Munazzil	Atosaigh Munazzil
+	Restart SDM	Atosaigh SDM
 #. button in the Options window; text in the Options window
 #, machine
 	Restore the built-in categories	Athchóirigh na catagóirí ionsuite
@@ -3649,7 +3649,7 @@
 	Select or unselect the download with the dotted outline	Roghnaigh nó díroghnaigh an íoslódáil leis an imlíne poncaithe
 #. group box title in the Options window
 #, machine
-	Select sounds for Munazzil events	Roghnaigh fuaimeanna d’imeachtaí Munazzil
+	Select sounds for SDM events	Roghnaigh fuaimeanna d’imeachtaí SDM
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Select the downloads in the box	Roghnaigh na híoslódálacha sa bhosca
@@ -3672,7 +3672,7 @@
 #, machine
 	Send this to a friend:	Seol é seo chuig cara:
 #. text in the Options window
-#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; Munazzil then downloads the files from it (no connections to peers)
+#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; SDM then downloads the files from it (no connections to peers)
 #, machine
 	Send torrents and magnet links to the first account instead of to peers	Seol tuairteanna agus naisc mhaighnéadacha chuig an gcéad chuntas in ionad chuig piaraí
 #. text in countries.rs
@@ -3717,8 +3717,8 @@
 #, machine
 	Set file creation date as provided by the server	Socraigh dáta cruthaithe an chomhaid mar a sholáthraíonn an freastalaí
 #. button in extension.rs; button in the Options window
-#. button in the browser extension's window: register Munazzil's helper with the browsers
-#. button in Test browser integration: register Munazzil's helper with the browsers
+#. button in the browser extension's window: register SDM's helper with the browsers
+#. button in Test browser integration: register SDM's helper with the browsers
 #, machine
 	Set it up	Socraigh é
 #. message or event log entry in the main window
@@ -3865,7 +3865,7 @@
 	Sites Logins	Logáil isteach ar shuíomhanna
 #. text in helpers.rs
 #, machine
-	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system Munazzil uses yours: install ffmpeg with your package manager.	Seolann suíomhanna a gcáilíocht is fearr mar fhíseán agus fuaime ar leith, agus cuireann ffmpeg le chéile iad. Ar an gcóras seo úsáideann Munazzil do cheann féin: suiteáil ffmpeg le do bhainisteoir pacáiste.
+	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system SDM uses yours: install ffmpeg with your package manager.	Seolann suíomhanna a gcáilíocht is fearr mar fhíseán agus fuaime ar leith, agus cuireann ffmpeg le chéile iad. Ar an gcóras seo úsáideann SDM do cheann féin: suiteáil ffmpeg le do bhainisteoir pacáiste.
 #. text in helpers.rs
 #, machine
 	Sites send their best quality as separate video and audio. ffmpeg puts them together into one file that plays anywhere.	Seolann suíomhanna a gcáilíocht is fearr mar fhíseán agus fuaime ar leith. Cuireann ffmpeg le chéile iad in aon chomhad amháin a imríonn áit ar bith.
@@ -3975,7 +3975,7 @@
 	Start download at	Tosaigh an íoslódáil ag
 #. checkbox in the Scheduler window
 #, machine
-	Start download on Munazzil startup	Tosaigh an íoslódáil nuair a thosaíonn Munazzil
+	Start download on SDM startup	Tosaigh an íoslódáil nuair a thosaíonn SDM
 #. checkbox in the Options window
 #, machine
 	Start downloading immediately while displaying "Download File Info" dialog	Tosaigh ag íoslódáil láithreach agus an dialóg “Eolas Comhaid Íoslódála” á thaispeáint
@@ -4006,11 +4006,11 @@
 #, machine
 	Started with gallery-dl {version}	Tosaíodh le gallery-dl {version}
 #. text in the Options window
-#. the same tooltip where no notification area (system tray) shows Munazzil's icon (some Linux desktops): its window starts minimized instead
+#. the same tooltip where no notification area (system tray) shows SDM's icon (some Linux desktops): its window starts minimized instead
 #, machine
 	Started with the computer, it starts minimized: no notification area shows its icon here	Nuair a thosaítear leis an ríomhaire é, tosaíonn sé íoslaghdaithe: ní thaispeánann aon limistéar fógraí a dheilbhín anseo
 #. text in the Options window
-#. tooltip of "Launch Munazzil on startup": started with the computer, Munazzil's window stays hidden, its icon in the notification area (system tray)
+#. tooltip of "Launch SDM on startup": started with the computer, SDM's window stays hidden, its icon in the notification area (system tray)
 #, machine
 	Started with the computer, it waits in the notification area	Nuair a thosaítear leis an ríomhaire é, fanann sé sa limistéar fógraí
 #. message or event log entry in the main window
@@ -4224,13 +4224,13 @@
 #, machine
 	The best qualities, MP3, Opus and FLAC need ffmpeg: install it with your system's package manager (or Homebrew).	Teastaíonn ffmpeg ó na cáilíochtaí is fearr, MP3, Opus agus FLAC: suiteáil é le bainisteoir pacáiste do chórais (nó Homebrew).
 #. text in the settings
-#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and Munazzil can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
+#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and SDM can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
 #, machine
 	the browser's proxy (a VPN or proxy extension) asks for a login only that extension has: use the VPN's own app, or choose its network adapter in Options → Proxy / Socks	iarrann seachfhreastalaí an bhrabhsálaí (feidhmchlár VPN nó seachfhreastalaí) logáil isteach nach bhfuil ach ag an bhfeidhmchlár sin: bain úsáid as aip VPN féin, nó roghnaigh a oiriúntóir líonra in Roghanna → Seachfhreastalaí / Socks
 #. text in extension.rs
-#. a check of Test browser integration: the browsers find Munazzil's helper program
+#. a check of Test browser integration: the browsers find SDM's helper program
 #, machine
-	The browsers can find Munazzil	Is féidir leis na brabhsálaithe Munazzil a aimsiú
+	The browsers can find SDM	Is féidir leis na brabhsálaithe SDM a aimsiú
 #. text in the Options window
 #. Options → Remote → Status: the settings were changed; they apply on OK
 #, machine
@@ -4254,7 +4254,7 @@
 #. text in the Scheduler window
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 #, machine
-	The computer is woken a minute before the start time and kept awake while the queue runs. Munazzil has to be running (it can wait in the notification area).	Múisctear an ríomhaire nóiméad roimh an am tosaithe agus coinnítear ina dhúiseacht é fad a bhíonn an scuaine ag rith. Caithfidh Munazzil a bheith ag rith (féadfaidh sé fanacht sa limistéar fógraí).
+	The computer is woken a minute before the start time and kept awake while the queue runs. SDM has to be running (it can wait in the notification area).	Múisctear an ríomhaire nóiméad roimh an am tosaithe agus coinnítear ina dhúiseacht é fad a bhíonn an scuaine ag rith. Caithfidh SDM a bheith ag rith (féadfaidh sé fanacht sa limistéar fógraí).
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -4299,7 +4299,7 @@
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
-	The download list could not be saved: {error}. Changes are kept while Munazzil runs.	Níorbh fhéidir an liosta íoslódálacha a shábháil: {error}. Coinnítear athruithe fad is a bhíonn Munazzil ag rith.
+	The download list could not be saved: {error}. Changes are kept while SDM runs.	Níorbh fhéidir an liosta íoslódálacha a shábháil: {error}. Coinnítear athruithe fad is a bhíonn SDM ag rith.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit.	An bainisteoir íoslódála atá ar eolas agat cheana féin, atógtha le bheith níos tapúla. Saor in aisce agus foinse oscailte faoin GNU GPL, leagan 3 nó níos déanaí. Faightear físeáin le yt-dlp; ritheann torrents ar librqbit.
@@ -4425,7 +4425,7 @@
 #. text in a dialog box
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	The selected download is not complete. Are you sure you want to delete\nit from Munazzil list of downloads?	Níl an íoslódáil roghnaithe críochnaithe. An bhfuil tú cinnte gur mian leat é a scriosadh\nó liosta íoslódálacha Munazzil?
+	The selected download is not complete. Are you sure you want to delete\nit from SDM list of downloads?	Níl an íoslódáil roghnaithe críochnaithe. An bhfuil tú cinnte gur mian leat é a scriosadh\nó liosta íoslódálacha SDM?
 #. text in errors.rs
 #, machine
 	the server answered {status}	d'fhreagair an freastalaí {status}
@@ -4460,9 +4460,9 @@
 #, machine
 	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).	Níorbh fhéidir na siombailí a fháil: léiríonn roinnt línte den tuarascáil seoltaí in ionad ainmneacha (is féidir leis na forbróirí iad a léamh fós).
 #. text in the Options window
-#. Options → Accounts (Linux): the system keyring is locked (Munazzil never unlocks it: that would ask for its password), so the sign-ins stay in Munazzil's settings folder, which only the user's account may read
+#. Options → Accounts (Linux): the system keyring is locked (SDM never unlocks it: that would ask for its password), so the sign-ins stay in SDM's settings folder, which only the user's account may read
 #, machine
-	The system keyring is locked and Munazzil doesn't unlock it, so sign-ins and passwords are kept in Munazzil's settings, which only you can read.	Tá an cnuas eochracha córais faoi ghlas agus ní dhíghlasálann Munazzil é, mar sin coimeádtar sínithe isteach agus pasfhocail i socruithe Munazzil, nach féidir ach leat a léamh.
+	The system keyring is locked and SDM doesn't unlock it, so sign-ins and passwords are kept in SDM's settings, which only you can read.	Tá an cnuas eochracha córais faoi ghlas agus ní dhíghlasálann SDM é, mar sin coimeádtar sínithe isteach agus pasfhocail i socruithe SDM, nach féidir ach leat a léamh.
 #. text in the Options window
 #. Options → Connection → DNS: the operating system's own DNS (the default)
 #, machine
@@ -4494,7 +4494,7 @@
 #, machine
 	The web page from which this file was obtained:	An leathanach gréasáin óna bhfuarthas an comhad seo:
 #. message or event log entry in the main window
-#. the kind of file View → Theme → Add a theme file lists: Munazzil's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
+#. the kind of file View → Theme → Add a theme file lists: SDM's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
 #, machine
 	Themes and colour schemes	Téamaí agus scéimeanna dathanna
 #. text in the Options window
@@ -4553,7 +4553,7 @@
 #, machine
 	This date has passed: the queue will not start	Tá an dáta seo caite: ní thosóidh an scuaine
 #. text in remote.rs
-#. remote control page (on a phone): label of the box naming this phone (shown in Munazzil's list of paired devices)
+#. remote control page (on a phone): label of the box naming this phone (shown in SDM's list of paired devices)
 #, machine
 	This device's name	Ainm an ghléis seo
 #. message or event log entry in the main window
@@ -4652,7 +4652,7 @@
 #. message or event log entry in the main window
 #. event log: a torrent goes through the user's debrid account, not to peers; {service} its name ("Real-Debrid")
 #, machine
-	Through {service}: the service downloads the torrent, then Munazzil its files	Trí {service}: íoslódálann an tseirbhís an torrent, ansin íoslódálann Munazzil a chuid comhad
+	Through {service}: the service downloads the torrent, then SDM its files	Trí {service}: íoslódálann an tseirbhís an torrent, ansin íoslódálann SDM a chuid comhad
 #. text in the Scheduler window
 #, machine
 	Thursday	Déardaoin
@@ -4789,7 +4789,7 @@
 #. text in extension.rs
 #. step 8 of turning on the Safari extension
 #, machine
-	Turn on "Munazzil" and allow it on all websites.	Cuir “Munazzil” ar siúl agus ceadaigh ar gach suíomh gréasáin é.
+	Turn on "SDM" and allow it on all websites.	Cuir “SDM” ar siúl agus ceadaigh ar gach suíomh gréasáin é.
 #. text in extension.rs
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 #, machine
@@ -4845,7 +4845,7 @@
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
 #, machine
-	Type this code at {page} and allow Munazzil; waiting for you (the code expires in {time}).	Clóscríobh an cód seo ag {page} agus ceadaigh Munazzil; ag fanacht ort (tagann deireadh leis an gcód i {time}).
+	Type this code at {page} and allow SDM; waiting for you (the code expires in {time}).	Clóscríobh an cód seo ag {page} agus ceadaigh SDM; ag fanacht ort (tagann deireadh leis an gcód i {time}).
 #. tooltip (why a control is greyed) in the Find window
 #. tooltip of the greyed Find button
 #, machine
@@ -4940,9 +4940,9 @@
 #, machine
 	Use FTP in PASV mode	Úsáid FTP i mód PASV
 #. button in helpers.rs
-#. Video helpers: button: go back to the copy Munazzil downloads and checks itself
+#. Video helpers: button: go back to the copy SDM downloads and checks itself
 #, machine
-	Use Munazzil's own copy	Úsáid cóip Munazzil féin
+	Use SDM's own copy	Úsáid cóip SDM féin
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
@@ -5136,9 +5136,9 @@
 #, machine
 	Windows allows wake timers only while plugged in	Ní cheadaíonn Windows lasc ama múscailte ach amháin agus é plugáilte isteach
 #. text in the Options window
-#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in Munazzil's settings, encrypted so that only this Windows account can read them
+#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in SDM's settings, encrypted so that only this Windows account can read them
 #, machine
-	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in Munazzil's settings, encrypted for your Windows account.	Níor fhreagair Bainisteoir Dintiúirí Windows, mar sin coimeádtar sínithe isteach agus pasfhocail i socruithe Munazzil, criptithe le haghaidh do chuntais Windows.
+	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in SDM's settings, encrypted for your Windows account.	Níor fhreagair Bainisteoir Dintiúirí Windows, mar sin coimeádtar sínithe isteach agus pasfhocail i socruithe SDM, criptithe le haghaidh do chuntais Windows.
 #. text in a dialog box
 #. why the computer could not be put to sleep (fills {error})
 #, machine
@@ -5170,7 +5170,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed and the code is void now
 #, machine
-	Wrong code. Show a new code in Munazzil and try again.	Cód mícheart. Taispeáin cód nua in Munazzil agus bain triail eile as.
+	Wrong code. Show a new code in SDM and try again.	Cód mícheart. Taispeáin cód nua in SDM agus bain triail eile as.
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed; {n} = how many more codes may be tried
 #. {n} = a number (keep the braces as they are)
@@ -5202,9 +5202,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	You have the latest version of Munazzil ({version}).	Tá an leagan is déanaí de Munazzil ({version}) agat.
+	You have the latest version of SDM ({version}).	Tá an leagan is déanaí de SDM ({version}) agat.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. Check for updates, under the new version's line, when Munazzil was installed by the Linux system's package manager (pacman, ...), which Munazzil can't update itself
+#. Check for updates, under the new version's line, when SDM was installed by the Linux system's package manager (pacman, ...), which SDM can't update itself
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	You have version {version}, from your system's package manager: update it there.	Tá leagan {version} agat, ó bhainisteoir pacáiste do chórais: nuashonraigh é ansin.
@@ -5225,10 +5225,10 @@
 #, machine
 	your Google account has no access to this file, or its owner turned off downloading	Níl rochtain ag do chuntas Google ar an gcomhad seo, nó mhúch a úinéir an íoslódáil
 #. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest Munazzil can use
+#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest SDM can use
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Your own program ({version}) is too old: Munazzil needs {oldest} or newer	Tá do chlár féin ({version}) róshean: teastaíonn {oldest} nó níos nuaí ó Munazzil
+	Your own program ({version}) is too old: SDM needs {oldest} or newer	Tá do chlár féin ({version}) róshean: teastaíonn {oldest} nó níos nuaí ó SDM
 #. text in helpers.rs
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
@@ -5323,7 +5323,7 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: done; {device} = the name it was given
 #, machine
-	{device} is paired. It can control Munazzil now.	Tá {device} péireáilte. Is féidir leis Munazzil a rialú anois.
+	{device} is paired. It can control SDM now.	Tá {device} péireáilte. Is féidir leis SDM a rialú anois.
 #. text in remote.rs
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -5403,7 +5403,7 @@
 #. in the "7-Zip needed" window: {name} is the archive's file name; 7-Zip is a program's name
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	{name} is a 7z or RAR archive. Munazzil extracts those with 7-Zip, which isn't installed.	Cartlann 7z nó RAR is ea {name}. Baineann Munazzil iad sin le 7-Zip, nach bhfuil suiteáilte.
+	{name} is a 7z or RAR archive. SDM extracts those with 7-Zip, which isn't installed.	Cartlann 7z nó RAR is ea {name}. Baineann SDM iad sin le 7-Zip, nach bhfuil suiteáilte.
 #. text in extracting archives (a download's log, the Archive password window)
 #. in Archive password: {name} is the archive's file name
 #. {name} = a file name (keep the braces as they are)
@@ -5415,10 +5415,10 @@
 #, machine
 	{name} isn't offered as {how}.	Ní thairgtear {name} mar {how}.
 #. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one Munazzil can use
+#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one SDM can use
 #. {name} = a file name; {version} = a version number (keep the braces as they are)
 #, machine
-	{name} {version} is too old: Munazzil needs {oldest} or newer	Tá {name} {version} róshean: teastaíonn {oldest} nó níos nuaí ó Munazzil
+	{name} {version} is too old: SDM needs {oldest} or newer	Tá {name} {version} róshean: teastaíonn {oldest} nó níos nuaí ó SDM
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -5434,16 +5434,16 @@
 #, machine
 	{n} of {total} selected	{n} de {total} roghnaithe
 #. text in the download list (sizes, speeds, status)
-#. a torrent's status while the user's debrid service downloads it, before Munazzil gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
+#. a torrent's status while the user's debrid service downloads it, before SDM gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
 #, machine
 	{percent} at {service}	{percent} ag {service}
 #. text in errors.rs
 #, machine
 	{problem} ({cause})	{problem} ({cause})
 #. text in errors.rs
-#. a debrid service's error: too many requests; Munazzil waits and retries
+#. a debrid service's error: too many requests; SDM waits and retries
 #, machine
-	{service} asks to slow down; Munazzil will try again in a minute	Iarrann {service} ort moilliú; déanfaidh Munazzil iarracht arís i nóiméad
+	{service} asks to slow down; SDM will try again in a minute	Iarrann {service} ort moilliú; déanfaidh SDM iarracht arís i nóiméad
 #. text in errors.rs
 #. a debrid service's error: it wants the user to allow this computer (it sent an email)
 #, machine
@@ -5453,7 +5453,7 @@
 	{service} can't get this torrent: nobody shares it, or its link can't be read	Ní féidir le {service} an torrent seo a fháil: níl aon duine á roinnt, nó ní féidir a nasc a léamh
 #. text in errors.rs
 #, machine
-	{service} can't reach this file host right now; Munazzil will try again later	Ní féidir le {service} an t-óstach comhaid seo a bhaint amach faoi láthair; déanfaidh Munazzil iarracht arís níos déanaí
+	{service} can't reach this file host right now; SDM will try again later	Ní féidir le {service} an t-óstach comhaid seo a bhaint amach faoi láthair; déanfaidh SDM iarracht arís níos déanaí
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 #, machine
@@ -5488,7 +5488,7 @@
 	{service}: this needs a premium account	{service}: teastaíonn cuntas préimhe chuige seo
 #. text in errors.rs
 #, machine
-	{service}: too many downloads at once through your account; Munazzil will try again	{service}: an iomarca íoslódálacha ag an am céanna trí do chuntas; déanfaidh Munazzil iarracht arís
+	{service}: too many downloads at once through your account; SDM will try again	{service}: an iomarca íoslódálacha ag an am céanna trí do chuntas; déanfaidh SDM iarracht arís
 #. text in errors.rs
 #. a debrid service's error: the account's limit (traffic) for this host is used up
 #, machine
@@ -5523,7 +5523,7 @@
 #, machine
 	{title}: already in the list	{title}: atá sa liosta cheana féin
 #. message or event log entry in the main window
-#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (Munazzil never writes into them unasked)
+#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (SDM never writes into them unasked)
 #, machine
 	{title}: not added: files of its names are already in {folder}	{title}: gan cur leis: tá comhaid dá ainmneacha cheana féin i {folder}
 #. message or event log entry in the main window
@@ -5589,15 +5589,15 @@ column	Time left	Am fágtha
 #, machine
 column	Transfer rate	Ráta aistrithe
 #. text in the browser extension
-#. choice under Send downloads to: an Munazzil running on another computer of the network, such as a home server; keep the name Munazzil as it is
+#. choice under Send downloads to: an SDM running on another computer of the network, such as a home server; keep the name SDM as it is
 #, machine
-extension	Another Munazzil (a server)	Munazzil eile (freastalaí)
+extension	Another SDM (a server)	SDM eile (freastalaí)
 #. text in the browser extension
-#. the name this browser gets in the other Munazzil's list of paired devices
+#. the name this browser gets in the other SDM's list of paired devices
 #, machine
 extension	Browser extension	Breiseán brabhsálaí
 #. text in the browser extension
-#. menu command of the download button over a video: opens its settings in Munazzil
+#. menu command of the download button over a video: opens its settings in SDM
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Button settings...	Socruithe cnaipe...
@@ -5606,41 +5606,41 @@ extension	Button settings...	Socruithe cnaipe...
 #, machine
 extension	Can't tell which video this is: open its own page and try there	Níl a fhios cén físeán é seo: oscail a leathanach féin agus bain triail as ansin
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app; keep the name Munazzil as it is
+#. the toolbar button's status when the browser reaches the app; keep the name SDM as it is
 #, machine
-extension	Connected to Munazzil	Ceangailte le Munazzil
+extension	Connected to SDM	Ceangailte le SDM
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name Munazzil as it is
+#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name SDM as it is
 #. {version} = a version number (keep the braces as they are)
 #, machine
-extension	Connected to Munazzil {version}	Ceangailte le Munazzil {version}
+extension	Connected to SDM {version}	Ceangailte le SDM {version}
 #. text in the browser extension
 #. button beside a video, sound or stream in the toolbar button's popup: download it with the app; verb; short
 #, machine
 extension	Download	Íoslódáil
 #. text in the browser extension
-#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name Munazzil as it is
+#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name SDM as it is
 #, machine
-extension	Download all links with Munazzil	Íoslódáil na naisc go léir le Munazzil
+extension	Download all links with SDM	Íoslódáil na naisc go léir le SDM
 #. text in the browser extension
-#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name Munazzil as it is
+#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name SDM as it is
 #, machine
-extension	Download selected links with Munazzil	Íoslódáil na naisc roghnaithe le Munazzil
+extension	Download selected links with SDM	Íoslódáil na naisc roghnaithe le SDM
 #. text in the browser extension
 #. the button over a video on a web page that downloads it; verb; short (it sits on the video)
 #, machine
 extension	Download video	Íoslódáil físeán
 #. text in the browser extension
-#. command in the browser's right-click menu on a link, picture, video or sound; keep the name Munazzil as it is
+#. command in the browser's right-click menu on a link, picture, video or sound; keep the name SDM as it is
 #, machine
-extension	Download with Munazzil	Íoslódáil le Munazzil
+extension	Download with SDM	Íoslódáil le SDM
 #. text in the browser extension
 #. shown in the toolbar button's popup after the site was excluded
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 extension	Downloads from {site} stay with the browser	Fanann íoslódálacha ó {site} leis an mbrabhsálaí
 #. text in the browser extension
-#. the toolbar button's status while downloads go to another Munazzil
+#. the toolbar button's status while downloads go to another SDM
 #, machine
 extension	Downloads go to {address}	Téann íoslódálacha chuig {address}
 #. text in the browser extension
@@ -5652,9 +5652,9 @@ extension	Drag to move it along the video's edge	Tarraing chun é a bhogadh fead
 #, machine
 extension	Enter its https:// address.	Iontráil a sheoladh https://.
 #. text in the browser extension
-#. the extension's description in the browser's list of extensions; keep the name Munazzil as it is
+#. the extension's description in the browser's list of extensions; keep the name SDM as it is
 #, machine
-extension	Hands downloads from the browser to Munazzil.	Seachadann sé íoslódálacha ón mbrabhsálaí chuig Munazzil.
+extension	Hands downloads from the browser to SDM.	Seachadann sé íoslódálacha ón mbrabhsálaí chuig SDM.
 #. text in the browser extension
 #. link in the toolbar button's popup to the help page
 #, machine
@@ -5676,7 +5676,7 @@ extension	How to fix it	Conas é a shocrú
 #, machine
 extension	It didn't work. Try again.	Níor oibrigh sé. Bain triail as arís.
 #. text in the browser extension
-#. pairing failed: the other Munazzil shows no pairing code; Pair a device is its button
+#. pairing failed: the other SDM shows no pairing code; Pair a device is its button
 #, machine
 extension	It shows no code now: click Pair a device there first.	Níl aon chód á thaispeáint aige anois: cliceáil Péireáil gléas ansin ar dtús.
 #. text in the browser extension
@@ -5709,33 +5709,33 @@ extension	Live	Beo
 #, machine
 extension	Media on this page	Meáin ar an leathanach seo
 #. text in the browser extension
-#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name Munazzil as it is
+#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name SDM as it is
 #, machine
-extension	Munazzil	Munazzil
+extension	SDM	SDM
 #. text in the browser extension
-#. status when the app was started for a download but didn't answer in time; keep the name Munazzil as it is
+#. status when the app was started for a download but didn't answer in time; keep the name SDM as it is
 #, machine
-extension	Munazzil didn't start in time	Níor thosaigh Munazzil in am
+extension	SDM didn't start in time	Níor thosaigh SDM in am
 #. text in the browser extension
-#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name Munazzil as it is
+#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name SDM as it is
 #, machine
-extension	Munazzil doesn't accept this copy of the extension	Ní ghlacann Munazzil leis an gcóip seo den síneadh
+extension	SDM doesn't accept this copy of the extension	Ní ghlacann SDM leis an gcóip seo den síneadh
 #. text in the browser extension
-#. shown briefly on the download button when the app could not be reached; keep the name Munazzil as it is
+#. shown briefly on the download button when the app could not be reached; keep the name SDM as it is
 #, machine
-extension	Munazzil isn't installed or didn't start	Níl Munazzil suiteáilte nó níor thosaigh sé
+extension	SDM isn't installed or didn't start	Níl SDM suiteáilte nó níor thosaigh sé
 #. text in the browser extension
-#. status when the browser can't find the app's connection; keep the name Munazzil as it is
+#. status when the browser can't find the app's connection; keep the name SDM as it is
 #, machine
-extension	Munazzil isn't installed, or its browser integration isn't set up	Níl Munazzil suiteáilte, nó níl a chomhtháthú brabhsálaí socraithe
+extension	SDM isn't installed, or its browser integration isn't set up	Níl SDM suiteáilte, nó níl a chomhtháthú brabhsálaí socraithe
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name Munazzil as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name SDM as it is
 #, machine
-extension	Munazzil then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	Íoslódálann Munazzil ansin tríd an seachfhreastalaí céanna leis an mbrabhsálaí seo. Iarrann an brabhsálaí ort uair amháin é a cheadú; má mhúchtar é seo, tarraingítear siar é sin.
+extension	SDM then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	Íoslódálann SDM ansin tríd an seachfhreastalaí céanna leis an mbrabhsálaí seo. Iarrann an brabhsálaí ort uair amháin é a cheadú; má mhúchtar é seo, tarraingítear siar é sin.
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name Munazzil as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name SDM as it is
 #, machine
-extension	Munazzil then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	Íoslódálann Munazzil ansin tríd an seachfhreastalaí céanna a úsáideann an brabhsálaí seo. Nuair atá an rogha seo múchta, ní léann an síneadh socruithe seachfhreastalaí an bhrabhsálaí.
+extension	SDM then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	Íoslódálann SDM ansin tríd an seachfhreastalaí céanna a úsáideann an brabhsálaí seo. Nuair atá an rogha seo múchta, ní léann an síneadh socruithe seachfhreastalaí an bhrabhsálaí.
 #. text in the browser extension
 #. the small arrow next to the Download video button that opens its menu (read aloud by screen readers)
 #, machine
@@ -5755,11 +5755,11 @@ extension	Never take downloads from {site}	Ná tóg íoslódálacha ó {site} ch
 #, machine
 extension	No video or sound found on this page yet. Play it, then open this again.	Níor aimsíodh aon fhíseán ná fuaim ar an leathanach seo go fóill. Seinn é, ansin oscail é seo arís.
 #. text in the browser extension
-#. pairing failed: the other Munazzil didn't answer
+#. pairing failed: the other SDM didn't answer
 #, machine
 extension	Not reached. Open its address once in this browser and accept its certificate, then try again.	Níor sroicheadh. Oscail a sheoladh uair amháin sa bhrabhsálaí seo agus glac lena theastas, ansin bain triail as arís.
 #. text in the browser extension
-#. button: open the other Munazzil's address in a tab (to accept its certificate once)
+#. button: open the other SDM's address in a tab (to accept its certificate once)
 #, machine
 extension	Open it	Oscail é
 #. text in the browser extension
@@ -5767,20 +5767,20 @@ extension	Open it	Oscail é
 #, machine
 extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or munazzil-cli pair).	Oscail a sheoladh uair amháin agus glac lena theastas, ansin iontráil cód óna Roghanna, Cianda, Péireáil gléas (nó munazzil-cli pair).
 #. text in the browser extension
-#. button in the toolbar button's popup; keep the name Munazzil as it is
+#. button in the toolbar button's popup; keep the name SDM as it is
 #, machine
-extension	Open Munazzil	Oscail Munazzil
+extension	Open SDM	Oscail SDM
 #. text in the browser extension
 #. button in the toolbar button's popup: open the app's Options
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Options...	Roghanna...
 #. text in the browser extension
-#. button: pair this browser with the other Munazzil using the code
+#. button: pair this browser with the other SDM using the code
 #, machine
 extension	Pair	Péireáil
 #. text in the browser extension
-#. placeholder of the box for the 8-digit code the other Munazzil shows
+#. placeholder of the box for the 8-digit code the other SDM shows
 #, machine
 extension	Pairing code	Cód péireála
 #. text in the browser extension
@@ -5808,13 +5808,13 @@ extension	Send downloads through this browser's proxy or VPN extension	Seol íos
 #, machine
 extension	Send downloads to	Seol íoslódálacha chuig
 #. text in the browser extension
-#. shown briefly on the download button after it was clicked; keep the name Munazzil as it is
+#. shown briefly on the download button after it was clicked; keep the name SDM as it is
 #, machine
-extension	Sent to Munazzil	Seolta chuig Munazzil
+extension	Sent to SDM	Seolta chuig SDM
 #. text in the browser extension
-#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (Munazzil is free; this is an optional donation)
+#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (SDM is free; this is an optional donation)
 #, machine
-extension	Support Munazzil	Tacaigh le Munazzil
+extension	Support SDM	Tacaigh le SDM
 #. text in the browser extension
 #. check box in the toolbar button's popup: on, downloads go to the app; off, the browser keeps them
 #, machine
@@ -5824,9 +5824,9 @@ extension	Take downloads from this browser	Glac íoslódálacha ón mbrabhsála�
 #, machine
 extension	The Chrome Web Store's rules keep this copy of the add-on away from this site's videos. Help says what you can do.	Cuireann rialacha Siopa Gréasáin Chrome cosc ar an leagan seo den bhreiseán oibriú ar fhíseáin an tsuímh seo. Insíonn Cabhair duit cad is féidir leat a dhéanamh.
 #. text in the browser extension
-#. status when the connection to the app broke off (often security software blocking it); keep the name Munazzil as it is
+#. status when the connection to the app broke off (often security software blocking it); keep the name SDM as it is
 #, machine
-extension	The connection to Munazzil failed	Theip ar an nasc le Munazzil
+extension	The connection to SDM failed	Theip ar an nasc le SDM
 #. text in the browser extension
 #. shown briefly on the download button over a video when the app's settings keep the button off on this web site
 #, machine
@@ -5844,7 +5844,7 @@ extension	The last download was left to the browser.	Fágadh an íoslódáil dhe
 #, machine
 extension	This browser isn't ticked in Options → General.	Níl an brabhsálaí seo ticáilte in Roghanna → Ginearálta.
 #. text in the browser extension
-#. choice under Send downloads to: the Munazzil on this computer
+#. choice under Send downloads to: the SDM on this computer
 #, machine
 extension	This computer	An ríomhaire seo
 #. text in the browser extension
@@ -5856,9 +5856,9 @@ extension	This download's details were too large to hand over	Bhí sonraí na h�
 #, machine
 extension	This page's player streams its video in pieces, so there's no file to list. Point at the video and use its Download video button.	Sruthaíonn seinnteoir an leathanaigh seo a fhíseán ina phíosaí, mar sin níl aon chomhad le liostú. Cuir an pointeoir ar an bhfíseán agus úsáid a chnaipe “Íoslódáil físeán”.
 #. text in the browser extension
-#. status when the app is older than the extension; keep the name Munazzil as it is
+#. status when the app is older than the extension; keep the name SDM as it is
 #, machine
-extension	Update Munazzil to use everything this extension offers	Nuashonraigh Munazzil chun gach rud a thairgeann an síneadh seo a úsáid
+extension	Update SDM to use everything this extension offers	Nuashonraigh SDM chun gach rud a thairgeann an síneadh seo a úsáid
 #. text in the browser extension
 #. why a download stayed with the browser: the app's setting 'Use advanced browser integration' is off; keep the setting's name as the app shows it
 #, machine
@@ -5974,7 +5974,7 @@ key	Up / Down	Suas / Síos
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	&About Munazzil	&Maidir le Munazzil
+menu	&About SDM	&Maidir le SDM
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6010,7 +6010,7 @@ menu	&Exit	&Scoir
 #, machine
 menu	&Import	&Iompórtáil
 #. menu command in the main window
-#. View menu: submenu choosing how large Munazzil draws its windows and text (100 % to 200 %), as a browser's zoom
+#. View menu: submenu choosing how large SDM draws its windows and text (100 % to 200 %), as a browser's zoom
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Interface size	Méid comh&éadain
@@ -6127,9 +6127,9 @@ menu	Adwaita	Adwaita
 #, machine
 menu	Aero	Aero
 #. menu command in the main window
-#. View → Draw with: a greyed note under the choices; the choice takes effect when Munazzil is started again
+#. View → Draw with: a greyed note under the choices; the choice takes effect when SDM is started again
 #, machine
-menu	Applies the next time Munazzil starts	Beidh feidhm leis an chéad uair eile a thosóidh Munazzil
+menu	Applies the next time SDM starts	Beidh feidhm leis an chéad uair eile a thosóidh SDM
 #. menu command in the main window
 #. View → Theme: a style theme's name (Mac OS X's look), a name: keep "Aqua" as written
 #, machine
@@ -6204,7 +6204,7 @@ menu	C&ustomize URL List...	Liosta URL a &Saincheapadh...
 #, machine
 menu	Check for &updates...	Seiceáil le haghaidh &nuashonruithe...
 #. menu command in the main window
-#. View → Theme: Munazzil's own look, the default (IDM's layout, Windows 11's controls)
+#. View → Theme: SDM's own look, the default (IDM's layout, Windows 11's controls)
 #, machine
 menu	Classic	Clasaiceach
 #. menu command in the main window
@@ -6250,7 +6250,7 @@ menu	Download &video from a page...	Íoslódáil &físeán ó leathanach...
 #, machine
 menu	Download in order	Íoslódáil in ord
 #. menu command in the main window
-#. View menu: submenu choosing what draws Munazzil's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
+#. View menu: submenu choosing what draws SDM's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
 #, machine
 menu	Draw with	Tarraing le
 #. menu command in the main window
@@ -6306,15 +6306,15 @@ menu	Hide drop target	Folaigh an sprioc scaoilte
 #, machine
 menu	High contrast	Ardchodarsnacht
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in Munazzil's log
+#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in SDM's log
 #, machine
 menu	It couldn't start: the log says why	Níorbh fhéidir é a thosú: deir an logáil cén fáth
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so Munazzil started again with OpenGL
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so SDM started again with OpenGL
 #, machine
 menu	Its first frame didn't show within 10 seconds	Níor taispeánadh a chéad fhráma laistigh de 10 soicind
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: Munazzil crashed or was closed while starting with it
+#. View → Draw with: a greyed note under "… didn't start here"; why: SDM crashed or was closed while starting with it
 #, machine
 menu	Its last start ended before its first frame	Níor mhair an tosú deireanach go dtí an chéad fhráma
 #. menu command in the main window
@@ -6336,7 +6336,7 @@ menu	Metro	Metro
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Munazzil &Home Page	&Príomhleathanach Munazzil
+menu	SDM &Home Page	&Príomhleathanach SDM
 #. menu command in the main window
 #, machine
 menu	Move/Rename (Ctrl-M)	Bog/Athainmnigh (Ctrl-M)
@@ -6449,7 +6449,7 @@ menu	Select &all	Roghnaigh &uile
 menu	Show &drop target	Taispeáin sprioc &scaoilte
 #. menu command in the main window
 #, machine
-menu	Show Munazzil	Taispeáin Munazzil
+menu	Show SDM	Taispeáin SDM
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6471,7 +6471,7 @@ menu	Stop Download	Cuir an íoslódáil ar stad
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Support &Munazzil	Tacaigh le &Munazzil
+menu	Support &SDM	Tacaigh le &SDM
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6481,7 +6481,7 @@ menu	Tell a &friend	Inis do &chara
 #, machine
 menu	The graphics card was lost twice in 10 minutes	Cailleadh an cárta grafaicí faoi dhó laistigh de 10 nóiméad
 #. menu command in the main window
-#. View menu: submenu choosing Munazzil's look (colours, sizes, icons): Classic, Native…
+#. View menu: submenu choosing SDM's look (colours, sizes, icons): Classic, Native…
 #, machine
 menu	Theme	Téama
 #. menu command in the main window
@@ -6605,4 +6605,4 @@ unit	{n} MB	{n} MB
 #. {n} = a number (keep the braces as they are)
 #, machine
 unit	{n} MB/sec	{n} MB/soic
-	Support Munazzil	Tacaigh le Munazzil
+	Support SDM	Tacaigh le SDM

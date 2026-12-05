@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Uyghur: tools/installer/languages.py
+﻿; SDM's installer in Uyghur: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -292,8 +292,8 @@ ShutdownBlockReasonUninstallingApp=%1 چىقىرىۋاتىدۇ.
 
 [CustomMessages]
 TaskBrowser=كۆ&رسەتكۈچ بىر گەۋدىلەشتۈرۈش (Chrome, Edge, Brave, Firefox) تەڭشەش
-TaskTorrents=Munazzil ئارقىلىق .&torrent ھۆججەتلىرى ۋە ماگنىت ئۇلىنىشلىرىنى ئېچىڭ
-TaskStartup=Windows ئى&جرا بولغاندا Munazzil نى قوزغىتىڭ
+TaskTorrents=SDM ئارقىلىق .&torrent ھۆججەتلىرى ۋە ماگنىت ئۇلىنىشلىرىنى ئېچىڭ
+TaskStartup=Windows ئى&جرا بولغاندا SDM نى قوزغىتىڭ
 TaskGroupOther=باشقىلار:
-Launch=Munazzil نى قوزغىتىش
+Launch=SDM نى قوزغىتىش
 KeepData=چۈشۈرۈش تىزىملىكىڭىز ۋە تەڭشەكلىرىڭىزنىمۇ ئۆچۈرەمسىز؟%n%nچۈشۈرۈلگەن ھۆججەتلىرىڭىزگە ھېچقانداق تەسىر يەتمەيدۇ.

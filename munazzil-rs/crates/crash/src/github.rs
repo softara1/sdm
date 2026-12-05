@@ -9,7 +9,7 @@ pub const REPO: &str = "softara1/munazzil";
 /// to fit (the full one goes in as the attached file).
 pub const URL_BUDGET: usize = 7000;
 
-/// The form's fields Munazzil fills, besides the report: (field id, value).
+/// The form's fields SDM fills, besides the report: (field id, value).
 pub type Fields = Vec<(&'static str, String)>;
 
 fn enc(s: &str) -> String {
@@ -73,7 +73,7 @@ pub async fn find(http: &reqwest::Client, signature: &str) -> Option<Found> {
     let r = http
         .get(url)
         .header("Accept", "application/vnd.github+json")
-        .header("User-Agent", "Munazzil crash reporter")
+        .header("User-Agent", "SDM crash reporter")
         .send()
         .await
         .ok()?

@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Azerbaijani: tools/installer/languages.py
+﻿; SDM's installer in Azerbaijani: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=%1 silinir.
 
 [CustomMessages]
 TaskBrowser=Brauzer inteqrasiyasını quraşdırın (&Chrome, Edge, Brave, Firefox)
-TaskTorrents=.&torrent fayllarını və maqnit keçidlərini Munazzil ilə açın
-TaskStartup=&Windows işə düşəndə Munazzil proqramını başladın
+TaskTorrents=.&torrent fayllarını və maqnit keçidlərini SDM ilə açın
+TaskStartup=&Windows işə düşəndə SDM proqramını başladın
 TaskGroupOther=Digər:
-Launch=Munazzil işə salınsın
+Launch=SDM işə salınsın
 KeepData=Yükləmə siyahınızı və parametrlərinizi də silmək istəyirsiniz?%n%nYüklənmiş fayllarınıza hər iki halda toxunulmayacaq.

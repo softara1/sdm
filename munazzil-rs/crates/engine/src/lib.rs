@@ -1,4 +1,4 @@
-//! Munazzil download engine. See notes/ENGINE.md.
+//! SDM download engine. See notes/ENGINE.md.
 
 pub mod disk;
 pub mod dns;

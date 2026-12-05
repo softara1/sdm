@@ -1,10 +1,10 @@
-﻿; Munazzil's installer in Arabic: tools/installer/languages.py
+﻿; منزّل سودان's installer in Arabic: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [CustomMessages]
 TaskBrowser=إعداد تكامل المستعرض (&B) (Chrome، Edge، Brave، Firefox)
-TaskTorrents=فتح ملفات .&torrent وروابط magnet باستخدام Munazzil
-TaskStartup=بدء تشغيل Munazzil عند بدء تشغيل &Windows
+TaskTorrents=فتح ملفات .&torrent وروابط magnet باستخدام منزّل سودان
+TaskStartup=بدء تشغيل منزّل سودان عند بدء تشغيل &Windows
 TaskGroupOther=أخرى:
-Launch=بدء تشغيل Munazzil
+Launch=بدء تشغيل منزّل سودان
 KeepData=هل تريد أيضا حذف قائمة التنزيلات والإعدادات الخاصة بك؟%n%nلن يتم المساس بملفاتك التي تم تنزيلها بأي شكل من الأشكال.

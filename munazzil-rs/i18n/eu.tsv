@@ -1,4 +1,4 @@
-# Munazzil in Basque (Euskara): tools/i18n/translate.py
+# SDM in Basque (Euskara): tools/i18n/translate.py
 # writes the rows marked '#, machine'; a native speaker deletes that line after checking.
 # context	source	translation (craft-i18n format, rows as in en.tsv)
 @id	language.name	Euskara
@@ -11,7 +11,7 @@
 #. never shown for a single download
 #. {n} = a number (keep the braces as they are)
 #, machine
-@plural	Are you sure you want to delete {n} download from Munazzil list of downloads?|Are you sure you want to delete these {n} downloads from Munazzil list of downloads?	Ziur zaude {n} deskarga ezabatu nahi duzula Munazzil-en deskarga-zerrendatik?|Ziur zaude {n} deskarga hauek ezabatu nahi dituzula Munazzil-en deskarga-zerrendatik?
+@plural	Are you sure you want to delete {n} download from SDM list of downloads?|Are you sure you want to delete these {n} downloads from SDM list of downloads?	Ziur zaude {n} deskarga ezabatu nahi duzula SDM-en deskarga-zerrendatik?|Ziur zaude {n} deskarga hauek ezabatu nahi dituzula SDM-en deskarga-zerrendatik?
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
 #. {n} = a number (keep the braces as they are)
@@ -186,7 +186,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives Munazzil a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Desbridatze-zerbitzu batek fitxategi-ostatu baten esteka deskargatzen du zure ordainpeko kontuarekin eta esteka zuzen bat ematen dio MDMri. Erabili zure kontua soilik: kontu bat edo haren estekak partekatzeak zerbitzuen baldintzak hausten ditu eta kontua eten dezake. Nabigatzaileak dagoeneko hasitako deskargak bere horretan geratzen dira.
+	A debrid service downloads a file host's link with your own paid account and gives SDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	Desbridatze-zerbitzu batek fitxategi-ostatu baten esteka deskargatzen du zure ordainpeko kontuarekin eta esteka zuzen bat ematen dio MDMri. Erabili zure kontua soilik: kontu bat edo haren estekak partekatzeak zerbitzuen baldintzak hausten ditu eta kontua eten dezake. Nabigatzaileak dagoeneko hasitako deskargak bere horretan geratzen dira.
 #. text in errors.rs
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
@@ -217,7 +217,7 @@
 #, machine
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	ordenagailu honetako zerbitzari batek deskarga beste nonbaitera bidali du, eta ez litzateke {adapter} bidez joango
 #. text in the Add torrent window
-#. Add trackers: Munazzil never contacts a tracker on this computer or the local network
+#. Add trackers: SDM never contacts a tracker on this computer or the local network
 #, machine
 	A tracker on this computer or the local network is never contacted: {line}	Ordenagailu honetako edo sare lokaleko jarraitzaile batekin ez da inoiz harremanetan jartzen: {line}
 #. text in extracting archives (a download's log, the Archive password window)
@@ -226,7 +226,7 @@
 	a volume of it is missing	bolumenetako bat falta da
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	About Munazzil	Munazzil-ri buruz
+	About SDM	SDM-ri buruz
 #. text in whereis.rs
 #. a download's server's round trip: {ms} a number of milliseconds, {reach} near, medium or far
 #, machine
@@ -280,7 +280,7 @@
 #. window title in extension.rs
 #. title of the window that offers the browser extension
 #, machine
-	Add Munazzil to your browser	Gehitu Munazzil zure arakatzailean
+	Add SDM to your browser	Gehitu SDM zure arakatzailean
 #. message or event log entry in the main window; text in the tray icon's menu
 #. link in the empty download list: opens Add URL
 #, machine
@@ -342,9 +342,9 @@
 #, machine
 	Added.	Gehituta.
 #. text in remote.rs
-#. remote control page (on a phone): a magnet link or .torrent file was added; Munazzil reads the torrent's files first
+#. remote control page (on a phone): a magnet link or .torrent file was added; SDM reads the torrent's files first
 #, machine
-	Added. Munazzil is reading the torrent: it joins the list in a moment.	Gehituta. Munazzil torrenta irakurtzen ari da: laster gehituko da zerrendara.
+	Added. SDM is reading the torrent: it joins the list in a moment.	Gehituta. SDM torrenta irakurtzen ari da: laster gehituko da zerrendara.
 #. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window
 #. noun: the web address (URL)
 #. column title: the web address (URL)
@@ -428,7 +428,7 @@
 #, machine
 	Already reported as issue #{number}: {title}	Dagoeneko #{number} arazo gisa jakinarazi da: {title}
 #. checkbox in crashui.rs
-#. crash report window: checkbox; the .dmp file holds what Munazzil had in memory
+#. crash report window: checkbox; the .dmp file holds what SDM had in memory
 #, machine
 	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords	Erantsi kraskadura-datuak (.dmp) ere: helbideak, cookieak eta pasahitzak eduki ditzake
 #. text in a dialog box
@@ -447,7 +447,7 @@
 	Always into a folder named after it	Beti bere izeneko karpeta batera
 #. checkbox in a dialog box
 #, machine
-	Always turn on Speed Limiter on Munazzil startup	Beti aktibatu Abiadura-mugatzailea Munazzil abiaraztean
+	Always turn on Speed Limiter on SDM startup	Beti aktibatu Abiadura-mugatzailea SDM abiaraztean
 #. text in regional.rs; text in the Scheduler window
 #. before noon, after a time of day (12-hour clock). Its pair is "PM": write both the same way (this language's own short marks, or both kept as AM and PM)
 #, machine
@@ -513,7 +513,7 @@
 #. text in a dialog box
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	Are you sure you want to delete "{name}" from Munazzil list of downloads?	Ziur zaude "{name}" ezabatu nahi duzula Munazzil-en deskarga-zerrendatik?
+	Are you sure you want to delete "{name}" from SDM list of downloads?	Ziur zaude "{name}" ezabatu nahi duzula SDM-en deskarga-zerrendatik?
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -652,7 +652,7 @@
 	Bosnia and Herzegovina	Bosnia eta Herzegovina
 #. text in helpers.rs
 #, machine
-	Both are open source. Munazzil gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	Biak kode irekikoak dira. Munazzil-k haien bertsio ofizialetatik lortzen ditu bere deskargatzailearekin eta fitxategi bakoitzaren sinadura egiaztatzen du exekutatu aurretik. Gutxi gorabehera 100 MB, behin.
+	Both are open source. SDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	Biak kode irekikoak dira. SDM-k haien bertsio ofizialetatik lortzen ditu bere deskargatzailearekin eta fitxategi bakoitzaren sinadura egiaztatzen du exekutatu aurretik. Gutxi gorabehera 100 MB, behin.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -682,7 +682,7 @@
 	Browse...	Arakatu...
 #. text in extension.rs
 #, machine
-	Browser integration isn't set up on this computer, so no browser can reach Munazzil yet.	Arakatzailearen integrazioa ez dago ordenagailu honetan konfiguratuta, beraz, arakatzailerik ezin da Munazzilra iritsi oraindik.
+	Browser integration isn't set up on this computer, so no browser can reach SDM yet.	Arakatzailearen integrazioa ez dago ordenagailu honetan konfiguratuta, beraz, arakatzailerik ezin da SDMra iritsi oraindik.
 #. page title in the Options window
 #, machine
 	Browser/System Integration	Arakatzaile/Sistema integrazioa
@@ -814,16 +814,16 @@
 #, machine
 	Check for updates	Eguneratzeak bilatu
 #. checkbox in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. check box in the update window: look for a new version every time Munazzil starts
+#. check box in the update window: look for a new version every time SDM starts
 #, machine
 	Check for updates at every start	Egiaztatu eguneratzeak abiarazte bakoitzean
 #. text in helpers.rs
 #, machine
 	Check your connection, then try again, or get them later from the video window.	Egiaztatu konexioa, eta saiatu berriro, edo lortu geroago bideoaren leihotik.
 #. text in the Options window
-#. tooltip of the close-setting: checked keeps Munazzil running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
+#. tooltip of the close-setting: checked keeps SDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
-	Checked, closing the window keeps Munazzil running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits Munazzil	Markatuta badago, leihoa ixten denean Munazzil martxan mantentzen da: jakinarazpen-eremuan ezkutatzen da erabilgarri badago, edo ataza-barran minimizatzen da bestela, eta deskargak jarraitzen dute; markatu gabe badago, ixten denean Munazzil-tik irteten da.
+	Checked, closing the window keeps SDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits SDM	Markatuta badago, leihoa ixten denean SDM martxan mantentzen da: jakinarazpen-eremuan ezkutatzen da erabilgarri badago, edo ataza-barran minimizatzen da bestela, eta deskargak jarraitzen dute; markatu gabe badago, ixten denean SDM-tik irteten da.
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -882,7 +882,7 @@
 	Choose a language	Hizkuntza aukeratu
 #. text in langpick.rs
 #, machine
-	Choose the language Munazzil shows its windows in:	Aukeratu Munazzil-ek bere leihoak erakusteko erabiliko duen hizkuntza:
+	Choose the language SDM shows its windows in:	Aukeratu SDM-ek bere leihoak erakusteko erabiliko duen hizkuntza:
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the title of the window, and the tooltip of the button, that pick a browser profile's folder
 #, machine
@@ -962,7 +962,7 @@
 #, machine
 	Congo	Kongo
 #. text in extension.rs
-#. in the browser extension's window, beside a browser whose extension reached Munazzil
+#. in the browser extension's window, beside a browser whose extension reached SDM
 #, machine
 	Connected	Konektatuta
 #. text in extension.rs
@@ -1038,13 +1038,13 @@
 	Customize "Download progress" dialog	Pertsonalizatu «Deskargaren aurrerapena» elkarrizketa-koadroa
 #. text in the Options window
 #, machine
-	Customize keys to prevent or force downloading with Munazzil	Pertsonalizatu Munazzil-rekin deskargatzea eragozteko edo behartzeko teklak
+	Customize keys to prevent or force downloading with SDM	Pertsonalizatu SDM-rekin deskargatzea eragozteko edo behartzeko teklak
 #. text in the Options window
 #, machine
-	Customize Munazzil Download panels in browsers	Pertsonalizatu arakatzaileetako Munazzil deskarga-panelak
+	Customize SDM Download panels in browsers	Pertsonalizatu arakatzaileetako SDM deskarga-panelak
 #. text in the Options window
 #, machine
-	Customize Munazzil menu items in context menu of browsers	Pertsonalizatu arakatzaileetako laster-menuetako Munazzil menu-elementuak
+	Customize SDM menu items in context menu of browsers	Pertsonalizatu arakatzaileetako laster-menuetako SDM menu-elementuak
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1417,9 +1417,9 @@
 #, machine
 	Empty: all of them. On most sites the newest come first.	Hutsik: guztiak. Gune gehienetan berrienak agertzen dira lehenik.
 #. text in crashui.rs
-#. crash report window button: end the frozen Munazzil and start it again
+#. crash report window button: end the frozen SDM and start it again
 #, machine
-	End and restart Munazzil	Munazzil amaitu eta berrabiarazi
+	End and restart SDM	SDM amaitu eta berrabiarazi
 #. text in the Add torrent window
 #, machine
 	Enter a magnet link or choose a .torrent file	Sartu magnet esteka bat edo aukeratu .torrent fitxategi bat
@@ -1502,7 +1502,7 @@
 	Exit	Irten
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 #, machine
-	Exit Munazzil when done	Irten Munazzil-etik amaitzean
+	Exit SDM when done	Irten SDM-etik amaitzean
 #. text in the Checksum window
 #, machine
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	Espero den egiaztapen-suma (MD5, SHA-1, SHA-256, SHA-512 edo CRC32):
@@ -1688,7 +1688,7 @@
 #, machine
 	For example:  {address}	Adibidez: {address}
 #. text in the Add torrent window
-#. Torrent settings, under the switch that makes Munazzil open magnet links and .torrent files (macOS, Linux)
+#. Torrent settings, under the switch that makes SDM open magnet links and .torrent files (macOS, Linux)
 #, machine
 	For your account only. Another app set as the default stays first.	Zure konturako bakarrik. Beste aplikazio bat lehenetsi gisa ezarrita badago, horrek jarraituko du lehenengo.
 #. text in the Add torrent window
@@ -1698,7 +1698,7 @@
 #, machine
 	Force processes to terminate	Prozesuak amaitzera behartu
 #. text in remote.rs
-#. remote control page (on a phone): menu command: unpair this phone or computer from Munazzil
+#. remote control page (on a phone): menu command: unpair this phone or computer from SDM
 #, machine
 	Forget this device	Ahaztu gailu hau
 #. text in remote.rs
@@ -1909,11 +1909,11 @@
 #, machine
 	Help	Laguntza
 #. window title in helpers.rs
-#. window title: where Munazzil takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where SDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
 #, machine
 	Helpers	Laguntzaileak
 #. button in gallerydlg.rs; button in the Download video window
-#. button in Download video: where Munazzil takes yt-dlp and ffmpeg from
+#. button in Download video: where SDM takes yt-dlp and ffmpeg from
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Helpers...	Laguntzaileak...
@@ -1938,7 +1938,7 @@
 	Hide web pages	Web-orriak ezkutatu
 #. text in the Options window
 #, machine
-	Hold Alt while clicking a link to let the browser download it instead of Munazzil.	Eduki sakatuta Alt esteka batean klik egitean, arakatzaileak deskarga dezan Munazzilk egin beharrean.
+	Hold Alt while clicking a link to let the browser download it instead of SDM.	Eduki sakatuta Alt esteka batean klik egitean, arakatzaileak deskarga dezan SDMk egin beharrean.
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Home page	Hasierako orria
@@ -1974,7 +1974,7 @@
 	Hungary	Hungaria
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	I download with Munazzil: fast, free, and it looks like the download manager you already know. {link}	Munazzil-ekin deskargatzen dut: azkarra, doakoa eta dagoeneko ezagutzen duzun deskarga-kudeatzailearen antzekoa da. {link}
+	I download with SDM: fast, free, and it looks like the download manager you already know. {link}	SDM-ekin deskargatzen dut: azkarra, doakoa eta dagoeneko ezagutzen duzun deskarga-kudeatzailearen antzekoa da. {link}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2002,7 +2002,7 @@
 #, machine
 	In the categories: the selected category's menu	Kategorietan: hautatutako kategoriaren menua
 #. text in the Options window
-#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; Munazzil never unlocks it
+#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; SDM never unlocks it
 #, machine
 	in the locked keyring	blokeatutako giltza-sortan
 #. text in standard windows
@@ -2042,7 +2042,7 @@
 #, machine
 	Install it by hand	Eskuz instalatu
 #. text in unix.rs
-#. Linux, after a missing library's name, on a distribution Munazzil doesn't know
+#. Linux, after a missing library's name, on a distribution SDM doesn't know
 #, machine
 	Install what's missing from your distribution's packages.	Instalatu falta dena zure banaketaren paketeetatik.
 #. text in the Download video window
@@ -2101,7 +2101,7 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
-	it is not an archive Munazzil extracts	MDMk ateratzen ez duen artxiboa da
+	it is not an archive SDM extracts	MDMk ateratzen ez duen artxiboa da
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -2122,7 +2122,7 @@
 #. text in the Batch download window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to Munazzil download queue. Use the asterisk wildcard for the file name pattern.	Fitxategi-izen sekuentzialen talde bat gehitu daiteke, hala nola img001.jpg, img002.jpg, etab.,\nimg100.jpg, MDMren deskarga-ilaran. Erabili izartxoaren komodina fitxategi-izenaren ereduan.
+	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to SDM download queue. Use the asterisk wildcard for the file name pattern.	Fitxategi-izen sekuentzialen talde bat gehitu daiteke, hala nola img001.jpg, img002.jpg, etab.,\nimg100.jpg, MDMren deskarga-ilaran. Erabili izartxoaren komodina fitxategi-izenaren ereduan.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2170,7 +2170,7 @@
 #, machine
 	KBytes/sec	KB/s
 #. text in the Options window
-#. checkbox: closing keeps Munazzil running, in the notification area when available or else the taskbar, instead of quitting
+#. checkbox: closing keeps SDM running, in the notification area when available or else the taskbar, instead of quitting
 #, machine
 	Keep running when closing the window	Mantendu martxan leihoa ixten denean
 #. checkbox in the Add torrent window
@@ -2188,7 +2188,7 @@
 #, machine
 	Keyboard shortcuts	Teklatuko lasterbideak
 #. window title in the Options window
-#. window title: the keys that force or prevent downloading with Munazzil
+#. window title: the keys that force or prevent downloading with SDM
 #, machine
 	Keys	Gakoak
 #. button in the Options window
@@ -2224,14 +2224,14 @@
 #, machine
 	Laos	Laos
 #. message or event log entry in the main window
-#. RSS: a feed bigger than Munazzil reads (5 MB)
+#. RSS: a feed bigger than SDM reads (5 MB)
 #, machine
 	larger than a feed can be	jario bat izan daitekeena baino handiagoa
 #. text in the Batch download window
 #, machine
 	Last file:	Azken fitxategia:
 #. text in the Options window
-#. column title: when the device last reached Munazzil
+#. column title: when the device last reached SDM
 #, machine
 	Last seen	Azken ikusia
 #. text in a download's Properties window
@@ -2249,7 +2249,7 @@
 	Latvia	Letonia
 #. text in the Options window
 #, machine
-	Launch Munazzil on startup	Hasi Munazzil sistema abiaraztean
+	Launch SDM on startup	Hasi SDM sistema abiaraztean
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2261,7 +2261,7 @@
 #. checkbox in the Options window
 #. Options → Remote check box (off by default)
 #, machine
-	Let phones and computers on the local network control Munazzil	Utzi tokiko sareko telefono eta ordenagailuei Munazzil kontrolatzen
+	Let phones and computers on the local network control SDM	Utzi tokiko sareko telefono eta ordenagailuei SDM kontrolatzen
 #. option (radio button) in the Batch download window
 #. the * in the address runs through letters
 #, machine
@@ -2310,7 +2310,7 @@
 #, machine
 	List the rest	Gainerakoa zerrendatu
 #. text in the Options window
-#. Options → Remote: label before the choice of the address Munazzil listens on
+#. Options → Remote: label before the choice of the address SDM listens on
 #, machine
 	Listen on:	Entzun hemen:
 #. text in playlistdlg.rs
@@ -2479,32 +2479,32 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: the remote control isn't listening (no network, port taken): the Remote page says why
 #, machine
-	Munazzil can't be reached on the network now: Options → Remote says why.	Munazzil ezin da sarean iritsi orain: Aukerak → Urrunekoa atalean zergatia azaltzen da.
+	SDM can't be reached on the network now: Options → Remote says why.	SDM ezin da sarean iritsi orain: Aukerak → Urrunekoa atalean zergatia azaltzen da.
 #. text in remote.rs
-#. remote control page (on a phone): the address typed isn't one Munazzil downloads (not http, https, ftp or magnet)
+#. remote control page (on a phone): the address typed isn't one SDM downloads (not http, https, ftp or magnet)
 #, machine
-	Munazzil cannot download this address.	Munazzil-k ezin du helbide hau deskargatu.
+	SDM cannot download this address.	SDM-k ezin du helbide hau deskargatu.
 #. text in remote.rs
 #. remote control page (on a phone): adding a download failed
 #, machine
-	Munazzil could not add it.	Munazzil-k ezin izan du gehitu.
+	SDM could not add it.	SDM-k ezin izan du gehitu.
 #. text in remote.rs
 #. remote control page (on a phone): an action failed
 #, machine
-	Munazzil could not do it.	Munazzil-k ezin izan du egin.
+	SDM could not do it.	SDM-k ezin izan du egin.
 #. text in remote.rs
-#. remote control page (on a phone): Munazzil can't be reached while pairing
+#. remote control page (on a phone): SDM can't be reached while pairing
 #, machine
-	Munazzil does not answer. Check that it is running and on the same network.	Munazzil-k ez du erantzuten. Egiaztatu martxan dagoela eta sare berean.
+	SDM does not answer. Check that it is running and on the same network.	SDM-k ez du erantzuten. Egiaztatu martxan dagoela eta sare berean.
 #. text in remote.rs
-#. remote control page (on a phone): Munazzil can't be reached now; the page keeps trying by itself
+#. remote control page (on a phone): SDM can't be reached now; the page keeps trying by itself
 #. the trailing ... means it is still going on: keep it
 #, machine
-	Munazzil does not answer. Trying again...	Munazzil-k ez du erantzuten. Berriro saiatzen...
+	SDM does not answer. Trying again...	SDM-k ez du erantzuten. Berriro saiatzen...
 #. text in remote.rs
-#. remote control page (on a phone): no pairing code is shown in Munazzil; "Pair a device" is Munazzil's button
+#. remote control page (on a phone): no pairing code is shown in SDM; "Pair a device" is SDM's button
 #, machine
-	Munazzil shows no code now. Click Pair a device there first.	Munazzil-k ez du koderik erakusten orain. Egin klik lehenik Parekatu gailu bat botoian.
+	SDM shows no code now. Click Pair a device there first.	SDM-k ez du koderik erakusten orain. Egin klik lehenik Parekatu gailu bat botoian.
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 #, machine
@@ -2522,7 +2522,7 @@
 #, machine
 	Minimize	Minimizatu
 #. text in the Options window
-#. checkbox: the Minimize button hides Munazzil's windows to the notification area (system tray) instead of the taskbar
+#. checkbox: the Minimize button hides SDM's windows to the notification area (system tray) instead of the taskbar
 #, machine
 	Minimize to the notification area	Minimizatu jakinarazpen-eremura
 #. text in rssdlg.rs; text in the Add torrent window
@@ -2536,54 +2536,54 @@
 	Missing	Falta da
 #. message or event log entry in the main window; window title in a dialog box; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Munazzil	Munazzil
+	Sudan Download Manager	SDM
 #. text in unix.rs
 #. Linux, at start, on the terminal and in a message box: a library the window needs isn't installed; {libraries} = its file names (libxkbcommon-x11.so.0…), left as they are
 #, machine
-	Munazzil can't open its window: this system lacks {libraries}.	Munazzil-k ezin du leihoa ireki: sistema honetan ez daude {libraries}.
+	SDM can't open its window: this system lacks {libraries}.	SDM-k ezin du leihoa ireki: sistema honetan ez daude {libraries}.
 #. text in crashui.rs
-#. crash report window heading: Munazzil crashed and is gone
+#. crash report window heading: SDM crashed and is gone
 #, machine
-	Munazzil closed unexpectedly	Munazzil ustekabean itxi da
+	SDM closed unexpectedly	SDM ustekabean itxi da
 #. window title in the Options window
 #, machine
-	Munazzil Configuration	Munazzil konfigurazioa
+	SDM Configuration	SDM konfigurazioa
 #. text in crashui.rs
 #, machine
-	Munazzil crash report	Munazzil hutsegite-txostena
+	SDM crash report	SDM hutsegite-txostena
 #. text in crashui.rs
-#. crash report window heading: an internal error, Munazzil still running
+#. crash report window heading: an internal error, SDM still running
 #, machine
-	Munazzil hit an internal error	Munazzil-ek barne-errore bat izan du
+	SDM hit an internal error	SDM-ek barne-errore bat izan du
 #. text in wake.rs
 #. why the computer isn't going to sleep, in the system's list of programs that keep it awake; {queue} = the queue's name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
-	Munazzil is running the queue "{queue}"	Munazzil "{queue}" ilara exekutatzen ari da
+	SDM is running the queue "{queue}"	SDM "{queue}" ilara exekutatzen ari da
 #. text in crashui.rs
-#. crash report window heading: Munazzil's window doesn't answer (frozen)
+#. crash report window heading: SDM's window doesn't answer (frozen)
 #, machine
-	Munazzil stopped responding	Munazzil-ek erantzuteari utzi dio
+	SDM stopped responding	SDM-ek erantzuteari utzi dio
 #. text in crashui.rs
 #, machine
-	Munazzil stopped responding for a while	Munazzil-ek denbora batez ez du erantzun
+	SDM stopped responding for a while	SDM-ek denbora batez ez du erantzun
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	Munazzil writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	Munazzil-ek konexio guztiak zuzenean idazten ditu azken\nfitxategian (haren ondoan dagoen zati-fitxategi eskas bat), beraz, ez da aldi baterako direktoriorik eta ez da\nmuntatze-urratsik behar.
+	SDM writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	SDM-ek konexio guztiak zuzenean idazten ditu azken\nfitxategian (haren ondoan dagoen zati-fitxategi eskas bat), beraz, ez da aldi baterako direktoriorik eta ez da\nmuntatze-urratsik behar.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Munazzil {version} is available (released {date}).	Munazzil {version} eskuragarri dago (argitaratua {date}).
+	SDM {version} is available (released {date}).	SDM {version} eskuragarri dago (argitaratua {date}).
 #. text in helpers.rs
-#. Video helpers: {version} = the version of Munazzil's own copy
+#. Video helpers: {version} = the version of SDM's own copy
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Munazzil's own copy, version {version}	Munazzil-en kopia propioa, {version} bertsioa
+	SDM's own copy, version {version}	SDM-en kopia propioa, {version} bertsioa
 #. text in unix.rs
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
-	Munazzil's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	Munazzil-en X11 leihoak {libraries} behar ditu, baina sistema honek ez ditu: Wayland-en irekiko da, eta menuak agian ez dira tituluetatik gertu irekiko.
+	SDM's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	SDM-en X11 leihoak {libraries} behar ditu, baina sistema honek ez ditu: Wayland-en irekiko da, eta menuak agian ez dira tituluetatik gertu irekiko.
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -2788,11 +2788,11 @@
 #, machine
 	No addresses yet	Oraindik ez dago helbiderik
 #. text in extension.rs
-#. a check of Test browser integration (Linux, macOS): Munazzil found no browser it can connect to (one installed as a Flatpak isn't found)
+#. a check of Test browser integration (Linux, macOS): SDM found no browser it can connect to (one installed as a Flatpak isn't found)
 #, machine
-	No browser Munazzil can connect to was found	Ez da aurkitu Munazzil konekta daitekeen arakatzailerik
+	No browser SDM can connect to was found	Ez da aurkitu SDM konekta daitekeen arakatzailerik
 #. text in extension.rs
-#. a check of Test browser integration: no browser's extension has reached Munazzil
+#. a check of Test browser integration: no browser's extension has reached SDM
 #, machine
 	No browser's extension has connected yet	Oraindik ez da arakatzailerik konektatu
 #. text in torrent downloads
@@ -2858,9 +2858,9 @@
 #, machine
 	No proxy/socks	Proxy/Socks gabe
 #. text in the Options window
-#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in Munazzil's settings folder, which only the user's account may read
+#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in SDM's settings folder, which only the user's account may read
 #, machine
-	No system keyring answered, so sign-ins and passwords are kept in Munazzil's settings, which only you can read.	Sistemaren giltza-sortak ez du erantzun, beraz, saio-hasierak eta pasahitzak MDMren ezarpenetan gordetzen dira, zuk bakarrik irakur ditzakezunetan.
+	No system keyring answered, so sign-ins and passwords are kept in SDM's settings, which only you can read.	Sistemaren giltza-sortak ez du erantzun, beraz, saio-hasierak eta pasahitzak MDMren ezarpenetan gordetzen dira, zuk bakarrik irakur ditzakezunetan.
 #. message or event log entry in the main window
 #. event log entry: Add trackers changed nothing, the torrent had them all
 #, machine
@@ -2991,7 +2991,7 @@
 #. text in the Options window
 #. Options → Remote → Status: the remote control is off
 #, machine
-	Off: nothing on the network can reach Munazzil.	Desaktibatuta: sarean ezerk ezin du Munazzil-ra iritsi.
+	Off: nothing on the network can reach SDM.	Desaktibatuta: sarean ezerk ezin du SDM-ra iritsi.
 #. text in the Options window
 #, machine
 	Offer to download links copied to the clipboard	Kopiatutako estekak arbelean deskargatzeko eskaini
@@ -3018,7 +3018,7 @@
 #, machine
 	On macOS, only an administrator can schedule a wake	macOSen, administratzaile batek bakarrik programa dezake esnatzea
 #. text in remote.rs
-#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are Munazzil's dialog, tab and button
+#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are SDM's dialog, tab and button
 #, machine
 	On the computer, open Options, then Remote, and click Pair a device. Enter the code it shows.	Ordenagailuan, ireki Aukerak, gero Urrunekoa, eta egin klik Parekatu gailu bat botoian. Sartu erakusten duen kodea.
 #. text in the Options window
@@ -3067,9 +3067,9 @@
 #. text in the Options window
 #. Options → Remote, at the bottom of the page
 #, machine
-	Only paired devices see or change anything. The first time, the phone's browser warns about Munazzil's own certificate: its fingerprint is the one above.	Parekatu diren gailuek bakarrik ikusi edo alda dezakete ezer. Lehen aldiz, telefonoaren nabigatzaileak Munazzil-ren ziurtagiriari buruz ohartaraziko du: bere hatz-marka goiko hori da.
+	Only paired devices see or change anything. The first time, the phone's browser warns about SDM's own certificate: its fingerprint is the one above.	Parekatu diren gailuek bakarrik ikusi edo alda dezakete ezer. Lehen aldiz, telefonoaren nabigatzaileak SDM-ren ziurtagiriari buruz ohartaraziko du: bere hatz-marka goiko hori da.
 #. text in playlistdlg.rs
-#. in Download video, a list longer than Munazzil lists: only its first {n} videos are shown
+#. in Download video, a list longer than SDM lists: only its first {n} videos are shown
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Only the first {n} videos are listed.	Lehenengo {n} bideoak soilik zerrendatzen dira.
@@ -3089,10 +3089,10 @@
 	Open folder	Ireki karpeta
 #. checkbox in the Add torrent window
 #, machine
-	Open magnet links and .torrent files with Munazzil	Ireki magnet estekak eta .torrent fitxategiak Munazzil-ekin
+	Open magnet links and .torrent files with SDM	Ireki magnet estekak eta .torrent fitxategiak SDM-ekin
 #. text in the tray icon's menu
 #, machine
-	Open Munazzil	Ireki Munazzil
+	Open SDM	Ireki SDM
 #. text in extension.rs
 #. step 2 of turning on the Safari extension; Cmd is the Command key
 #, machine
@@ -3148,7 +3148,7 @@
 #, machine
 	Page address	Orriaren helbidea
 #. text in remote.rs
-#. remote control page (on a phone): button: pair this phone with Munazzil
+#. remote control page (on a phone): button: pair this phone with SDM
 #, machine
 	Pair	Parekatu
 #. window title in the Options window
@@ -3163,7 +3163,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): title of the pairing screen
 #, machine
-	Pair with Munazzil	Munazzil aplikazioarekin parekatu
+	Pair with SDM	SDM aplikazioarekin parekatu
 #. text in the Options window
 #. column title: when the device was paired
 #, machine
@@ -3446,11 +3446,11 @@
 #, machine
 	Remember this path for "{category}" category	Gogoratu bide hau "{category}" kategoriarako
 #. text in the Options window
-#. tab title: control Munazzil from a phone or another computer on the local network
+#. tab title: control SDM from a phone or another computer on the local network
 #, machine
 	Remote	Urrunekoa
 #. text in the Options window
-#. Options page title: control Munazzil from a phone or another computer on the local network
+#. Options page title: control SDM from a phone or another computer on the local network
 #, machine
 	Remote control	Urruneko kontrola
 #. button in the Options window; text in remote.rs; button in rssdlg.rs
@@ -3476,9 +3476,9 @@
 #, machine
 	Replace asterisk to	Ordeztu asteriskoa honekin
 #. text in crashui.rs
-#. crash report window button: start Munazzil again
+#. crash report window button: start SDM again
 #, machine
-	Restart Munazzil	Berrabiarazi Munazzil
+	Restart SDM	Berrabiarazi SDM
 #. button in the Options window; text in the Options window
 #, machine
 	Restore the built-in categories	Berrezarri kategoria integratuak
@@ -3649,7 +3649,7 @@
 	Select or unselect the download with the dotted outline	Hautatu edo desautatu deskarga ertz puntudunarekin
 #. group box title in the Options window
 #, machine
-	Select sounds for Munazzil events	Hautatu soinuak Munazzil gertaeretarako
+	Select sounds for SDM events	Hautatu soinuak SDM gertaeretarako
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Select the downloads in the box	Hautatu koadroko deskargak
@@ -3672,7 +3672,7 @@
 #, machine
 	Send this to a friend:	Bidali hau lagun bati:
 #. text in the Options window
-#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; Munazzil then downloads the files from it (no connections to peers)
+#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; SDM then downloads the files from it (no connections to peers)
 #, machine
 	Send torrents and magnet links to the first account instead of to peers	Bidali torrentak eta magnet estekak lehen kontura, parekoetara bidali beharrean
 #. text in countries.rs
@@ -3717,8 +3717,8 @@
 #, machine
 	Set file creation date as provided by the server	Ezarri fitxategia sortzeko data zerbitzariak emandakoa
 #. button in extension.rs; button in the Options window
-#. button in the browser extension's window: register Munazzil's helper with the browsers
-#. button in Test browser integration: register Munazzil's helper with the browsers
+#. button in the browser extension's window: register SDM's helper with the browsers
+#. button in Test browser integration: register SDM's helper with the browsers
 #, machine
 	Set it up	Konfiguratu
 #. message or event log entry in the main window
@@ -3865,7 +3865,7 @@
 	Sites Logins	Guneen saioak
 #. text in helpers.rs
 #, machine
-	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system Munazzil uses yours: install ffmpeg with your package manager.	Guneek kalitate onena bideo eta audio bereizita bidaltzen dute, eta ffmpeg-ek batzen ditu. Sistema honetan Munazzil-k zurea erabiltzen du: instalatu ffmpeg zure pakete-kudeatzailearekin.
+	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system SDM uses yours: install ffmpeg with your package manager.	Guneek kalitate onena bideo eta audio bereizita bidaltzen dute, eta ffmpeg-ek batzen ditu. Sistema honetan SDM-k zurea erabiltzen du: instalatu ffmpeg zure pakete-kudeatzailearekin.
 #. text in helpers.rs
 #, machine
 	Sites send their best quality as separate video and audio. ffmpeg puts them together into one file that plays anywhere.	Guneek kalitate onena bideo eta audio bereizita bidaltzen dute. ffmpeg-ek fitxategi bakar batean batzen ditu, edonon erreproduzitzeko.
@@ -3975,7 +3975,7 @@
 	Start download at	Hasi deskarga hemen:
 #. checkbox in the Scheduler window
 #, machine
-	Start download on Munazzil startup	Hasi deskarga Munazzil abiaraztean
+	Start download on SDM startup	Hasi deskarga SDM abiaraztean
 #. checkbox in the Options window
 #, machine
 	Start downloading immediately while displaying "Download File Info" dialog	Hasi deskargatzen berehala, «Deskargatu fitxategiaren informazioa» elkarrizketa-koadroa bistaratzen den bitartean
@@ -4006,11 +4006,11 @@
 #, machine
 	Started with gallery-dl {version}	gallery-dl {version} bertsioarekin hasi da
 #. text in the Options window
-#. the same tooltip where no notification area (system tray) shows Munazzil's icon (some Linux desktops): its window starts minimized instead
+#. the same tooltip where no notification area (system tray) shows SDM's icon (some Linux desktops): its window starts minimized instead
 #, machine
 	Started with the computer, it starts minimized: no notification area shows its icon here	Ordenagailuarekin batera abiarazita, minimizatuta hasten da: jakinarazpen-eremuan ez da bere ikonoa erakusten hemen
 #. text in the Options window
-#. tooltip of "Launch Munazzil on startup": started with the computer, Munazzil's window stays hidden, its icon in the notification area (system tray)
+#. tooltip of "Launch SDM on startup": started with the computer, SDM's window stays hidden, its icon in the notification area (system tray)
 #, machine
 	Started with the computer, it waits in the notification area	Ordenagailuarekin batera abiarazita, jakinarazpen-eremuan itxaroten du
 #. message or event log entry in the main window
@@ -4224,13 +4224,13 @@
 #, machine
 	The best qualities, MP3, Opus and FLAC need ffmpeg: install it with your system's package manager (or Homebrew).	Kalitate onenek eta MP3, Opus eta FLAC formatuek ffmpeg behar dute: instalatu zure sistemako pakete-kudeatzailearekin (edo Homebrew-rekin).
 #. text in the settings
-#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and Munazzil can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
+#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and SDM can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
 #, machine
 	the browser's proxy (a VPN or proxy extension) asks for a login only that extension has: use the VPN's own app, or choose its network adapter in Options → Proxy / Socks	arakatzailearen proxyak (VPN edo proxy-luzapen batek) luzapen horrek bakarrik duen saioa hasteko datuak eskatzen ditu: erabili VPNaren aplikazioa, edo aukeratu haren sare-egokitzailea Aukerak → Proxy / Socks atalean
 #. text in extension.rs
-#. a check of Test browser integration: the browsers find Munazzil's helper program
+#. a check of Test browser integration: the browsers find SDM's helper program
 #, machine
-	The browsers can find Munazzil	Arakatzaileek Munazzil aurki dezakete
+	The browsers can find SDM	Arakatzaileek SDM aurki dezakete
 #. text in the Options window
 #. Options → Remote → Status: the settings were changed; they apply on OK
 #, machine
@@ -4254,7 +4254,7 @@
 #. text in the Scheduler window
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 #, machine
-	The computer is woken a minute before the start time and kept awake while the queue runs. Munazzil has to be running (it can wait in the notification area).	Ordenagailua hasiera-ordua baino minutu bat lehenago esnatzen da eta esna mantentzen da ilara martxan dagoen bitartean. Munazzil martxan egon behar du (jakinarazpen-eremuan itxaron dezake).
+	The computer is woken a minute before the start time and kept awake while the queue runs. SDM has to be running (it can wait in the notification area).	Ordenagailua hasiera-ordua baino minutu bat lehenago esnatzen da eta esna mantentzen da ilara martxan dagoen bitartean. SDM martxan egon behar du (jakinarazpen-eremuan itxaron dezake).
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -4299,7 +4299,7 @@
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
-	The download list could not be saved: {error}. Changes are kept while Munazzil runs.	Ezin izan da deskarga-zerrenda gorde: {error}. Aldaketak Munazzil martxan dagoen bitartean gordetzen dira.
+	The download list could not be saved: {error}. Changes are kept while SDM runs.	Ezin izan da deskarga-zerrenda gorde: {error}. Aldaketak SDM martxan dagoen bitartean gordetzen dira.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit.	Dagoeneko ezagutzen duzun deskarga-kudeatzailea, azkarragoa izateko berreraikia. Doakoa eta kode irekikoa, GNU GPL 3. bertsioaren edo berriagoaren arabera. Bideoak yt-dlp-k aurkitzen ditu; torrentak librqbit-en exekutatzen dira.
@@ -4425,7 +4425,7 @@
 #. text in a dialog box
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	The selected download is not complete. Are you sure you want to delete\nit from Munazzil list of downloads?	Hautatutako deskarga ez dago osatuta. Ziur zaude\nMunazzil-en deskarga-zerrendatik ezabatu nahi duzula?
+	The selected download is not complete. Are you sure you want to delete\nit from SDM list of downloads?	Hautatutako deskarga ez dago osatuta. Ziur zaude\nSDM-en deskarga-zerrendatik ezabatu nahi duzula?
 #. text in errors.rs
 #, machine
 	the server answered {status}	zerbitzariak {status} erantzun du
@@ -4460,9 +4460,9 @@
 #, machine
 	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).	Ezin izan dira sinboloak eskuratu: txostenaren lerro batzuek helbideak erakusten dituzte izenen ordez (garatzaileek irakur ditzakete hala ere).
 #. text in the Options window
-#. Options → Accounts (Linux): the system keyring is locked (Munazzil never unlocks it: that would ask for its password), so the sign-ins stay in Munazzil's settings folder, which only the user's account may read
+#. Options → Accounts (Linux): the system keyring is locked (SDM never unlocks it: that would ask for its password), so the sign-ins stay in SDM's settings folder, which only the user's account may read
 #, machine
-	The system keyring is locked and Munazzil doesn't unlock it, so sign-ins and passwords are kept in Munazzil's settings, which only you can read.	Sistemaren giltza-sorta blokeatuta dago eta MDMk ez du desblokeatzen, beraz, saio-hasierak eta pasahitzak MDMren ezarpenetan gordetzen dira, zuk bakarrik irakur ditzakezunetan.
+	The system keyring is locked and SDM doesn't unlock it, so sign-ins and passwords are kept in SDM's settings, which only you can read.	Sistemaren giltza-sorta blokeatuta dago eta MDMk ez du desblokeatzen, beraz, saio-hasierak eta pasahitzak MDMren ezarpenetan gordetzen dira, zuk bakarrik irakur ditzakezunetan.
 #. text in the Options window
 #. Options → Connection → DNS: the operating system's own DNS (the default)
 #, machine
@@ -4494,7 +4494,7 @@
 #, machine
 	The web page from which this file was obtained:	Fitxategi hau lortu den web-orria:
 #. message or event log entry in the main window
-#. the kind of file View → Theme → Add a theme file lists: Munazzil's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
+#. the kind of file View → Theme → Add a theme file lists: SDM's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
 #, machine
 	Themes and colour schemes	Gaiak eta kolore-eskemak
 #. text in the Options window
@@ -4553,7 +4553,7 @@
 #, machine
 	This date has passed: the queue will not start	Data hori igaro da: ilara ez da hasiko
 #. text in remote.rs
-#. remote control page (on a phone): label of the box naming this phone (shown in Munazzil's list of paired devices)
+#. remote control page (on a phone): label of the box naming this phone (shown in SDM's list of paired devices)
 #, machine
 	This device's name	Gailu honen izena
 #. message or event log entry in the main window
@@ -4652,7 +4652,7 @@
 #. message or event log entry in the main window
 #. event log: a torrent goes through the user's debrid account, not to peers; {service} its name ("Real-Debrid")
 #, machine
-	Through {service}: the service downloads the torrent, then Munazzil its files	{service} bidez: zerbitzuak torrenta deskargatzen du, eta gero MDMk haren fitxategiak deskargatzen ditu
+	Through {service}: the service downloads the torrent, then SDM its files	{service} bidez: zerbitzuak torrenta deskargatzen du, eta gero MDMk haren fitxategiak deskargatzen ditu
 #. text in the Scheduler window
 #, machine
 	Thursday	Osteguna
@@ -4789,7 +4789,7 @@
 #. text in extension.rs
 #. step 8 of turning on the Safari extension
 #, machine
-	Turn on "Munazzil" and allow it on all websites.	Aktibatu «Munazzil» eta baimendu webgune guztietan.
+	Turn on "SDM" and allow it on all websites.	Aktibatu «SDM» eta baimendu webgune guztietan.
 #. text in extension.rs
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 #, machine
@@ -4845,7 +4845,7 @@
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
 #, machine
-	Type this code at {page} and allow Munazzil; waiting for you (the code expires in {time}).	Idatzi kode hau {page} helbidean eta baimendu Munazzil; zure zain (kodea {time} barru iraungiko da).
+	Type this code at {page} and allow SDM; waiting for you (the code expires in {time}).	Idatzi kode hau {page} helbidean eta baimendu SDM; zure zain (kodea {time} barru iraungiko da).
 #. tooltip (why a control is greyed) in the Find window
 #. tooltip of the greyed Find button
 #, machine
@@ -4940,9 +4940,9 @@
 #, machine
 	Use FTP in PASV mode	Erabili FTP PASV moduan
 #. button in helpers.rs
-#. Video helpers: button: go back to the copy Munazzil downloads and checks itself
+#. Video helpers: button: go back to the copy SDM downloads and checks itself
 #, machine
-	Use Munazzil's own copy	Erabili MDMren kopia propioa
+	Use SDM's own copy	Erabili MDMren kopia propioa
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
@@ -5136,9 +5136,9 @@
 #, machine
 	Windows allows wake timers only while plugged in	Windowsek esnatze-tenporizadoreak onartzen ditu konektatuta dagoen bitartean soilik
 #. text in the Options window
-#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in Munazzil's settings, encrypted so that only this Windows account can read them
+#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in SDM's settings, encrypted so that only this Windows account can read them
 #, machine
-	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in Munazzil's settings, encrypted for your Windows account.	Windows Kredentzial Kudeatzaileak ez du erantzun, beraz, saio-hasierak eta pasahitzak MDMren ezarpenetan gordetzen dira, zure Windows konturako enkriptatuta.
+	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in SDM's settings, encrypted for your Windows account.	Windows Kredentzial Kudeatzaileak ez du erantzun, beraz, saio-hasierak eta pasahitzak MDMren ezarpenetan gordetzen dira, zure Windows konturako enkriptatuta.
 #. text in a dialog box
 #. why the computer could not be put to sleep (fills {error})
 #, machine
@@ -5170,7 +5170,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed and the code is void now
 #, machine
-	Wrong code. Show a new code in Munazzil and try again.	Kode okerra. Erakutsi kode berri bat Munazzil-n eta saiatu berriro.
+	Wrong code. Show a new code in SDM and try again.	Kode okerra. Erakutsi kode berri bat SDM-n eta saiatu berriro.
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed; {n} = how many more codes may be tried
 #. {n} = a number (keep the braces as they are)
@@ -5202,9 +5202,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	You have the latest version of Munazzil ({version}).	Munazzil-en azken bertsioa duzu ({version}).
+	You have the latest version of SDM ({version}).	SDM-en azken bertsioa duzu ({version}).
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. Check for updates, under the new version's line, when Munazzil was installed by the Linux system's package manager (pacman, ...), which Munazzil can't update itself
+#. Check for updates, under the new version's line, when SDM was installed by the Linux system's package manager (pacman, ...), which SDM can't update itself
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	You have version {version}, from your system's package manager: update it there.	Zure sistemaren pakete-kudeatzailearen {version} bertsioa duzu: eguneratu han.
@@ -5225,10 +5225,10 @@
 #, machine
 	your Google account has no access to this file, or its owner turned off downloading	zure Google kontuak ez du fitxategi honetarako sarbiderik, edo jabeak deskargatzea desgaitu du
 #. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest Munazzil can use
+#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest SDM can use
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Your own program ({version}) is too old: Munazzil needs {oldest} or newer	Zure programa ({version}) zaharkituta dago: Munazzil-k {oldest} edo berriagoa behar du
+	Your own program ({version}) is too old: SDM needs {oldest} or newer	Zure programa ({version}) zaharkituta dago: SDM-k {oldest} edo berriagoa behar du
 #. text in helpers.rs
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
@@ -5323,7 +5323,7 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: done; {device} = the name it was given
 #, machine
-	{device} is paired. It can control Munazzil now.	{device} parekatu da. Munazzil kontrola dezake orain.
+	{device} is paired. It can control SDM now.	{device} parekatu da. SDM kontrola dezake orain.
 #. text in remote.rs
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -5403,7 +5403,7 @@
 #. in the "7-Zip needed" window: {name} is the archive's file name; 7-Zip is a program's name
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	{name} is a 7z or RAR archive. Munazzil extracts those with 7-Zip, which isn't installed.	{name} 7z edo RAR artxibo bat da. MDMk 7-Zip-ekin ateratzen ditu artxibo horiek, baina 7-Zip ez dago instalatuta.
+	{name} is a 7z or RAR archive. SDM extracts those with 7-Zip, which isn't installed.	{name} 7z edo RAR artxibo bat da. MDMk 7-Zip-ekin ateratzen ditu artxibo horiek, baina 7-Zip ez dago instalatuta.
 #. text in extracting archives (a download's log, the Archive password window)
 #. in Archive password: {name} is the archive's file name
 #. {name} = a file name (keep the braces as they are)
@@ -5415,10 +5415,10 @@
 #, machine
 	{name} isn't offered as {how}.	{name} ez da {how} gisa eskaintzen.
 #. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one Munazzil can use
+#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one SDM can use
 #. {name} = a file name; {version} = a version number (keep the braces as they are)
 #, machine
-	{name} {version} is too old: Munazzil needs {oldest} or newer	{name} {version} zaharkituta dago: Munazzil-k {oldest} edo berriagoa behar du
+	{name} {version} is too old: SDM needs {oldest} or newer	{name} {version} zaharkituta dago: SDM-k {oldest} edo berriagoa behar du
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -5434,16 +5434,16 @@
 #, machine
 	{n} of {total} selected	{n}/{total} hautatuta
 #. text in the download list (sizes, speeds, status)
-#. a torrent's status while the user's debrid service downloads it, before Munazzil gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
+#. a torrent's status while the user's debrid service downloads it, before SDM gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
 #, machine
 	{percent} at {service}	{percent} {service} zerbitzuan
 #. text in errors.rs
 #, machine
 	{problem} ({cause})	{problem} ({cause})
 #. text in errors.rs
-#. a debrid service's error: too many requests; Munazzil waits and retries
+#. a debrid service's error: too many requests; SDM waits and retries
 #, machine
-	{service} asks to slow down; Munazzil will try again in a minute	{service} motelago jarduteko eskatzen ari da; Munazzil minutu batean saiatuko da berriro
+	{service} asks to slow down; SDM will try again in a minute	{service} motelago jarduteko eskatzen ari da; SDM minutu batean saiatuko da berriro
 #. text in errors.rs
 #. a debrid service's error: it wants the user to allow this computer (it sent an email)
 #, machine
@@ -5453,7 +5453,7 @@
 	{service} can't get this torrent: nobody shares it, or its link can't be read	{service} ezin du torrent hau lortu: inork ez du partekatzen, edo ezin da bere esteka irakurri
 #. text in errors.rs
 #, machine
-	{service} can't reach this file host right now; Munazzil will try again later	{service} ezin da fitxategi-ostalari honetara iritsi une honetan; Munazzil geroago saiatuko da berriro
+	{service} can't reach this file host right now; SDM will try again later	{service} ezin da fitxategi-ostalari honetara iritsi une honetan; SDM geroago saiatuko da berriro
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 #, machine
@@ -5488,7 +5488,7 @@
 	{service}: this needs a premium account	{service}: honek premium kontu bat behar du
 #. text in errors.rs
 #, machine
-	{service}: too many downloads at once through your account; Munazzil will try again	{service}: deskarga gehiegi aldi berean zure kontuaren bidez; Munazzil berriro saiatuko da
+	{service}: too many downloads at once through your account; SDM will try again	{service}: deskarga gehiegi aldi berean zure kontuaren bidez; SDM berriro saiatuko da
 #. text in errors.rs
 #. a debrid service's error: the account's limit (traffic) for this host is used up
 #, machine
@@ -5523,7 +5523,7 @@
 #, machine
 	{title}: already in the list	{title}: zerrendan dagoeneko
 #. message or event log entry in the main window
-#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (Munazzil never writes into them unasked)
+#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (SDM never writes into them unasked)
 #, machine
 	{title}: not added: files of its names are already in {folder}	{title}: ez da gehitu: izen horiek dituzten fitxategiak {folder} karpetan daude dagoeneko
 #. message or event log entry in the main window
@@ -5589,15 +5589,15 @@ column	Time left	Geratzen den denbora
 #, machine
 column	Transfer rate	Transferentzia-tasa
 #. text in the browser extension
-#. choice under Send downloads to: an Munazzil running on another computer of the network, such as a home server; keep the name Munazzil as it is
+#. choice under Send downloads to: an SDM running on another computer of the network, such as a home server; keep the name SDM as it is
 #, machine
-extension	Another Munazzil (a server)	Beste Munazzil bat (zerbitzari bat)
+extension	Another SDM (a server)	Beste SDM bat (zerbitzari bat)
 #. text in the browser extension
-#. the name this browser gets in the other Munazzil's list of paired devices
+#. the name this browser gets in the other SDM's list of paired devices
 #, machine
 extension	Browser extension	Arakatzailearen luzapena
 #. text in the browser extension
-#. menu command of the download button over a video: opens its settings in Munazzil
+#. menu command of the download button over a video: opens its settings in SDM
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Button settings...	Botoiaren ezarpenak...
@@ -5606,41 +5606,41 @@ extension	Button settings...	Botoiaren ezarpenak...
 #, machine
 extension	Can't tell which video this is: open its own page and try there	Ezin da jakin zein bideo den: ireki bere orria eta saiatu han
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app; keep the name Munazzil as it is
+#. the toolbar button's status when the browser reaches the app; keep the name SDM as it is
 #, machine
-extension	Connected to Munazzil	Munazzil-ra konektatuta
+extension	Connected to SDM	SDM-ra konektatuta
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name Munazzil as it is
+#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name SDM as it is
 #. {version} = a version number (keep the braces as they are)
 #, machine
-extension	Connected to Munazzil {version}	Munazzil {version} bertsiora konektatuta
+extension	Connected to SDM {version}	SDM {version} bertsiora konektatuta
 #. text in the browser extension
 #. button beside a video, sound or stream in the toolbar button's popup: download it with the app; verb; short
 #, machine
 extension	Download	Deskargatu
 #. text in the browser extension
-#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name Munazzil as it is
+#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name SDM as it is
 #, machine
-extension	Download all links with Munazzil	Deskargatu orrialdeko esteka guztiak Munazzil-rekin
+extension	Download all links with SDM	Deskargatu orrialdeko esteka guztiak SDM-rekin
 #. text in the browser extension
-#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name Munazzil as it is
+#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name SDM as it is
 #, machine
-extension	Download selected links with Munazzil	Deskargatu hautatutako estekak Munazzil-rekin
+extension	Download selected links with SDM	Deskargatu hautatutako estekak SDM-rekin
 #. text in the browser extension
 #. the button over a video on a web page that downloads it; verb; short (it sits on the video)
 #, machine
 extension	Download video	Deskargatu bideoa
 #. text in the browser extension
-#. command in the browser's right-click menu on a link, picture, video or sound; keep the name Munazzil as it is
+#. command in the browser's right-click menu on a link, picture, video or sound; keep the name SDM as it is
 #, machine
-extension	Download with Munazzil	Deskargatu Munazzil-rekin
+extension	Download with SDM	Deskargatu SDM-rekin
 #. text in the browser extension
 #. shown in the toolbar button's popup after the site was excluded
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 extension	Downloads from {site} stay with the browser	{site} guneko deskargak arakatzailean geratzen dira
 #. text in the browser extension
-#. the toolbar button's status while downloads go to another Munazzil
+#. the toolbar button's status while downloads go to another SDM
 #, machine
 extension	Downloads go to {address}	Deskargak hona doaz: {address}
 #. text in the browser extension
@@ -5652,9 +5652,9 @@ extension	Drag to move it along the video's edge	Arrastatu bideoaren ertzean zeh
 #, machine
 extension	Enter its https:// address.	Sartu bere https:// helbidea.
 #. text in the browser extension
-#. the extension's description in the browser's list of extensions; keep the name Munazzil as it is
+#. the extension's description in the browser's list of extensions; keep the name SDM as it is
 #, machine
-extension	Hands downloads from the browser to Munazzil.	Munazzil programari pasatzen dizkio deskargak arakatzailetik.
+extension	Hands downloads from the browser to SDM.	SDM programari pasatzen dizkio deskargak arakatzailetik.
 #. text in the browser extension
 #. link in the toolbar button's popup to the help page
 #, machine
@@ -5676,7 +5676,7 @@ extension	How to fix it	Nola konpondu
 #, machine
 extension	It didn't work. Try again.	Ez du funtzionatu. Saiatu berriro.
 #. text in the browser extension
-#. pairing failed: the other Munazzil shows no pairing code; Pair a device is its button
+#. pairing failed: the other SDM shows no pairing code; Pair a device is its button
 #, machine
 extension	It shows no code now: click Pair a device there first.	Ez du koderik erakusten orain: egin klik lehenik Parekatu gailu bat aukeran.
 #. text in the browser extension
@@ -5709,33 +5709,33 @@ extension	Live	Zuzenean
 #, machine
 extension	Media on this page	Orrialde honetako multimedia
 #. text in the browser extension
-#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name Munazzil as it is
+#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name SDM as it is
 #, machine
-extension	Munazzil	Munazzil
+extension	SDM	SDM
 #. text in the browser extension
-#. status when the app was started for a download but didn't answer in time; keep the name Munazzil as it is
+#. status when the app was started for a download but didn't answer in time; keep the name SDM as it is
 #, machine
-extension	Munazzil didn't start in time	Munazzil ez da garaiz abiatu
+extension	SDM didn't start in time	SDM ez da garaiz abiatu
 #. text in the browser extension
-#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name Munazzil as it is
+#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name SDM as it is
 #, machine
-extension	Munazzil doesn't accept this copy of the extension	Munazzilk ez du luzapen honen kopia onartzen
+extension	SDM doesn't accept this copy of the extension	SDMk ez du luzapen honen kopia onartzen
 #. text in the browser extension
-#. shown briefly on the download button when the app could not be reached; keep the name Munazzil as it is
+#. shown briefly on the download button when the app could not be reached; keep the name SDM as it is
 #, machine
-extension	Munazzil isn't installed or didn't start	Munazzil ez dago instalatuta edo ez da hasi
+extension	SDM isn't installed or didn't start	SDM ez dago instalatuta edo ez da hasi
 #. text in the browser extension
-#. status when the browser can't find the app's connection; keep the name Munazzil as it is
+#. status when the browser can't find the app's connection; keep the name SDM as it is
 #, machine
-extension	Munazzil isn't installed, or its browser integration isn't set up	Munazzil ez dago instalatuta, edo arakatzailearen integrazioa ez dago konfiguratuta
+extension	SDM isn't installed, or its browser integration isn't set up	SDM ez dago instalatuta, edo arakatzailearen integrazioa ez dago konfiguratuta
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name Munazzil as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name SDM as it is
 #, machine
-extension	Munazzil then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	Munazzil arakatzaile honek erabiltzen duen proxy beraren bidez deskargatuko da. Arakatzaileak behin eskatuko dizu hori baimentzeko; hau desaktibatzeak baimen hori kenduko du.
+extension	SDM then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	SDM arakatzaile honek erabiltzen duen proxy beraren bidez deskargatuko da. Arakatzaileak behin eskatuko dizu hori baimentzeko; hau desaktibatzeak baimen hori kenduko du.
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name Munazzil as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name SDM as it is
 #, machine
-extension	Munazzil then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	Munazzil-ek arakatzaile honek erabiltzen duen proxy beraren bidez deskargatuko du. Desaktibatuta dagoen bitartean, luzapenak ez du arakatzailearen proxya irakurriko.
+extension	SDM then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	SDM-ek arakatzaile honek erabiltzen duen proxy beraren bidez deskargatuko du. Desaktibatuta dagoen bitartean, luzapenak ez du arakatzailearen proxya irakurriko.
 #. text in the browser extension
 #. the small arrow next to the Download video button that opens its menu (read aloud by screen readers)
 #, machine
@@ -5755,11 +5755,11 @@ extension	Never take downloads from {site}	Ez hartu inoiz deskargak {site} gunet
 #, machine
 extension	No video or sound found on this page yet. Play it, then open this again.	Oraindik ez da bideorik edo soinurik aurkitu orrialde honetan. Erreproduzitu, eta ireki hau berriro.
 #. text in the browser extension
-#. pairing failed: the other Munazzil didn't answer
+#. pairing failed: the other SDM didn't answer
 #, machine
 extension	Not reached. Open its address once in this browser and accept its certificate, then try again.	Ez da iritsi. Ireki bere helbidea behin arakatzaile honetan eta onartu bere ziurtagiria, eta saiatu berriro.
 #. text in the browser extension
-#. button: open the other Munazzil's address in a tab (to accept its certificate once)
+#. button: open the other SDM's address in a tab (to accept its certificate once)
 #, machine
 extension	Open it	Ireki
 #. text in the browser extension
@@ -5767,20 +5767,20 @@ extension	Open it	Ireki
 #, machine
 extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or munazzil-cli pair).	Ireki bere helbidea behin eta onartu bere ziurtagiria, eta sartu kode bat bere Aukerak, Urrunekoa, Parekatu gailu bat (edo munazzil-cli pair) atalean.
 #. text in the browser extension
-#. button in the toolbar button's popup; keep the name Munazzil as it is
+#. button in the toolbar button's popup; keep the name SDM as it is
 #, machine
-extension	Open Munazzil	Ireki Munazzil
+extension	Open SDM	Ireki SDM
 #. text in the browser extension
 #. button in the toolbar button's popup: open the app's Options
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Options...	Aukerak...
 #. text in the browser extension
-#. button: pair this browser with the other Munazzil using the code
+#. button: pair this browser with the other SDM using the code
 #, machine
 extension	Pair	Parekatu
 #. text in the browser extension
-#. placeholder of the box for the 8-digit code the other Munazzil shows
+#. placeholder of the box for the 8-digit code the other SDM shows
 #, machine
 extension	Pairing code	Pareketa-kodea
 #. text in the browser extension
@@ -5808,13 +5808,13 @@ extension	Send downloads through this browser's proxy or VPN extension	Bidali de
 #, machine
 extension	Send downloads to	Bidali deskargak hona
 #. text in the browser extension
-#. shown briefly on the download button after it was clicked; keep the name Munazzil as it is
+#. shown briefly on the download button after it was clicked; keep the name SDM as it is
 #, machine
-extension	Sent to Munazzil	Munazzil aplikaziora bidali da
+extension	Sent to SDM	SDM aplikaziora bidali da
 #. text in the browser extension
-#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (Munazzil is free; this is an optional donation)
+#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (SDM is free; this is an optional donation)
 #, machine
-extension	Support Munazzil	Lagundu MDMri
+extension	Support SDM	Lagundu MDMri
 #. text in the browser extension
 #. check box in the toolbar button's popup: on, downloads go to the app; off, the browser keeps them
 #, machine
@@ -5824,9 +5824,9 @@ extension	Take downloads from this browser	Hartu deskargak arakatzaile honetatik
 #, machine
 extension	The Chrome Web Store's rules keep this copy of the add-on away from this site's videos. Help says what you can do.	Chrome Web Store-ren arauek ez dute uzten luzapenaren kopia hau webgune honetako bideoetan erabiltzea. Laguntzak azaltzen du zer egin dezakezun.
 #. text in the browser extension
-#. status when the connection to the app broke off (often security software blocking it); keep the name Munazzil as it is
+#. status when the connection to the app broke off (often security software blocking it); keep the name SDM as it is
 #, machine
-extension	The connection to Munazzil failed	Munazzil aplikazioarekiko konexioak huts egin du
+extension	The connection to SDM failed	SDM aplikazioarekiko konexioak huts egin du
 #. text in the browser extension
 #. shown briefly on the download button over a video when the app's settings keep the button off on this web site
 #, machine
@@ -5844,7 +5844,7 @@ extension	The last download was left to the browser.	Azken deskarga arakatzailea
 #, machine
 extension	This browser isn't ticked in Options → General.	Arakatzaile hau ez dago markatuta Aukerak → Orokorra atalean.
 #. text in the browser extension
-#. choice under Send downloads to: the Munazzil on this computer
+#. choice under Send downloads to: the SDM on this computer
 #, machine
 extension	This computer	Ordenagailu hau
 #. text in the browser extension
@@ -5856,9 +5856,9 @@ extension	This download's details were too large to hand over	Deskarga honen xeh
 #, machine
 extension	This page's player streams its video in pieces, so there's no file to list. Point at the video and use its Download video button.	Orri honetako erreproduzitzaileak bideoa zatika jasotzen du, beraz ez dago zerrendatzeko fitxategirik. Seinalatu bideoa eta erabili bere Deskargatu bideoa botoia.
 #. text in the browser extension
-#. status when the app is older than the extension; keep the name Munazzil as it is
+#. status when the app is older than the extension; keep the name SDM as it is
 #, machine
-extension	Update Munazzil to use everything this extension offers	Eguneratu Munazzil luzapen honek eskaintzen duen guztia erabiltzeko
+extension	Update SDM to use everything this extension offers	Eguneratu SDM luzapen honek eskaintzen duen guztia erabiltzeko
 #. text in the browser extension
 #. why a download stayed with the browser: the app's setting 'Use advanced browser integration' is off; keep the setting's name as the app shows it
 #, machine
@@ -5974,7 +5974,7 @@ key	Up / Down	Gora / Behera
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	&About Munazzil	Munazzil-i b&uruz
+menu	&About SDM	SDM-i b&uruz
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6010,7 +6010,7 @@ menu	&Exit	&Irten
 #, machine
 menu	&Import	&Inportatu
 #. menu command in the main window
-#. View menu: submenu choosing how large Munazzil draws its windows and text (100 % to 200 %), as a browser's zoom
+#. View menu: submenu choosing how large SDM draws its windows and text (100 % to 200 %), as a browser's zoom
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Interface size	Interfazearen &tamaina
@@ -6127,9 +6127,9 @@ menu	Adwaita	Adwaita
 #, machine
 menu	Aero	Aero
 #. menu command in the main window
-#. View → Draw with: a greyed note under the choices; the choice takes effect when Munazzil is started again
+#. View → Draw with: a greyed note under the choices; the choice takes effect when SDM is started again
 #, machine
-menu	Applies the next time Munazzil starts	Munazzil hurrengo abiaraztean aplikatuko da
+menu	Applies the next time SDM starts	SDM hurrengo abiaraztean aplikatuko da
 #. menu command in the main window
 #. View → Theme: a style theme's name (Mac OS X's look), a name: keep "Aqua" as written
 #, machine
@@ -6204,7 +6204,7 @@ menu	C&ustomize URL List...	&URL zerrenda pertsonalizatu...
 #, machine
 menu	Check for &updates...	&Eguneratzeak bilatu...
 #. menu command in the main window
-#. View → Theme: Munazzil's own look, the default (IDM's layout, Windows 11's controls)
+#. View → Theme: SDM's own look, the default (IDM's layout, Windows 11's controls)
 #, machine
 menu	Classic	Klasikoa
 #. menu command in the main window
@@ -6250,7 +6250,7 @@ menu	Download &video from a page...	&Deskargatu bideoa orri batetik...
 #, machine
 menu	Download in order	Deskargatu ordenan
 #. menu command in the main window
-#. View menu: submenu choosing what draws Munazzil's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
+#. View menu: submenu choosing what draws SDM's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
 #, machine
 menu	Draw with	Marraztu honekin
 #. menu command in the main window
@@ -6306,15 +6306,15 @@ menu	Hide drop target	Ezkutatu jaregin-helburua
 #, machine
 menu	High contrast	Kontraste handia
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in Munazzil's log
+#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in SDM's log
 #, machine
 menu	It couldn't start: the log says why	Ezin izan da abiarazi: erregistroak azaltzen du zergatik
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so Munazzil started again with OpenGL
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so SDM started again with OpenGL
 #, machine
 menu	Its first frame didn't show within 10 seconds	Bere lehen fotograma ez da 10 segundotan agertu
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: Munazzil crashed or was closed while starting with it
+#. View → Draw with: a greyed note under "… didn't start here"; why: SDM crashed or was closed while starting with it
 #, machine
 menu	Its last start ended before its first frame	Azken abiaraztea lehen fotograma agertu baino lehen amaitu da
 #. menu command in the main window
@@ -6336,7 +6336,7 @@ menu	Metro	Metro
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Munazzil &Home Page	Munazzil &hasierako orria
+menu	SDM &Home Page	SDM &hasierako orria
 #. menu command in the main window
 #, machine
 menu	Move/Rename (Ctrl-M)	Mugitu/Aldatu izena (Ktrl+M)
@@ -6449,7 +6449,7 @@ menu	Select &all	Hautatu &guztia
 menu	Show &drop target	Erakutsi &arrastatu eta jaregin helburua
 #. menu command in the main window
 #, machine
-menu	Show Munazzil	Erakutsi Munazzil
+menu	Show SDM	Erakutsi SDM
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6471,7 +6471,7 @@ menu	Stop Download	Gelditu deskarga
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Support &Munazzil	Lagundu &MDMri
+menu	Support &SDM	Lagundu &MDMri
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6481,7 +6481,7 @@ menu	Tell a &friend	Esan &lagun bati
 #, machine
 menu	The graphics card was lost twice in 10 minutes	Txartel grafikoa bi aldiz galdu da 10 minututan
 #. menu command in the main window
-#. View menu: submenu choosing Munazzil's look (colours, sizes, icons): Classic, Native…
+#. View menu: submenu choosing SDM's look (colours, sizes, icons): Classic, Native…
 #, machine
 menu	Theme	Gaia
 #. menu command in the main window
@@ -6605,4 +6605,4 @@ unit	{n} MB	{n} MB
 #. {n} = a number (keep the braces as they are)
 #, machine
 unit	{n} MB/sec	{n} MB/s
-	Support Munazzil	Lagundu MDMri
+	Support SDM	Lagundu MDMri

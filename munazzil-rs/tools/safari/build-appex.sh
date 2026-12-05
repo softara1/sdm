@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the Safari extension (an app extension, "appex") into a Munazzil.app:
+# Builds the Safari extension (an app extension, "appex") into a SDM.app:
 #   tools/safari/build-appex.sh <app> <swift target> <extension folder> <helper> <version> [identity]
 #     <app>               the .app to put it in (Contents/PlugIns/)
 #     <swift target>      arm64-apple-macos14.0 or x86_64-apple-macos14.0
@@ -17,7 +17,7 @@ here="$(cd "$(dirname "$0")" && pwd)"
 app="$1" target="$2" ext="$3" helper="$4" version="$5" identity="${6:--}"
 min_macos="${target##*macos}"
 bundle_id="io.github.anefzaoui.misterdownloadmanager.safari"
-appex="$app/Contents/PlugIns/Munazzil.appex"
+appex="$app/Contents/PlugIns/SDM.appex"
 
 # A real identity: the hardened runtime and Apple's timestamp, which notarization asks for.
 opts=()
@@ -28,9 +28,9 @@ mkdir -p "$appex/Contents/MacOS" "$appex/Contents/Resources"
 
 # -e _NSExtensionMain: an app extension starts in the system's extension host, not in main().
 xcrun swiftc -O -parse-as-library -application-extension \
-  -module-name MunazzilExtension -target "$target" \
+  -module-name SDMExtension -target "$target" \
   -framework SafariServices -Xlinker -e -Xlinker _NSExtensionMain \
-  -o "$appex/Contents/MacOS/MunazzilExtension" \
+  -o "$appex/Contents/MacOS/SDMExtension" \
   "$here/SafariWebExtensionHandler.swift"
 
 sed -e "s|@BUNDLE_ID@|$bundle_id|" -e "s|@VERSION@|$version|" -e "s|@MIN_MACOS@|$min_macos|" \

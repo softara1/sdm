@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Předává stahování z prohlížeče do Munazzil."
+    "message": "Předává stahování z prohlížeče do SDM."
   },
   "menu": {
-    "message": "Stáhnout pomocí Munazzil"
+    "message": "Stáhnout pomocí SDM"
   },
   "video_download": {
     "message": "Stáhnout video"
@@ -30,25 +30,25 @@
     "message": "Nastavení tlačítka..."
   },
   "video_sent": {
-    "message": "Odesláno do Munazzil"
+    "message": "Odesláno do SDM"
   },
   "video_failed": {
-    "message": "Aplikace Munazzil není nainstalovaná nebo se nespustila"
+    "message": "Aplikace SDM není nainstalovaná nebo se nespustila"
   },
   "video_drag": {
     "message": "Přetažením přesunete podél okraje videa"
   },
   "menu_selected": {
-    "message": "Stáhnout vybrané odkazy pomocí Munazzil"
+    "message": "Stáhnout vybrané odkazy pomocí SDM"
   },
   "menu_all": {
-    "message": "Stáhnout všechny odkazy pomocí Munazzil"
+    "message": "Stáhnout všechny odkazy pomocí SDM"
   },
   "status_connected": {
-    "message": "Připojeno k Munazzil"
+    "message": "Připojeno k SDM"
   },
   "status_connected_version": {
-    "message": "Připojeno k Munazzil $version$",
+    "message": "Připojeno k SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Pozastaveno: stahování zůstává v prohlížeči"
   },
   "status_not_installed": {
-    "message": "Aplikace Munazzil není nainstalovaná nebo není nastavená její integrace s prohlížečem"
+    "message": "Aplikace SDM není nainstalovaná nebo není nastavená její integrace s prohlížečem"
   },
   "status_forbidden": {
-    "message": "Aplikace Munazzil tuto kopii rozšíření nepřijímá"
+    "message": "Aplikace SDM tuto kopii rozšíření nepřijímá"
   },
   "status_not_running": {
-    "message": "Munazzil se nespustil včas"
+    "message": "SDM se nespustil včas"
   },
   "status_host_failed": {
-    "message": "Připojení k Munazzil selhalo"
+    "message": "Připojení k SDM selhalo"
   },
   "status_too_large": {
     "message": "Podrobnosti tohoto stahování byly příliš velké na předání"
   },
   "status_update_app": {
-    "message": "Aktualizujte Munazzil, abyste mohli používat vše, co toto rozšíření nabízí"
+    "message": "Aktualizujte SDM, abyste mohli používat vše, co toto rozšíření nabízí"
   },
   "popup_take": {
     "message": "Přebírat stahování z tohoto prohlížeče"
@@ -84,10 +84,10 @@
     "message": "Předávat stahování přes proxy server nebo rozšíření VPN tohoto prohlížeče"
   },
   "popup_proxy_title": {
-    "message": "Aplikace Munazzil pak stahuje přes stejný proxy server jako tento prohlížeč. Prohlížeč vás jednou požádá o povolení; vypnutím této možnosti toto povolení zrušíte."
+    "message": "Aplikace SDM pak stahuje přes stejný proxy server jako tento prohlížeč. Prohlížeč vás jednou požádá o povolení; vypnutím této možnosti toto povolení zrušíte."
   },
   "popup_proxy_title_chromium": {
-    "message": "Aplikace Munazzil pak stahuje přes stejný proxy server jako tento prohlížeč. Pokud je tato možnost vypnutá, rozšíření proxy server prohlížeče nenačítá."
+    "message": "Aplikace SDM pak stahuje přes stejný proxy server jako tento prohlížeč. Pokud je tato možnost vypnutá, rozšíření proxy server prohlížeče nenačítá."
   },
   "popup_exclude_site": {
     "message": "Nikdy nepřebírat stahování z webu $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Otevřít Munazzil"
+    "message": "Otevřít SDM"
   },
   "popup_options": {
     "message": "Možnosti..."
@@ -117,7 +117,7 @@
     "message": "Nápověda"
   },
   "popup_support": {
-    "message": "Podpořte Munazzil"
+    "message": "Podpořte SDM"
   },
   "popup_fix": {
     "message": "Jak to opravit"
@@ -195,7 +195,7 @@
     "message": "Tento počítač"
   },
   "popup_send_remote": {
-    "message": "Jiný Munazzil (server)"
+    "message": "Jiný SDM (server)"
   },
   "popup_remote_code": {
     "message": "Párovací kód"

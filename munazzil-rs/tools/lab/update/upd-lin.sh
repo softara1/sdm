@@ -60,8 +60,8 @@ release() { # release <name> <kind targz|file> <asset> [mkrel args]
     --kind "$kind" --program "$bin/misterdownloadmanager" --program-name munazzil "$@" |
     sed 's/^/  /' | tee -a "$work/log.txt"
 }
-TGZ=Munazzil-9.9.9-linux-x86_64.tar.gz
-APP=Munazzil-9.9.9-linux-x86_64.AppImage
+TGZ=SDM-9.9.9-linux-x86_64.tar.gz
+APP=SDM-9.9.9-linux-x86_64.AppImage
 log "making the fake releases (throwaway keys in $keys)"
 release targz-good targz $TGZ
 release targz-bad-hash targz $TGZ --sums bad
@@ -74,7 +74,7 @@ run() { # run <name> <targz|appimage> <release> <hold> <close: -|download|instal
   local name=$1 kind=$2 rel=$3 hold=$4 close=$5
   local w=$work/run-$1 prog srv slow="" pid upd before new
   mkdir -p "$w/copy" "$w/data" "$w/Downloads"
-  if [ "$kind" = appimage ]; then prog=$w/copy/Munazzil.AppImage; else prog=$w/copy/misterdownloadmanager; fi
+  if [ "$kind" = appimage ]; then prog=$w/copy/SDM.AppImage; else prog=$w/copy/misterdownloadmanager; fi
   cp "$bin/misterdownloadmanager" "$prog"
   local start_hash; start_hash=$(sha256sum "$prog" | cut -c1-16)
   python3 - "$w/data/downloads.json" "$w/Downloads" <<'PY'
@@ -96,7 +96,7 @@ PY
   pid=""
   for _ in $(seq 300); do pid=$(pgrep -f "^$prog$" | head -1); [ -n "$pid" ] && [ -n "$(mine "$pid")" ] && break; sleep 0.1; done
   STARTED=no; ENDED=no; REPLACED=no
-  if [ -z "$pid" ]; then log "  Munazzil showed no window (see $w/stdout.log)"; kill $srv $slow 2>/dev/null; return; fi
+  if [ -z "$pid" ]; then log "  SDM showed no window (see $w/stdout.log)"; kill $srv $slow 2>/dev/null; return; fi
   sleep 2
   before=$(mine "$pid")
   ( export MDM_DATA_DIR=$w/data; [ "$kind" = appimage ] && export APPIMAGE=$prog; "$prog" /show updates >/dev/null 2>&1 )

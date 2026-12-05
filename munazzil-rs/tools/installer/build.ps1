@@ -1,8 +1,8 @@
 # Builds the Windows release into target/dist/:
-#   Munazzil-<version>-setup.exe     the installer (tools/installer/mdm.iss)
-#   Munazzil-<version>-portable.zip  the same programs with a `data` folder (portable
+#   SDM-<version>-setup.exe     the installer (tools/installer/mdm.iss)
+#   SDM-<version>-portable.zip  the same programs with a `data` folder (portable
 #                                                 mode: settings beside the exe, no registry)
-#   Munazzil-<version>-x64.zip       the same programs, data in %APPDATA% as installed
+#   SDM-<version>-x64.zip       the same programs, data in %APPDATA% as installed
 #   SHA256SUMS.txt
 # Needs Inno Setup 6 (ISCC.exe on PATH, in $env:ISCC, or in its default folders).
 # Code signing: set $env:MDM_SIGN_COMMAND to a signtool command line with $f for the file, e.g.
@@ -66,7 +66,7 @@ function New-Zip([string]$name, [bool]$portable) {
   if ($portable) {
     New-Item -ItemType Directory -Force (Join-Path $stage "data") | Out-Null
     Set-Content -Encoding utf8 (Join-Path $stage "data\README.txt") @"
-This folder makes Munazzil portable: the download list and settings are kept
+This folder makes SDM portable: the download list and settings are kept
 here instead of in your profile, and nothing is written to the registry. Delete the folder to
 use the profile instead. Browser integration needs the installer.
 "@
@@ -96,11 +96,11 @@ use the profile instead. Browser integration needs the installer.
   }
 }
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
-New-Zip "Munazzil-$version-portable" $true
-New-Zip "Munazzil-$version-x64" $false
+New-Zip "SDM-$version-portable" $true
+New-Zip "SDM-$version-x64" $false
 Remove-Item -LiteralPath (Join-Path $dist "stage") -Recurse -Force
 
-$files = Get-ChildItem $dist -File | Where-Object { $_.Name -like "Munazzil-$version-*" }
+$files = Get-ChildItem $dist -File | Where-Object { $_.Name -like "SDM-$version-*" }
 $files | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } |
   Set-Content -Encoding ascii (Join-Path $dist "SHA256SUMS.txt")
 $files | ForEach-Object { "{0}  {1:N1} MB" -f $_.Name, ($_.Length / 1MB) }

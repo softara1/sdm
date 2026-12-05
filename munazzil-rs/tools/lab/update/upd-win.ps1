@@ -1,5 +1,5 @@
 # Update now, end to end, on Windows: the portable zip path (README.md). Off-screen test copies in
-# folders of their own (never the installed Munazzil), fake 9.9.9 releases signed with a throwaway key
+# folders of their own (never the installed SDM), fake 9.9.9 releases signed with a throwaway key
 # made for this run (mkrel.py), served by the lab server on 127.0.0.1. Needs a release-mode build
 # with the `test-update` feature (Install::detect says "built from source" in debug builds).
 #
@@ -68,7 +68,7 @@ $WM_CLOSE = 0x10
 # --- The releases: one folder each, signed with this run's throwaway keys.
 $keys = "$Work\keys"
 $base = "http://127.0.0.1:$Port/files"
-$asset = "Munazzil-9.9.9-portable.zip"
+$asset = "SDM-9.9.9-portable.zip"
 function Release([string]$name, [string[]]$more) {
   $out = "$Work\rel-$name"
   & python "$PSScriptRoot\mkrel.py" --keys $keys --out $out --base $base --asset $asset --kind zip `
@@ -117,7 +117,7 @@ json.dump({"next_id": 1, "items": [], "version": 2, "settings": s}, open(path, "
     $app = Start-Process -PassThru "$copy\munazzil.exe"
     $main = $null
     for ($i = 0; $i -lt 200 -and -not $main; $i++) { Start-Sleep -Milliseconds 100; $main = [UW]::Of([uint32]$app.Id) | Select-Object -First 1 }
-    if (-not $main) { throw "$name`: Munazzil showed no window" }
+    if (-not $main) { throw "$name`: SDM showed no window" }
     Start-Sleep 2
     $suffix = "$lang-" + $(if ($dark) { "dark" } else { "light" })
     if ($shots) {

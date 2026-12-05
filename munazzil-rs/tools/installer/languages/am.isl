@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Amharic: tools/installer/languages.py
+﻿; SDM's installer in Amharic: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=%1 እየተራገፈ ነው።
 
 [CustomMessages]
 TaskBrowser=የ&አሳሽ ውህደትን ያዋቅሩ (Chrome, Edge, Brave, Firefox)
-TaskTorrents=.&torrent ፋይሎችን እና ማግኔት ማገናኛዎችን በMunazzil ይክፈቱ
-TaskStartup=Start Munazzil when &Windows starts
+TaskTorrents=.&torrent ፋይሎችን እና ማግኔት ማገናኛዎችን በSDM ይክፈቱ
+TaskStartup=Start SDM when &Windows starts
 TaskGroupOther=ሌላ:
-Launch=Munazzilን ያስጀምሩ
+Launch=SDMን ያስጀምሩ
 KeepData=የእርስዎን የማውረድ ዝርዝር እና ቅንብሮችም መሰረዝ ይፈልጋሉ?%n%nየወረዱ ፋይሎችዎ በማንኛውም መንገድ አይነኩም።

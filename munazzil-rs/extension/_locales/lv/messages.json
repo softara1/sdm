@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Nodod lejupielādes no pārlūkprogrammas uz Munazzil."
+    "message": "Nodod lejupielādes no pārlūkprogrammas uz SDM."
   },
   "menu": {
-    "message": "Lejupielādēt ar Munazzil"
+    "message": "Lejupielādēt ar SDM"
   },
   "video_download": {
     "message": "Lejupielādēt video"
@@ -30,25 +30,25 @@
     "message": "Pogas iestatījumi..."
   },
   "video_sent": {
-    "message": "Nosūtīts uz Munazzil"
+    "message": "Nosūtīts uz SDM"
   },
   "video_failed": {
-    "message": "Munazzil nav instalēts vai nav palaists"
+    "message": "SDM nav instalēts vai nav palaists"
   },
   "video_drag": {
     "message": "Velciet, lai pārvietotu to gar video malu"
   },
   "menu_selected": {
-    "message": "Lejupielādēt atlasītās saites ar Munazzil"
+    "message": "Lejupielādēt atlasītās saites ar SDM"
   },
   "menu_all": {
-    "message": "Lejupielādēt visas saites ar Munazzil"
+    "message": "Lejupielādēt visas saites ar SDM"
   },
   "status_connected": {
-    "message": "Savienots ar Munazzil"
+    "message": "Savienots ar SDM"
   },
   "status_connected_version": {
-    "message": "Savienots ar Munazzil $version$",
+    "message": "Savienots ar SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Apturēts: lejupielādes paliek pārlūkprogrammā"
   },
   "status_not_installed": {
-    "message": "Munazzil nav instalēts vai tā pārlūkprogrammas integrācija nav iestatīta"
+    "message": "SDM nav instalēts vai tā pārlūkprogrammas integrācija nav iestatīta"
   },
   "status_forbidden": {
-    "message": "Munazzil nepieņem šo paplašinājuma kopiju"
+    "message": "SDM nepieņem šo paplašinājuma kopiju"
   },
   "status_not_running": {
-    "message": "Munazzil nesāka darboties laikā"
+    "message": "SDM nesāka darboties laikā"
   },
   "status_host_failed": {
-    "message": "Savienojums ar Munazzil neizdevās"
+    "message": "Savienojums ar SDM neizdevās"
   },
   "status_too_large": {
     "message": "Šīs lejupielādes detaļas bija pārāk lielas, lai tās nodotu"
   },
   "status_update_app": {
-    "message": "Atjauniniet Munazzil, lai izmantotu visu, ko piedāvā šis paplašinājums"
+    "message": "Atjauniniet SDM, lai izmantotu visu, ko piedāvā šis paplašinājums"
   },
   "popup_take": {
     "message": "Pārņemt lejupielādes no šīs pārlūkprogrammas"
@@ -84,10 +84,10 @@
     "message": "Sūtīt lejupielādes, izmantojot šīs pārlūkprogrammas starpniekservera vai VPN paplašinājumu"
   },
   "popup_proxy_title": {
-    "message": "Munazzil pēc tam lejupielādē, izmantojot to pašu starpniekserveri, ko izmanto šī pārlūkprogramma. Pārlūkprogramma vienreiz lūgs jums to atļaut; izslēdzot šo opciju, atļauja tiks atsaukta."
+    "message": "SDM pēc tam lejupielādē, izmantojot to pašu starpniekserveri, ko izmanto šī pārlūkprogramma. Pārlūkprogramma vienreiz lūgs jums to atļaut; izslēdzot šo opciju, atļauja tiks atsaukta."
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil pēc tam lejupielādē, izmantojot to pašu starpniekserveri, ko izmanto šī pārlūkprogramma. Kad šī opcija ir izslēgta, paplašinājums nenolasa pārlūkprogrammas starpniekservera iestatījumus."
+    "message": "SDM pēc tam lejupielādē, izmantojot to pašu starpniekserveri, ko izmanto šī pārlūkprogramma. Kad šī opcija ir izslēgta, paplašinājums nenolasa pārlūkprogrammas starpniekservera iestatījumus."
   },
   "popup_exclude_site": {
     "message": "Nekad nepārņemt lejupielādes no $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Atvērt Munazzil"
+    "message": "Atvērt SDM"
   },
   "popup_options": {
     "message": "Opcijas..."
@@ -117,7 +117,7 @@
     "message": "Palīdzība"
   },
   "popup_support": {
-    "message": "Atbalstīt Munazzil"
+    "message": "Atbalstīt SDM"
   },
   "popup_fix": {
     "message": "Kā to labot"
@@ -195,7 +195,7 @@
     "message": "Šis dators"
   },
   "popup_send_remote": {
-    "message": "Cits Munazzil (serveris)"
+    "message": "Cits SDM (serveris)"
   },
   "popup_remote_code": {
     "message": "Savienošanas kods"

@@ -1,8 +1,8 @@
 #!/bin/bash
-# A torrent in Munazzil's list without any network: a .torrent made here for a local file (no trackers),
+# A torrent in SDM's list without any network: a .torrent made here for a local file (no trackers),
 # the torrent network off (no DHT, UPnP, local discovery, incoming connections), added through a
 # second launch; Add torrent shows, then is confirmed. For the torrent windows' and menus' checks.
-#   torrent-menu.sh <label> add       start Munazzil, open Add torrent for the lab torrent (prints its frame)
+#   torrent-menu.sh <label> add       start SDM, open Add torrent for the lab torrent (prints its frame)
 #   torrent-menu.sh <label> confirm   press Add torrent's default button
 . ~/lab/env.sh
 app=$HOME/lab/bin/$1/misterdownloadmanager

@@ -1,10 +1,10 @@
-﻿; Munazzil's installer in Hungarian: tools/installer/languages.py
+﻿; SDM's installer in Hungarian: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [CustomMessages]
 TaskBrowser=Böngészőintegráció beállítása (&B) (Chrome, Edge, Brave, Firefox)
-TaskTorrents=A .&torrent fájlok és a mágneses hivatkozások megnyitása a Munazzil alkalmazással
-TaskStartup=A Munazzil indítása a &Windows indításakor
+TaskTorrents=A .&torrent fájlok és a mágneses hivatkozások megnyitása a SDM alkalmazással
+TaskStartup=A SDM indítása a &Windows indításakor
 TaskGroupOther=Egyéb:
-Launch=A Munazzil indítása
+Launch=A SDM indítása
 KeepData=Törli a letöltési listát és a beállításokat is?%n%nA letöltött fájlok mindkét esetben érintetlenek maradnak.

@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Latvian: tools/installer/languages.py
+﻿; SDM's installer in Latvian: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Atinstalē %1.
 
 [CustomMessages]
 TaskBrowser=Iestatīt pārlūkprogrammas &integrāciju (Chrome, Edge, Brave, Firefox)
-TaskTorrents=Atvērt .&torrent failus un magnētsaites ar Munazzil
-TaskStartup=Sākt Munazzil, kad startējas &Windows
+TaskTorrents=Atvērt .&torrent failus un magnētsaites ar SDM
+TaskStartup=Sākt SDM, kad startējas &Windows
 TaskGroupOther=Cits:
-Launch=Startēt Munazzil
+Launch=Startēt SDM
 KeepData=Vai dzēst arī lejupielāžu sarakstu un iestatījumus?%n%nJūsu lejupielādētie faili netiek skarti.

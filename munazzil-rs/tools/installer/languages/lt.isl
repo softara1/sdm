@@ -1,4 +1,4 @@
-﻿; Munazzil's installer in Lithuanian: tools/installer/languages.py
+﻿; SDM's installer in Lithuanian: tools/installer/languages.py
 ; (machine-translated; a native speaker may correct any line).
 
 [LangOptions]
@@ -291,8 +291,8 @@ ShutdownBlockReasonUninstallingApp=Šalinama %1.
 
 [CustomMessages]
 TaskBrowser=Nustatyti naršyklės integravimą (&Chrome, Edge, Brave, Firefox)
-TaskTorrents=Atidaryti .&torrent failus ir magnet nuorodas naudojant „Munazzil“
-TaskStartup=Paleisti „Munazzil“, kai paleidžiama „&Windows“
+TaskTorrents=Atidaryti .&torrent failus ir magnet nuorodas naudojant „SDM“
+TaskStartup=Paleisti „SDM“, kai paleidžiama „&Windows“
 TaskGroupOther=Kita:
-Launch=Paleisti „Munazzil“
+Launch=Paleisti „SDM“
 KeepData=Ar taip pat ištrinti atsisiuntimų sąrašą ir nustatymus?%n%nJūsų atsisiųsti failai nebus paliesti.

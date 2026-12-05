@@ -1,4 +1,4 @@
-# Munazzil in Arabic (العربية): tools/i18n/translate.py
+# SDM in Arabic (العربية): tools/i18n/translate.py
 # writes the rows marked '#, machine'; a native speaker deletes that line after checking.
 # context	source	translation (craft-i18n format, rows as in en.tsv)
 @id	language.name	العربية
@@ -9,7 +9,7 @@
 #. count in a dialog box
 #. never shown for a single download
 #. {n} = a number (keep the braces as they are)
-@plural	Are you sure you want to delete {n} download from Munazzil list of downloads?|Are you sure you want to delete these {n} downloads from Munazzil list of downloads?	هل أنت متأكد من حذف {n} تنزيل من قائمة تنزيلات منزّل؟|هل أنت متأكد من حذف {n} تنزيل من قائمة تنزيلات منزّل؟|هل أنت متأكد من حذف {n} تنزيلين من قائمة تنزيلات منزّل؟|هل أنت متأكد من حذف {n} تنزيلات من قائمة تنزيلات منزّل؟|هل أنت متأكد من حذف {n} تنزيلا من قائمة تنزيلات منزّل؟|هل أنت متأكد من حذف {n} تنزيل من قائمة تنزيلات منزّل؟
+@plural	Are you sure you want to delete {n} download from SDM list of downloads?|Are you sure you want to delete these {n} downloads from SDM list of downloads?	هل أنت متأكد من حذف {n} تنزيل من قائمة تنزيلات منزّل سودان؟|هل أنت متأكد من حذف {n} تنزيل من قائمة تنزيلات منزّل سودان؟|هل أنت متأكد من حذف {n} تنزيلين من قائمة تنزيلات منزّل سودان؟|هل أنت متأكد من حذف {n} تنزيلات من قائمة تنزيلات منزّل سودان؟|هل أنت متأكد من حذف {n} تنزيلا من قائمة تنزيلات منزّل سودان؟|هل أنت متأكد من حذف {n} تنزيل من قائمة تنزيلات منزّل سودان؟
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
 #. {n} = a number (keep the braces as they are)
@@ -146,7 +146,7 @@
 	<< Hide details	<< إخفاء التفاصيل
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
-	A debrid service downloads a file host's link with your own paid account and gives Munazzil a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	تجلب خدمة Debrid رابط موقع الاستضافة بحسابك المدفوع، ثم تمنح منزّل رابطا مباشرا. استخدم حسابك فقط: مشاركة حساب أو روابطه تخالف شروط الخدمات وقد تؤدي إلى تعليقه. تظل التنزيلات التي بدأها المتصفح كما هي.
+	A debrid service downloads a file host's link with your own paid account and gives SDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	تجلب خدمة Debrid رابط موقع الاستضافة بحسابك المدفوع، ثم تمنح منزّل سودان رابطا مباشرا. استخدم حسابك فقط: مشاركة حساب أو روابطه تخالف شروط الخدمات وقد تؤدي إلى تعليقه. تظل التنزيلات التي بدأها المتصفح كما هي.
 #. text in errors.rs
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
@@ -170,13 +170,13 @@
 #. an error: a server on this computer redirected the download to the internet, which would not go through the chosen network adapter; {adapter} its name
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	أرسل خادم على هذا الكمبيوتر التنزيل إلى مكان آخر، ولن يمر عبر {adapter}
 #. text in the Add torrent window
-#. Add trackers: Munazzil never contacts a tracker on this computer or the local network
-	A tracker on this computer or the local network is never contacted: {line}	لا يتصل منزّل أبدا بمتتبع على هذا الكمبيوتر أو الشبكة المحلية: {line}
+#. Add trackers: SDM never contacts a tracker on this computer or the local network
+	A tracker on this computer or the local network is never contacted: {line}	لا يتصل منزّل سودان أبدا بمتتبع على هذا الكمبيوتر أو الشبكة المحلية: {line}
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 	a volume of it is missing	أحد مجلداته مفقود
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-	About Munazzil	حول منزّل
+	About SDM	حول منزّل سودان
 #. text in whereis.rs
 #. a download's server's round trip: {ms} a number of milliseconds, {reach} near, medium or far
 	about {ms} ms ({reach})	حوالي {ms} مللي ثانية ({reach})
@@ -218,7 +218,7 @@
 	Add many downloads	إضافة العديد من التنزيلات
 #. window title in extension.rs
 #. title of the window that offers the browser extension
-	Add Munazzil to your browser	أضف منزّل إلى متصفحك
+	Add SDM to your browser	أضف منزّل سودان إلى متصفحك
 #. message or event log entry in the main window; text in the tray icon's menu
 #. link in the empty download list: opens Add URL
 	Add new download	إضافة تنزيل جديد
@@ -266,9 +266,9 @@
 #, machine
 	Added.	تمت الإضافة.
 #. text in remote.rs
-#. remote control page (on a phone): a magnet link or .torrent file was added; Munazzil reads the torrent's files first
+#. remote control page (on a phone): a magnet link or .torrent file was added; SDM reads the torrent's files first
 #, machine
-	Added. Munazzil is reading the torrent: it joins the list in a moment.	تمت الإضافة. يقرأ منزّل التورنت: سينضم إلى القائمة بعد لحظة.
+	Added. SDM is reading the torrent: it joins the list in a moment.	تمت الإضافة. يقرأ منزّل سودان التورنت: سينضم إلى القائمة بعد لحظة.
 #. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window
 #. noun: the web address (URL)
 #. column title: the web address (URL)
@@ -333,7 +333,7 @@
 #. crash report window: the same problem has an issue on GitHub already; {number} and {title} are the issue's
 	Already reported as issue #{number}: {title}	تم الإبلاغ عنه بالفعل كمشكلة رقم {number}: {title}
 #. checkbox in crashui.rs
-#. crash report window: checkbox; the .dmp file holds what Munazzil had in memory
+#. crash report window: checkbox; the .dmp file holds what SDM had in memory
 	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords	إرفاق بيانات التعطل (.dmp) أيضا: قد تحتوي على عناوين وملفات تعريف الارتباط وكلمات المرور
 #. text in a dialog box
 	Also delete the file from disk	حذف الملف من القرص أيضا
@@ -346,7 +346,7 @@
 #. Options → Archives: where extracted files go
 	Always into a folder named after it	دائما في مجلد يحمل اسمه
 #. checkbox in a dialog box
-	Always turn on Speed Limiter on Munazzil startup	تشغيل محدد السرعة دائما عند بدء تشغيل منزّل
+	Always turn on Speed Limiter on SDM startup	تشغيل محدد السرعة دائما عند بدء تشغيل منزّل سودان
 #. text in regional.rs; text in the Scheduler window
 #. before noon, after a time of day (12-hour clock). Its pair is "PM": write both the same way (this language's own short marks, or both kept as AM and PM)
 	AM	ص
@@ -396,7 +396,7 @@
 	Archives and Link grabber	الأرشيفات وملتقط الروابط
 #. text in a dialog box
 #. {name} = a file name (keep the braces as they are)
-	Are you sure you want to delete "{name}" from Munazzil list of downloads?	هل أنت متأكد من حذف "{name}" من قائمة تنزيلات منزّل؟
+	Are you sure you want to delete "{name}" from SDM list of downloads?	هل أنت متأكد من حذف "{name}" من قائمة تنزيلات منزّل سودان؟
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Argentina	الأرجنتين
@@ -500,7 +500,7 @@
 #. a country's name (where a download's server is)
 	Bosnia and Herzegovina	البوسنة والهرسك
 #. text in helpers.rs
-	Both are open source. Munazzil gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	كلاهما مفتوح المصدر. يحصل منزّل عليهما من إصداراتهما الرسمية باستخدام أداة التنزيل الخاصة به ويتحقق من توقيع كل ملف قبل تشغيله. حوالي 100 ميغابايت، مرة واحدة.
+	Both are open source. SDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	كلاهما مفتوح المصدر. يحصل منزّل سودان عليهما من إصداراتهما الرسمية باستخدام أداة التنزيل الخاصة به ويتحقق من توقيع كل ملف قبل تشغيله. حوالي 100 ميغابايت، مرة واحدة.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Botswana	بوتسوانا
@@ -522,7 +522,7 @@
 #. the trailing ... means it opens a window: keep it
 	Browse...	استعراض...
 #. text in extension.rs
-	Browser integration isn't set up on this computer, so no browser can reach Munazzil yet.	لم يتم إعداد الربط بالمتصفح على هذا الكمبيوتر، لذلك لا يمكن لأي متصفح الوصول إلى منزّل بعد.
+	Browser integration isn't set up on this computer, so no browser can reach SDM yet.	لم يتم إعداد الربط بالمتصفح على هذا الكمبيوتر، لذلك لا يمكن لأي متصفح الوصول إلى منزّل سودان بعد.
 #. page title in the Options window
 	Browser/System Integration	الربط بالمتصفح/النظام
 #. text in countries.rs
@@ -620,14 +620,14 @@
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Check for updates	التحقق من وجود تحديثات
 #. checkbox in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. check box in the update window: look for a new version every time Munazzil starts
+#. check box in the update window: look for a new version every time SDM starts
 	Check for updates at every start	التحقق من وجود تحديثات عند كل بدء تشغيل
 #. text in helpers.rs
 	Check your connection, then try again, or get them later from the video window.	تحقق من اتصالك، ثم حاول مرة أخرى، أو احصل عليها لاحقا من نافذة الفيديو.
 #. text in the Options window
-#. tooltip of the close-setting: checked keeps Munazzil running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
+#. tooltip of the close-setting: checked keeps SDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
-	Checked, closing the window keeps Munazzil running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits Munazzil	عند تحديد هذا الخيار، يبقى منزّل قيد التشغيل عند إغلاق النافذة: يختفي في منطقة الإشعارات إن وُجدت، وإلا فيصغَّر إلى شريط المهام، وتستمر التنزيلات؛ وعند إلغاء تحديده، يؤدي الإغلاق إلى إنهاء منزّل
+	Checked, closing the window keeps SDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits SDM	عند تحديد هذا الخيار، يبقى منزّل سودان قيد التشغيل عند إغلاق النافذة: يختفي في منطقة الإشعارات إن وُجدت، وإلا فيصغَّر إلى شريط المهام، وتستمر التنزيلات؛ وعند إلغاء تحديده، يؤدي الإغلاق إلى إنهاء منزّل سودان
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 	Checked: {have} of {total} there	تم التحقق: {have} من {total} موجود
@@ -674,7 +674,7 @@
 #. text in langpick.rs
 	Choose a language	اختيار لغة
 #. text in langpick.rs
-	Choose the language Munazzil shows its windows in:	اختر اللغة التي يعرض بها برنامج منزّل نوافذه:
+	Choose the language SDM shows its windows in:	اختر اللغة التي يعرض بها برنامج منزّل سودان نوافذه:
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the title of the window, and the tooltip of the button, that pick a browser profile's folder
 	Choose the profile's folder	اختر مجلد ملف التعريف
@@ -737,7 +737,7 @@
 #. a country's name (where a download's server is)
 	Congo	الكونغو
 #. text in extension.rs
-#. in the browser extension's window, beside a browser whose extension reached Munazzil
+#. in the browser extension's window, beside a browser whose extension reached SDM
 	Connected	متصل
 #. text in extension.rs
 	Connected: downloads from your browser now come here.	متصل: صارت تنزيلات متصفحك تأتي إلى هنا.
@@ -792,11 +792,11 @@
 #. text in the Options window
 	Customize "Download progress" dialog	تخصيص مربع حوار "تقدم التنزيل"
 #. text in the Options window
-	Customize keys to prevent or force downloading with Munazzil	تخصيص المفاتيح لمنع أو فرض التنزيل باستخدام منزّل
+	Customize keys to prevent or force downloading with SDM	تخصيص المفاتيح لمنع أو فرض التنزيل باستخدام منزّل سودان
 #. text in the Options window
-	Customize Munazzil Download panels in browsers	تخصيص لوحات تنزيل منزّل في المتصفحات
+	Customize SDM Download panels in browsers	تخصيص لوحات تنزيل منزّل سودان في المتصفحات
 #. text in the Options window
-	Customize Munazzil menu items in context menu of browsers	تخصيص عناصر قائمة منزّل في قائمة النقر بزر الماوس الأيمن في المتصفحات
+	Customize SDM menu items in context menu of browsers	تخصيص عناصر قائمة منزّل سودان في قائمة النقر بزر الماوس الأيمن في المتصفحات
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Cyprus	قبرص
@@ -1071,8 +1071,8 @@
 #. in Download a gallery, after the "Files at most" box
 	Empty: all of them. On most sites the newest come first.	فارغ: جميعها. في معظم المواقع، الأحدث يأتي أولا.
 #. text in crashui.rs
-#. crash report window button: end the frozen Munazzil and start it again
-	End and restart Munazzil	إنهاء منزّل وإعادة تشغيله
+#. crash report window button: end the frozen SDM and start it again
+	End and restart SDM	إنهاء منزّل سودان وإعادة تشغيله
 #. text in the Add torrent window
 	Enter a magnet link or choose a .torrent file	أدخل رابط مغناطيسي أو اختر ملف .torrent
 #. text in the Scheduler window
@@ -1135,7 +1135,7 @@
 #. verb: quit the app
 	Exit	إنهاء
 #. checkbox in a download's progress window; checkbox in the Scheduler window
-	Exit Munazzil when done	الخروج من منزّل عند الانتهاء
+	Exit SDM when done	الخروج من منزّل سودان عند الانتهاء
 #. text in the Checksum window
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	بصمة ملف متوقعة (MD5 أو SHA-1 أو SHA-256 أو SHA-512 أو CRC32):
 #. message or event log entry in the main window
@@ -1272,14 +1272,14 @@
 #. {address} = an example web address with a * in the file name
 	For example:  {address}	على سبيل المثال: {address}
 #. text in the Add torrent window
-#. Torrent settings, under the switch that makes Munazzil open magnet links and .torrent files (macOS, Linux)
+#. Torrent settings, under the switch that makes SDM open magnet links and .torrent files (macOS, Linux)
 	For your account only. Another app set as the default stays first.	لحسابك فقط. يبقى تطبيق آخر تم تعيينه كافتراضي أولا.
 #. text in the Add torrent window
 	For your Windows account only. Another app chosen in "Open with" stays first.	لحساب Windows الخاص بك فقط. يظل تطبيق آخر تم اختياره في "فتح باستخدام" هو الأول.
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 	Force processes to terminate	فرض إنهاء العمليات
 #. text in remote.rs
-#. remote control page (on a phone): menu command: unpair this phone or computer from Munazzil
+#. remote control page (on a phone): menu command: unpair this phone or computer from SDM
 #, machine
 	Forget this device	نسيان هذا الجهاز
 #. text in remote.rs
@@ -1438,10 +1438,10 @@
 #. noun: button that opens the help
 	Help	تعليمات
 #. window title in helpers.rs
-#. window title: where Munazzil takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where SDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
 	Helpers	البرامج المساعدة
 #. button in gallerydlg.rs; button in the Download video window
-#. button in Download video: where Munazzil takes yt-dlp and ffmpeg from
+#. button in Download video: where SDM takes yt-dlp and ffmpeg from
 #. the trailing ... means it opens a window: keep it
 	Helpers...	البرامج المساعدة...
 #. text in the queues
@@ -1459,7 +1459,7 @@
 #. Link grabber check box (IDM's "Hide HTML files"): links to web pages are not shown
 	Hide web pages	إخفاء صفحات الويب
 #. text in the Options window
-	Hold Alt while clicking a link to let the browser download it instead of Munazzil.	اضغط على Alt أثناء النقر فوق ارتباط للسماح للمتصفح بتنزيله بدلا من منزّل.
+	Hold Alt while clicking a link to let the browser download it instead of SDM.	اضغط على Alt أثناء النقر فوق ارتباط للسماح للمتصفح بتنزيله بدلا من منزّل سودان.
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Home page	الصفحة الرئيسية
 #. text in countries.rs
@@ -1486,7 +1486,7 @@
 #. a country's name (where a download's server is)
 	Hungary	هنغاريا
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-	I download with Munazzil: fast, free, and it looks like the download manager you already know. {link}	أستخدم منزّل في التنزيل: سريع ومجاني ويبدو كمدير التنزيل الذي تعرفه بالفعل. {link}
+	I download with SDM: fast, free, and it looks like the download manager you already know. {link}	أستخدم منزّل سودان في التنزيل: سريع ومجاني ويبدو كمدير التنزيل الذي تعرفه بالفعل. {link}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Iceland	آيسلندا
@@ -1506,7 +1506,7 @@
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	In the categories: the selected category's menu	في الفئات: قائمة الفئة المحددة
 #. text in the Options window
-#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; Munazzil never unlocks it
+#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; SDM never unlocks it
 	in the locked keyring	في سلسلة المفاتيح المقفلة
 #. text in standard windows
 #. a spin box's arrow, for screen readers: one more
@@ -1536,7 +1536,7 @@
 #. link in the browser extension's window: the tutorial that adds it without the browser's store
 	Install it by hand	تثبيته يدويا
 #. text in unix.rs
-#. Linux, after a missing library's name, on a distribution Munazzil doesn't know
+#. Linux, after a missing library's name, on a distribution SDM doesn't know
 #, machine
 	Install what's missing from your distribution's packages.	ثبت ما هو مفقود من حزم توزيعك.
 #. text in the Download video window
@@ -1582,7 +1582,7 @@
 	it is damaged, or not the archive its name says	تالف، أو ليس الأرشيف الذي يشير إليه اسمه
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
-	it is not an archive Munazzil extracts	ليس أرشيفا يستخرجه منزّل
+	it is not an archive SDM extracts	ليس أرشيفا يستخرجه منزّل سودان
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 	it needs a password	يحتاج إلى كلمة مرور
@@ -1598,7 +1598,7 @@
 	it would write {size}, more than the {limit} there is room or reason for	سيكتب {size}، وهو أكثر من {limit} المتوفر أو المسموح به
 #. text in the Batch download window
 #. \\n starts a new line: break lines where they fit the translation
-	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to Munazzil download queue. Use the asterisk wildcard for the file name pattern.	من الممكن إضافة مجموعة من أسماء الملفات المتسلسلة مثل img001.jpg وimg002.jpg وما إلى ذلك،\nimg100.jpg إلى قائمة انتظار تنزيل منزّل. استخدم النجمة (*) كحرف بدل في نمط اسم الملف.
+	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to SDM download queue. Use the asterisk wildcard for the file name pattern.	من الممكن إضافة مجموعة من أسماء الملفات المتسلسلة مثل img001.jpg وimg002.jpg وما إلى ذلك،\nimg100.jpg إلى قائمة انتظار تنزيل منزّل سودان. استخدم النجمة (*) كحرف بدل في نمط اسم الملف.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Italy	إيطاليا
@@ -1633,7 +1633,7 @@
 #. text in a dialog box; text in a download's progress window; text in the Add torrent window
 	KBytes/sec	كيلوبايت/ثانية
 #. text in the Options window
-#. checkbox: closing keeps Munazzil running, in the notification area when available or else the taskbar, instead of quitting
+#. checkbox: closing keeps SDM running, in the notification area when available or else the taskbar, instead of quitting
 #, machine
 	Keep running when closing the window	إبقاء البرنامج قيد التشغيل عند إغلاق النافذة
 #. checkbox in the Add torrent window
@@ -1647,7 +1647,7 @@
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Keyboard shortcuts	اختصارات لوحة المفاتيح
 #. window title in the Options window
-#. window title: the keys that force or prevent downloading with Munazzil
+#. window title: the keys that force or prevent downloading with SDM
 	Keys	المفاتيح
 #. button in the Options window
 #. the trailing ... means it opens a window: keep it
@@ -1674,12 +1674,12 @@
 #. a country's name (where a download's server is)
 	Laos	لاوس
 #. message or event log entry in the main window
-#. RSS: a feed bigger than Munazzil reads (5 MB)
+#. RSS: a feed bigger than SDM reads (5 MB)
 	larger than a feed can be	أكبر مما يمكن أن يكون عليه الموجز
 #. text in the Batch download window
 	Last file:	الملف الأخير:
 #. text in the Options window
-#. column title: when the device last reached Munazzil
+#. column title: when the device last reached SDM
 #, machine
 	Last seen	آخر ظهور
 #. text in a download's Properties window
@@ -1693,7 +1693,7 @@
 #. a country's name (where a download's server is)
 	Latvia	لاتفيا
 #. text in the Options window
-	Launch Munazzil on startup	تشغيل منزّل عند بدء التشغيل
+	Launch SDM on startup	تشغيل منزّل سودان عند بدء التشغيل
 #. text in countries.rs
 #. a country's name (where a download's server is)
 	Lebanon	لبنان
@@ -1703,7 +1703,7 @@
 #. checkbox in the Options window
 #. Options → Remote check box (off by default)
 #, machine
-	Let phones and computers on the local network control Munazzil	السماح للهواتف وأجهزة الكمبيوتر على الشبكة المحلية بالتحكم في منزّل
+	Let phones and computers on the local network control SDM	السماح للهواتف وأجهزة الكمبيوتر على الشبكة المحلية بالتحكم في منزّل سودان
 #. option (radio button) in the Batch download window
 #. the * in the address runs through letters
 	Letters	أحرف
@@ -1740,7 +1740,7 @@
 #. button in Download video: go on listing a playlist from where it stopped
 	List the rest	عرض البقية
 #. text in the Options window
-#. Options → Remote: label before the choice of the address Munazzil listens on
+#. Options → Remote: label before the choice of the address SDM listens on
 #, machine
 	Listen on:	الاستماع على:
 #. text in playlistdlg.rs
@@ -1868,32 +1868,32 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: the remote control isn't listening (no network, port taken): the Remote page says why
 #, machine
-	Munazzil can't be reached on the network now: Options → Remote says why.	لا يمكن الوصول إلى منزّل على الشبكة الآن: تشرح الخيارات ← عن بعد السبب.
+	SDM can't be reached on the network now: Options → Remote says why.	لا يمكن الوصول إلى منزّل سودان على الشبكة الآن: تشرح الخيارات ← عن بعد السبب.
 #. text in remote.rs
-#. remote control page (on a phone): the address typed isn't one Munazzil downloads (not http, https, ftp or magnet)
+#. remote control page (on a phone): the address typed isn't one SDM downloads (not http, https, ftp or magnet)
 #, machine
-	Munazzil cannot download this address.	لا يمكن لمنزّل تنزيل هذا العنوان.
+	SDM cannot download this address.	لا يمكن لمنزّل سودان تنزيل هذا العنوان.
 #. text in remote.rs
 #. remote control page (on a phone): adding a download failed
 #, machine
-	Munazzil could not add it.	تعذر على منزّل إضافته.
+	SDM could not add it.	تعذر على منزّل سودان إضافته.
 #. text in remote.rs
 #. remote control page (on a phone): an action failed
 #, machine
-	Munazzil could not do it.	تعذر على منزّل القيام بذلك.
+	SDM could not do it.	تعذر على منزّل سودان القيام بذلك.
 #. text in remote.rs
-#. remote control page (on a phone): Munazzil can't be reached while pairing
+#. remote control page (on a phone): SDM can't be reached while pairing
 #, machine
-	Munazzil does not answer. Check that it is running and on the same network.	منزّل لا يستجيب. تحقق من أنه قيد التشغيل وعلى نفس الشبكة.
+	SDM does not answer. Check that it is running and on the same network.	منزّل سودان لا يستجيب. تحقق من أنه قيد التشغيل وعلى نفس الشبكة.
 #. text in remote.rs
-#. remote control page (on a phone): Munazzil can't be reached now; the page keeps trying by itself
+#. remote control page (on a phone): SDM can't be reached now; the page keeps trying by itself
 #. the trailing ... means it is still going on: keep it
 #, machine
-	Munazzil does not answer. Trying again...	منزّل لا يستجيب. تتم المحاولة مرة أخرى...
+	SDM does not answer. Trying again...	منزّل سودان لا يستجيب. تتم المحاولة مرة أخرى...
 #. text in remote.rs
-#. remote control page (on a phone): no pairing code is shown in Munazzil; "Pair a device" is Munazzil's button
+#. remote control page (on a phone): no pairing code is shown in SDM; "Pair a device" is SDM's button
 #, machine
-	Munazzil shows no code now. Click Pair a device there first.	لا يعرض منزّل أي رمز الآن. انقر فوق إقران جهاز هناك أولا.
+	SDM shows no code now. Click Pair a device there first.	لا يعرض منزّل سودان أي رمز الآن. انقر فوق إقران جهاز هناك أولا.
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 	medium	متوسط
@@ -1907,7 +1907,7 @@
 #. a window's title-bar button: minimizes the window
 	Minimize	تصغير
 #. text in the Options window
-#. checkbox: the Minimize button hides Munazzil's windows to the notification area (system tray) instead of the taskbar
+#. checkbox: the Minimize button hides SDM's windows to the notification area (system tray) instead of the taskbar
 	Minimize to the notification area	تصغير إلى منطقة الإشعارات
 #. text in rssdlg.rs; text in the Add torrent window
 #. RSS feeds window: the unit after the minutes box
@@ -1917,44 +1917,44 @@
 #. legend: pieces not downloaded yet
 	Missing	مفقود
 #. message or event log entry in the main window; window title in a dialog box; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-	Munazzil	منزّل
+	Sudan Download Manager	منزّل سودان
 #. text in unix.rs
 #. Linux, at start, on the terminal and in a message box: a library the window needs isn't installed; {libraries} = its file names (libxkbcommon-x11.so.0…), left as they are
 #, machine
-	Munazzil can't open its window: this system lacks {libraries}.	لا يمكن لمنزّل فتح نافذته: يفتقر هذا النظام إلى {libraries}.
+	SDM can't open its window: this system lacks {libraries}.	لا يمكن لمنزّل سودان فتح نافذته: يفتقر هذا النظام إلى {libraries}.
 #. text in crashui.rs
-#. crash report window heading: Munazzil crashed and is gone
-	Munazzil closed unexpectedly	توقف منزّل بشكل غير متوقع
+#. crash report window heading: SDM crashed and is gone
+	SDM closed unexpectedly	توقف منزّل سودان بشكل غير متوقع
 #. window title in the Options window
-	Munazzil Configuration	إعدادات منزّل
+	SDM Configuration	إعدادات منزّل سودان
 #. text in crashui.rs
-	Munazzil crash report	تقرير تعطل منزّل
+	SDM crash report	تقرير تعطل منزّل سودان
 #. text in crashui.rs
-#. crash report window heading: an internal error, Munazzil still running
-	Munazzil hit an internal error	واجه منزّل خطأ داخليا
+#. crash report window heading: an internal error, SDM still running
+	SDM hit an internal error	واجه منزّل سودان خطأ داخليا
 #. text in wake.rs
 #. why the computer isn't going to sleep, in the system's list of programs that keep it awake; {queue} = the queue's name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
-	Munazzil is running the queue "{queue}"	يدير منزّل قائمة الانتظار "{queue}"
+	SDM is running the queue "{queue}"	يدير منزّل سودان قائمة الانتظار "{queue}"
 #. text in crashui.rs
-#. crash report window heading: Munazzil's window doesn't answer (frozen)
-	Munazzil stopped responding	توقف منزّل عن الاستجابة
+#. crash report window heading: SDM's window doesn't answer (frozen)
+	SDM stopped responding	توقف منزّل سودان عن الاستجابة
 #. text in crashui.rs
-	Munazzil stopped responding for a while	توقف منزّل عن الاستجابة لبعض الوقت
+	SDM stopped responding for a while	توقف منزّل سودان عن الاستجابة لبعض الوقت
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
-	Munazzil writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	يكتب منزّل كل اتصال مباشرة في الملف\nالنهائي (ملف جزء متفرق بجانبه)، لذلك لا يلزم وجود مجلد مؤقت ولا\nخطوة تجميع.
+	SDM writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	يكتب منزّل سودان كل اتصال مباشرة في الملف\nالنهائي (ملف جزء متفرق بجانبه)، لذلك لا يلزم وجود مجلد مؤقت ولا\nخطوة تجميع.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
-	Munazzil {version} is available (released {date}).	يتوفر منزّل {version} (تم إصداره في {date}).
+	SDM {version} is available (released {date}).	يتوفر منزّل سودان {version} (تم إصداره في {date}).
 #. text in helpers.rs
-#. Video helpers: {version} = the version of Munazzil's own copy
+#. Video helpers: {version} = the version of SDM's own copy
 #. {version} = a version number (keep the braces as they are)
-	Munazzil's own copy, version {version}	نسخة منزّل الخاصة، الإصدار {version}
+	SDM's own copy, version {version}	نسخة منزّل سودان الخاصة، الإصدار {version}
 #. text in unix.rs
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
-	Munazzil's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	تحتاج نافذة X11 لمنزّل إلى {libraries}، وهي غير متوفرة على هذا النظام، لذا تفتح على Wayland بدلا من ذلك، حيث قد تفتح قوائمها بعيدا عن عناوينها.
+	SDM's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	تحتاج نافذة X11 لمنزّل سودان إلى {libraries}، وهي غير متوفرة على هذا النظام، لذا تفتح على Wayland بدلا من ذلك، حيث قد تفتح قوائمها بعيدا عن عناوينها.
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 	Mo	الاثنين
@@ -2106,11 +2106,11 @@
 #. text in a dialog box
 	No addresses yet	لا توجد عناوين بعد
 #. text in extension.rs
-#. a check of Test browser integration (Linux, macOS): Munazzil found no browser it can connect to (one installed as a Flatpak isn't found)
+#. a check of Test browser integration (Linux, macOS): SDM found no browser it can connect to (one installed as a Flatpak isn't found)
 #, machine
-	No browser Munazzil can connect to was found	لم يتم العثور على أي متصفح يمكن لمنزّل الاتصال به
+	No browser SDM can connect to was found	لم يتم العثور على أي متصفح يمكن لمنزّل سودان الاتصال به
 #. text in extension.rs
-#. a check of Test browser integration: no browser's extension has reached Munazzil
+#. a check of Test browser integration: no browser's extension has reached SDM
 	No browser's extension has connected yet	لم يتصل أي ملحق متصفح بعد
 #. text in torrent downloads
 #. an error: the app has no folder for its own data
@@ -2160,8 +2160,8 @@
 #. text in the Options window
 	No proxy/socks	لا يوجد وكيل/SOCKS
 #. text in the Options window
-#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in Munazzil's settings folder, which only the user's account may read
-	No system keyring answered, so sign-ins and passwords are kept in Munazzil's settings, which only you can read.	لم تستجب سلسلة مفاتيح النظام، لذلك يتم حفظ بيانات تسجيل الدخول وكلمات المرور في إعدادات منزّل، ولا يقرؤها غيرك.
+#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in SDM's settings folder, which only the user's account may read
+	No system keyring answered, so sign-ins and passwords are kept in SDM's settings, which only you can read.	لم تستجب سلسلة مفاتيح النظام، لذلك يتم حفظ بيانات تسجيل الدخول وكلمات المرور في إعدادات منزّل سودان، ولا يقرؤها غيرك.
 #. message or event log entry in the main window
 #. event log entry: Add trackers changed nothing, the torrent had them all
 	No tracker added: it has them already	لم تتم إضافة أي متتبع: لديه متتبعات بالفعل
@@ -2256,7 +2256,7 @@
 #. text in the Options window
 #. Options → Remote → Status: the remote control is off
 #, machine
-	Off: nothing on the network can reach Munazzil.	إيقاف التشغيل: لا يمكن لأي شيء على الشبكة الوصول إلى منزّل.
+	Off: nothing on the network can reach SDM.	إيقاف التشغيل: لا يمكن لأي شيء على الشبكة الوصول إلى منزّل سودان.
 #. text in the Options window
 	Offer to download links copied to the clipboard	اقتراح تنزيل الروابط المنسوخة إلى الحافظة
 #. text in the Link grabber window
@@ -2276,7 +2276,7 @@
 #. the Scheduler, under "Wake the computer to run this queue" (macOS): scheduling a wake needs an administrator's password
 	On macOS, only an administrator can schedule a wake	على macOS، يمكن للمسؤول فقط جدولة الإيقاظ
 #. text in remote.rs
-#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are Munazzil's dialog, tab and button
+#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are SDM's dialog, tab and button
 #, machine
 	On the computer, open Options, then Remote, and click Pair a device. Enter the code it shows.	على الكمبيوتر، افتح الخيارات، ثم عن بعد، وانقر فوق إقران جهاز. أدخل الرمز الذي يظهر.
 #. text in the Options window
@@ -2315,9 +2315,9 @@
 #. text in the Options window
 #. Options → Remote, at the bottom of the page
 #, machine
-	Only paired devices see or change anything. The first time, the phone's browser warns about Munazzil's own certificate: its fingerprint is the one above.	الأجهزة المقترنة فقط هي التي يمكنها رؤية أو تغيير أي شيء. في المرة الأولى، يحذر متصفح الهاتف بشأن شهادة منزّل الخاصة به: بصمتها هي المذكورة أعلاه.
+	Only paired devices see or change anything. The first time, the phone's browser warns about SDM's own certificate: its fingerprint is the one above.	الأجهزة المقترنة فقط هي التي يمكنها رؤية أو تغيير أي شيء. في المرة الأولى، يحذر متصفح الهاتف بشأن شهادة منزّل سودان الخاصة به: بصمتها هي المذكورة أعلاه.
 #. text in playlistdlg.rs
-#. in Download video, a list longer than Munazzil lists: only its first {n} videos are shown
+#. in Download video, a list longer than SDM lists: only its first {n} videos are shown
 #. {n} = a number (keep the braces as they are)
 	Only the first {n} videos are listed.	تم إدراج أول {n} مقاطع فيديو فقط.
 #. checkbox in a dialog box
@@ -2332,9 +2332,9 @@
 #. button that opens the torrent's containing folder in the file manager
 	Open folder	فتح المجلد
 #. checkbox in the Add torrent window
-	Open magnet links and .torrent files with Munazzil	فتح روابط مغناطيسية وملفات .torrent باستخدام منزّل
+	Open magnet links and .torrent files with SDM	فتح روابط مغناطيسية وملفات .torrent باستخدام منزّل سودان
 #. text in the tray icon's menu
-	Open Munazzil	فتح منزّل
+	Open SDM	فتح منزّل سودان
 #. text in extension.rs
 #. step 2 of turning on the Safari extension; Cmd is the Command key
 #, machine
@@ -2377,7 +2377,7 @@
 #. text in gallerydlg.rs; text in the Download video window
 	Page address	عنوان الصفحة
 #. text in remote.rs
-#. remote control page (on a phone): button: pair this phone with Munazzil
+#. remote control page (on a phone): button: pair this phone with SDM
 #, machine
 	Pair	إقران
 #. window title in the Options window
@@ -2392,7 +2392,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): title of the pairing screen
 #, machine
-	Pair with Munazzil	إقران مع منزّل
+	Pair with SDM	إقران مع منزّل سودان
 #. text in the Options window
 #. column title: when the device was paired
 #, machine
@@ -2607,11 +2607,11 @@
 #. {category} = a category name such as "Music" (keep the braces as they are)
 	Remember this path for "{category}" category	تذكر هذا المسار لفئة "{category}"
 #. text in the Options window
-#. tab title: control Munazzil from a phone or another computer on the local network
+#. tab title: control SDM from a phone or another computer on the local network
 #, machine
 	Remote	التحكم عن بعد
 #. text in the Options window
-#. Options page title: control Munazzil from a phone or another computer on the local network
+#. Options page title: control SDM from a phone or another computer on the local network
 #, machine
 	Remote control	التحكم عن بعد
 #. button in the Options window; text in remote.rs; button in rssdlg.rs
@@ -2633,8 +2633,8 @@
 #. group box title: what the * in the address is replaced with (numbers or letters)
 	Replace asterisk to	استبدال النجمة بـ
 #. text in crashui.rs
-#. crash report window button: start Munazzil again
-	Restart Munazzil	إعادة تشغيل منزّل
+#. crash report window button: start SDM again
+	Restart SDM	إعادة تشغيل منزّل سودان
 #. button in the Options window; text in the Options window
 	Restore the built-in categories	استعادة الفئات المضمنة
 #. text in a download's Properties window
@@ -2761,7 +2761,7 @@
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Select or unselect the download with the dotted outline	تحديد أو إلغاء تحديد التنزيل ذي الإطار المنقط
 #. group box title in the Options window
-	Select sounds for Munazzil events	تحديد الأصوات لأحداث منزّل
+	Select sounds for SDM events	تحديد الأصوات لأحداث منزّل سودان
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Select the downloads in the box	تحديد التنزيلات في المربع
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
@@ -2778,7 +2778,7 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	Send this to a friend:	أرسل هذا إلى صديق:
 #. text in the Options window
-#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; Munazzil then downloads the files from it (no connections to peers)
+#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; SDM then downloads the files from it (no connections to peers)
 	Send torrents and magnet links to the first account instead of to peers	إرسال التورنت والروابط المغناطيسية إلى الحساب الأول بدلا من الأقران
 #. text in countries.rs
 #. a country's name (where a download's server is)
@@ -2811,8 +2811,8 @@
 #. checkbox in the Options window
 	Set file creation date as provided by the server	تعيين تاريخ إنشاء الملف كما يقدمه الخادم
 #. button in extension.rs; button in the Options window
-#. button in the browser extension's window: register Munazzil's helper with the browsers
-#. button in Test browser integration: register Munazzil's helper with the browsers
+#. button in the browser extension's window: register SDM's helper with the browsers
+#. button in Test browser integration: register SDM's helper with the browsers
 	Set it up	إعداده
 #. message or event log entry in the main window
 #. event log: File Properties: the download no longer goes through the debrid account
@@ -2920,7 +2920,7 @@
 #. tab title: user names and passwords for sites
 	Sites Logins	تسجيلات دخول المواقع
 #. text in helpers.rs
-	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system Munazzil uses yours: install ffmpeg with your package manager.	ترسل المواقع أفضل جودة لها كفيديو وصوت منفصلين، ويجمعهما ffmpeg. على هذا النظام، يستخدم منزّل ما لديك: استخدم مدير الحزم الخاص بك لتثبيت ffmpeg.
+	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system SDM uses yours: install ffmpeg with your package manager.	ترسل المواقع أفضل جودة لها كفيديو وصوت منفصلين، ويجمعهما ffmpeg. على هذا النظام، يستخدم منزّل سودان ما لديك: استخدم مدير الحزم الخاص بك لتثبيت ffmpeg.
 #. text in helpers.rs
 	Sites send their best quality as separate video and audio. ffmpeg puts them together into one file that plays anywhere.	ترسل المواقع أفضل جودة لها كفيديو وصوت منفصلين. يجمعها ffmpeg في ملف واحد يعمل في أي مكان.
 #. text in the Link grabber window; text in a download's progress window; text in the Scheduler window; text in the Add torrent window
@@ -3001,7 +3001,7 @@
 #. text in the Scheduler window; checkbox in the Scheduler window
 	Start download at	بدء التنزيل في
 #. checkbox in the Scheduler window
-	Start download on Munazzil startup	بدء التنزيل عند بدء تشغيل منزّل
+	Start download on SDM startup	بدء التنزيل عند بدء تشغيل منزّل سودان
 #. checkbox in the Options window
 	Start downloading immediately while displaying "Download File Info" dialog	بدء التنزيل فورا أثناء عرض مربع حوار "معلومات ملف التنزيل"
 #. text in the tray icon's menu
@@ -3025,10 +3025,10 @@
 #. {version} = a version number (keep the braces as they are)
 	Started with gallery-dl {version}	بدأ باستخدام gallery-dl {version}
 #. text in the Options window
-#. the same tooltip where no notification area (system tray) shows Munazzil's icon (some Linux desktops): its window starts minimized instead
+#. the same tooltip where no notification area (system tray) shows SDM's icon (some Linux desktops): its window starts minimized instead
 	Started with the computer, it starts minimized: no notification area shows its icon here	عند بدء التشغيل مع الكمبيوتر، يبدأ مصغرا: لا توجد منطقة إشعارات تعرض أيقونته هنا
 #. text in the Options window
-#. tooltip of "Launch Munazzil on startup": started with the computer, Munazzil's window stays hidden, its icon in the notification area (system tray)
+#. tooltip of "Launch SDM on startup": started with the computer, SDM's window stays hidden, its icon in the notification area (system tray)
 	Started with the computer, it waits in the notification area	عند بدء التشغيل مع الكمبيوتر، ينتظر في منطقة الإشعارات
 #. message or event log entry in the main window
 #. {version} = a version number; {format} = a video format code (keep the braces as they are)
@@ -3189,11 +3189,11 @@
 #. in Download video, on macOS and Linux (no button: the system installs it)
 	The best qualities, MP3, Opus and FLAC need ffmpeg: install it with your system's package manager (or Homebrew).	أفضل الجودات، MP3 وOpus وFLAC تحتاج إلى ffmpeg: استخدم مدير حزم نظامك لتثبيته (أو Homebrew).
 #. text in the settings
-#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and Munazzil can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
+#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and SDM can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
 	the browser's proxy (a VPN or proxy extension) asks for a login only that extension has: use the VPN's own app, or choose its network adapter in Options → Proxy / Socks	وكيل المتصفح (VPN أو ملحق وكيل) يطلب تسجيل دخول لا يملكه سوى هذا الملحق: استخدم تطبيق VPN الخاص به، أو اختر محول الشبكة الخاص به في الخيارات ← الوكيل/Socks
 #. text in extension.rs
-#. a check of Test browser integration: the browsers find Munazzil's helper program
-	The browsers can find Munazzil	يمكن للمتصفحات العثور على منزّل
+#. a check of Test browser integration: the browsers find SDM's helper program
+	The browsers can find SDM	يمكن للمتصفحات العثور على منزّل سودان
 #. text in the Options window
 #. Options → Remote → Status: the settings were changed; they apply on OK
 #, machine
@@ -3212,7 +3212,7 @@
 	The computer could not be turned off: {error}	تعذر إيقاف تشغيل الكمبيوتر: {error}
 #. text in the Scheduler window
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
-	The computer is woken a minute before the start time and kept awake while the queue runs. Munazzil has to be running (it can wait in the notification area).	يتم إيقاظ الكمبيوتر قبل دقيقة واحدة من وقت البدء ويظل مستيقظا أثناء تشغيل قائمة الانتظار. يجب أن يكون منزّل قيد التشغيل (يمكنه الانتظار في منطقة الإشعارات).
+	The computer is woken a minute before the start time and kept awake while the queue runs. SDM has to be running (it can wait in the notification area).	يتم إيقاظ الكمبيوتر قبل دقيقة واحدة من وقت البدء ويظل مستيقظا أثناء تشغيل قائمة الانتظار. يجب أن يكون منزّل سودان قيد التشغيل (يمكنه الانتظار في منطقة الإشعارات).
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -3245,7 +3245,7 @@
 	the download link has expired (refresh the download address)	انتهت صلاحية رابط التنزيل (استخدم عنوان تنزيل جديد)
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
-	The download list could not be saved: {error}. Changes are kept while Munazzil runs.	تعذر حفظ قائمة التنزيلات: {error}. تبقى التغييرات أثناء تشغيل منزّل.
+	The download list could not be saved: {error}. Changes are kept while SDM runs.	تعذر حفظ قائمة التنزيلات: {error}. تبقى التغييرات أثناء تشغيل منزّل سودان.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 	The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit.	مدير التنزيل الذي تعرفه بالفعل، أعيد بناؤه ليكون أسرع. مجاني ومفتوح المصدر بموجب ترخيص GNU GPL، الإصدار 3 أو أحدث. يتم العثور على مقاطع الفيديو بواسطة yt-dlp؛ وتعمل التورنتات على librqbit.
 #. text in a dialog box
@@ -3339,7 +3339,7 @@
 	the secure connection failed	فشل الاتصال الآمن
 #. text in a dialog box
 #. \\n starts a new line: break lines where they fit the translation
-	The selected download is not complete. Are you sure you want to delete\nit from Munazzil list of downloads?	التنزيل المحدد غير مكتمل. هل أنت متأكد من حذفه\nمن قائمة تنزيلات منزّل؟
+	The selected download is not complete. Are you sure you want to delete\nit from SDM list of downloads?	التنزيل المحدد غير مكتمل. هل أنت متأكد من حذفه\nمن قائمة تنزيلات منزّل سودان؟
 #. text in errors.rs
 	the server answered {status}	أجاب الخادم {status}
 #. text in errors.rs
@@ -3364,8 +3364,8 @@
 #. crash report window: the symbols couldn't be downloaded; the report still works
 	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).	تعذر جلب الرموز: تظهر بعض أسطر التقرير عناوين بدلا من الأسماء (لا يزال بإمكان المطورين قراءتها).
 #. text in the Options window
-#. Options → Accounts (Linux): the system keyring is locked (Munazzil never unlocks it: that would ask for its password), so the sign-ins stay in Munazzil's settings folder, which only the user's account may read
-	The system keyring is locked and Munazzil doesn't unlock it, so sign-ins and passwords are kept in Munazzil's settings, which only you can read.	سلسلة مفاتيح النظام مقفلة ولا يفتحها منزّل، لذلك يتم حفظ بيانات تسجيل الدخول وكلمات المرور في إعدادات منزّل، ولا يقرؤها غيرك.
+#. Options → Accounts (Linux): the system keyring is locked (SDM never unlocks it: that would ask for its password), so the sign-ins stay in SDM's settings folder, which only the user's account may read
+	The system keyring is locked and SDM doesn't unlock it, so sign-ins and passwords are kept in SDM's settings, which only you can read.	سلسلة مفاتيح النظام مقفلة ولا يفتحها منزّل سودان، لذلك يتم حفظ بيانات تسجيل الدخول وكلمات المرور في إعدادات منزّل سودان، ولا يقرؤها غيرك.
 #. text in the Options window
 #. Options → Connection → DNS: the operating system's own DNS (the default)
 	The system's DNS	DNS الخاص بالنظام
@@ -3389,7 +3389,7 @@
 #. text in a download's Properties window
 	The web page from which this file was obtained:	صفحة الويب التي جاء منها هذا الملف:
 #. message or event log entry in the main window
-#. the kind of file View → Theme → Add a theme file lists: Munazzil's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
+#. the kind of file View → Theme → Add a theme file lists: SDM's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
 #, machine
 	Themes and colour schemes	السمات ومخططات الألوان
 #. text in the Options window
@@ -3437,7 +3437,7 @@
 #. tooltip on the Scheduler's date when it is in the past
 	This date has passed: the queue will not start	فات هذا التاريخ: لن تبدأ قائمة الانتظار
 #. text in remote.rs
-#. remote control page (on a phone): label of the box naming this phone (shown in Munazzil's list of paired devices)
+#. remote control page (on a phone): label of the box naming this phone (shown in SDM's list of paired devices)
 #, machine
 	This device's name	اسم هذا الجهاز
 #. message or event log entry in the main window
@@ -3515,7 +3515,7 @@
 	Through {service}	عبر {service}
 #. message or event log entry in the main window
 #. event log: a torrent goes through the user's debrid account, not to peers; {service} its name ("Real-Debrid")
-	Through {service}: the service downloads the torrent, then Munazzil its files	عبر {service}: تجلب الخدمة التورنت، ثم يجلب منزّل ملفاته
+	Through {service}: the service downloads the torrent, then SDM its files	عبر {service}: تجلب الخدمة التورنت، ثم يجلب منزّل سودان ملفاته
 #. text in the Scheduler window
 	Thursday	الخميس
 #. text in the Scheduler window
@@ -3619,7 +3619,7 @@
 #. text in extension.rs
 #. step 8 of turning on the Safari extension
 #, machine
-	Turn on "Munazzil" and allow it on all websites.	شغل «منزّل» واسمح به على جميع المواقع الإلكترونية.
+	Turn on "SDM" and allow it on all websites.	شغل «منزّل سودان» واسمح به على جميع المواقع الإلكترونية.
 #. text in extension.rs
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 #, machine
@@ -3664,7 +3664,7 @@
 #. text in the Options window
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
-	Type this code at {page} and allow Munazzil; waiting for you (the code expires in {time}).	اكتب هذا الرمز في {page} واسمح لمنزّل؛ في انتظارك (ينتهي صلاحية الرمز في {time}).
+	Type this code at {page} and allow SDM; waiting for you (the code expires in {time}).	اكتب هذا الرمز في {page} واسمح لمنزّل سودان؛ في انتظارك (ينتهي صلاحية الرمز في {time}).
 #. tooltip (why a control is greyed) in the Find window
 #. tooltip of the greyed Find button
 	Type what to find, and tick at least one place to look	اكتب ما تريد البحث عنه، وحدد مكانا واحدا على الأقل للبحث فيه
@@ -3735,8 +3735,8 @@
 #. checkbox in the Options window
 	Use FTP in PASV mode	استخدام FTP في وضع PASV
 #. button in helpers.rs
-#. Video helpers: button: go back to the copy Munazzil downloads and checks itself
-	Use Munazzil's own copy	استخدام نسخة منزّل الخاصة
+#. Video helpers: button: go back to the copy SDM downloads and checks itself
+	Use SDM's own copy	استخدام نسخة منزّل سودان الخاصة
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 	Use one * only	استخدم نجمة واحدة فقط
@@ -3883,8 +3883,8 @@
 #. the Scheduler, under "Wake the computer to run this queue" (Windows): "Allow wake timers" is on when plugged in, off on battery
 	Windows allows wake timers only while plugged in	تسمح Windows بمؤقتات الإيقاظ فقط أثناء توصيل الجهاز بالتيار الكهربائي
 #. text in the Options window
-#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in Munazzil's settings, encrypted so that only this Windows account can read them
-	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in Munazzil's settings, encrypted for your Windows account.	لم يستجب مدير بيانات اعتماد Windows، لذلك يتم حفظ بيانات تسجيل الدخول وكلمات المرور في إعدادات منزّل، مشفرة لحساب Windows الخاص بك.
+#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in SDM's settings, encrypted so that only this Windows account can read them
+	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in SDM's settings, encrypted for your Windows account.	لم يستجب مدير بيانات اعتماد Windows، لذلك يتم حفظ بيانات تسجيل الدخول وكلمات المرور في إعدادات منزّل سودان، مشفرة لحساب Windows الخاص بك.
 #. text in a dialog box
 #. why the computer could not be put to sleep (fills {error})
 	Windows refused	رفضت Windows
@@ -3908,7 +3908,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed and the code is void now
 #, machine
-	Wrong code. Show a new code in Munazzil and try again.	رمز خاطئ. اعرض رمزا جديدا في منزّل وحاول مرة أخرى.
+	Wrong code. Show a new code in SDM and try again.	رمز خاطئ. اعرض رمزا جديدا في منزّل سودان وحاول مرة أخرى.
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed; {n} = how many more codes may be tried
 #. {n} = a number (keep the braces as they are)
@@ -3933,9 +3933,9 @@
 	Yes, download them (recommended)	نعم، ابدأ تنزيلهما (موصى به)
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
-	You have the latest version of Munazzil ({version}).	لديك أحدث إصدار من منزّل ({version}).
+	You have the latest version of SDM ({version}).	لديك أحدث إصدار من منزّل سودان ({version}).
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. Check for updates, under the new version's line, when Munazzil was installed by the Linux system's package manager (pacman, ...), which Munazzil can't update itself
+#. Check for updates, under the new version's line, when SDM was installed by the Linux system's package manager (pacman, ...), which SDM can't update itself
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	You have version {version}, from your system's package manager: update it there.	لديك الإصدار {version}، من مدير حزم نظامك: حدثه من هناك.
@@ -3952,10 +3952,10 @@
 #. a download's error: the signed-in Google account may not download this Drive file
 	your Google account has no access to this file, or its owner turned off downloading	ليس لحسابك في Google حق الوصول إلى هذا الملف، أو أن مالكه أوقف التنزيل
 #. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest Munazzil can use
+#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest SDM can use
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Your own program ({version}) is too old: Munazzil needs {oldest} or newer	البرنامج الخاص بك ({version}) قديم جدا: يحتاج منزّل إلى {oldest} أو أحدث
+	Your own program ({version}) is too old: SDM needs {oldest} or newer	البرنامج الخاص بك ({version}) قديم جدا: يحتاج منزّل سودان إلى {oldest} أو أحدث
 #. text in helpers.rs
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
@@ -4028,7 +4028,7 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: done; {device} = the name it was given
 #, machine
-	{device} is paired. It can control Munazzil now.	تم إقران {device}. يمكنه التحكم في منزّل الآن.
+	{device} is paired. It can control SDM now.	تم إقران {device}. يمكنه التحكم في منزّل سودان الآن.
 #. text in remote.rs
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -4090,7 +4090,7 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. in the "7-Zip needed" window: {name} is the archive's file name; 7-Zip is a program's name
 #. {name} = a file name (keep the braces as they are)
-	{name} is a 7z or RAR archive. Munazzil extracts those with 7-Zip, which isn't installed.	{name} هو أرشيف 7z أو RAR. يستخرج منزّل هذه الملفات باستخدام 7-Zip، وهو غير مثبت.
+	{name} is a 7z or RAR archive. SDM extracts those with 7-Zip, which isn't installed.	{name} هو أرشيف 7z أو RAR. يستخرج منزّل سودان هذه الملفات باستخدام 7-Zip، وهو غير مثبت.
 #. text in extracting archives (a download's log, the Archive password window)
 #. in Archive password: {name} is the archive's file name
 #. {name} = a file name (keep the braces as they are)
@@ -4100,10 +4100,10 @@
 #. {name} = a file name (keep the braces as they are)
 	{name} isn't offered as {how}.	لا يتوفر {name} بصيغة {how}.
 #. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one Munazzil can use
+#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one SDM can use
 #. {name} = a file name; {version} = a version number (keep the braces as they are)
 #, machine
-	{name} {version} is too old: Munazzil needs {oldest} or newer	{name} {version} قديم جدا: يحتاج منزّل إلى {oldest} أو أحدث
+	{name} {version} is too old: SDM needs {oldest} or newer	{name} {version} قديم جدا: يحتاج منزّل سودان إلى {oldest} أو أحدث
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -4116,20 +4116,20 @@
 #. {n} = a number (keep the braces as they are)
 	{n} of {total} selected	{n} من {total} محدد
 #. text in the download list (sizes, speeds, status)
-#. a torrent's status while the user's debrid service downloads it, before Munazzil gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
+#. a torrent's status while the user's debrid service downloads it, before SDM gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
 	{percent} at {service}	{percent} في {service}
 #. text in errors.rs
 	{problem} ({cause})	{problem} ({cause})
 #. text in errors.rs
-#. a debrid service's error: too many requests; Munazzil waits and retries
-	{service} asks to slow down; Munazzil will try again in a minute	تطلب {service} التباطؤ؛ سيعاود منزّل المحاولة في دقيقة
+#. a debrid service's error: too many requests; SDM waits and retries
+	{service} asks to slow down; SDM will try again in a minute	تطلب {service} التباطؤ؛ سيعاود منزّل سودان المحاولة في دقيقة
 #. text in errors.rs
 #. a debrid service's error: it wants the user to allow this computer (it sent an email)
 	{service} asks you to allow this computer first: see its email	تطلب {service} منك السماح لهذا الكمبيوتر أولا: راجع بريدها الإلكتروني
 #. text in errors.rs
 	{service} can't get this torrent: nobody shares it, or its link can't be read	لا يمكن لـ {service} الحصول على هذا التورنت: لا أحد يشاركه، أو لا يمكن قراءة رابطه
 #. text in errors.rs
-	{service} can't reach this file host right now; Munazzil will try again later	لا يمكن لـ {service} الوصول إلى موقع الاستضافة هذا الآن؛ سيعاود منزّل المحاولة لاحقا
+	{service} can't reach this file host right now; SDM will try again later	لا يمكن لـ {service} الوصول إلى موقع الاستضافة هذا الآن؛ سيعاود منزّل سودان المحاولة لاحقا
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 	{service} is not responding; try again later	لا تستجيب {service}؛ حاول مرة أخرى لاحقا
@@ -4155,7 +4155,7 @@
 #. a debrid service's error: the account has no premium (or it ended)
 	{service}: this needs a premium account	{service}: هذا يتطلب حسابا مدفوعا
 #. text in errors.rs
-	{service}: too many downloads at once through your account; Munazzil will try again	{service}: عدد كبير جدا من التنزيلات في وقت واحد عبر حسابك؛ سيعاود منزّل المحاولة
+	{service}: too many downloads at once through your account; SDM will try again	{service}: عدد كبير جدا من التنزيلات في وقت واحد عبر حسابك؛ سيعاود منزّل سودان المحاولة
 #. text in errors.rs
 #. a debrid service's error: the account's limit (traffic) for this host is used up
 	{service}: your limit for this file host is used up for now	{service}: استنفد حدك لموقع الاستضافة هذا في الوقت الحالي
@@ -4183,7 +4183,7 @@
 #. RSS feeds window, under the rules: a rule's article is a torrent the list already has
 	{title}: already in the list	{title}: مضاف بالفعل إلى القائمة
 #. message or event log entry in the main window
-#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (Munazzil never writes into them unasked)
+#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (SDM never writes into them unasked)
 	{title}: not added: files of its names are already in {folder}	{title}: لم تتم الإضافة: ملفات بأسمائها موجودة بالفعل في {folder}
 #. message or event log entry in the main window
 #. RSS feeds window, under the rules: a rule's article could not be added, with why
@@ -4234,15 +4234,15 @@ column	Time left	الوقت المتبقي
 #. column title in the download list in the download list
 column	Transfer rate	معدل النقل
 #. text in the browser extension
-#. choice under Send downloads to: an Munazzil running on another computer of the network, such as a home server; keep the name Munazzil as it is
+#. choice under Send downloads to: an SDM running on another computer of the network, such as a home server; keep the name SDM as it is
 #, machine
-extension	Another Munazzil (a server)	منزّل آخر (خادم)
+extension	Another SDM (a server)	منزّل سودان آخر (خادم)
 #. text in the browser extension
-#. the name this browser gets in the other Munazzil's list of paired devices
+#. the name this browser gets in the other SDM's list of paired devices
 #, machine
 extension	Browser extension	ملحق المتصفح
 #. text in the browser extension
-#. menu command of the download button over a video: opens its settings in Munazzil
+#. menu command of the download button over a video: opens its settings in SDM
 #. the trailing ... means it is still going on: keep it
 extension	Button settings...	إعدادات الزر...
 #. text in the browser extension
@@ -4250,33 +4250,33 @@ extension	Button settings...	إعدادات الزر...
 #, machine
 extension	Can't tell which video this is: open its own page and try there	لا يمكن تحديد الفيديو: افتح صفحته الخاصة وحاول هناك
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app; keep the name Munazzil as it is
-extension	Connected to Munazzil	متصل بمنزّل
+#. the toolbar button's status when the browser reaches the app; keep the name SDM as it is
+extension	Connected to SDM	متصل بمنزّل سودان
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name Munazzil as it is
+#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name SDM as it is
 #. {version} = a version number (keep the braces as they are)
-extension	Connected to Munazzil {version}	متصل بمنزّل {version}
+extension	Connected to SDM {version}	متصل بمنزّل سودان {version}
 #. text in the browser extension
 #. button beside a video, sound or stream in the toolbar button's popup: download it with the app; verb; short
 extension	Download	تنزيل
 #. text in the browser extension
-#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name Munazzil as it is
-extension	Download all links with Munazzil	تنزيل جميع الروابط باستخدام منزّل
+#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name SDM as it is
+extension	Download all links with SDM	تنزيل جميع الروابط باستخدام منزّل سودان
 #. text in the browser extension
-#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name Munazzil as it is
-extension	Download selected links with Munazzil	تنزيل الروابط المحددة باستخدام منزّل
+#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name SDM as it is
+extension	Download selected links with SDM	تنزيل الروابط المحددة باستخدام منزّل سودان
 #. text in the browser extension
 #. the button over a video on a web page that downloads it; verb; short (it sits on the video)
 extension	Download video	تنزيل الفيديو
 #. text in the browser extension
-#. command in the browser's right-click menu on a link, picture, video or sound; keep the name Munazzil as it is
-extension	Download with Munazzil	تنزيل باستخدام منزّل
+#. command in the browser's right-click menu on a link, picture, video or sound; keep the name SDM as it is
+extension	Download with SDM	تنزيل باستخدام منزّل سودان
 #. text in the browser extension
 #. shown in the toolbar button's popup after the site was excluded
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 extension	Downloads from {site} stay with the browser	تبقى التنزيلات من {site} مع المتصفح
 #. text in the browser extension
-#. the toolbar button's status while downloads go to another Munazzil
+#. the toolbar button's status while downloads go to another SDM
 #, machine
 extension	Downloads go to {address}	تنتقل التنزيلات إلى {address}
 #. text in the browser extension
@@ -4287,8 +4287,8 @@ extension	Drag to move it along the video's edge	اسحب لتحريكه على 
 #, machine
 extension	Enter its https:// address.	أدخل عنوان https:// الخاص به.
 #. text in the browser extension
-#. the extension's description in the browser's list of extensions; keep the name Munazzil as it is
-extension	Hands downloads from the browser to Munazzil.	يسلم التنزيلات من المتصفح إلى منزّل.
+#. the extension's description in the browser's list of extensions; keep the name SDM as it is
+extension	Hands downloads from the browser to SDM.	يسلم التنزيلات من المتصفح إلى منزّل سودان.
 #. text in the browser extension
 #. link in the toolbar button's popup to the help page
 extension	Help	تعليمات
@@ -4306,7 +4306,7 @@ extension	How to fix it	كيفية إصلاحها
 #, machine
 extension	It didn't work. Try again.	لم ينجح الأمر. حاول مرة أخرى.
 #. text in the browser extension
-#. pairing failed: the other Munazzil shows no pairing code; Pair a device is its button
+#. pairing failed: the other SDM shows no pairing code; Pair a device is its button
 #, machine
 extension	It shows no code now: click Pair a device there first.	لا يعرض أي رمز الآن: انقر على «إقران جهاز» هناك أولا.
 #. text in the browser extension
@@ -4337,27 +4337,27 @@ extension	Live	مباشر
 #. heading in the toolbar button's popup over the list of the videos, sounds and streams the current web page has loaded
 extension	Media on this page	الوسائط في هذه الصفحة
 #. text in the browser extension
-#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name Munazzil as it is
-extension	Munazzil	منزّل
+#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name SDM as it is
+extension	SDM	منزّل سودان
 #. text in the browser extension
-#. status when the app was started for a download but didn't answer in time; keep the name Munazzil as it is
-extension	Munazzil didn't start in time	لم يبدأ منزّل في الوقت المحدد
+#. status when the app was started for a download but didn't answer in time; keep the name SDM as it is
+extension	SDM didn't start in time	لم يبدأ منزّل سودان في الوقت المحدد
 #. text in the browser extension
-#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name Munazzil as it is
-extension	Munazzil doesn't accept this copy of the extension	لا يقبل منزّل هذه النسخة من الملحق
+#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name SDM as it is
+extension	SDM doesn't accept this copy of the extension	لا يقبل منزّل سودان هذه النسخة من الملحق
 #. text in the browser extension
-#. shown briefly on the download button when the app could not be reached; keep the name Munazzil as it is
-extension	Munazzil isn't installed or didn't start	لم يتم تثبيت منزّل أو لم يبدأ
+#. shown briefly on the download button when the app could not be reached; keep the name SDM as it is
+extension	SDM isn't installed or didn't start	لم يتم تثبيت منزّل سودان أو لم يبدأ
 #. text in the browser extension
-#. status when the browser can't find the app's connection; keep the name Munazzil as it is
-extension	Munazzil isn't installed, or its browser integration isn't set up	لم يتم تثبيت منزّل، أو لم يتم إعداد الربط بالمتصفح الخاص به
+#. status when the browser can't find the app's connection; keep the name SDM as it is
+extension	SDM isn't installed, or its browser integration isn't set up	لم يتم تثبيت منزّل سودان، أو لم يتم إعداد الربط بالمتصفح الخاص به
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name Munazzil as it is
-extension	Munazzil then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	يجري منزّل التنزيل بعد ذلك عبر الوكيل نفسه الذي يستخدمه هذا المتصفح. يطلب منك المتصفح مرة واحدة السماح بذلك؛ وإيقاف هذا يلغي ذلك.
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name SDM as it is
+extension	SDM then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	يجري منزّل سودان التنزيل بعد ذلك عبر الوكيل نفسه الذي يستخدمه هذا المتصفح. يطلب منك المتصفح مرة واحدة السماح بذلك؛ وإيقاف هذا يلغي ذلك.
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name Munazzil as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name SDM as it is
 #, machine
-extension	Munazzil then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	يجري منزّل التنزيل بعد ذلك عبر الوكيل نفسه الذي يستخدمه هذا المتصفح. عندما يكون هذا الخيار متوقفا، لا يقرأ الملحق وكيل المتصفح.
+extension	SDM then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	يجري منزّل سودان التنزيل بعد ذلك عبر الوكيل نفسه الذي يستخدمه هذا المتصفح. عندما يكون هذا الخيار متوقفا، لا يقرأ الملحق وكيل المتصفح.
 #. text in the browser extension
 #. the small arrow next to the Download video button that opens its menu (read aloud by screen readers)
 extension	More options	المزيد من الخيارات
@@ -4373,11 +4373,11 @@ extension	Never take downloads from {site}	عدم التقاط التنزيلا�
 #. shown in the toolbar button's popup when the current web page hasn't loaded any video, sound or stream yet
 extension	No video or sound found on this page yet. Play it, then open this again.	لم يتم العثور على أي فيديو أو صوت في هذه الصفحة بعد. ابدأ تشغيله، ثم افتح هذا مرة أخرى.
 #. text in the browser extension
-#. pairing failed: the other Munazzil didn't answer
+#. pairing failed: the other SDM didn't answer
 #, machine
 extension	Not reached. Open its address once in this browser and accept its certificate, then try again.	لم يتم الوصول إليه. افتح عنوانه مرة واحدة في هذا المتصفح واقبل شهادته، ثم حاول مرة أخرى.
 #. text in the browser extension
-#. button: open the other Munazzil's address in a tab (to accept its certificate once)
+#. button: open the other SDM's address in a tab (to accept its certificate once)
 #, machine
 extension	Open it	افتحه
 #. text in the browser extension
@@ -4385,18 +4385,18 @@ extension	Open it	افتحه
 #, machine
 extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or munazzil-cli pair).	افتح عنوانه مرة واحدة واقبل شهادته، ثم أدخل رمزا من خياراته، عن بعد، إقران جهاز (أو munazzil-cli pair).
 #. text in the browser extension
-#. button in the toolbar button's popup; keep the name Munazzil as it is
-extension	Open Munazzil	فتح منزّل
+#. button in the toolbar button's popup; keep the name SDM as it is
+extension	Open SDM	فتح منزّل سودان
 #. text in the browser extension
 #. button in the toolbar button's popup: open the app's Options
 #. the trailing ... means it is still going on: keep it
 extension	Options...	خيارات...
 #. text in the browser extension
-#. button: pair this browser with the other Munazzil using the code
+#. button: pair this browser with the other SDM using the code
 #, machine
 extension	Pair	إقران
 #. text in the browser extension
-#. placeholder of the box for the 8-digit code the other Munazzil shows
+#. placeholder of the box for the 8-digit code the other SDM shows
 #, machine
 extension	Pairing code	رمز الإقران
 #. text in the browser extension
@@ -4420,11 +4420,11 @@ extension	Send downloads through this browser's proxy or VPN extension	إرسا�
 #, machine
 extension	Send downloads to	إرسال التنزيلات إلى
 #. text in the browser extension
-#. shown briefly on the download button after it was clicked; keep the name Munazzil as it is
-extension	Sent to Munazzil	تم الإرسال إلى منزّل
+#. shown briefly on the download button after it was clicked; keep the name SDM as it is
+extension	Sent to SDM	تم الإرسال إلى منزّل سودان
 #. text in the browser extension
-#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (Munazzil is free; this is an optional donation)
-extension	Support Munazzil	ادعم منزّل
+#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (SDM is free; this is an optional donation)
+extension	Support SDM	ادعم منزّل سودان
 #. text in the browser extension
 #. check box in the toolbar button's popup: on, downloads go to the app; off, the browser keeps them
 extension	Take downloads from this browser	تلقي التنزيلات من هذا المتصفح
@@ -4433,8 +4433,8 @@ extension	Take downloads from this browser	تلقي التنزيلات من هذ
 #, machine
 extension	The Chrome Web Store's rules keep this copy of the add-on away from this site's videos. Help says what you can do.	تحتفظ قواعد سوق Chrome الإلكتروني بهذه النسخة من الوظيفة الإضافية بعيدا عن مقاطع الفيديو في هذا الموقع. توضح التعليمات ما يمكنك فعله.
 #. text in the browser extension
-#. status when the connection to the app broke off (often security software blocking it); keep the name Munazzil as it is
-extension	The connection to Munazzil failed	فشل الاتصال بمنزّل
+#. status when the connection to the app broke off (often security software blocking it); keep the name SDM as it is
+extension	The connection to SDM failed	فشل الاتصال بمنزّل سودان
 #. text in the browser extension
 #. shown briefly on the download button over a video when the app's settings keep the button off on this web site
 extension	The download button is off on this site	زر التنزيل معطل في هذا الموقع
@@ -4451,7 +4451,7 @@ extension	The last download was left to the browser.	تم ترك آخر تنزي
 #, machine
 extension	This browser isn't ticked in Options → General.	لم يتم تحديد هذا المتصفح في خيارات ← عام.
 #. text in the browser extension
-#. choice under Send downloads to: the Munazzil on this computer
+#. choice under Send downloads to: the SDM on this computer
 #, machine
 extension	This computer	هذا الكمبيوتر
 #. text in the browser extension
@@ -4462,8 +4462,8 @@ extension	This download's details were too large to hand over	كانت تفاص�
 #, machine
 extension	This page's player streams its video in pieces, so there's no file to list. Point at the video and use its Download video button.	يبث مشغل هذه الصفحة الفيديو على قطع، لذلك لا يوجد ملف لإدراجه. أشر إلى الفيديو واستخدم زر «تنزيل الفيديو» الخاص به.
 #. text in the browser extension
-#. status when the app is older than the extension; keep the name Munazzil as it is
-extension	Update Munazzil to use everything this extension offers	قم بتحديث منزّل لاستخدام كل ما يوفره هذا الملحق
+#. status when the app is older than the extension; keep the name SDM as it is
+extension	Update SDM to use everything this extension offers	قم بتحديث منزّل سودان لاستخدام كل ما يوفره هذا الملحق
 #. text in the browser extension
 #. why a download stayed with the browser: the app's setting 'Use advanced browser integration' is off; keep the setting's name as the app shows it
 #, machine
@@ -4555,7 +4555,7 @@ key	Type a name	اكتب اسما
 key	Up / Down	لأعلى/لأسفل
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
-menu	&About Munazzil	&حول منزّل
+menu	&About SDM	&حول منزّل سودان
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Add new download	&إضافة تنزيل جديد
@@ -4583,7 +4583,7 @@ menu	&Exit	&إنهاء
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	&Import	&استيراد
 #. menu command in the main window
-#. View menu: submenu choosing how large Munazzil draws its windows and text (100 % to 200 %), as a browser's zoom
+#. View menu: submenu choosing how large SDM draws its windows and text (100 % to 200 %), as a browser's zoom
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Interface size	حجم ال&واجهة
@@ -4677,8 +4677,8 @@ menu	Adwaita	Adwaita
 #, machine
 menu	Aero	Aero
 #. menu command in the main window
-#. View → Draw with: a greyed note under the choices; the choice takes effect when Munazzil is started again
-menu	Applies the next time Munazzil starts	يسري في المرة التالية التي يبدأ فيها منزّل
+#. View → Draw with: a greyed note under the choices; the choice takes effect when SDM is started again
+menu	Applies the next time SDM starts	يسري في المرة التالية التي يبدأ فيها منزّل سودان
 #. menu command in the main window
 #. View → Theme: a style theme's name (Mac OS X's look), a name: keep "Aqua" as written
 #, machine
@@ -4736,7 +4736,7 @@ menu	C&ustomize URL List...	ت&خصيص قائمة URL...
 #. the trailing ... means it opens a window: keep it
 menu	Check for &updates...	التحقق من ال&تحديثات...
 #. menu command in the main window
-#. View → Theme: Munazzil's own look, the default (IDM's layout, Windows 11's controls)
+#. View → Theme: SDM's own look, the default (IDM's layout, Windows 11's controls)
 menu	Classic	كلاسيكي
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -4770,7 +4770,7 @@ menu	Download &video from a page...	تنزيل &فيديو من صفحة...
 #. right-click → Torrent, a choice with a check mark: download the torrent's files from their start, to watch a video while it downloads
 menu	Download in order	تنزيل بالترتيب
 #. menu command in the main window
-#. View menu: submenu choosing what draws Munazzil's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
+#. View menu: submenu choosing what draws SDM's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
 menu	Draw with	الرسم باستخدام
 #. menu command in the main window
 #. verb: save the download list to a file
@@ -4813,13 +4813,13 @@ menu	Hide drop target	إخفاء هدف الإفلات
 #. View → Theme: black and white with strong edges, for low vision
 menu	High contrast	تباين عال
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in Munazzil's log
+#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in SDM's log
 menu	It couldn't start: the log says why	تعذر بدء التشغيل: يوضح السجل السبب
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so Munazzil started again with OpenGL
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so SDM started again with OpenGL
 menu	Its first frame didn't show within 10 seconds	لم يظهر الإطار الأول خلال 10 ثوان
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: Munazzil crashed or was closed while starting with it
+#. View → Draw with: a greyed note under "… didn't start here"; why: SDM crashed or was closed while starting with it
 menu	Its last start ended before its first frame	انتهى آخر بدء تشغيل قبل الإطار الأول
 #. menu command in the main window
 #. View → Theme: a style theme's name (Windows XP's look), a name: keep "Luna" as written
@@ -4836,7 +4836,7 @@ menu	Metal didn't start here: OpenGL draws	لم يبدأ Metal هنا: الرس�
 menu	Metro	مترو
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
-menu	Munazzil &Home Page	الصفحة ال&رئيسية لمنزّل
+menu	SDM &Home Page	الصفحة ال&رئيسية لمنزّل سودان
 #. menu command in the main window
 menu	Move/Rename (Ctrl-M)	نقل/إعادة تسمية (Ctrl+M)
 #. menu command in the main window
@@ -4922,7 +4922,7 @@ menu	Select &all	تحديد ال&كل
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Show &drop target	إظهار هدف الإ&فلات
 #. menu command in the main window
-menu	Show Munazzil	إظهار منزّل
+menu	Show SDM	إظهار منزّل سودان
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Speed &Limiter	محدد ال&سرعة
@@ -4938,7 +4938,7 @@ menu	Stop	إيقاف
 menu	Stop Download	إيقاف التنزيل
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
-menu	Support &Munazzil	ادعم &منزّل
+menu	Support &SDM	ادعم &منزّل سودان
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 menu	Tell a &friend	أخبر &صديقا
@@ -4946,7 +4946,7 @@ menu	Tell a &friend	أخبر &صديقا
 #. View → Draw with: a greyed note under "… didn't start here"; why: the graphics card stopped working twice (a driver update or reset)
 menu	The graphics card was lost twice in 10 minutes	انقطعت بطاقة الرسومات مرتين في 10 دقائق
 #. menu command in the main window
-#. View menu: submenu choosing Munazzil's look (colours, sizes, icons): Classic, Native…
+#. View menu: submenu choosing SDM's look (colours, sizes, icons): Classic, Native…
 menu	Theme	السمة
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
@@ -5038,7 +5038,7 @@ unit	{n} MB	{n} ميغابايت
 #. unit after a number in the download list (sizes, speeds, status)
 #. {n} = a number (keep the braces as they are)
 unit	{n} MB/sec	{n} ميغابايت/ثانية
-	Support Munazzil	ادعم منزّل
-	Munazzil by the Softara team	منزّل من فريق سوفتارا
+	Support SDM	ادعم منزّل سودان
+	SDM by the Softara team	منزّل سودان من فريق سوفتارا
 	Based on Mister Download Manager by Ahmed Nefzaoui (GPL-3.0-or-later)	مبني على Mister Download Manager لأحمد نفزاوي (GPL-3.0-or-later)
 	Softara forum	منتدى سوفتارا

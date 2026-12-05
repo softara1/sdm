@@ -1,12 +1,12 @@
 {
   "name": {
-    "message": "Munazzil"
+    "message": "SDM"
   },
   "description": {
-    "message": "Prenose iz brskalnika preda programu Munazzil."
+    "message": "Prenose iz brskalnika preda programu SDM."
   },
   "menu": {
-    "message": "Prenesi z Munazzil"
+    "message": "Prenesi z SDM"
   },
   "video_download": {
     "message": "Prenesi video"
@@ -30,25 +30,25 @@
     "message": "Nastavitve gumba..."
   },
   "video_sent": {
-    "message": "Poslano v Munazzil"
+    "message": "Poslano v SDM"
   },
   "video_failed": {
-    "message": "Munazzil ni nameščen ali se ni zagnal"
+    "message": "SDM ni nameščen ali se ni zagnal"
   },
   "video_drag": {
     "message": "Povlecite za premikanje ob robu videoposnetka"
   },
   "menu_selected": {
-    "message": "Prenesi izbrane povezave z Munazzil"
+    "message": "Prenesi izbrane povezave z SDM"
   },
   "menu_all": {
-    "message": "Prenesi vse povezave z Munazzil"
+    "message": "Prenesi vse povezave z SDM"
   },
   "status_connected": {
-    "message": "Povezano z Munazzil"
+    "message": "Povezano z SDM"
   },
   "status_connected_version": {
-    "message": "Povezano z Munazzil $version$",
+    "message": "Povezano z SDM $version$",
     "placeholders": {
       "version": {
         "content": "$1",
@@ -60,22 +60,22 @@
     "message": "Začasno ustavljeno: prenosi ostanejo v brskalniku"
   },
   "status_not_installed": {
-    "message": "Munazzil ni nameščen ali njegova integracija brskalnika ni nastavljena"
+    "message": "SDM ni nameščen ali njegova integracija brskalnika ni nastavljena"
   },
   "status_forbidden": {
-    "message": "Munazzil ne sprejema te kopije razširitve"
+    "message": "SDM ne sprejema te kopije razširitve"
   },
   "status_not_running": {
-    "message": "Munazzil se ni zagnal pravočasno"
+    "message": "SDM se ni zagnal pravočasno"
   },
   "status_host_failed": {
-    "message": "Povezava z Munazzil ni uspela"
+    "message": "Povezava z SDM ni uspela"
   },
   "status_too_large": {
     "message": "Podrobnosti tega prenosa so bile prevelike za predajo"
   },
   "status_update_app": {
-    "message": "Posodobite Munazzil, da boste lahko uporabljali vse, kar ponuja ta razširitev"
+    "message": "Posodobite SDM, da boste lahko uporabljali vse, kar ponuja ta razširitev"
   },
   "popup_take": {
     "message": "Prevzemi prenose iz tega brskalnika"
@@ -84,10 +84,10 @@
     "message": "Pošlji prenose prek posrednika ali razširitve VPN tega brskalnika"
   },
   "popup_proxy_title": {
-    "message": "Munazzil nato prenaša prek istega posrednika kot ta brskalnik. Brskalnik vas enkrat vpraša, ali to dovolite; če to izklopite, se dovoljenje prekliče."
+    "message": "SDM nato prenaša prek istega posrednika kot ta brskalnik. Brskalnik vas enkrat vpraša, ali to dovolite; če to izklopite, se dovoljenje prekliče."
   },
   "popup_proxy_title_chromium": {
-    "message": "Munazzil nato prenaša prek istega posrednika kot ta brskalnik. Ko je to izklopljeno, razširitev ne bere brskalnikovega posrednika."
+    "message": "SDM nato prenaša prek istega posrednika kot ta brskalnik. Ko je to izklopljeno, razširitev ne bere brskalnikovega posrednika."
   },
   "popup_exclude_site": {
     "message": "Nikoli ne prevzemi prenosov s spletnega mesta $site$",
@@ -108,7 +108,7 @@
     }
   },
   "popup_open": {
-    "message": "Odpri Munazzil"
+    "message": "Odpri SDM"
   },
   "popup_options": {
     "message": "Možnosti..."
@@ -117,7 +117,7 @@
     "message": "Pomoč"
   },
   "popup_support": {
-    "message": "Podprite Munazzil"
+    "message": "Podprite SDM"
   },
   "popup_fix": {
     "message": "Kako odpraviti težavo"
@@ -195,7 +195,7 @@
     "message": "Ta računalnik"
   },
   "popup_send_remote": {
-    "message": "Drugi Munazzil (strežnik)"
+    "message": "Drugi SDM (strežnik)"
   },
   "popup_remote_code": {
     "message": "Koda za seznanjanje"

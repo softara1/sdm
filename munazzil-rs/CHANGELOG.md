@@ -15,8 +15,8 @@ A big fixes release: YouTube and video downloads, crashes and freezes, downloads
 - **Two columns for torrents in the download list** ([#357](https://github.com/anefzaoui/misterdownloadmanager/issues/357)): **Peers** (those a torrent has connected while it runs, seeders and leechers alike) and **Share ratio** (what it has sent against what it took), after **Transfer rate**. A layout saved before them gets them there.
 - The extension's **Media on this page** can name a file after its page: **Prefix media file names with the page title** puts the page's title before the file's own name. Off as installed.
 - **Far more file types taken from the browser by default** ([#382](https://github.com/anefzaoui/misterdownloadmanager/issues/382)): AI models and datasets (GGUF, SAFETENSORS, CKPT, PT, ONNX, PARQUET...), 3D and CAD (GLB, FBX, OBJ, STL, BLEND, STEP...), design and camera RAW files, ebooks, Office files, DAT, disk images and split archives. A list you never edited gains them; one you edited stays yours.
-- **A Safari extension, inside the Mac app:** a click on a link to a file type Munazzil takes goes to Munazzil, and so do the right-click items, the button over videos and **Media on this page**, as in the other browsers. Safari gives extensions no access to its downloads, so a download a page starts by itself stays with Safari, and the browser's proxy is not shared. See [Browser integration](docs/browser-integration.md#safari-macos).
-- Help: what to do when an antivirus or VirusTotal flags Munazzil, and how to check your copy is the real one.
+- **A Safari extension, inside the Mac app:** a click on a link to a file type SDM takes goes to SDM, and so do the right-click items, the button over videos and **Media on this page**, as in the other browsers. Safari gives extensions no access to its downloads, so a download a page starts by itself stays with Safari, and the browser's proxy is not shared. See [Browser integration](docs/browser-integration.md#safari-macos).
+- Help: what to do when an antivirus or VirusTotal flags SDM, and how to check your copy is the real one.
 
 ### Changed
 
@@ -24,25 +24,25 @@ A big fixes release: YouTube and video downloads, crashes and freezes, downloads
 
 ### Fixed
 
-- With no tray icon to come back from, closing or minimizing the main window now leaves it in the taskbar, with downloads still going, instead of hiding it with no way back. **Options → General → Keep running when closing the window** (on by default) makes closing quit Munazzil when unticked ([#457](https://github.com/anefzaoui/misterdownloadmanager/pull/457)).
-- Crash reports: a crash monitor that can't open its connection no longer makes Munazzil wait five seconds at start or stays behind as a second process ([#458](https://github.com/anefzaoui/misterdownloadmanager/pull/458)).
+- With no tray icon to come back from, closing or minimizing the main window now leaves it in the taskbar, with downloads still going, instead of hiding it with no way back. **Options → General → Keep running when closing the window** (on by default) makes closing quit SDM when unticked ([#457](https://github.com/anefzaoui/misterdownloadmanager/pull/457)).
+- Crash reports: a crash monitor that can't open its connection no longer makes SDM wait five seconds at start or stays behind as a second process ([#458](https://github.com/anefzaoui/misterdownloadmanager/pull/458)).
 - Download File Info no longer stays open but out of sight, with every later download waiting behind it ([#440](https://github.com/anefzaoui/misterdownloadmanager/issues/440)). The next one after answering **Create folder** came up as an invisible window, and on Windows one hidden with a minimized main window is now shown again, as is the duplicate question
-- A file name sent by a site in plain UTF-8 now reaches Munazzil readable from Firefox and browsers built on it, such as Floorp, Waterfox and Zen: an Arabic name was saved as unreadable symbols ([#447](https://github.com/anefzaoui/misterdownloadmanager/issues/447)). A name written with percent signs in the same header is decoded as well. The add-on carries the fix
+- A file name sent by a site in plain UTF-8 now reaches SDM readable from Firefox and browsers built on it, such as Floorp, Waterfox and Zen: an Arabic name was saved as unreadable symbols ([#447](https://github.com/anefzaoui/misterdownloadmanager/issues/447)). A name written with percent signs in the same header is decoded as well. The add-on carries the fix
 - A download saved under a numbered name because another file already had its name (`master (1).mp4`) now shows that name in the list and opens its own file, instead of keeping the old name and opening the other file ([#442](https://github.com/anefzaoui/misterdownloadmanager/issues/442)). Two downloads waiting under one name no longer collide when they start: the later one takes the next free name, instead of failing with "already being downloaded" or continuing the other one's data.
-- A link sent from the browser no longer fails with 403 on sites that refuse a browser's User-Agent on a connection that isn't a browser's: Munazzil asks once more with its own, as Add URL does ([#372](https://github.com/anefzaoui/misterdownloadmanager/issues/372)).
+- A link sent from the browser no longer fails with 403 on sites that refuse a browser's User-Agent on a connection that isn't a browser's: SDM asks once more with its own, as Add URL does ([#372](https://github.com/anefzaoui/misterdownloadmanager/issues/372)).
 - The video download button moves to a free corner instead of covering a control of the page, such as a thumbnail's watch-later button ([#421](https://github.com/anefzaoui/misterdownloadmanager/issues/421)). Dragging it still puts it where you want it.
-- Crash reports: no report any more when one of the download engine's background tasks panics while Munazzil is already closing ([#422](https://github.com/anefzaoui/misterdownloadmanager/issues/422)).
-- Crash reports: a freeze whose window had recovered by the time its dump was taken is reported as a freeze, not as a crash in Munazzil's own watchdog ([#420](https://github.com/anefzaoui/misterdownloadmanager/issues/420)).
+- Crash reports: no report any more when one of the download engine's background tasks panics while SDM is already closing ([#422](https://github.com/anefzaoui/misterdownloadmanager/issues/422)).
+- Crash reports: a freeze whose window had recovered by the time its dump was taken is reported as a freeze, not as a crash in SDM's own watchdog ([#420](https://github.com/anefzaoui/misterdownloadmanager/issues/420)).
 - Text in a script outside the interface language (a video title in Bangla, a playlist in Japanese) now shows its letters, instead of boxes: the font for that script is loaded the first time it is needed ([#405](https://github.com/anefzaoui/misterdownloadmanager/issues/405)).
 - Options → Proxy / Socks now applies to yt-dlp and gallery-dl too, so video look-ups and downloads no longer go straight out when a proxy is set ([#363](https://github.com/anefzaoui/misterdownloadmanager/issues/363)).
 - The window no longer freezes while watching the clipboard when the program holding it hangs, or while a cancelled download's files are removed from a slow disk ([#418](https://github.com/anefzaoui/misterdownloadmanager/issues/418), [#423](https://github.com/anefzaoui/misterdownloadmanager/issues/423)).
 - Downloads at full speed no longer stop and go on a slow disk: writing the resume state flushed the file to the disk so often that every connection waited for it, and were then replaced as slow ([#361](https://github.com/anefzaoui/misterdownloadmanager/issues/361)).
 - A save folder shown as `Downloads/Video` could be taken literally, asking to create it in the wrong place or failing with "Read-only file system" on macOS.
-- macOS: **Download video** no longer stops with a Python error and a "Python.framework is damaged" alert on a copy of Munazzil downloaded by a browser ([#330](https://github.com/anefzaoui/misterdownloadmanager/issues/330), [#339](https://github.com/anefzaoui/misterdownloadmanager/issues/339)). Munazzil now installs yt-dlp's folder build, which it unpacks once and checks against yt-dlp's signed list, instead of the single-program build that unpacks Python afresh at every start. The video window then offers to install it in place of a copy that came with an earlier version.
+- macOS: **Download video** no longer stops with a Python error and a "Python.framework is damaged" alert on a copy of SDM downloaded by a browser ([#330](https://github.com/anefzaoui/misterdownloadmanager/issues/330), [#339](https://github.com/anefzaoui/misterdownloadmanager/issues/339)). SDM now installs yt-dlp's folder build, which it unpacks once and checks against yt-dlp's signed list, instead of the single-program build that unpacks Python afresh at every start. The video window then offers to install it in place of a copy that came with an earlier version.
 - Browser link import: tighter handling of site data.
 - Crash reports: a freeze that was over before its snapshot was taken says so, instead of calling it a deadlock in code that was only waiting for events ([#355](https://github.com/anefzaoui/misterdownloadmanager/issues/355)).
 - **Move/Rename** was greyed out with several downloads selected, for example a set just added to a queue. It now asks for a folder and moves them all there ([#333](https://github.com/anefzaoui/misterdownloadmanager/issues/333)).
-- The extension no longer asks you to update Munazzil when only a bug-fix version separates them, which it did even when there was no update to get.
+- The extension no longer asks you to update SDM when only a bug-fix version separates them, which it did even when there was no update to get.
 - **Download video** shows a plain file's size, from its server, instead of "size unknown" ([#320](https://github.com/anefzaoui/misterdownloadmanager/issues/320)).
 - **Download video** finds the video on pages whose player loads a `.mpd` or `.m3u8` address that answers something else first, as SVT Play does ([#377](https://github.com/anefzaoui/misterdownloadmanager/issues/377)).
 - RSS feeds: the boxes on the **Download rules** tab (**Episodes**, **Must contain** and the others) keep the keyboard while you type, instead of losing it after each key ([#353](https://github.com/anefzaoui/misterdownloadmanager/issues/353)).
@@ -51,16 +51,16 @@ A big fixes release: YouTube and video downloads, crashes and freezes, downloads
 - **Alt** and **F10** open the menu bar while a button or the list has the keyboard focus, not only when nothing does ([#328](https://github.com/anefzaoui/misterdownloadmanager/issues/328)).
 - **Hide tab** in a download's window takes the Speed Limiter or Options on completion tab off its tab row, instead of only going back to Download status. Right-click the tab row and choose **Show hidden tabs** to bring them back ([#326](https://github.com/anefzaoui/misterdownloadmanager/issues/326)).
 - Windows: no more crash on a computer where Direct3D can't start, when a window opened during the switch to OpenGL ([#337](https://github.com/anefzaoui/misterdownloadmanager/issues/337)).
-- Windows: no more crash when a screen is unplugged, turned off or rearranged while Munazzil runs ([#335](https://github.com/anefzaoui/misterdownloadmanager/issues/335)).
-- A finished torrent that isn't being shared lets go of its files, so they can be moved or deleted while Munazzil runs.
+- Windows: no more crash when a screen is unplugged, turned off or rearranged while SDM runs ([#335](https://github.com/anefzaoui/misterdownloadmanager/issues/335)).
+- A finished torrent that isn't being shared lets go of its files, so they can be moved or deleted while SDM runs.
 - A torrent says **Checking 42%** while its files are read and checked, and a Recheck no longer stops partway and stays there.
 - Video downloads: the progress no longer says 100 % while a video is still coming, when the site gives no total size, or between a video and its separate sound ([#344](https://github.com/anefzaoui/misterdownloadmanager/issues/344)). A video yt-dlp only knows by its address is named after the page, not a long hash ([#345](https://github.com/anefzaoui/misterdownloadmanager/issues/345)).
 - **A YouTube playlist in Add URL** ([#338](https://github.com/anefzaoui/misterdownloadmanager/issues/338)) opens the video window with its videos, instead of saving the page as a file named "playlist".
 - **Dailymotion's embedded player** ([#359](https://github.com/anefzaoui/misterdownloadmanager/issues/359)): its address is looked up as the video's own page, so the download button works on sites that embed one.
-- A download that a page starts by script (a thank-you page going to the installer, as obsproject.com's does) gets the file's address, not the page's, so Munazzil no longer saves that page under the installer's name ([#374](https://github.com/anefzaoui/misterdownloadmanager/issues/374)). A finished download also shows what really came down when the server gives no size.
+- A download that a page starts by script (a thank-you page going to the installer, as obsproject.com's does) gets the file's address, not the page's, so SDM no longer saves that page under the installer's name ([#374](https://github.com/anefzaoui/misterdownloadmanager/issues/374)). A finished download also shows what really came down when the server gives no size.
 - **Stop** on a download in a running queue stays stopped, instead of the queue starting it again a moment later; **Stop All** too ([#341](https://github.com/anefzaoui/misterdownloadmanager/issues/341)).
 - Removing the last feed in the RSS feeds window no longer crashes the app ([#321](https://github.com/anefzaoui/misterdownloadmanager/issues/321)).
-- **YouTube formats with Node.js or Bun installed** ([#360](https://github.com/anefzaoui/misterdownloadmanager/issues/360)): yt-dlp needs a JavaScript runtime for them and looks for Deno alone, so Munazzil now tells it about Node.js (nvm's too) or Bun when there is no Deno.
+- **YouTube formats with Node.js or Bun installed** ([#360](https://github.com/anefzaoui/misterdownloadmanager/issues/360)): yt-dlp needs a JavaScript runtime for them and looks for Deno alone, so SDM now tells it about Node.js (nvm's too) or Bun when there is no Deno.
 - **YouTube's look-up failing with "Requested format is not available"** ([#352](https://github.com/anefzaoui/misterdownloadmanager/issues/352)): signed-in cookies make yt-dlp use only YouTube's players that need a JavaScript runtime, and without one no video is left. The page is now looked up again without the cookies, and lists its qualities.
 - **Download video offering only the sound, with no reason given** ([#351](https://github.com/anefzaoui/misterdownloadmanager/issues/351)): when a page's better videos need ffmpeg and it isn't installed, the window now says so.
 - Adding a link again after its finished file was moved or deleted starts a new download, instead of asking about a duplicate that isn't there ([#342](https://github.com/anefzaoui/misterdownloadmanager/issues/342)).
@@ -76,7 +76,7 @@ YouTube fixes for the Download video button, and the button in Chrome, Edge and 
 
 ### Fixed
 
-- **The Download video button took the wrong video on YouTube** ([#311](https://github.com/anefzaoui/misterdownloadmanager/issues/311), thanks to [@mayankmohan1992](https://github.com/mayankmohan1992)): YouTube moves from one video to the next without loading a new page, and the browser kept naming the page it first loaded, so Munazzil got the video watched before. On the home page, a search or a channel it got that whole page instead, and offered about 50 videos. The button now sends the video playing in the player it's on, and a Short as the Short it is.
+- **The Download video button took the wrong video on YouTube** ([#311](https://github.com/anefzaoui/misterdownloadmanager/issues/311), thanks to [@mayankmohan1992](https://github.com/mayankmohan1992)): YouTube moves from one video to the next without loading a new page, and the browser kept naming the page it first loaded, so SDM got the video watched before. On the home page, a search or a channel it got that whole page instead, and offered about 50 videos. The button now sends the video playing in the player it's on, and a Short as the Short it is.
 - **Media on this page says why it's empty**: on a player that streams in pieces there's no file to list, and it says to use the button over the video instead of asking you to play it again.
 - A page's own short sounds (a click, a voice-search chime) are no longer listed in **Media on this page**.
 
@@ -86,17 +86,17 @@ YouTube fixes for the Download video button, and the button in Chrome, Edge and 
 
 #### Themes Support
 
-Now you can change Munazzil's look and feel, and even its icons, with themes, and you can write your own.
+Now you can change SDM's look and feel, and even its icons, with themes, and you can write your own.
 
 - 9 built-in looks in **View → Theme**: Classic, Native, High contrast, Metro, Adwaita, Breeze, Luna, Aero, Aqua.
 - Write your own theme as a TOML or JSON file, or import a Base16 scheme or your pywal colours.
 
 #### Remote Control and Headless Mode Support
 
-Munazzil no longer has to be in front of you: manage your downloads from your phone, or keep it running on a machine with no screen.
+SDM no longer has to be in front of you: manage your downloads from your phone, or keep it running on a machine with no screen.
 
 - Add links and manage your downloads and queues from your phone, on your own network: **Options → Remote**.
-- Run Munazzil with no window on a server, NAS, Docker or Unraid with `--headless`, and send it downloads from your browser.
+- Run SDM with no window on a server, NAS, Docker or Unraid with `--headless`, and send it downloads from your browser.
 
 #### Browser extension
 
@@ -110,7 +110,7 @@ The extension now installs from your browser's store, updates itself, and catche
 
 #### Video and Images
 
-Munazzil now goes well beyond single videos: whole playlists, subtitles, sound on its own, and picture galleries.
+SDM now goes well beyond single videos: whole playlists, subtitles, sound on its own, and picture galleries.
 
 - **Playlist and channel support:** download a whole playlist or channel from a video site: tick the videos you want and pick one quality for all.
 - **Subtitle support:** download a video's subtitles, saved beside it or put into it.
@@ -129,16 +129,16 @@ Torrents grew into a full client: watch while they download, follow feeds, or le
 
 #### Downloads
 
-Hand Munazzil a pile of links or a Google Drive link and let it get on with it.
+Hand SDM a pile of links or a Google Drive link and let it get on with it.
 
-- Link grabber: paste many links, Munazzil groups them, checks which are online, and extracts archives when they arrive.
+- Link grabber: paste many links, SDM groups them, checks which are online, and extracts archives when they arrive.
 - **Google Drive support:** links now download the actual file instead of Drive's web page.
 - Up to 128 connections per download, if you turn it on.
 - The Scheduler can wake the computer to run a queue.
 
 #### Network
 
-Decide exactly how Munazzil reaches the internet, and see where your files come from.
+Decide exactly how SDM reaches the internet, and see where your files come from.
 
 - Send every download through one network adapter, such as your VPN's. If it drops, nothing goes out through your normal connection.
 - **Custom DNS support:** choose who looks up addresses: Cloudflare, Google, Quad9, AdGuard, NextDNS or your own, over HTTPS, TLS or plain.
@@ -149,32 +149,32 @@ Decide exactly how Munazzil reaches the internet, and see where your files come 
 Bigger when you need it, faster to open, and closer to your system.
 
 - Make every window larger, up to 200 %: **View → Interface size**, or Ctrl + and Ctrl −.
-- **Direct3D 12, Vulkan and Metal support:** Munazzil draws with Direct3D 12 on Windows; Vulkan on Linux and Metal on macOS are options.
+- **Direct3D 12, Vulkan and Metal support:** SDM draws with Direct3D 12 on Windows; Vulkan on Linux and Metal on macOS are options.
 - Every file name now has its file-type icon, the one your system uses.
 - The built-in categories can now be renamed, given other file types, or deleted.
 - Hide a download's progress window to the notification area while it keeps going.
-- When Munazzil starts with the computer, it now waits in the notification area instead of opening its window.
+- When SDM starts with the computer, it now waits in the notification area instead of opening its window.
 
 #### Other
 
 Smaller additions worth knowing about.
 
-- **System keychain support:** passwords and account sign-ins are now kept in your system's keychain, not in Munazzil's settings.
-- Use your own copies of yt-dlp and ffmpeg instead of Munazzil's.
+- **System keychain support:** passwords and account sign-ins are now kept in your system's keychain, not in SDM's settings.
+- Use your own copies of yt-dlp and ffmpeg instead of SDM's.
 - **AppImage tools support:** the AppImage can update through them, downloading only what changed.
 - Website: a page for every feature, a Themes gallery, and a hall of fame.
 
 ### Changed
 
-Munazzil got much lighter, and Linux is now supported like Windows.
+SDM got much lighter, and Linux is now supported like Windows.
 
 - Linux is no longer experimental: checked on GNOME, KDE Plasma, Xfce and Cinnamon, and on clean Ubuntu, Debian and Fedora.
 - Downloads are smaller: setup.exe 23 → 16 MB, AppImage 36 → 20 MB, .deb 27 → 17 MB.
 - Under 10 MB of memory in the notification area on Windows, from about 50 MB.
 - Machine translations in all 85 languages were checked again against the English and corrected.
 - Downloads from the browser keep the name, size and type the browser saw, so downloads behind a sign-in show correctly right away.
-- Munazzil follows every kind of redirect a browser does, including "your download starts in a moment" pages.
-- Freeze reports now say whether Munazzil was stuck in a loop, waiting on something, or the computer was too busy to run it.
+- SDM follows every kind of redirect a browser does, including "your download starts in a moment" pages.
+- Freeze reports now say whether SDM was stuck in a loop, waiting on something, or the computer was too busy to run it.
 
 ### Removed
 
@@ -188,31 +188,31 @@ No features were removed, only an old label and some bulky files.
 
 More than 80 fixes. The main ones:
 
-- Firefox and Waterfox: Munazzil now takes the download before the browser's file dialog, so the browser doesn't download it too.
-- The extension now reaches Munazzil from Ubuntu's Snap Firefox and from Brave Origin.
+- Firefox and Waterfox: SDM now takes the download before the browser's file dialog, so the browser doesn't download it too.
+- The extension now reaches SDM from Ubuntu's Snap Firefox and from Brave Origin.
 - Download File Info and the progress window open in front of the browser.
 - No more black band across menus and windows on Windows 11 Insider builds.
 - Text is sharper on Windows.
-- A slow start no longer makes Munazzil give up on Direct3D and stay on OpenGL.
+- A slow start no longer makes SDM give up on Direct3D and stay on OpenGL.
 - Linux: menus open in the right place and appear at once on Hyprland and similar compositors.
 - Linux: dark mode follows the desktop, and a slow keyring or sleep service no longer freezes the window.
-- No more crash when a magnet link or browser download arrives while Munazzil is minimized or in the tray.
-- A minimized Munazzil keeps running its queues and Scheduler.
+- No more crash when a magnet link or browser download arrives while SDM is minimized or in the tray.
+- A minimized SDM keeps running its queues and Scheduler.
 - Downloads no longer fail with "part file still in use" on a busy computer.
 - Links that work only once no longer fail with "403 Forbidden".
-- YouTube's "Requested format is not available" no longer stops a download: Munazzil takes the nearest quality below.
+- YouTube's "Requested format is not available" no longer stops a download: SDM takes the nearest quality below.
 - Stop now also stops yt-dlp, which used to keep downloading in the background.
 - Buttons fit their text in every language.
 - Screen readers read lists, menus and windows properly.
 
 ### Security
 
-This release tightens what Munazzil accepts from torrents.
+This release tightens what SDM accepts from torrents.
 
 - Unsafe file names in torrents are refused.
-- When a torrent's files are already in the folder, Munazzil asks before writing into them.
+- When a torrent's files are already in the folder, SDM asks before writing into them.
 - Files from torrents are marked as downloaded from the internet, so SmartScreen and Gatekeeper check programs before they first run.
-- Munazzil no longer contacts torrent trackers on this computer or the local network.
+- SDM no longer contacts torrent trackers on this computer or the local network.
 - The torrent library, librqbit, is updated to 9.1.0.
 
 ### Every change in detail
@@ -222,14 +222,14 @@ This release tightens what Munazzil accepts from torrents.
 ##### Themes and the look
 
 - **Themes: View → Theme** ([#45](https://github.com/anefzaoui/misterdownloadmanager/issues/45)).
-  **Classic** is Munazzil's look, unchanged and still the default. **Native** takes your system's
+  **Classic** is SDM's look, unchanged and still the default. **Native** takes your system's
   colours: Windows' accent colour and, when it is on, its contrast theme; the desktop's accent
   colour and higher-contrast setting on Linux (GNOME 47 and later, KDE Plasma); the accent colour
   on macOS; it follows them when they change. **High contrast** is black and white with a bright
   accent, every edge drawn and text at 7:1 or more. A theme applies at once, light and dark alike,
   and theme files in the themes folder (**View → Theme → Open themes folder**) are listed too;
   High contrast is itself such a file, in the same format. Six style themes keep the layout and
-  bring their own control shapes, icons and, on Windows, a title bar Munazzil draws (resizing, Snap
+  bring their own control shapes, icons and, on Windows, a title bar SDM draws (resizing, Snap
   Layouts on Maximize, double-click and Alt+Space work as with the system's):
   - **Metro**, after Windows 8's flat look: square corners, flat buttons, boxes that take an
     accent border when focused, check boxes with a tick, a bordered progress bar, scroll bars with
@@ -245,7 +245,7 @@ This release tightens what Munazzil accepts from torrents.
     a title bar in KDE's style: the title centred, round buttons that fill under the pointer
     (Close in red).
   - **Luna, Aero and Aqua**, after Windows XP, Windows 7 and Mac OS X (Leopard), each with a light
-    and a dark side and icons drawn for Munazzil in its era's manner. **Luna**: buttons shaded from
+    and a dark side and icons drawn for SDM in its era's manner. **Luna**: buttons shaded from
     white with a dark blue edge and an orange glow under the pointer, green ticks, square text
     boxes, progress in green blocks and a deep blue title bar with the title in bold and square
     buttons (Close red). **Aero**: glossy buttons in two halves that turn light blue under the
@@ -253,13 +253,13 @@ This release tightens what Munazzil accepts from torrents.
     a soft glow, its buttons hung from the top (Close wider and red). **Aqua**: gel buttons round
     at the ends (the default one blue), glossy check boxes, a blue focus ring, a blue gel progress
     bar and a grey title bar with the title centred and small round graphite buttons whose glyphs
-    show under the pointer. Every glyph and shade is Munazzil's own drawing; none of Microsoft's or
+    show under the pointer. Every glyph and shade is SDM's own drawing; none of Microsoft's or
     Apple's pictures or fonts are used.
-  - **Munazzil's own icons where Metro, Adwaita and Breeze had none**: Metro's Hide to the
+  - **SDM's own icons where Metro, Adwaita and Breeze had none**: Metro's Hide to the
     notification area, Adwaita's PDF, torrent file and Hide to the notification area, and
-    Breeze's PDF and Hide to the notification area, drawn for Munazzil in each one's style (the
+    Breeze's PDF and Hide to the notification area, drawn for SDM in each one's style (the
     one-colour ones in the theme's text colour).
-  - **Theme files**: every colour and size Munazzil's controls are drawn with (corner radii, borders,
+  - **Theme files**: every colour and size SDM's controls are drawn with (corner radii, borders,
     font sizes, the list's row height, the icons' ink) comes from the theme, by role; the classic
     look is that theme, unchanged pixel for pixel. A theme file (TOML or JSON in the data folder's
     `themes` folder) can change any role, choose each control's style (`[controls]`) and an icon
@@ -275,18 +275,18 @@ This release tightens what Munazzil accepts from torrents.
     (pywal: its background and foreground, color4); text is kept at 4.5:1 or more against every
     background and the accent at 3:1, moved a little where a scheme falls short. Once `wal` has
     run, **View → Theme** lists **pywal**, read from where pywal writes it
-    (`~/.cache/wal/colors.json`, `%USERPROFILE%\.cache\wal\colors.json` on Windows), and Munazzil
+    (`~/.cache/wal/colors.json`, `%USERPROFILE%\.cache\wal\colors.json` on Windows), and SDM
     follows each new wallpaper's colours within two seconds. A theme file can `inherits` a scheme
     to change more than its colours.
 - **View → Interface size** ([#262](https://github.com/anefzaoui/misterdownloadmanager/issues/262)):
   every window larger, 100 % to 200 %, on top of the system's display scale; **Ctrl +**,
-  **Ctrl −** and **Ctrl 0** in any Munazzil window, as in a browser. Every open window follows at once
-  (dialogs, menus, the drop target) and Munazzil starts at that size, the crash report window too. A
+  **Ctrl −** and **Ctrl 0** in any SDM window, as in a browser. Every open window follows at once
+  (dialogs, menus, the drop target) and SDM starts at that size, the crash report window too. A
   window larger than the screen opens as large as the screen allows and scrolls the rest, its
   title bar on the screen.
 - **View → Always dark** ([#60](https://github.com/anefzaoui/misterdownloadmanager/issues/60)):
-  Munazzil stays dark whatever the system says, for a desktop that reports no light or dark
-  preference (Munazzil also reads it on Linux now, see Fixed).
+  SDM stays dark whatever the system says, for a desktop that reports no light or dark
+  preference (SDM also reads it on Linux now, see Fixed).
 - **A file-type icon before every file name or folder**
   ([#122](https://github.com/anefzaoui/misterdownloadmanager/issues/122)): the download list,
   Download File Info, Properties, Download complete (its open folder), Add torrent (the torrent and
@@ -297,25 +297,25 @@ This release tightens what Munazzil accepts from torrents.
   then the themes it builds on). It is sharp at every display scale (125, 150, 200 %), taken at
   the size the screen needs. Each type is looked up once, in the background, so a long list never
   waits for it. Where the system has no icon for a type (a Linux desktop without an icon theme),
-  Munazzil draws one of its own, from the Tango icons (public domain).
-- **Windows: Munazzil draws with Direct3D 12** ([#89](https://github.com/anefzaoui/misterdownloadmanager/issues/89)).
+  SDM draws one of its own, from the Tango icons (public domain).
+- **Windows: SDM draws with Direct3D 12** ([#89](https://github.com/anefzaoui/misterdownloadmanager/issues/89)).
   Its windows open faster (about a quarter of a second sooner on our test PC), and Direct3D may
   avoid the stalls some graphics drivers' OpenGL has
   ([#82](https://github.com/anefzaoui/misterdownloadmanager/issues/82)). **View → Draw with**
   goes back to OpenGL, as before, from the next start; a choice of OpenGL is kept. The window
   always opens: when Direct3D can't start, its first frame doesn't come within 10 seconds, or a
-  start with it ends before its first frame, Munazzil draws with OpenGL until Direct3D is chosen
+  start with it ends before its first frame, SDM draws with OpenGL until Direct3D is chosen
   again (the menu says so, and why); without a usable OpenGL either, it draws with Microsoft's
   software renderer (Remote Desktop, virtual machines without a graphics driver). When the
-  graphics card is reset while Munazzil runs (a driver update), Munazzil starts again by itself. Freeze and
+  graphics card is reset while SDM runs (a driver update), SDM starts again by itself. Freeze and
   crash reports say what was drawing. Linux and macOS keep OpenGL by default.
 - **Linux: Vulkan, and macOS: Metal, in View → Draw with** ([#206](https://github.com/anefzaoui/misterdownloadmanager/issues/206)).
   Linux can draw its windows with Vulkan (on Wayland and X11), and macOS with Metal, the way
   Windows draws with Direct3D. OpenGL stays the default there until reports from real graphics
   cards are in: try it and tell us how it went. The same safety net as on Windows: when Vulkan
   or Metal can't start (no driver for it), its first frame doesn't come within 10 seconds, or a
-  start with it ends before its first frame, Munazzil draws with OpenGL until it is chosen again, and
-  the menu says why. A graphics card reset while Munazzil runs starts Munazzil again.
+  start with it ends before its first frame, SDM draws with OpenGL until it is chosen again, and
+  the menu says why. A graphics card reset while SDM runs starts SDM again.
 - **Hide to the notification area** ([#63](https://github.com/anefzaoui/misterdownloadmanager/issues/63)):
   a download's progress window has a button that hides it in the tray while the download goes
   on: on Windows in its title bar, left of Minimize (the progress window draws its own Windows 11
@@ -324,16 +324,16 @@ This release tightens what Munazzil accepts from torrents.
   progress** lists the running downloads to bring one's window back (double-clicking it in the
   list does too). With **Options → General → Minimize to the notification area** (on by
   default), Minimize hides the main window and progress windows there as well. Only where a tray
-  shows Munazzil's icon.
-- **Started with the computer, Munazzil waits in the notification area**
+  shows SDM's icon.
+- **Started with the computer, SDM waits in the notification area**
   ([#226](https://github.com/anefzaoui/misterdownloadmanager/issues/226)): with **Options →
-  General → Launch Munazzil on startup**, Munazzil no longer opens its window in front
+  General → Launch SDM on startup**, SDM no longer opens its window in front
   at every sign-in. It starts hidden, its icon in the notification area, with its downloads,
-  queues, Scheduler and browser hand-overs running; its icon, or starting Munazzil again, shows the
-  window as before. The same on Linux and macOS; where no notification area shows Munazzil's icon
+  queues, Scheduler and browser hand-overs running; its icon, or starting SDM again, shows the
+  window as before. The same on Linux and macOS; where no notification area shows SDM's icon
   (some Linux desktops), it starts minimized, and the option's tooltip says so (it waits for
   one up to 30 seconds after its icon is made, its window hidden: a desktop's can come up after
-  Munazzil at sign-in). The startup entry now passes `/startup` (new on the
+  SDM at sign-in). The startup entry now passes `/startup` (new on the
   [command line](docs/command-line.md)); an entry written by an earlier version or its installer
   is written again at the next start, and the installer writes the new one.
 - **Drop-down lists for screen readers**: a screen reader or UI Automation can now set a
@@ -343,14 +343,14 @@ This release tightens what Munazzil accepts from torrents.
 
 - **Downloads through one network adapter, with a kill switch**
   ([#35](https://github.com/anefzaoui/misterdownloadmanager/issues/35)): **Options → Proxy /
-  Socks → Network adapter**. Pick one, usually your VPN's, and every connection Munazzil opens goes out
-  through it or not at all: downloads, FTP, the DNS you chose, Munazzil's own downloads and the update
+  Socks → Network adapter**. Pick one, usually your VPN's, and every connection SDM opens goes out
+  through it or not at all: downloads, FTP, the DNS you chose, SDM's own downloads and the update
   check. When the adapter disconnects, nothing goes out through your normal connection. Running
   downloads stop and start again when it's back. The command line's `get` takes `--adapter`. PAC
   scripts' `myIpAddress` no longer opens a network socket on Windows.
   - **Video pages and image galleries** go through it too, on Windows, Linux and macOS: video
-    downloads (yt-dlp and the ffmpeg it starts) and galleries (gallery-dl) go through a proxy Munazzil
-    runs on this computer, which opens their connections through the adapter as Munazzil opens its
+    downloads (yt-dlp and the ffmpeg it starts) and galleries (gallery-dl) go through a proxy SDM
+    runs on this computer, which opens their connections through the adapter as SDM opens its
     own, with the DNS you chose, IPv4 and IPv6. The same kill switch: when the adapter
     disconnects, their connections close at once and the downloads stop, then start again when
     it is back. Formats over RTMP, RTSP, MMS or FTP, which can't go through it, are refused. The
@@ -363,7 +363,7 @@ This release tightens what Munazzil accepts from torrents.
   - Only `ftps://` (FTP with implicit TLS) can't be held to an adapter yet, so it doesn't start
     while one is chosen.
 - **Choose the DNS** ([#36](https://github.com/anefzaoui/misterdownloadmanager/issues/36)):
-  **Options → Connection → DNS** picks who turns names into addresses for downloads, FTP, Munazzil's
+  **Options → Connection → DNS** picks who turns names into addresses for downloads, FTP, SDM's
   own downloads and the update check. The system's (the default), Cloudflare, Google, Quad9,
   AdGuard, NextDNS (with your configuration ID) or your own, asked over HTTPS (the default), TLS,
   or plain over TCP. **Test** shows how long it takes to answer. When it can't be reached, the
@@ -374,25 +374,25 @@ This release tightens what Munazzil accepts from torrents.
 - **Where a download's server is** ([#140](https://github.com/anefzaoui/misterdownloadmanager/issues/140)):
   **Download File Info**, the progress window and **Properties** show the server's country, with
   its flag, and its round trip, such as **about 24 ms (near)**, in green, amber or red. The country
-  comes from a table that ships with Munazzil ([IP to Country Lite by DB-IP](https://db-ip.com),
+  comes from a table that ships with SDM ([IP to Country Lite by DB-IP](https://db-ip.com),
   CC BY 4.0, refreshed with each release), looked up on the computer: no address is sent
   anywhere. The time is measured from the download's own connections, with nothing extra sent.
-  Through a proxy Munazzil says so instead of guessing, and a CDN's server (Cloudflare, CloudFront,
+  Through a proxy SDM says so instead of guessing, and a CDN's server (Cloudflare, CloudFront,
   Fastly, Akamai and others) is said to be the CDN's, not the site owner's. Properties keeps what
-  the last run saw. Munazzil is about 770 KB larger (the table 674 KB, the flags 95 KB).
+  the last run saw. SDM is about 770 KB larger (the table 674 KB, the flags 95 KB).
 - **More than 32 connections per download, if you want them** ([#12](https://github.com/anefzaoui/misterdownloadmanager/issues/12)):
   **Options → Connection** now takes any number from 1 to 32, typed or set with the arrows,
   and **Allow more than 32 connections** raises that to 128, for server exceptions too. Servers
   that allow fewer are still noticed and asked for fewer. The command line's `-c` takes 1 to 128.
 - **Google Drive links** ([#34](https://github.com/anefzaoui/misterdownloadmanager/issues/34)):
   paste a Drive file's link (`drive.google.com/file/d/…/view`, `…/uc?id=…`, `…/open?id=…`) and
-  Munazzil downloads the file itself, as it was uploaded, over several connections and resumable,
+  SDM downloads the file itself, as it was uploaded, over several connections and resumable,
   with its real name and size in Download File Info. Large files get past Drive's "can't scan
   this file for viruses" page as **Download anyway** does. Google Docs, Sheets and Slides come
   as Word, Excel and PowerPoint files. A private file downloads with the sign-in the extension
   passes from the browser. When Drive won't give a file (too many downloads lately, sign-in
-  needed, no access), Munazzil says so in your language instead of saving Drive's page. The video
-  button over a Drive video downloads the original file. Folders aren't downloaded yet: Munazzil
+  needed, no access), SDM says so in your language instead of saving Drive's page. The video
+  button over a Drive video downloads the original file. Folders aren't downloaded yet: SDM
   says the link is a folder. See [Google Drive links](docs/adding-downloads.md#google-drive-links).
 - **Link grabber, and archives extracted when they are downloaded**
   ([#37](https://github.com/anefzaoui/misterdownloadmanager/issues/37)). The window that took
@@ -402,7 +402,7 @@ This release tightens what Munazzil accepts from torrents.
   Each link is looked up for its name, size and whether the server has it (Offline links come
   unticked), and each package has its folder, an archive password, "Extract when done" and
   "Delete archives after extracting". **Start** or **Add to queue** (IDM's import, unchanged:
-  an `.ef2` file still brings each download's referrer and cookies). Munazzil extracts ZIP (AES and
+  an `.ef2` file still brings each download's referrer and cookies). SDM extracts ZIP (AES and
   Deflate64 too), TAR, TAR.GZ, TAR.XZ, GZ and XZ itself; 7z and RAR need 7-Zip (split `.7z.001`
   and `.partN.rar` too), and a window says so when it isn't installed. It extracts when a package
   says so, for any download with **Options → Archives → Extract archives when their download
@@ -441,7 +441,7 @@ This release tightens what Munazzil accepts from torrents.
   site's automatic captions (in the language spoken, English and yours). They're saved beside the
   video as `<name>.<language>.srt`, or put into the video with ffmpeg (MP4, MKV), and the choice is
   offered again for the next video. Subtitles a site refuses (YouTube limits how often they may
-  be fetched) never cost the video: Munazzil asks once more after a pause, then says which are missing.
+  be fetched) never cost the video: SDM asks once more after a pause, then says which are missing.
   On the command line: `video-get --subs`, `--auto-subs`, `--embed-subs`; `video-info` lists them.
   A finished video and its subtitles are now marked as downloaded from the internet, as other
   downloads are.
@@ -450,7 +450,7 @@ This release tightens what Munazzil accepts from torrents.
   [#70](https://github.com/anefzaoui/misterdownloadmanager/issues/70)): **Download video** lists
   **Audio only MP3** at its best variable bitrate (VBR) and at 320, 256, 192 and 128 kbps, after
   the sound in the site's own format, now named **Audio only, original**. ffmpeg converts it (on
-  Windows Munazzil offers to install it, as for the best video qualities; on Linux and macOS it uses
+  Windows SDM offers to install it, as for the best video qualities; on Linux and macOS it uses
   the system's), and the browser's **Download video** button offers the same. Under the MP3 ones,
   **Audio only OPUS** (YouTube's Opus is only moved into an `.opus` file, not converted) and
   **Audio only FLAC** (lossless, with an honest note in the window: it can't add quality the
@@ -466,8 +466,8 @@ This release tightens what Munazzil accepts from torrents.
   Windows; a locked keyring on Linux), the Download video window says so in plain words.
 - **Your own yt-dlp and ffmpeg** ([#51](https://github.com/anefzaoui/misterdownloadmanager/issues/51)):
   **Download video from a page → Helpers...** shows where each comes from, and **Use another
-  program...** takes a copy you already have instead of Munazzil's own (checked once, then used by
-  the window and the command line alike; Munazzil leaves its updates to you). **Use Munazzil's own copy**
+  program...** takes a copy you already have instead of SDM's own (checked once, then used by
+  the window and the command line alike; SDM leaves its updates to you). **Use SDM's own copy**
   goes back.
 
 ##### Torrents
@@ -478,9 +478,9 @@ This release tightens what Munazzil accepts from torrents.
   start comes first, and with **First and last pieces first** (on by default) its end comes early
   too, which most video files need before they play. Slower peers take pieces a little further
   on, so the start isn't waiting for them. Other torrents now download the rarest pieces first,
-  as BitTorrent programs usually do: on Munazzil's test swarms they finished just as fast, and they
+  as BitTorrent programs usually do: on SDM's test swarms they finished just as fast, and they
   finished where a scarce piece's only holder left. Torrents already in the list carry on, with
-  nothing checked again. Munazzil also honours a peer's request to cancel a piece it no longer needs,
+  nothing checked again. SDM also honours a peer's request to cancel a piece it no longer needs,
   so its upload isn't spent on data nobody wants.
 - **RSS feeds** ([#39](https://github.com/anefzaoui/misterdownloadmanager/issues/39)): **Tasks →
   RSS feeds...** watches RSS and Atom feeds of torrents, lists their articles (download one by
@@ -513,7 +513,7 @@ This release tightens what Munazzil accepts from torrents.
   magnet links to the first account instead of to peers** ticked (**Options → Accounts**), a
   magnet link or a `.torrent` file goes to the account. Real-Debrid, AllDebrid and Premiumize
   download the torrent on their servers, and the list shows how far they are (**45% at
-  Real-Debrid**). Munazzil then downloads its files over HTTP, with all its connections and resume,
+  Real-Debrid**). SDM then downloads its files over HTTP, with all its connections and resume,
   and removes the torrent from the account's list. Your computer never connects to the torrent's
   peers. Experimental, as the accounts are.
 
@@ -521,11 +521,11 @@ This release tightens what Munazzil accepts from torrents.
 
 - **Real-Debrid, AllDebrid and Premiumize** ([#44](https://github.com/anefzaoui/misterdownloadmanager/issues/44)):
   **Options → Accounts** keeps your debrid service accounts. Real-Debrid signs in by code in the
-  browser, or with your API token; AllDebrid by a PIN in the browser or with an API key, and Munazzil
+  browser, or with your API token; AllDebrid by a PIN in the browser or with an API key, and SDM
   waits while it prepares a slow link; Premiumize with its API key. A link from a file host your
-  service supports is unlocked through your account, then downloaded with all of Munazzil's
+  service supports is unlocked through your account, then downloaded with all of SDM's
   connections, pause and resume, from Add URL, the browser's link menu and batch downloads. When
-  the direct link expires, Munazzil asks the service for a new one. The direct link is never shown or
+  the direct link expires, SDM asks the service for a new one. The direct link is never shown or
   copied, and the sign-in is kept like your other passwords (the system's keychain, below). Each
   service is asked well under its request limit. See [Debrid service accounts](docs/debrid.md).
   Experimental: built from the services' public API documentation, not yet confirmed with a real
@@ -534,7 +534,7 @@ This release tightens what Munazzil accepts from torrents.
   ([#44](https://github.com/anefzaoui/misterdownloadmanager/issues/44)): **Download File Info**
   says which account a link goes through (**Download through Real-Debrid (your account)**);
   untick it to download that link directly. **File Properties** has the same choice for a
-  download in the list, and Munazzil keeps it after a restart. The command line's `get` and `resume`
+  download in the list, and SDM keeps it after a restart. The command line's `get` and `resume`
   go through the accounts of **Options → Accounts** too, and `--direct` skips them. A download
   the browser had already started stays direct after a restart, and when one service doesn't
   answer, the other accounts still work.
@@ -542,30 +542,30 @@ This release tightens what Munazzil accepts from torrents.
 ##### The browser extension
 
 - **In the stores**: the Firefox add-on is on addons.mozilla.org,
-  [Munazzil](https://addons.mozilla.org/firefox/addon/mister-download-manager/),
+  [SDM](https://addons.mozilla.org/firefox/addon/mister-download-manager/),
   installed with one click and kept up to date by Firefox (and by Zen and LibreWolf); the
   Chromium one is in the Chrome Web Store,
-  [Munazzil](https://chromewebstore.google.com/detail/mister-download-manager/ejoleppdfgjdndddcjoehopknmlglojp),
+  [SDM](https://chromewebstore.google.com/detail/mister-download-manager/ejoleppdfgjdndddcjoehopknmlglojp),
   for Chrome, Edge, Brave, Opera and Vivaldi, installed with one click and kept up to date.
-  Chrome offers it by itself once Munazzil is installed, and the website, the help and the README
+  Chrome offers it by itself once SDM is installed, and the website, the help and the README
   offer **Add to Firefox** and **Add to Chrome** first. The store's copy needs this release of
-  Munazzil: the helper of Munazzil 0.2.x serves only the copy in Munazzil's own folder, and the browser refuses
+  SDM: the helper of SDM 0.2.x serves only the copy in SDM's own folder, and the browser refuses
   the store's ([#208](https://github.com/anefzaoui/misterdownloadmanager/issues/208)). The
   store's copy shows no Download video button on YouTube, whose downloads the store's policy
   forbids; **Tasks → Download video from a page** still takes any page.
-- **Munazzil offers the browser extension**: until a browser's extension has reached Munazzil, each start
-  shows **Add Munazzil to your browser**, with a button for every browser
+- **SDM offers the browser extension**: until a browser's extension has reached SDM, each start
+  shows **Add SDM to your browser**, with a button for every browser
   installed, which opens its store page (**Install it by hand** stays there for a browser that
   can't use its store). The window says when the extension is connected; **Don't ask again**
   stops it.
-- **The extension's toolbar button** says whether the browser reaches Munazzil. When it doesn't, a
-  red **!** and **How to fix it** lead to the new help page, [The browser and Munazzil aren't
+- **The extension's toolbar button** says whether the browser reaches SDM. When it doesn't, a
+  red **!** and **How to fix it** lead to the new help page, [The browser and SDM aren't
   connected](https://misterdownloadmanager.com/help/browser-help.html), at the section for the
   reason. Its popup also pauses taking downloads, leaves the current site to the browser for
-  good, and opens Munazzil or its Options.
-- **Options → General → Test browser integration** checks Munazzil's side in order (integration on,
-  the installed copy, the browsers can find Munazzil, which browsers' extension connected) and
-  offers **Set it up** when the browsers can't find Munazzil.
+  good, and opens SDM or its Options.
+- **Options → General → Test browser integration** checks SDM's side in order (integration on,
+  the installed copy, the browsers can find SDM, which browsers' extension connected) and
+  offers **Set it up** when the browsers can't find SDM.
 - **The extension lists the media a page has loaded**
   ([#38](https://github.com/anefzaoui/misterdownloadmanager/issues/38)). The toolbar button's
   window has **Media on this page**: the HLS and DASH streams the page's players loaded (each
@@ -577,7 +577,7 @@ This release tightens what Munazzil accepts from torrents.
 - **Downloads from a browser behind a VPN or proxy extension go through it too**
   ([#42](https://github.com/anefzaoui/misterdownloadmanager/issues/42)): the browser extension
   passes the proxy the browser uses for a download (an extension's, or its settings' manual proxy
-  or auto-config script) with it. Munazzil downloads through the same proxy while **Options → Proxy /
+  or auto-config script) with it. SDM downloads through the same proxy while **Options → Proxy /
   Socks → Use proxy/socks from a browser's request** is on, which is the default. A proxy that
   needs the VPN extension's own login can't be shared: the download says so rather than going
   without it. It is an opt-in, off as installed: **Send downloads through this browser's proxy or
@@ -589,15 +589,15 @@ This release tightens what Munazzil accepts from torrents.
   download's scheme (honouring their bypass list), or their auto-config script. Addresses on
   this computer (localhost, 127.0.0.1) go straight to it, as the browser sends them.
 - **Zen, Helium and other browsers built on Firefox or Chromium** ([#41](https://github.com/anefzaoui/misterdownloadmanager/issues/41)):
-  the extension reaches Munazzil in them, also when one is the only browser on Linux or macOS (Zen
-  reads Firefox's folder, which Munazzil now creates; Helium its own). **Add Munazzil
+  the extension reaches SDM in them, also when one is the only browser on Linux or macOS (Zen
+  reads Firefox's folder, which SDM now creates; Helium its own). **Add SDM
   to your browser** lists them, Zen, LibreWolf, Floorp and Waterfox by their own names (Options
-  too), and sends Firefox's family to the right page. On Windows Munazzil lists the browsers Windows
-  itself lists, so Helium is no longer taken for Chrome. Flatpak browsers can't start Munazzil's
+  too), and sends Firefox's family to the right page. On Windows SDM lists the browsers Windows
+  itself lists, so Helium is no longer taken for Chrome. Flatpak browsers can't start SDM's
   helper, which the help page now says.
-- **Munazzil says why the browser kept a download**
+- **SDM says why the browser kept a download**
   ([#208](https://github.com/anefzaoui/misterdownloadmanager/issues/208)): every download left
-  to the browser by Options is a line in Munazzil's log naming the setting that decided (its type
+  to the browser by Options is a line in SDM's log naming the setting that decided (its type
   isn't in **File types**, its site or address is excluded, it's under the minimum size, the
   browser is unticked, browser integration is off, or the extension may not read the site), and
   the extension's button shows the last one, with the file's name. A download from a private
@@ -614,25 +614,25 @@ This release tightens what Munazzil accepts from torrents.
   clicking a link to let the browser have it.
 - **Download selected links** and **Download all links** on the browser's right-click menu: the
   page's links go to Import, to tick there.
-- **Downloads from forms** (a button that posts and gets a file back) are posted again by Munazzil,
+- **Downloads from forms** (a button that posts and gets a file back) are posted again by SDM,
   with the form's data, instead of being lost. A form that sends a file (multipart) stays with
   the browser.
 
 ##### Remote control, servers and scripts
 
-- **Control Munazzil from your phone** ([#141](https://github.com/anefzaoui/misterdownloadmanager/issues/141)):
+- **Control SDM from your phone** ([#141](https://github.com/anefzaoui/misterdownloadmanager/issues/141)):
   **Options → Remote**, off by default. A phone or another computer on the local network, paired
-  with a code (or a QR code) Munazzil shows, opens a page Munazzil serves over HTTPS: it adds links, magnet
+  with a code (or a QR code) SDM shows, opens a page SDM serves over HTTPS: it adds links, magnet
   links and `.torrent` files, shows the list with its progress, pauses, starts and removes
   downloads, and starts and stops the queues, in the phone's language. Only paired devices are
   answered, each removable in Options, and only on the computer's private network addresses.
   [Guide](docs/remote-control.md).
-- **Run Munazzil on a server** ([#157](https://github.com/anefzaoui/misterdownloadmanager/issues/157)):
-  `munazzil --headless` runs Munazzil without a window (a home server, a NAS, Docker,
+- **Run SDM on a server** ([#157](https://github.com/anefzaoui/misterdownloadmanager/issues/157)):
+  `munazzil --headless` runs SDM without a window (a home server, a NAS, Docker,
   Unraid), its folders and port set by flags or the environment; a `Dockerfile`, a Compose file
   and an Unraid template come with it. Phones pair with the code it prints (or
   `munazzil-cli pair`), and the browser extension can **send downloads to another
-  Munazzil**. [Guide](docs/server.md).
+  SDM**. [Guide](docs/server.md).
 - The automation API's list also gives the queues, the categories and the free space; it starts
   and stops a queue by name, and an added address can choose its category and queue.
 
@@ -644,7 +644,7 @@ This release tightens what Munazzil accepts from torrents.
   system keyring on Linux (Secret Service: GNOME Keyring, KeePassXC and others) and in the
   macOS keychain, and the settings keep only a reference. Those already saved move there on
   the next start. A locked keyring is never unlocked and no keyring is ever asked for a
-  password: without one, they stay in Munazzil's settings as before, sealed for your Windows account
+  password: without one, they stay in SDM's settings as before, sealed for your Windows account
   on Windows (the proxy's password now too, like Sites Logins' passwords). **Options →
   Accounts** says where they are. A portable copy keeps them in its own folder, and uninstalling
   with **remove the download list and settings** removes them from Credential Manager too.
@@ -654,11 +654,11 @@ This release tightens what Munazzil accepts from torrents.
   before the queue starts and kept awake while it runs; the line under it says when. On Windows
   it needs **Allow wake timers** in the power plan: when that is off the Scheduler says so, with a
   link to the setting. On Linux an administrator has to allow it once (the guide shows how); on
-  macOS only an administrator can schedule a wake, so the option says why it's greyed. Munazzil never
+  macOS only an administrator can schedule a wake, so the option says why it's greyed. SDM never
   asks for an administrator's password. The Scheduler is 40 pixels taller for it.
-- **Support Munazzil**: **Help → Support Munazzil** and a line in **About** open the creator's
+- **Support SDM**: **Help → Support SDM** and a line in **About** open the creator's
   [GitHub Sponsors](https://github.com/sponsors/anefzaoui) page in the browser; the website, the
-  README and the browser extension's popup link to it too. Only when asked: Munazzil stays free, with
+  README and the browser extension's popup link to it too. Only when asked: SDM stays free, with
   no reminders, and nothing changes or unlocks.
 
 ##### Linux
@@ -668,7 +668,7 @@ This release tightens what Munazzil accepts from torrents.
   AppImageLauncher, Gear Lever and AppImageUpdate download only the parts that changed.
   **Update now** works as before.
 - **The Linux files are named without `-experimental`**: the AppImage, .deb, .rpm and .tar.gz
-  are `Munazzil-<version>-linux-x86_64.<ext>`, and the .deb's and .rpm's
+  are `SDM-<version>-linux-x86_64.<ext>`, and the .deb's and .rpm's
   descriptions no longer call them an experimental build. Update now, the AppImage tools and the
   website find them by either name. The macOS .dmg files keep `-experimental`.
 
@@ -678,7 +678,7 @@ This release tightens what Munazzil accepts from torrents.
   ([#260](https://github.com/anefzaoui/misterdownloadmanager/issues/260)): each feature has a page
   of its own, with the real window, where to find it in the app, since which version, and what it
   can't do yet; the home page lists them all, by group. The Themes page shows every built-in theme
-  in its light and dark side, and how to make your own theme file, try it without building Munazzil,
+  in its light and dark side, and how to make your own theme file, try it without building SDM,
   and share it, with a prompt to give an AI assistant. What isn't in a release yet says so.
 - **Made possible by these amazing humans**: the home page's first view thanks everyone who sent
   a pull request, opened an issue or joined a conversation on GitHub, with their round photos; the new
@@ -697,7 +697,7 @@ This release tightens what Munazzil accepts from torrents.
 - The address the browser was given is kept along with where its redirects led, so an expired
   signed link (a GitHub release, a cloud drive) is renewed when resumed, and a site excluded in
   Options is left alone even when it redirects to another.
-- **Munazzil follows every kind of redirect a browser does** ([#28](https://github.com/anefzaoui/misterdownloadmanager/issues/28)):
+- **SDM follows every kind of redirect a browser does** ([#28](https://github.com/anefzaoui/misterdownloadmanager/issues/28)):
   any HTTP redirect (301, 302, 303, 307, 308), up to 20 in a row instead of 10, and the pages
   download sites put in between ("your download starts in a moment"), which lead on with a
   `Refresh` header or a `<meta http-equiv="refresh">`: their wait is kept (up to 10 seconds), and
@@ -713,11 +713,11 @@ This release tightens what Munazzil accepts from torrents.
 - **Proxy auto-config scripts (PAC) run in QuickJS**, a much smaller JavaScript engine, with
   limits on memory and running time: a script that loops or grows forever now fails, as a broken
   script does (the download goes on with the default proxy settings), instead of holding it.
-- The extension is called **Munazzil**.
+- The extension is called **SDM**.
 
 ##### Smaller and lighter
 
-- **Munazzil's programs and downloads are much smaller** ([#25](https://github.com/anefzaoui/misterdownloadmanager/issues/25)):
+- **SDM's programs and downloads are much smaller** ([#25](https://github.com/anefzaoui/misterdownloadmanager/issues/25)):
   on Windows, the programs went from 93 MB to 41 MB (`munazzil.exe` from 61 MB to
   38 MB, the command line from 28 MB to a 0.2 MB launcher), and setup.exe from 23 MB to 16 MB.
   On Linux the AppImage went from 36 MB to 20 MB, the .deb from 27 MB to 17 MB.
@@ -725,13 +725,13 @@ This release tightens what Munazzil accepts from torrents.
     command, `--json`, Ctrl+C and exit code work as before.
   - The translations (85 languages besides English) are packed, 12 MB of text in under 1 MB
     without the translators' notes, and unpacked once at start.
-  - Release signatures are checked by Munazzil's own small verifier instead of a full OpenPGP
+  - Release signatures are checked by SDM's own small verifier instead of a full OpenPGP
     library.
   - The code that draws the windows is optimised for size (the engine stays optimised for
     speed), and the programs are optimised as a whole.
   - Crash reports name functions from the release's symbol files only, without the debug-info
     reader a build from source can add.
-  - The installer packs tighter, and Munazzil's own code no longer carries the build machine's
+  - The installer packs tighter, and SDM's own code no longer carries the build machine's
     folder paths (a bundled C library still keeps a few of its own).
   - Later, the program is built for size
     ([#158](https://github.com/anefzaoui/misterdownloadmanager/issues/158)), which takes the
@@ -743,22 +743,22 @@ This release tightens what Munazzil accepts from torrents.
   **Download** in Check for updates opens the release; pick your Mac's .dmg. **Update now**
   works again after that.
 - **Less memory in the notification area** ([#72](https://github.com/anefzaoui/misterdownloadmanager/issues/72)):
-  closed to the tray, or minimized there (on by default), Munazzil gives the memory it isn't using back
+  closed to the tray, or minimized there (on by default), SDM gives the memory it isn't using back
   to Windows. Task Manager's **Memory** drops from about 50 MB to under 10 MB (with 500 downloads
   in the list, from 58 to about 14 MB). It gives it back again 2 minutes after hiding, when the
-  clock's ticks and a one-time allocation have brought some back, then every 10 minutes while Munazzil
+  clock's ticks and a one-time allocation have brought some back, then every 10 minutes while SDM
   stays there. After the language list (which needs a font for every script) closes, those fonts
   are let go: about 70 MB less than before. On Linux the heap's free memory goes back to the
-  system the same way. [Munazzil uses a lot of memory](docs/troubleshooting.md#mdm-uses-a-lot-of-memory)
+  system the same way. [SDM uses a lot of memory](docs/troubleshooting.md#mdm-uses-a-lot-of-memory)
   explains Task Manager's figures.
 
 ##### Reports, translations and help
 
 - **Freeze reports say what kind of freeze it was** ([#57](https://github.com/anefzaoui/misterdownloadmanager/issues/57)):
-  Munazzil measures how much processor time the window got while it didn't answer. The report then
+  SDM measures how much processor time the window got while it didn't answer. The report then
   says whether it ran all along (a loop), waited (a deadlock, or the disk or the network), or
-  hardly ran at all, which means a computer too busy to run Munazzil or slow to load it from disk,
-  most likely not a bug in Munazzil. Those last ones share one signature, so they find one issue
+  hardly ran at all, which means a computer too busy to run SDM or slow to load it from disk,
+  most likely not a bug in SDM. Those last ones share one signature, so they find one issue
   instead of many.
 - **Better translations in every language.** Every machine-translated text of the program and
   of the website was read again against the English, with a style guide for each language (how
@@ -788,17 +788,17 @@ This release tightens what Munazzil accepts from torrents.
   pixel by pixel (`shots.sh`, `shot-host.sh`, `pixdiff.py`), HLS and DASH hand-overs from the Snap
   Firefox and Google Chrome (`streams.mjs`, `streams-chrome.mjs`), the extension's proxy switch
   (`proxy-optin.mjs`), hand-overs and the Scheduler while minimized, torrents without a network,
-  and Munazzil's start-up time (`measure.sh`). Every change is now checked on Linux as on Windows. The
+  and SDM's start-up time (`measure.sh`). Every change is now checked on Linux as on Windows. The
   machine also has copies on KDE Plasma, Cinnamon and XFCE (`desktop.sh`), which get a build
   copied over instead of making one (`vm.ps1 deploy`); a window harness shoots many windows from
-  one running Munazzil in any language, mode and theme, with real clicks and keys inside the machine
+  one running SDM in any language, mode and theme, with real clicks and keys inside the machine
   (`win.sh`, `win-host.sh`); and a store package is checked before it ships (`store-check.mjs`,
   `chrome-menu.mjs`).
 - **Linux builds and window shots in minutes, on WSL2** (part of
   [#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164)): `tools/lab/wsl/` sets up
   `mdm-lab`, an Ubuntu 24.04 WSL2 distribution of its own, which builds any branch or pull request
   for Linux at the computer's full speed (`build.sh`: about 5 minutes from scratch, under a minute
-  after a change, against 15 to 60 in the VirtualBox machine), shoots Munazzil's windows in any language
+  after a change, against 15 to 60 in the VirtualBox machine), shoots SDM's windows in any language
   and mode on a virtual screen that never shows on Windows (`shots.sh`: about a second a window,
   against 40), compares OpenGL and Vulkan pixel by pixel (`renderers.sh`), and hands a build to a
   VirtualBox machine for what needs a real desktop (`deploy.ps1`).
@@ -843,9 +843,9 @@ This release tightens what Munazzil accepts from torrents.
   icon in the flag's place, instead of "this computer or the local network" with nothing; the dot
   between the place and the time is round, where the font's thin "·" read as an apostrophe.
 - **Windows: a slow start no longer turns Direct3D off** (part of
-  [#280](https://github.com/anefzaoui/misterdownloadmanager/issues/280)): Munazzil gives Direct3D 10
+  [#280](https://github.com/anefzaoui/misterdownloadmanager/issues/280)): SDM gives Direct3D 10
   seconds to show its first frame, and goes back to OpenGL when it doesn't. Those 10 seconds
-  counted Munazzil's own loading too (the list, the fonts, the icons), which can take that long by
+  counted SDM's own loading too (the list, the fonts, the icons), which can take that long by
   itself on a busy computer just after it starts, so Direct3D was taken for failing and OpenGL drew
   from then on. Only Direct3D's own time counts now. Crash and freeze reports say what drew, on
   which graphics card and driver (OpenGL's too), and why, near their top, where a report cut to fit
@@ -853,14 +853,14 @@ This release tightens what Munazzil accepts from torrents.
 - **Linux: torrents work on a system without CA certificates too** (part of
   [#264](https://github.com/anefzaoui/misterdownloadmanager/issues/264)): the torrent engine built
   its own connection for the trackers, which can't be made without them, so no torrent or magnet
-  link started there. It now uses Munazzil's: peers, the DHT and `http://` trackers work, and an
+  link started there. It now uses SDM's: peers, the DHT and `http://` trackers work, and an
   `https://` tracker fails saying there are no certificates to check it with.
 - **Linux: uninstalling the .deb or .rpm leaves no browser files behind**
-  ([#266](https://github.com/anefzaoui/misterdownloadmanager/issues/266)): Munazzil wrote the files
+  ([#266](https://github.com/anefzaoui/misterdownloadmanager/issues/266)): SDM wrote the files
   that tell each browser where its helper is in every user's home folder, and `apt remove` or
   `dnf remove` left them there, naming a program that was gone. The packages now install them for
   everyone, in each browser's own folder (Chrome and Brave, Chromium and Vivaldi, Edge, Firefox,
-  the Snap Firefox included), and remove them with the package; Munazzil writes none in the home
+  the Snap Firefox included), and remove them with the package; SDM writes none in the home
   folder for those browsers, and takes away the ones an earlier version wrote. The AppImage and
   the tar.gz, and Opera, Helium, Thorium and Firefox's forks (which read them only in the home
   folder), still get them there.
@@ -875,7 +875,7 @@ This release tightens what Munazzil accepts from torrents.
 - **A menu shut with Escape opens again at the first click on its title**: a menu opened from
   the menu bar and shut with Escape, the pointer still on its title, was left marked open. On
   Linux the next click on that title only "shut" it, and a second click was needed; on Windows
-  Escape seemed to do nothing (the menu came back at once). Escape, or Munazzil losing the focus, now
+  Escape seemed to do nothing (the menu came back at once). Escape, or SDM losing the focus, now
   shuts the menu whatever the pointer rests on; a press on a title still shuts its own menu or
   opens another.
 - **Menus and the drop target without a black band across their top**
@@ -883,15 +883,15 @@ This release tightens what Munazzil accepts from torrents.
   Insider build (22635), every menu and submenu showed a black band a title bar tall across its
   top and a thin one down its left side, its items moved down by as much and its last ones cut
   off; so did the drop target (Tasks → Show drop target), its icon moved down. Each of these
-  windows had a title bar's style, hidden by Munazzil, and something on that build placed the window's
+  windows had a title bar's style, hidden by SDM, and something on that build placed the window's
   picture where the title bar would have ended. Menus and the drop target are now plain pop-up
   windows, as Windows' own menus are, with nothing above their contents to take for a title bar;
-  every window of Munazzil without a title bar is made one the same way.
+  every window of SDM without a title bar is made one the same way.
 - **The progress window, and the windows with a style theme's title bar, without a black band
   across their top** ([#208](https://github.com/anefzaoui/misterdownloadmanager/issues/208)): on
   the same Windows 11 Insider build, the progress window showed a black band a title bar tall
   above its own title bar and a thin one down its left side, its contents moved down and cut off
-  at the bottom; so could every dialog and the main window with Metro, Luna, Aero or Aqua. Munazzil
+  at the bottom; so could every dialog and the main window with Metro, Luna, Aero or Aqua. SDM
   draws these title bars itself, in windows that kept the system's title bar style, hidden.
   On Windows 11 they now have no title bar style at all: the progress window and the dialogs are
   plain windows, all theirs; the main window keeps the system's resizing edges, so it still
@@ -903,7 +903,7 @@ This release tightens what Munazzil accepts from torrents.
   by the browser could open its window behind the browser, and stay there. Windows lets a
   program in the background take the foreground only with the browser's say-so, which the user's
   next click or key ends, and a window refused it opens under the program in front. Every dialog
-  and progress window of Munazzil that opens without the foreground now goes above the other
+  and progress window of SDM that opens without the foreground now goes above the other
   programs' windows, without taking the keyboard from the one being typed in: a click on it does,
   as with Download complete.
 - **A window closed with its title bar's × no longer turns black first**
@@ -983,16 +983,16 @@ This release tightens what Munazzil accepts from torrents.
   for a translation's and flowed again. The report now keeps its own lines in every language, and
   in Arabic and Persian it reads left to right, from the box's left edge, as the English data it
   is (the window around it stays right to left). The release notes in **Check for updates** keep
-  their lines the same way. **End and restart Munazzil** showed cut in German, French, Russian and
+  their lines the same way. **End and restart SDM** showed cut in German, French, Russian and
   Arabic: the buttons are now as wide as their text, the others giving back room they don't need.
 - **The crash report window's status line stays inside the window**
   ([#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164)): the line above the
   check box ("The symbols couldn't be fetched: …", an issue's title, a translation) ran past the
   window's right edge, or its left edge in Persian. It is now cut with "…" at the margin and shown
-  whole under the pointer. Its title ("Munazzil crash report") is now in Munazzil's
-  language too; it was always in the system's. On Windows that also gives its title bar Munazzil's
+  whole under the pointer. Its title ("SDM crash report") is now in SDM's
+  language too; it was always in the system's. On Windows that also gives its title bar SDM's
   light or dark again in every language: outside English it kept Windows' own mode.
-- **The extension's popup: Open Munazzil shows whole**
+- **The extension's popup: Open SDM shows whole**
   ([#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164)): on Linux, whose fonts
   are wider, and in longer languages, the button was cut to "Open Mister Do…". Each button is now
   as wide as its text, and Options moves below it when both don't fit on one line.
@@ -1003,7 +1003,7 @@ This release tightens what Munazzil accepts from torrents.
   `10’200`). English is unchanged.
 - **Download complete's Open with... stayed in English** in every other language
   ([#80](https://github.com/anefzaoui/misterdownloadmanager/issues/80)). The tool that collects
-  Munazzil's texts for translation now also finds labels given through a window's own helpers, and
+  SDM's texts for translation now also finds labels given through a window's own helpers, and
   checks in CI that it keeps finding them.
 - **Download File Info's errors are worded in the interface language**, as the list's are.
 - Bangla shows Bangladesh's flag instead of India's, in the language picker, on the website and
@@ -1011,29 +1011,29 @@ This release tightens what Munazzil accepts from torrents.
 
 ##### Linux
 
-- **Ubuntu's Firefox reaches Munazzil** (part of [#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164)):
-  the Snap Firefox never makes the folder Munazzil looked for, so browser integration wasn't set up
-  for it and its extension couldn't find Munazzil. It is now, and the Snap goes through the desktop,
+- **Ubuntu's Firefox reaches SDM** (part of [#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164)):
+  the Snap Firefox never makes the folder SDM looked for, so browser integration wasn't set up
+  for it and its extension couldn't find SDM. It is now, and the Snap goes through the desktop,
   which asks once (**Allow**); the help says how to be asked again after **Don't allow**.
-  Chromium as a Snap ran Munazzil's helper inside its sandbox, away from Munazzil (it started a second,
-  sandboxed Munazzil): Munazzil no longer offers it, and the help says why.
+  Chromium as a Snap ran SDM's helper inside its sandbox, away from SDM (it started a second,
+  sandboxed SDM): SDM no longer offers it, and the help says why.
 - **Brave Origin connects, and the AppImage's helper is always there**
   ([#253](https://github.com/anefzaoui/misterdownloadmanager/issues/253)): Brave Origin keeps
-  its settings in a folder of its own (`~/.config/BraveSoftware/Brave-Origin`), which Munazzil didn't
-  know, so its extension said Munazzil wasn't installed. Munazzil now sets up Brave Origin, the Beta, Dev
+  its settings in a folder of its own (`~/.config/BraveSoftware/Brave-Origin`), which SDM didn't
+  know, so its extension said SDM wasn't installed. SDM now sets up Brave Origin, the Beta, Dev
   and Nightly versions of Brave, Chrome and Edge, and Vivaldi's snapshot; on macOS, Brave reads
-  Chrome's folder, which Munazzil now writes for it. From the AppImage, Munazzil copies the helper program
+  Chrome's folder, which SDM now writes for it. From the AppImage, SDM copies the helper program
   the browsers start out of the AppImage under a new name and swaps it in, so a browser still
   running the old copy no longer keeps the new one out, and puts it back at each start if it went
-  missing. A copy or setup that fails is written to Munazzil's log, and **Test browser integration**
+  missing. A copy or setup that fails is written to SDM's log, and **Test browser integration**
   says when the helper program is missing, when no browser was found, or why setting it up
   failed.
 - **Dark Mode support follows the desktop, on every desktop**
   ([#156](https://github.com/anefzaoui/misterdownloadmanager/issues/156)): **View → Dark Mode
-  support** did nothing on Linux: Munazzil asked the window system for the desktop's light or dark
+  support** did nothing on Linux: SDM asked the window system for the desktop's light or dark
   setting, and X11 never says. It now asks the desktop itself (the freedesktop portal, which KDE,
   GNOME, Cinnamon and most others answer) and follows it as it changes. Where the portal doesn't
-  answer, as on XFCE and MATE, Munazzil stayed light under a dark theme: it now reads the theme the
+  answer, as on XFCE and MATE, SDM stayed light under a dark theme: it now reads the theme the
   desktop gives its programs (a name such as Adwaita-dark, Mint-Y-Dark or Greybird-dark is dark),
   GNOME's own dark style setting when there is no portal, and GTK's settings with no desktop at
   all, and follows changes as they happen. The portal still comes first. A change now shows at
@@ -1041,16 +1041,16 @@ This release tightens what Munazzil accepts from torrents.
   desktop.
 - **Menus open where they belong**: in a Wayland session they opened in the middle of the screen
   ([#50](https://github.com/anefzaoui/misterdownloadmanager/issues/50)), as Wayland lets no
-  program place its windows, and Munazzil's menus and drop-down lists are windows it places; Munazzil now
+  program place its windows, and SDM's menus and drop-down lists are windows it places; SDM now
   runs through XWayland when it is there (`MDM_WAYLAND=1` keeps Wayland). Under tiling
   compositors such as sway ([#267](https://github.com/anefzaoui/misterdownloadmanager/issues/267)),
   through XWayland, the menu bar's menus, their submenus, the right-click menus and the drop-down
   lists still opened in the middle of the screen, as the compositor placed them like windows. They
-  are now menu windows no window manager places, as X11 menus are, so they open where Munazzil puts
+  are now menu windows no window manager places, as X11 menus are, so they open where SDM puts
   them, on every window manager.
 - **Linux: menus appear at once, as menus, on compositors that animate windows** (Hyprland,
   picom with fading, [#277](https://github.com/anefzaoui/misterdownloadmanager/issues/277)).
-  Before the fix above, Hyprland gave Munazzil's menus a window's border and slid each one down from
+  Before the fix above, Hyprland gave SDM's menus a window's border and slid each one down from
   the top of the screen. And moving from title to title along the menu bar closed one menu
   window and opened another, so such a compositor faded each menu out and the next one in at
   every switch. The menu bar's menus now share one window that moves from title to title, as a
@@ -1061,26 +1061,26 @@ This release tightens what Munazzil accepts from torrents.
   (Tasks → Import, Downloads → Speed Limiter), moving the pointer back onto its menu, to another
   item, closed the menu itself as well. Some window managers (KWin, sway) give a submenu's window
   the focus; when the submenu closed, its window handed the focus on, and for a moment no window
-  of Munazzil had it, which counted as Munazzil losing the focus. A menu now closes for that only when the
+  of SDM had it, which counted as SDM losing the focus. A menu now closes for that only when the
   focus stays away (a click in another program). A submenu also closes when the pointer rests on
   another item without moving, instead of waiting for the next move.
 - **The window couldn't be closed** on desktops without a tray, such as MangoWC
   ([#59](https://github.com/anefzaoui/misterdownloadmanager/issues/59)): closing hid it to a tray
-  that wasn't there. Closing now hides to the tray only when a tray shows Munazzil's icon, and quits
+  that wasn't there. Closing now hides to the tray only when a tray shows SDM's icon, and quits
   otherwise. (The menus and dark mode there: see #50 and #60.)
 - **The first window opens seconds sooner, and no longer freezes on a busy computer**
-  (part of [#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164)): Munazzil asked
+  (part of [#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164)): SDM asked
   fontconfig for its fonts one at a time (one program for each of some thirty scripts, more each
   time the language list opened) while the window waited, 2 s on an idle computer and long
   enough on a busy one for a freeze report on the very first start. It now asks once, all
-  together, while the rest of Munazzil starts.
+  together, while the rest of SDM starts.
 - **Open folder no longer freezes the window**
   ([#222](https://github.com/anefzaoui/misterdownloadmanager/issues/222)): Download complete's
-  **Open folder** asks the desktop's file manager (over D-Bus) to show the file, and Munazzil waited
+  **Open folder** asks the desktop's file manager (over D-Bus) to show the file, and SDM waited
   for its answer on the window's own thread. A file manager slow to start, or one that never
-  answered (seen on Pop!_OS), froze the window until the freeze report caught it. Munazzil now asks in
+  answered (seen on Pop!_OS), froze the window until the freeze report caught it. SDM now asks in
   the background and, when the file manager hasn't answered within 5 seconds, opens the folder
-  instead. Every other program Munazzil starts from a window goes the same way, on every system: Test
+  instead. Every other program SDM starts from a window goes the same way, on every system: Test
   browser integration's **Set it up**, moving an extracted archive to the Trash (on a Mac the
   Finder may ask first), putting an update in place (**Installing the update...**, with Cancel
   greyed while it runs), opening pages and folders, reading the icon theme on Linux and, on a
@@ -1090,23 +1090,23 @@ This release tightens what Munazzil accepts from torrents.
   (follows [#222](https://github.com/anefzaoui/misterdownloadmanager/issues/222)): a queue set to
   **Wake the computer to run this queue** asks the system to keep the computer awake while it
   runs. On Linux that is logind, which can be slow to answer just after the computer wakes,
-  exactly when such a queue starts, and Munazzil waited for it on the window's own thread (asking
+  exactly when such a queue starts, and SDM waited for it on the window's own thread (asking
   again every 5 seconds while it refused). It is now asked in the background, on every system;
   the queue's downloads, retries and log lines are the same. A keyring that doesn't answer at
   start (a stopped GNOME Keyring) is now waited for once, at most 5 seconds, instead of once per
   saved password, and saving the list no longer asks it at all. On Linux the check for a tray to
   hide windows in, and in Download File Info the check that **Save As** isn't a folder (slow on a
   network share that doesn't answer), no longer run on the window's thread on every frame.
-- **The .deb and .rpm bring what Munazzil's window needs** (part of
+- **The .deb and .rpm bring what SDM's window needs** (part of
   [#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164)): on a system without
-  libxkbcommon-x11 (a minimal install, a container), Munazzil installed from them stopped at start
+  libxkbcommon-x11 (a minimal install, a container), SDM installed from them stopped at start
   under X11 and XWayland, and without the CA certificates (Debian's minimal install) no download
   started. They now require both, and EGL for Wayland windows. They also require the glibc the
   programs were built against, read from the programs themselves, instead of a fixed version: a
   package built on a newer system no longer installs on an older one where it can't start.
 - **A missing window library is named, with how to install it**
   ([#265](https://github.com/anefzaoui/misterdownloadmanager/issues/265)): from the tar.gz or the
-  AppImage, on a system without libxkbcommon-x11 (or another library X11 windows need), Munazzil
+  AppImage, on a system without libxkbcommon-x11 (or another library X11 windows need), SDM
   stopped at start with a crash. It now says which library is missing and the command that
   installs it (apt, dnf, zypper, pacman or apk, by the distribution), on the terminal and in a
   message box (zenity or kdialog, when there is one). In a Wayland session it opens its window
@@ -1121,25 +1121,25 @@ This release tightens what Munazzil accepts from torrents.
 - **Galleries work with the gallery-dl a Linux distribution ships**
   ([#236](https://github.com/anefzaoui/misterdownloadmanager/issues/236)): with Ubuntu 24.04's
   gallery-dl 1.26.9 chosen in Helpers, every gallery failed at once ("unrecognized arguments:
-  --no-input"): Munazzil passed options that only newer releases know. Munazzil now reads the chosen
+  --no-input"): SDM passed options that only newer releases know. SDM now reads the chosen
   gallery-dl's version and passes only what that release accepts, from 1.20 (Ubuntu 22.04) to
   today's; checked against every release from 1.17 to 1.32. An older one (Debian 11's 1.17) is
-  refused when chosen, saying it is too old and which version Munazzil needs, and one chosen before is
-  passed over for Munazzil's own copy, which Helpers says. gallery-dl 1.30.0, whose version starts
+  refused when chosen, saying it is too old and which version SDM needs, and one chosen before is
+  passed over for SDM's own copy, which Helpers says. gallery-dl 1.30.0, whose version starts
   with an empty line, is no longer taken for another program.
-- **Update now asks the package manager which package Munazzil is**: a copy in /usr/bin was taken
+- **Update now asks the package manager which package SDM is**: a copy in /usr/bin was taken
   for the .deb on a Debian-like system and for the .rpm anywhere else, so a copy installed with
-  another package manager (pacman on Arch) would have fetched and opened an .rpm. Munazzil now asks
+  another package manager (pacman on Arch) would have fetched and opened an .rpm. SDM now asks
   dpkg, rpm and pacman which one owns its program; the .deb and .rpm update as before, and a copy
   of another package manager is left to the system's updates: Check for updates shows the new
   version's notes and says to update it there.
 - **Update now finds the Linux and macOS files by either name**: a release's AppImage, .deb,
-  .rpm, .tar.gz and .dmg were named `…-experimental`; Munazzil now looks for the name without it
+  .rpm, .tar.gz and .dmg were named `…-experimental`; SDM now looks for the name without it
   first and still takes the older one, so Update now keeps working whichever a release uses.
 
 ##### Downloads
 
-- **A minimized Munazzil keeps working**: with the main window minimized (not to the notification
+- **A minimized SDM keeps working**: with the main window minimized (not to the notification
   area), queues didn't start their next file, the Scheduler's starts and stops didn't fire,
   download limits, the network adapter's kill switch, the clipboard monitor, the update check, the
   taskbar's progress and saving the list all waited until the window was restored. They run in
@@ -1147,15 +1147,15 @@ This release tightens what Munazzil accepts from torrents.
 - **A download or magnet link sent while the window is minimized opens at once**
   ([#162](https://github.com/anefzaoui/misterdownloadmanager/issues/162)): with the main window
   minimized (not to the notification area), a download from the browser or a magnet link was
-  accepted but its window waited until Munazzil was restored. Download File Info and Add torrent now
+  accepted but its window waited until SDM was restored. Download File Info and Add torrent now
   open right away, as they do with the window open or in the notification area.
-- Munazzil closed with an internal error when a window opened while the main window was minimized
+- SDM closed with an internal error when a window opened while the main window was minimized
   or hidden in the notification area, for example Download File Info for a download from the
   browser, or Add torrent for a magnet link opened in the browser
   ([#22](https://github.com/anefzaoui/misterdownloadmanager/issues/22),
   [#145](https://github.com/anefzaoui/misterdownloadmanager/issues/145)). The cause was in egui,
-  the toolkit Munazzil is drawn with ([emilk/egui#8470](https://github.com/emilk/egui/issues/8470)),
-  and is fixed in Munazzil's copy of it.
+  the toolkit SDM is drawn with ([emilk/egui#8470](https://github.com/emilk/egui/issues/8470)),
+  and is fixed in SDM's copy of it.
 - **A finished download no longer fails with "part file still in use" on a busy computer**
   ([#201](https://github.com/anefzaoui/misterdownloadmanager/issues/201)): when the last bytes
   came in, the connections still running were cut off. One cut off while it read or wrote the
@@ -1166,14 +1166,14 @@ This release tightens what Munazzil accepts from torrents.
 - **A download's progress file could be written again just after it stopped**
   ([#106](https://github.com/anefzaoui/misterdownloadmanager/issues/106)), and **a download could
   fail as it finished, with "part file still in use"**
-  ([#116](https://github.com/anefzaoui/misterdownloadmanager/issues/116)). Munazzil saves a
+  ([#116](https://github.com/anefzaoui/misterdownloadmanager/issues/116)). SDM saves a
   download's progress every few seconds, in a file beside it. A download paused or finished
   during one of those saves could stop before the save was done; that save then wrote an old
   progress file a moment later, or, when the last bytes arrived during it, still held the file. A
   download now stops only once its save is done.
 - **A download too big for the drive is refused on a busy computer too**
   ([#224](https://github.com/anefzaoui/misterdownloadmanager/issues/224)): before a download
-  starts, Munazzil checks the drive has room for it. It gave up checking after 5 seconds (a network
+  starts, SDM checks the drive has room for it. It gave up checking after 5 seconds (a network
   drive that no longer answers can hang), counted from when it asked; on a very busy computer
   the check could wait longer than that just to start, and a download too big for its drive
   started anyway. The 5 seconds now count from when the check runs, and it asks only the
@@ -1183,7 +1183,7 @@ This release tightens what Munazzil accepts from torrents.
 - **A server without ranges no longer sends the file twice**
   ([#136](https://github.com/anefzaoui/misterdownloadmanager/issues/136)): when the extra
   connections' answers came late (a busy computer), the download could finish and then start over
-  on one connection, fetching the whole file again. Munazzil now stops its other connections once every
+  on one connection, fetching the whole file again. SDM now stops its other connections once every
   byte is in, and a server that never said it takes ranges is known for one at its first full
   answer (a CDN that says it does and misses a range now and then still gets several connections).
 - **Stopping a download under a low speed limit took seconds**: each connection first waited
@@ -1201,13 +1201,13 @@ This release tightens what Munazzil accepts from torrents.
   gives, as in a browser: `Call-of-Duty-Infinite-Warfare-AnkerGames.zip` rather than the
   address's token.
 - **Resuming after a waiting page**: when a download's address had to be asked again (an expired
-  link), Munazzil now goes through the same waiting pages and redirects as the first time, instead
+  link), SDM now goes through the same waiting pages and redirects as the first time, instead
   of giving up on them.
 - **A Google Drive link saved Drive's web page** (a file named `view` or `download`) instead of
   the file ([#34](https://github.com/anefzaoui/misterdownloadmanager/issues/34)).
 - File names can no longer hide a right-to-left mark (`invoice‮fdp.exe`), and a server's
   Unicode `filename*` name wins over its plain fallback.
-- **A freeze while Munazzil handles a command is reported again**
+- **A freeze while SDM handles a command is reported again**
   ([#202](https://github.com/anefzaoui/misterdownloadmanager/issues/202)): since the clock and
   what comes in from outside (a second launch, the browser, the automation API) run in every
   window state, a freeze there opened no crash report window and wrote no freeze report, minimized
@@ -1218,16 +1218,16 @@ This release tightens what Munazzil accepts from torrents.
 - **Waterfox (and Firefox set to ask what to do with each file): the download stayed in the
   browser** ([#208](https://github.com/anefzaoui/misterdownloadmanager/issues/208)). Firefox's
   family hands an extension the download only after its *What should … do with this file?*
-  dialog, by which time it has already downloaded the file behind the dialog. Munazzil now takes the
-  download as the server's answer arrives, before the dialog: for a file Munazzil takes, the dialog
+  dialog, by which time it has already downloaded the file behind the dialog. SDM now takes the
+  download as the server's answer arrives, before the dialog: for a file SDM takes, the dialog
   never shows and the browser downloads nothing. Other files open the dialog as before.
 - A second browser download arriving while Download File Info was open replaced the first, which
   was lost (the browser had already given it up). They now wait their turn, and those still
-  waiting when Munazzil quits are kept in the main queue (Download Later).
-- When Firefox started Munazzil for a download, closing its helper could close Munazzil too.
-- A download with very large cookies made the browser's helper start a second Munazzil and wait 5
-  seconds; Munazzil only starts now when it isn't running, and takes what the browser sends.
-- Munazzil listens for the browser before its window is up, and the browser's helper waits 20 seconds
+  waiting when SDM quits are kept in the main queue (Download Later).
+- When Firefox started SDM for a download, closing its helper could close SDM too.
+- A download with very large cookies made the browser's helper start a second SDM and wait 5
+  seconds; SDM only starts now when it isn't running, and takes what the browser sends.
+- SDM listens for the browser before its window is up, and the browser's helper waits 20 seconds
   for a slow first start instead of 5.
 - Browser downloads are no longer taken when the extension may not read the site (its access set
   to **On click**): without the site's cookies they would fail.
@@ -1241,7 +1241,7 @@ This release tightens what Munazzil accepts from torrents.
 - **HLS and DASH videos from the browser, as their stream**
   ([#155](https://github.com/anefzaoui/misterdownloadmanager/issues/155)): a video played as a
   stream (most sites' long videos) failed with yt-dlp's "Unsupported URL" when the extension sent
-  the page instead of the stream. **Download with Munazzil** in the right-click
+  the page instead of the stream. **Download with SDM** in the right-click
   menu on such a video now sends the stream its player loaded, as the button over videos and
   **Media on this page** do. In Firefox it did nothing at all. The cookies sent are those of the
   stream's own server, not the page's.
@@ -1259,38 +1259,38 @@ This release tightens what Munazzil accepts from torrents.
   - **from YouTube Music and YouTube's mobile site**: the button over a video on
     music.youtube.com or m.youtube.com passed the page's cookies for that host only, while yt-dlp
     asks www.youtube.com, so the sign-in didn't reach it. The extension now sends each cookie with
-    the domain the browser keeps it for, and Munazzil gives yt-dlp each one for that domain:
+    the domain the browser keeps it for, and SDM gives yt-dlp each one for that domain:
     youtube.com's sign-in reaches every YouTube host, and a host's own cookie stays with that
     host. With an older extension, a YouTube page's cookies (or a site's mobile page's, m. and
     mobile.) go to the whole site.
-- **A video download could fail in Munazzil while yt-dlp went on and finished it**
+- **A video download could fail in SDM while yt-dlp went on and finished it**
   ([#79](https://github.com/anefzaoui/misterdownloadmanager/issues/79)). A line yt-dlp printed in
   the system's code page rather than UTF-8 (a title in Turkish or Russian on some Windows) ended
-  Munazzil's reading there, and the finished file was then "not said". yt-dlp now always writes
+  SDM's reading there, and the finished file was then "not said". yt-dlp now always writes
   UTF-8, every line is read to the end, and the saved file is also found by its name. Whenever
-  Munazzil gives a video download up, it ends yt-dlp and everything yt-dlp started, so nothing goes
+  SDM gives a video download up, it ends yt-dlp and everything yt-dlp started, so nothing goes
   on downloading unseen.
 - **Stopping a video download left yt-dlp downloading in the background** on Windows
   ([#61](https://github.com/anefzaoui/misterdownloadmanager/issues/61)): `yt-dlp.exe` starts a
   second process that does the work, and only the first was ended. Resuming then failed ("yt-dlp
   did not provide information") and a new try crawled, sharing the line with the old one. Each
   helper now runs in a job of its own that Stop ends whole.
-- **YouTube: "Requested format is not available" after Munazzil moved a video to another server**
+- **YouTube: "Requested format is not available" after SDM moved a video to another server**
   ([#94](https://github.com/anefzaoui/misterdownloadmanager/issues/94)). When the servers this
-  computer can reach don't serve the chosen quality, Munazzil downloads the nearest quality below it
+  computer can reach don't serve the chosen quality, SDM downloads the nearest quality below it
   (always a video, never the sound alone) and says so in the download's log. With no video left
   at all, it tries the page's own servers. A server yt-dlp couldn't resolve or reach is avoided on
   the next look-up. The log also names the qualities a move left out.
 - **ffmpeg could fail to install** with "the release has no an LGPL Windows build": BtbN, whose
-  builds Munazzil installs, publishes a dated build each day and then remakes its `latest` release,
-  and meanwhile GitHub's "latest" is the dated one, whose files are named differently. Munazzil now
+  builds SDM installs, publishes a dated build each day and then remakes its `latest` release,
+  and meanwhile GitHub's "latest" is the dated one, whose files are named differently. SDM now
   reads BtbN's newest releases, either naming, and takes the newest complete build. Errors while
   installing yt-dlp or ffmpeg are also worded in the interface language now.
 
 ##### Torrents
 
 - **A magnet link could wait minutes for its file list** ([#92](https://github.com/anefzaoui/misterdownloadmanager/issues/92)):
-  in 0.2.4 on Windows, the DHT (how Munazzil finds peers without trackers) could stop for the rest
+  in 0.2.4 on Windows, the DHT (how SDM finds peers without trackers) could stop for the rest
   of the session once a computer it asked was gone, so a magnet its trackers didn't serve never
   got its file list. The updated torrent library keeps going, and a test keeps it that way.
   **Add torrent** now shows the wait: the peers found, from the trackers, the DHT or the local
@@ -1348,14 +1348,14 @@ This release tightens what Munazzil accepts from torrents.
   a torrent with names the system can't write safely is refused, saying which name, and so are
   torrents kept from an earlier run.
 - The torrent library is updated (librqbit 9.1.0).
-- **No silent overwrite**: when some of a torrent's files are already in the folder, Munazzil asks
+- **No silent overwrite**: when some of a torrent's files are already in the folder, SDM asks
   before writing into them (**No** is the default). The command line's `torrent-get` stops and
   names them, unless given `--use-existing`.
 - **Files from torrents are marked as downloaded from the internet**, as web downloads are:
   SmartScreen checks a program before it first runs, Office opens documents in Protected View,
   and Gatekeeper checks apps on a Mac.
 - Torrents' trackers on this computer or the local network aren't contacted, and a `.torrent`
-  file over 10 MB isn't read (it isn't one). Peers see Munazzil's major version only.
+  file over 10 MB isn't read (it isn't one). Peers see SDM's major version only.
 
 ## [0.2.4] - 2026-11-01
 
@@ -1370,7 +1370,7 @@ dark mode, which drew everything a little bigger and in other places than day mo
 
 ### Changed
 
-- **Munazzil's own downloads use its own downloader**: yt-dlp, ffmpeg, Munazzil's updates and a crash
+- **SDM's own downloads use its own downloader**: yt-dlp, ffmpeg, SDM's updates and a crash
   report's symbols now come down with several connections, resume after a cut connection and go
   through your proxy settings. Each file is still checked against its publisher's signed
   checksums before use.
@@ -1398,14 +1398,14 @@ next problem like it is caught and fixed sooner.
 
 ### Added
 
-- **Crash reports.** If Munazzil closes unexpectedly or stops responding, a report window opens. It
-  shows what happened and where in Munazzil's code, lets you read the whole report, and **Send on
+- **Crash reports.** If SDM closes unexpectedly or stops responding, a report window opens. It
+  shows what happened and where in SDM's code, lets you read the whole report, and **Send on
   GitHub** opens a crash report form in your browser, filled in. Nothing is sent by itself. When
-  the same problem was already reported, it takes you to that issue instead. A frozen Munazzil can be
+  the same problem was already reported, it takes you to that issue instead. A frozen SDM can be
   ended and restarted from there. Reports leave out your download addresses and file names. See
   [Crash reports](docs/crash-reports.md).
-- **A log**, kept in Munazzil's data folder (`logs`), so a report can show what led to a problem.
-- **Munazzil checks for updates every time it starts** (it was once a week), and once a day while it
+- **A log**, kept in SDM's data folder (`logs`), so a report can show what led to a problem.
+- **SDM checks for updates every time it starts** (it was once a week), and once a day while it
   stays open; a new version's window opens in front. **Check for updates at every start** in
   that window turns it off.
 
@@ -1420,11 +1420,11 @@ next problem like it is caught and fixed sooner.
 
 ### Fixed
 
-- **The window froze for seconds while a big download was writing**: Munazzil saved its list on the
+- **The window froze for seconds while a big download was writing**: SDM saved its list on the
   window's thread, and the save waited for the disk. It saves on a thread of its own now (the
   new crash reports caught it).
-- **Add URL froze Munazzil** (Tasks → Add new download, the toolbar's Add URL, Ctrl+N), and so did
-  Download File Info: their address and Save As boxes took the keyboard focus and Munazzil waited on
+- **Add URL froze SDM** (Tasks → Add new download, the toolbar's Add URL, Ctrl+N), and so did
+  Download File Info: their address and Save As boxes took the keyboard focus and SDM waited on
   itself. Everything clicked after that seemed to do nothing. A test now opens Add URL the way
   you do, and a stricter check looks for this kind of hang in the whole app.
 
@@ -1440,7 +1440,7 @@ and a long list of fixes found by reviewing all of it (issue #7 and more).
   how many are running and how fast in all. The tray icon's tip says the same.
 - **Drag and drop on the main window**: drop a link to add it, several links or a list
   (.txt, .ef2) to choose them in Import, a .torrent file to add it.
-- **Munazzil comes back as you left it**: the window's place and size, the Categories pane, its
+- **SDM comes back as you left it**: the window's place and size, the Categories pane, its
   open branches and the node shown.
 - **Download counts** in the Categories tree, **an empty list that says why** (with Clear
   filters or Add new download), **a right-click menu on the list's blank space**, a
@@ -1464,7 +1464,7 @@ and a long list of fixes found by reviewing all of it (issue #7 and more).
   outlined in red and set right when you leave the box (some were changed silently before).
 - **Things that fail say why**: opening a file that was moved, a file that can't be deleted or
   moved, the list that can't be saved, a computer that won't shut down, a check closed early.
-- **System file dialogs no longer freeze Munazzil's other windows** while they are open.
+- **System file dialogs no longer freeze SDM's other windows** while they are open.
 - **The mouse wheel scrolls as many lines a notch as Windows' mouse settings say**, in every
   list, tree and text box; Page Up / Page Down in the download list go to the edge of what's
   shown first, as in Explorer; text boxes of several lines have the lists' scroll bar.
@@ -1499,17 +1499,17 @@ and a long list of fixes found by reviewing all of it (issue #7 and more).
 
 ### Added
 
-- **Update now** in Help → Check for updates: Munazzil downloads the new version, checks it, puts it
+- **Update now** in Help → Check for updates: SDM downloads the new version, checks it, puts it
   in place and restarts, on Windows (setup, portable and plain zip), Mac and Linux (AppImage,
   .tar.gz; a .deb or .rpm opens in the system's installer). It installs only files listed in a
-  checksum list signed by Munazzil's release key, which every release now carries
+  checksum list signed by SDM's release key, which every release now carries
   (`SHA256SUMS.txt.sig`). The first update this way will be from 0.2.1 to the next version.
 
 ### Fixed
 
 - **Ghost windows while a menu is open** (issue #4): faded copies of the main window titled
   "egui window" opened and closed with every redraw of an open menu, and the toolbar's hover
-  flickered under them. On a Mac in full screen they opened a space of their own and froze Munazzil
+  flickered under them. On a Mac in full screen they opened a space of their own and froze SDM
   (issue #5). They came with 0.2.0's menu keyboard support, which asked about a submenu's window
   that wasn't open, and that made one.
 - **Check for updates**: the release notes scroll (the wheel, a trackpad, their scroll bar, and
@@ -1523,22 +1523,22 @@ and a long list of fixes found by reviewing all of it (issue #7 and more).
 
 ### Changed
 
-- **Help → Report a problem** opens GitHub's new bug report form with your Munazzil version, your
-  system and its version, how Munazzil was installed and its language filled in. Every report now
+- **Help → Report a problem** opens GitHub's new bug report form with your SDM version, your
+  system and its version, how SDM was installed and its language filled in. Every report now
   says which system and version it comes from.
 
 ## [0.2.0] - 2026-10-31
 
 Mac fixes from the first round of real use, found on every system and fixed there too; the
-menus and text boxes work as in any desktop program; and Munazzil works with AI assistants.
+menus and text boxes work as in any desktop program; and SDM works with AI assistants.
 
 ### Fixed
 
 - **Menus on macOS and Linux**: clicking a menu item did nothing (the click moved the focus to
   the menu's own window, which closed it first). The list's right-click menu and the toolbar's
   drop-downs had the same fault.
-- **Paste** from other programs into any text box (Ctrl+V, ⌘V): Munazzil kept a clipboard of its own.
-- **The app icon on macOS**: the Dock showed a small, blurry icon while Munazzil ran; it keeps the
+- **Paste** from other programs into any text box (Ctrl+V, ⌘V): SDM kept a clipboard of its own.
+- **The app icon on macOS**: the Dock showed a small, blurry icon while SDM ran; it keeps the
   app's own now. Elsewhere windows take their icon from a large size (sharp at any scaling).
 - **The download list's file icons** were drawn over the Categories pane when the list was
   scrolled sideways (the Categories tree and the Scheduler had the same fault).
@@ -1558,7 +1558,7 @@ menus and text boxes work as in any desktop program; and Munazzil works with AI 
 - **Address** (Add URL) and **Save As** (Download File Info) list the last 20 addresses and folders
   from their arrows; **...** beside Save As chooses a folder, **+** beside Category makes one.
 - Help → Keyboard shortcuts shows the Mac's keys on a Mac.
-- **AI assistants**: `munazzil-mcp`, an MCP server that comes with Munazzil, lets Claude,
+- **AI assistants**: `munazzil-mcp`, an MCP server that comes with SDM, lets Claude,
   Cursor, VS Code and other MCP assistants list, add, pause, resume and remove the running
   app's downloads and start its queue, through the automation API
   ([how to set it up](docs/ai-assistants.md)).
@@ -1589,13 +1589,13 @@ Manager users expect, with experimental builds for macOS and Linux.
   connection's share, queues and the **Scheduler**, the speed limiter, Sites Logins, and
   **Options** where you expect them, every control working. Day and dark mode.
 - **Browser integration** for Chrome, Edge, Brave, Opera and Vivaldi (Firefox in testing):
-  downloads hand over to Munazzil with their cookies and referrer, right-click **Download with Mister
+  downloads hand over to SDM with their cookies and referrer, right-click **Download with Mister
   Download Manager**, and a **Download video** button over videos on any page, which can be
   dragged along the video's edge, hidden on a video or a site, or turned off in Options.
 - **Copy a link, get the download window**: copying a link to a file type on the **File types**
   list opens **Download File Info** with it, ready to start, also without the browser extension
   (**Options → General → Offer to download links copied to the clipboard**, on by default).
-- **Videos from web pages** through yt-dlp (installed and kept current from Munazzil, with ffmpeg for
+- **Videos from web pages** through yt-dlp (installed and kept current from SDM, with ffmpeg for
   the qualities that need merging), and **BitTorrent and magnet links** through librqbit: choose
   the files, see peers, trackers and pieces, keep sharing if you like.
 - **86 interface languages**, every language Windows 11 offers, chosen by flag on the first start
@@ -1610,7 +1610,7 @@ Manager users expect, with experimental builds for macOS and Linux.
 - **Downloads**: the Windows installer, a portable zip and a plain zip, the browser extension on
   its own (a zip for Chromium browsers, an `.xpi` for Firefox, always the app's version), and
   **macOS and Linux to try**: a universal `.dmg` and an AppImage, `.deb`, `.rpm` and `.tar.gz`,
-  marked `-experimental` because they are untested by us. There, Munazzil connects itself to Chrome,
+  marked `-experimental` because they are untested by us. There, SDM connects itself to Chrome,
   Edge, Brave, Vivaldi and Firefox, has its tray icon, follows the system's light or dark look and
   uses the system's fonts and ffmpeg. Tell us how they work for you.
 - **Help** opens the [user guide and tutorials](docs/README.md).

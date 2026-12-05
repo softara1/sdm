@@ -73,7 +73,7 @@ jobs:
         run: |
           $new = (Get-ChildItem munazzil-rs\target\dist -Filter *-setup.exe | Select-Object -First 1).FullName
           Start-Process -FilePath $new -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
-          $app = "$env:LOCALAPPDATA\Programs\Munazzil"
+          $app = "$env:LOCALAPPDATA\Programs\SDM"
           Get-ChildItem -Recurse $app | Select-Object FullName,Length | Out-File capture/installed-files.txt
           if (-not (Test-Path "$app\munazzil.exe")) { throw 'munazzil.exe missing' }
           'installed ok' | Out-File capture/install-proof.txt
@@ -88,3 +88,4 @@ jobs:
           retention-days: 7
 # build 10 softara
 # build 11
+# sdm

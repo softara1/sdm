@@ -1,4 +1,4 @@
-# Munazzil in Tamil (தமிழ்): tools/i18n/translate.py
+# SDM in Tamil (தமிழ்): tools/i18n/translate.py
 # writes the rows marked '#, machine'; a native speaker deletes that line after checking.
 # context	source	translation (craft-i18n format, rows as in en.tsv)
 @id	language.name	தமிழ்
@@ -11,7 +11,7 @@
 #. never shown for a single download
 #. {n} = a number (keep the braces as they are)
 #, machine
-@plural	Are you sure you want to delete {n} download from Munazzil list of downloads?|Are you sure you want to delete these {n} downloads from Munazzil list of downloads?	Munazzil பதிவிறக்கப் பட்டியலில் இருந்து {n} பதிவிறக்கத்தை நீக்க விரும்புகிறீர்களா?|Munazzil பதிவிறக்கப் பட்டியலில் இருந்து இந்த {n} பதிவிறக்கங்களை நீக்க விரும்புகிறீர்களா?
+@plural	Are you sure you want to delete {n} download from SDM list of downloads?|Are you sure you want to delete these {n} downloads from SDM list of downloads?	SDM பதிவிறக்கப் பட்டியலில் இருந்து {n} பதிவிறக்கத்தை நீக்க விரும்புகிறீர்களா?|SDM பதிவிறக்கப் பட்டியலில் இருந்து இந்த {n} பதிவிறக்கங்களை நீக்க விரும்புகிறீர்களா?
 #. count in the Add torrent window
 #. while a magnet link's file list is fetched; {n} = peers that answered
 #. {n} = a number (keep the braces as they are)
@@ -186,7 +186,7 @@
 #. text in the Options window
 #. Options → Accounts: what these accounts are, and the services' rule against sharing
 #, machine
-	A debrid service downloads a file host's link with your own paid account and gives Munazzil a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	டீப்ரிட் சேவை, உங்கள் சொந்தக் கட்டணக் கணக்கைப் பயன்படுத்தி கோப்பு ஹோஸ்டின் இணைப்பிலிருந்து கோப்பைப் பதிவிறக்கி, Munazzil-க்கு நேரடி இணைப்பை வழங்குகிறது. உங்கள் சொந்தக் கணக்கை மட்டுமே பயன்படுத்தவும்: கணக்கையோ அதன் இணைப்புகளையோ பகிர்வது சேவைகளின் விதிமுறைகளை மீறும், மேலும் உங்கள் கணக்கு இடைநிறுத்தப்படலாம். உலாவி ஏற்கனவே தொடங்கிய பதிவிறக்கங்கள் அப்படியே இருக்கும்.
+	A debrid service downloads a file host's link with your own paid account and gives SDM a direct link. Use only your own account: sharing an account or its links breaks the services' terms and can get it suspended. Downloads the browser already started stay as they are.	டீப்ரிட் சேவை, உங்கள் சொந்தக் கட்டணக் கணக்கைப் பயன்படுத்தி கோப்பு ஹோஸ்டின் இணைப்பிலிருந்து கோப்பைப் பதிவிறக்கி, SDM-க்கு நேரடி இணைப்பை வழங்குகிறது. உங்கள் சொந்தக் கணக்கை மட்டுமே பயன்படுத்தவும்: கணக்கையோ அதன் இணைப்புகளையோ பகிர்வது சேவைகளின் விதிமுறைகளை மீறும், மேலும் உங்கள் கணக்கு இடைநிறுத்தப்படலாம். உலாவி ஏற்கனவே தொடங்கிய பதிவிறக்கங்கள் அப்படியே இருக்கும்.
 #. text in errors.rs
 #. a torrent through a debrid service: one of its files has a name that would be written outside its folder; nothing was written. {name} the file's name as the service gave it
 #. {name} = a file name (keep the braces as they are)
@@ -217,7 +217,7 @@
 #, machine
 	a server on this computer sent the download elsewhere, which would not go through {adapter}	இந்தக் கணினியில் உள்ள ஒரு சேவையகம் பதிவிறக்கத்தை வேறு இடத்திற்கு அனுப்பியது; அது {adapter} வழியாகச் செல்லாது
 #. text in the Add torrent window
-#. Add trackers: Munazzil never contacts a tracker on this computer or the local network
+#. Add trackers: SDM never contacts a tracker on this computer or the local network
 #, machine
 	A tracker on this computer or the local network is never contacted: {line}	இந்தக் கணினியில் அல்லது உள்ளூர் நெட்வொர்க்கில் உள்ள டிராக்கரைத் தொடர்புகொள்வதில்லை: {line}
 #. text in extracting archives (a download's log, the Archive password window)
@@ -226,7 +226,7 @@
 	a volume of it is missing	அதில் ஒரு தொகுதி காணவில்லை
 #. window title in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	About Munazzil	Munazzil பற்றி
+	About SDM	SDM பற்றி
 #. text in whereis.rs
 #. a download's server's round trip: {ms} a number of milliseconds, {reach} near, medium or far
 #, machine
@@ -280,7 +280,7 @@
 #. window title in extension.rs
 #. title of the window that offers the browser extension
 #, machine
-	Add Munazzil to your browser	Munazzilஐ உங்கள் உலாவியில் சேர்க்கவும்
+	Add SDM to your browser	SDMஐ உங்கள் உலாவியில் சேர்க்கவும்
 #. message or event log entry in the main window; text in the tray icon's menu
 #. link in the empty download list: opens Add URL
 #, machine
@@ -342,9 +342,9 @@
 #, machine
 	Added.	சேர்க்கப்பட்டது.
 #. text in remote.rs
-#. remote control page (on a phone): a magnet link or .torrent file was added; Munazzil reads the torrent's files first
+#. remote control page (on a phone): a magnet link or .torrent file was added; SDM reads the torrent's files first
 #, machine
-	Added. Munazzil is reading the torrent: it joins the list in a moment.	சேர்க்கப்பட்டது. Munazzil டாரண்டைப் படித்து வருகிறது: அது ஒரு நொடியில் பட்டியலில் இணைகிறது.
+	Added. SDM is reading the torrent: it joins the list in a moment.	சேர்க்கப்பட்டது. SDM டாரண்டைப் படித்து வருகிறது: அது ஒரு நொடியில் பட்டியலில் இணைகிறது.
 #. text in the Batch download window; text in a dialog box; label in the Options window; text in a download's progress window
 #. noun: the web address (URL)
 #. column title: the web address (URL)
@@ -428,7 +428,7 @@
 #, machine
 	Already reported as issue #{number}: {title}	#{number}: {title} என்ற சிக்கலாக ஏற்கனவே புகாரளிக்கப்பட்டது
 #. checkbox in crashui.rs
-#. crash report window: checkbox; the .dmp file holds what Munazzil had in memory
+#. crash report window: checkbox; the .dmp file holds what SDM had in memory
 #, machine
 	Also attach the crash data (.dmp): it may hold addresses, cookies and passwords	கிராஷ் தரவையும் (.dmp) இணைக்கவும்: அதில் முகவரிகள், குக்கீகள் மற்றும் கடவுச்சொற்கள் இருக்கலாம்
 #. text in a dialog box
@@ -447,7 +447,7 @@
 	Always into a folder named after it	எப்போதும் அதன் பெயரிடப்பட்ட கோப்புறையில்
 #. checkbox in a dialog box
 #, machine
-	Always turn on Speed Limiter on Munazzil startup	Munazzil தொடங்கும் போது எப்போதும் வேகக் கட்டுப்படுத்தியை இயக்கவும்
+	Always turn on Speed Limiter on SDM startup	SDM தொடங்கும் போது எப்போதும் வேகக் கட்டுப்படுத்தியை இயக்கவும்
 #. text in regional.rs; text in the Scheduler window
 #. before noon, after a time of day (12-hour clock). Its pair is "PM": write both the same way (this language's own short marks, or both kept as AM and PM)
 #, machine
@@ -513,7 +513,7 @@
 #. text in a dialog box
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	Are you sure you want to delete "{name}" from Munazzil list of downloads?	Munazzil பதிவிறக்கப் பட்டியலில் இருந்து "{name}" என்பதை நீக்க விரும்புகிறீர்களா?
+	Are you sure you want to delete "{name}" from SDM list of downloads?	SDM பதிவிறக்கப் பட்டியலில் இருந்து "{name}" என்பதை நீக்க விரும்புகிறீர்களா?
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -652,7 +652,7 @@
 	Bosnia and Herzegovina	போஸ்னியா மற்றும் ஹெர்சகோவினா
 #. text in helpers.rs
 #, machine
-	Both are open source. Munazzil gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	இரண்டும் திறந்த மூலமாகும். Munazzil அவற்றை அதன் சொந்த டவுன்லோடருடன் அதிகாரப்பூர்வ வெளியீடுகளிலிருந்து பெறுகிறது மற்றும் இயக்கும் முன் ஒவ்வொரு கோப்பின் கையொப்பத்தையும் சரிபார்க்கிறது. சுமார் 100 MB, ஒருமுறை.
+	Both are open source. SDM gets them from their official releases with its own downloader and checks each file's signature before it runs. About 100 MB, once.	இரண்டும் திறந்த மூலமாகும். SDM அவற்றை அதன் சொந்த டவுன்லோடருடன் அதிகாரப்பூர்வ வெளியீடுகளிலிருந்து பெறுகிறது மற்றும் இயக்கும் முன் ஒவ்வொரு கோப்பின் கையொப்பத்தையும் சரிபார்க்கிறது. சுமார் 100 MB, ஒருமுறை.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -682,7 +682,7 @@
 	Browse...	உலாவுக...
 #. text in extension.rs
 #, machine
-	Browser integration isn't set up on this computer, so no browser can reach Munazzil yet.	இந்தக் கணினியில் உலாவி ஒருங்கிணைப்பு அமைக்கப்படவில்லை, எனவே எந்த உலாவியும் Munazzilஐ இன்னும் அணுக முடியாது.
+	Browser integration isn't set up on this computer, so no browser can reach SDM yet.	இந்தக் கணினியில் உலாவி ஒருங்கிணைப்பு அமைக்கப்படவில்லை, எனவே எந்த உலாவியும் SDMஐ இன்னும் அணுக முடியாது.
 #. page title in the Options window
 #, machine
 	Browser/System Integration	உலாவி/சிஸ்டம் ஒருங்கிணைப்பு
@@ -814,16 +814,16 @@
 #, machine
 	Check for updates	புதுப்பிப்புகளைச் சரிபார்க்கவும்
 #. checkbox in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. check box in the update window: look for a new version every time Munazzil starts
+#. check box in the update window: look for a new version every time SDM starts
 #, machine
 	Check for updates at every start	ஒவ்வொரு தொடக்கத்திலும் புதுப்பிப்புகளைச் சரிபார்க்கவும்
 #. text in helpers.rs
 #, machine
 	Check your connection, then try again, or get them later from the video window.	உங்கள் இணைப்பைச் சரிபார்த்து, மீண்டும் முயற்சிக்கவும் அல்லது பின்னர் வீடியோ சாளரத்திலிருந்து அவற்றைப் பெறவும்.
 #. text in the Options window
-#. tooltip of the close-setting: checked keeps Munazzil running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
+#. tooltip of the close-setting: checked keeps SDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
 #, machine
-	Checked, closing the window keeps Munazzil running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits Munazzil	தேர்வு செய்யப்பட்டால், சாளரத்தை மூடும்போது Munazzil இயங்கிக்கொண்டே இருக்கும்: அது அறிவிப்புப் பகுதியில் மறைந்துவிடும் (கிடைத்தால்), அல்லது பணிப்பட்டியில் சிறிதாக்கப்படும்; பதிவிறக்கங்கள் தொடரும். தேர்வு செய்யப்படாவிட்டால், மூடும்போது Munazzil வெளியேறும்
+	Checked, closing the window keeps SDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits SDM	தேர்வு செய்யப்பட்டால், சாளரத்தை மூடும்போது SDM இயங்கிக்கொண்டே இருக்கும்: அது அறிவிப்புப் பகுதியில் மறைந்துவிடும் (கிடைத்தால்), அல்லது பணிப்பட்டியில் சிறிதாக்கப்படும்; பதிவிறக்கங்கள் தொடரும். தேர்வு செய்யப்படாவிட்டால், மூடும்போது SDM வெளியேறும்
 #. message or event log entry in the main window
 #. event log entry after Recheck: {have} and {total} are sizes ("1.2 GB of 4 GB there")
 #, machine
@@ -882,7 +882,7 @@
 	Choose a language	ஒரு மொழியைத் தேர்வுசெய்யவும்
 #. text in langpick.rs
 #, machine
-	Choose the language Munazzil shows its windows in:	Munazzil சாளரங்களைக் காட்டும் மொழியைத் தேர்ந்தெடுக்கவும்:
+	Choose the language SDM shows its windows in:	SDM சாளரங்களைக் காட்டும் மொழியைத் தேர்ந்தெடுக்கவும்:
 #. text in the Options window
 #. Options → Sites Logins → Cookies for video sites: the title of the window, and the tooltip of the button, that pick a browser profile's folder
 #, machine
@@ -962,7 +962,7 @@
 #, machine
 	Congo	காங்கோ
 #. text in extension.rs
-#. in the browser extension's window, beside a browser whose extension reached Munazzil
+#. in the browser extension's window, beside a browser whose extension reached SDM
 #, machine
 	Connected	இணைக்கப்பட்டது
 #. text in extension.rs
@@ -1038,13 +1038,13 @@
 	Customize "Download progress" dialog	"பதிவிறக்க முன்னேற்றம்" உரையாடலைத் தனிப்பயனாக்கவும்
 #. text in the Options window
 #, machine
-	Customize keys to prevent or force downloading with Munazzil	Munazzil மூலம் பதிவிறக்குவதைத் தடுக்க அல்லது கட்டாயப்படுத்த விசைகளைத் தனிப்பயனாக்கவும்
+	Customize keys to prevent or force downloading with SDM	SDM மூலம் பதிவிறக்குவதைத் தடுக்க அல்லது கட்டாயப்படுத்த விசைகளைத் தனிப்பயனாக்கவும்
 #. text in the Options window
 #, machine
-	Customize Munazzil Download panels in browsers	உலாவிகளில் Munazzil பதிவிறக்கப் பேனல்களைத் தனிப்பயனாக்கவும்
+	Customize SDM Download panels in browsers	உலாவிகளில் SDM பதிவிறக்கப் பேனல்களைத் தனிப்பயனாக்கவும்
 #. text in the Options window
 #, machine
-	Customize Munazzil menu items in context menu of browsers	உலாவிகளின் சூழல் மெனுவில் Munazzil மெனு உருப்படிகளைத் தனிப்பயனாக்கவும்
+	Customize SDM menu items in context menu of browsers	உலாவிகளின் சூழல் மெனுவில் SDM மெனு உருப்படிகளைத் தனிப்பயனாக்கவும்
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -1417,9 +1417,9 @@
 #, machine
 	Empty: all of them. On most sites the newest come first.	காலியாக இருந்தால்: அனைத்தும். பெரும்பாலான தளங்களில் புதியவை முதலில் வரும்.
 #. text in crashui.rs
-#. crash report window button: end the frozen Munazzil and start it again
+#. crash report window button: end the frozen SDM and start it again
 #, machine
-	End and restart Munazzil	Munazzil-ஐ முடித்து மீண்டும் தொடங்கு
+	End and restart SDM	SDM-ஐ முடித்து மீண்டும் தொடங்கு
 #. text in the Add torrent window
 #, machine
 	Enter a magnet link or choose a .torrent file	ஒரு மேக்னட் இணைப்பை உள்ளிடவும் அல்லது .torrent கோப்பைத் தேர்ந்தெடுக்கவும்
@@ -1502,7 +1502,7 @@
 	Exit	வெளியேறு
 #. checkbox in a download's progress window; checkbox in the Scheduler window
 #, machine
-	Exit Munazzil when done	முடிந்ததும் Munazzil-ஐ விட்டு வெளியேறு
+	Exit SDM when done	முடிந்ததும் SDM-ஐ விட்டு வெளியேறு
 #. text in the Checksum window
 #, machine
 	Expected checksum (MD5, SHA-1, SHA-256, SHA-512 or CRC32):	எதிர்பார்க்கப்படும் செக்சம் (MD5, SHA-1, SHA-256, SHA-512 அல்லது CRC32):
@@ -1688,7 +1688,7 @@
 #, machine
 	For example:  {address}	எடுத்துக்காட்டாக: {address}
 #. text in the Add torrent window
-#. Torrent settings, under the switch that makes Munazzil open magnet links and .torrent files (macOS, Linux)
+#. Torrent settings, under the switch that makes SDM open magnet links and .torrent files (macOS, Linux)
 #, machine
 	For your account only. Another app set as the default stays first.	உங்கள் கணக்கிற்கு மட்டும். இயல்புநிலையாக அமைக்கப்பட்ட மற்றொரு பயன்பாடு முதன்மையாக இருக்கும்.
 #. text in the Add torrent window
@@ -1698,7 +1698,7 @@
 #, machine
 	Force processes to terminate	செயல்முறைகளை வலுக்கட்டாயமாக நிறுத்துதல்
 #. text in remote.rs
-#. remote control page (on a phone): menu command: unpair this phone or computer from Munazzil
+#. remote control page (on a phone): menu command: unpair this phone or computer from SDM
 #, machine
 	Forget this device	இந்தச் சாதனத்தை மறந்துவிடு
 #. text in remote.rs
@@ -1909,11 +1909,11 @@
 #, machine
 	Help	உதவி
 #. window title in helpers.rs
-#. window title: where Munazzil takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
+#. window title: where SDM takes its helper programs (yt-dlp, ffmpeg, gallery-dl) from
 #, machine
 	Helpers	உதவியாளர்கள்
 #. button in gallerydlg.rs; button in the Download video window
-#. button in Download video: where Munazzil takes yt-dlp and ffmpeg from
+#. button in Download video: where SDM takes yt-dlp and ffmpeg from
 #. the trailing ... means it opens a window: keep it
 #, machine
 	Helpers...	உதவிகள்...
@@ -1938,7 +1938,7 @@
 	Hide web pages	வலைப்பக்கங்களை மறைத்தல்
 #. text in the Options window
 #, machine
-	Hold Alt while clicking a link to let the browser download it instead of Munazzil.	ஒரு இணைப்பைக் கிளிக் செய்யும்போது Alt ஐ அழுத்திப் பிடித்தால், Munazzilக்குப் பதிலாக உலாவி அதைப் பதிவிறக்கும்.
+	Hold Alt while clicking a link to let the browser download it instead of SDM.	ஒரு இணைப்பைக் கிளிக் செய்யும்போது Alt ஐ அழுத்திப் பிடித்தால், SDMக்குப் பதிலாக உலாவி அதைப் பதிவிறக்கும்.
 #. link (opens a web page) in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Home page	முகப்புப் பக்கம்
@@ -1974,7 +1974,7 @@
 	Hungary	ஹங்கேரி
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	I download with Munazzil: fast, free, and it looks like the download manager you already know. {link}	நான் Munazzil மூலம் பதிவிறக்குகிறேன்: வேகமானது, இலவசமானது, மேலும் உங்களுக்கு ஏற்கனவே தெரிந்த பதிவிறக்க மேலாளரைப் போலவே இதுவும் இருக்கும். {link}
+	I download with SDM: fast, free, and it looks like the download manager you already know. {link}	நான் SDM மூலம் பதிவிறக்குகிறேன்: வேகமானது, இலவசமானது, மேலும் உங்களுக்கு ஏற்கனவே தெரிந்த பதிவிறக்க மேலாளரைப் போலவே இதுவும் இருக்கும். {link}
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2002,7 +2002,7 @@
 #, machine
 	In the categories: the selected category's menu	வகைகளில்: தேர்ந்தெடுக்கப்பட்ட வகையின் மெனு
 #. text in the Options window
-#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; Munazzil never unlocks it
+#. Options → Accounts: the account's sign-in is in the system's keyring (Linux), which is locked now; SDM never unlocks it
 #, machine
 	in the locked keyring	பூட்டப்பட்ட கீரிங்கில்
 #. text in standard windows
@@ -2042,7 +2042,7 @@
 #, machine
 	Install it by hand	கையால் நிறுவு
 #. text in unix.rs
-#. Linux, after a missing library's name, on a distribution Munazzil doesn't know
+#. Linux, after a missing library's name, on a distribution SDM doesn't know
 #, machine
 	Install what's missing from your distribution's packages.	உங்கள் விநியோகத்தின் தொகுப்புகளிலிருந்து விடுபட்டதை நிறுவவும்.
 #. text in the Download video window
@@ -2101,7 +2101,7 @@
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
-	it is not an archive Munazzil extracts	இது Munazzil பிரித்தெடுக்கும் காப்பகம் இல்லை
+	it is not an archive SDM extracts	இது SDM பிரித்தெடுக்கும் காப்பகம் இல்லை
 #. text in extracting archives (a download's log, the Archive password window)
 #. why an archive wasn't extracted (after "Couldn't extract {name}: ")
 #, machine
@@ -2122,7 +2122,7 @@
 #. text in the Batch download window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to Munazzil download queue. Use the asterisk wildcard for the file name pattern.	img001.jpg, img002.jpg போன்ற தொடர்ச்சியான கோப்புப் பெயர்களின் குழுவை,\nimg100.jpg ஐ Munazzil பதிவிறக்க வரிசையில் சேர்க்க முடியும். கோப்புப் பெயர் வடிவத்திற்கு நட்சத்திர வைல்ட்கார்டைப் பயன்படுத்தவும்.
+	It's possible to add a group of sequential file names like img001.jpg, img002.jpg, etc.,\nimg100.jpg to SDM download queue. Use the asterisk wildcard for the file name pattern.	img001.jpg, img002.jpg போன்ற தொடர்ச்சியான கோப்புப் பெயர்களின் குழுவை,\nimg100.jpg ஐ SDM பதிவிறக்க வரிசையில் சேர்க்க முடியும். கோப்புப் பெயர் வடிவத்திற்கு நட்சத்திர வைல்ட்கார்டைப் பயன்படுத்தவும்.
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2170,7 +2170,7 @@
 #, machine
 	KBytes/sec	KB/வி
 #. text in the Options window
-#. checkbox: closing keeps Munazzil running, in the notification area when available or else the taskbar, instead of quitting
+#. checkbox: closing keeps SDM running, in the notification area when available or else the taskbar, instead of quitting
 #, machine
 	Keep running when closing the window	சாளரத்தை மூடும்போது இயங்கிக்கொண்டே இருக்கவும்
 #. checkbox in the Add torrent window
@@ -2188,7 +2188,7 @@
 #, machine
 	Keyboard shortcuts	விசைப்பலகை குறுக்குவழிகள்
 #. window title in the Options window
-#. window title: the keys that force or prevent downloading with Munazzil
+#. window title: the keys that force or prevent downloading with SDM
 #, machine
 	Keys	விசைகள்
 #. button in the Options window
@@ -2224,14 +2224,14 @@
 #, machine
 	Laos	லாவோஸ்
 #. message or event log entry in the main window
-#. RSS: a feed bigger than Munazzil reads (5 MB)
+#. RSS: a feed bigger than SDM reads (5 MB)
 #, machine
 	larger than a feed can be	ஊட்டமாக இருக்கக்கூடியதை விட பெரியது
 #. text in the Batch download window
 #, machine
 	Last file:	கடைசி கோப்பு:
 #. text in the Options window
-#. column title: when the device last reached Munazzil
+#. column title: when the device last reached SDM
 #, machine
 	Last seen	கடைசியாகப் பார்த்தது
 #. text in a download's Properties window
@@ -2249,7 +2249,7 @@
 	Latvia	லாட்வியா
 #. text in the Options window
 #, machine
-	Launch Munazzil on startup	தொடங்கும்போது Munazzil ஐத் தொடங்கவும்
+	Launch SDM on startup	தொடங்கும்போது SDM ஐத் தொடங்கவும்
 #. text in countries.rs
 #. a country's name (where a download's server is)
 #, machine
@@ -2261,7 +2261,7 @@
 #. checkbox in the Options window
 #. Options → Remote check box (off by default)
 #, machine
-	Let phones and computers on the local network control Munazzil	உள்ளூர் பிணையத்திலுள்ள தொலைபேசிகள் மற்றும் கணினிகள் Munazzil-ஐக் கட்டுப்படுத்த அனுமதிக்கவும்
+	Let phones and computers on the local network control SDM	உள்ளூர் பிணையத்திலுள்ள தொலைபேசிகள் மற்றும் கணினிகள் SDM-ஐக் கட்டுப்படுத்த அனுமதிக்கவும்
 #. option (radio button) in the Batch download window
 #. the * in the address runs through letters
 #, machine
@@ -2310,7 +2310,7 @@
 #, machine
 	List the rest	மீதமுள்ளவற்றை பட்டியலிடு
 #. text in the Options window
-#. Options → Remote: label before the choice of the address Munazzil listens on
+#. Options → Remote: label before the choice of the address SDM listens on
 #, machine
 	Listen on:	இதில் கேட்கவும்:
 #. text in playlistdlg.rs
@@ -2479,32 +2479,32 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: the remote control isn't listening (no network, port taken): the Remote page says why
 #, machine
-	Munazzil can't be reached on the network now: Options → Remote says why.	Munazzil-ஐ இப்போது பிணையத்தில் அணுக முடியாது: விருப்பத்தேர்வுகள் → ரிமோட் ஏன் என்று கூறுகிறது.
+	SDM can't be reached on the network now: Options → Remote says why.	SDM-ஐ இப்போது பிணையத்தில் அணுக முடியாது: விருப்பத்தேர்வுகள் → ரிமோட் ஏன் என்று கூறுகிறது.
 #. text in remote.rs
-#. remote control page (on a phone): the address typed isn't one Munazzil downloads (not http, https, ftp or magnet)
+#. remote control page (on a phone): the address typed isn't one SDM downloads (not http, https, ftp or magnet)
 #, machine
-	Munazzil cannot download this address.	Munazzil இந்த முகவரியைப் பதிவிறக்க முடியாது.
+	SDM cannot download this address.	SDM இந்த முகவரியைப் பதிவிறக்க முடியாது.
 #. text in remote.rs
 #. remote control page (on a phone): adding a download failed
 #, machine
-	Munazzil could not add it.	Munazzil அதைச் சேர்க்க முடியவில்லை.
+	SDM could not add it.	SDM அதைச் சேர்க்க முடியவில்லை.
 #. text in remote.rs
 #. remote control page (on a phone): an action failed
 #, machine
-	Munazzil could not do it.	Munazzil அதைச் செய்ய முடியவில்லை.
+	SDM could not do it.	SDM அதைச் செய்ய முடியவில்லை.
 #. text in remote.rs
-#. remote control page (on a phone): Munazzil can't be reached while pairing
+#. remote control page (on a phone): SDM can't be reached while pairing
 #, machine
-	Munazzil does not answer. Check that it is running and on the same network.	Munazzil பதிலளிக்கவில்லை. அது இயங்குகிறதா மற்றும் அதே பிணையத்தில் உள்ளதா எனச் சரிபார்க்கவும்.
+	SDM does not answer. Check that it is running and on the same network.	SDM பதிலளிக்கவில்லை. அது இயங்குகிறதா மற்றும் அதே பிணையத்தில் உள்ளதா எனச் சரிபார்க்கவும்.
 #. text in remote.rs
-#. remote control page (on a phone): Munazzil can't be reached now; the page keeps trying by itself
+#. remote control page (on a phone): SDM can't be reached now; the page keeps trying by itself
 #. the trailing ... means it is still going on: keep it
 #, machine
-	Munazzil does not answer. Trying again...	Munazzil பதிலளிக்கவில்லை. மீண்டும் முயற்சிக்கிறது...
+	SDM does not answer. Trying again...	SDM பதிலளிக்கவில்லை. மீண்டும் முயற்சிக்கிறது...
 #. text in remote.rs
-#. remote control page (on a phone): no pairing code is shown in Munazzil; "Pair a device" is Munazzil's button
+#. remote control page (on a phone): no pairing code is shown in SDM; "Pair a device" is SDM's button
 #, machine
-	Munazzil shows no code now. Click Pair a device there first.	Munazzil இப்போது குறியீடு எதையும் காட்டவில்லை. முதலில் அங்குள்ள சாதனத்தை இணை என்பதைக் கிளிக் செய்யவும்.
+	SDM shows no code now. Click Pair a device there first.	SDM இப்போது குறியீடு எதையும் காட்டவில்லை. முதலில் அங்குள்ள சாதனத்தை இணை என்பதைக் கிளிக் செய்யவும்.
 #. text in whereis.rs
 #. how far a download's server is, by its round trip (60 to 150 ms)
 #, machine
@@ -2522,7 +2522,7 @@
 #, machine
 	Minimize	சிறிதாக்கவும்
 #. text in the Options window
-#. checkbox: the Minimize button hides Munazzil's windows to the notification area (system tray) instead of the taskbar
+#. checkbox: the Minimize button hides SDM's windows to the notification area (system tray) instead of the taskbar
 #, machine
 	Minimize to the notification area	அறிவிப்புப் பகுதிக்குச் சுருக்கு
 #. text in rssdlg.rs; text in the Add torrent window
@@ -2536,54 +2536,54 @@
 	Missing	காணவில்லை
 #. message or event log entry in the main window; window title in a dialog box; text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
-	Munazzil	Munazzil
+	Sudan Download Manager	SDM
 #. text in unix.rs
 #. Linux, at start, on the terminal and in a message box: a library the window needs isn't installed; {libraries} = its file names (libxkbcommon-x11.so.0…), left as they are
 #, machine
-	Munazzil can't open its window: this system lacks {libraries}.	Munazzil அதன் சாளரத்தைத் திறக்க முடியவில்லை: இந்த கணினியில் {libraries} இல்லை.
+	SDM can't open its window: this system lacks {libraries}.	SDM அதன் சாளரத்தைத் திறக்க முடியவில்லை: இந்த கணினியில் {libraries} இல்லை.
 #. text in crashui.rs
-#. crash report window heading: Munazzil crashed and is gone
+#. crash report window heading: SDM crashed and is gone
 #, machine
-	Munazzil closed unexpectedly	Munazzil எதிர்பாராத விதமாக மூடப்பட்டது
+	SDM closed unexpectedly	SDM எதிர்பாராத விதமாக மூடப்பட்டது
 #. window title in the Options window
 #, machine
-	Munazzil Configuration	Munazzil கட்டமைப்பு
+	SDM Configuration	SDM கட்டமைப்பு
 #. text in crashui.rs
 #, machine
-	Munazzil crash report	Munazzil கிராஷ் அறிக்கை
+	SDM crash report	SDM கிராஷ் அறிக்கை
 #. text in crashui.rs
-#. crash report window heading: an internal error, Munazzil still running
+#. crash report window heading: an internal error, SDM still running
 #, machine
-	Munazzil hit an internal error	Munazzil ஒரு உள் பிழையைச் சந்தித்தது
+	SDM hit an internal error	SDM ஒரு உள் பிழையைச் சந்தித்தது
 #. text in wake.rs
 #. why the computer isn't going to sleep, in the system's list of programs that keep it awake; {queue} = the queue's name
 #. {queue} = a queue name such as "Main queue" (keep the braces as they are)
 #, machine
-	Munazzil is running the queue "{queue}"	Munazzil "{queue}" வரிசையை இயக்குகிறது
+	SDM is running the queue "{queue}"	SDM "{queue}" வரிசையை இயக்குகிறது
 #. text in crashui.rs
-#. crash report window heading: Munazzil's window doesn't answer (frozen)
+#. crash report window heading: SDM's window doesn't answer (frozen)
 #, machine
-	Munazzil stopped responding	Munazzil பதிலளிப்பதை நிறுத்தியது
+	SDM stopped responding	SDM பதிலளிப்பதை நிறுத்தியது
 #. text in crashui.rs
 #, machine
-	Munazzil stopped responding for a while	Munazzil சிறிது நேரம் பதிலளிப்பதை நிறுத்தியது
+	SDM stopped responding for a while	SDM சிறிது நேரம் பதிலளிப்பதை நிறுத்தியது
 #. text in the Options window
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	Munazzil writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	Munazzil ஒவ்வொரு இணைப்பையும் நேரடியாக இறுதி\nகோப்பில் (அதன் அருகில் ஒரு ஸ்பார்ஸ் பகுதி கோப்பு) எழுதுகிறது, எனவே தற்காலிக அடைவு மற்றும்\nஒன்றிணைக்கும் படி தேவையில்லை.
+	SDM writes every connection straight into the final\nfile (a sparse part file next to it), so no temporary directory and no\nassembling step are needed.	SDM ஒவ்வொரு இணைப்பையும் நேரடியாக இறுதி\nகோப்பில் (அதன் அருகில் ஒரு ஸ்பார்ஸ் பகுதி கோப்பு) எழுதுகிறது, எனவே தற்காலிக அடைவு மற்றும்\nஒன்றிணைக்கும் படி தேவையில்லை.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Munazzil {version} is available (released {date}).	Munazzil {version} கிடைக்கிறது ({date} அன்று வெளியிடப்பட்டது).
+	SDM {version} is available (released {date}).	SDM {version} கிடைக்கிறது ({date} அன்று வெளியிடப்பட்டது).
 #. text in helpers.rs
-#. Video helpers: {version} = the version of Munazzil's own copy
+#. Video helpers: {version} = the version of SDM's own copy
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Munazzil's own copy, version {version}	Munazzil இன் சொந்த நகல், பதிப்பு {version}
+	SDM's own copy, version {version}	SDM இன் சொந்த நகல், பதிப்பு {version}
 #. text in unix.rs
 #. Linux, at start, on the terminal: the libraries an X11 window needs aren't installed, so the window opens through Wayland instead, where menus can't be placed under what was clicked; {libraries} = their file names, left as they are
 #, machine
-	Munazzil's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	Munazzil இன் X11 சாளரத்திற்கு {libraries} தேவை, இது இந்த கணினியில் இல்லை: அதற்கு பதிலாக Wayland இல் திறக்கிறது, அங்கு அதன் மெனுக்கள் அவற்றின் தலைப்புகளிலிருந்து விலகி திறக்கப்படலாம்.
+	SDM's X11 window needs {libraries}, which this system lacks: it opens on Wayland instead, where its menus may open away from their titles.	SDM இன் X11 சாளரத்திற்கு {libraries} தேவை, இது இந்த கணினியில் இல்லை: அதற்கு பதிலாக Wayland இல் திறக்கிறது, அங்கு அதன் மெனுக்கள் அவற்றின் தலைப்புகளிலிருந்து விலகி திறக்கப்படலாம்.
 #. text in the Scheduler window
 #. Monday, as short as a calendar's column head (two letters in English)
 #, machine
@@ -2788,11 +2788,11 @@
 #, machine
 	No addresses yet	இதுவரை முகவரிகள் இல்லை
 #. text in extension.rs
-#. a check of Test browser integration (Linux, macOS): Munazzil found no browser it can connect to (one installed as a Flatpak isn't found)
+#. a check of Test browser integration (Linux, macOS): SDM found no browser it can connect to (one installed as a Flatpak isn't found)
 #, machine
-	No browser Munazzil can connect to was found	Munazzil இணைக்கக்கூடிய உலாவி எதுவும் கண்டறியப்படவில்லை
+	No browser SDM can connect to was found	SDM இணைக்கக்கூடிய உலாவி எதுவும் கண்டறியப்படவில்லை
 #. text in extension.rs
-#. a check of Test browser integration: no browser's extension has reached Munazzil
+#. a check of Test browser integration: no browser's extension has reached SDM
 #, machine
 	No browser's extension has connected yet	உலாவி நீட்டிப்பு எதுவும் இன்னும் இணைக்கப்படவில்லை
 #. text in torrent downloads
@@ -2858,9 +2858,9 @@
 #, machine
 	No proxy/socks	ப்ராக்ஸி/SOCKS இல்லை
 #. text in the Options window
-#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in Munazzil's settings folder, which only the user's account may read
+#. Options → Accounts: no system keyring/keychain answered (none runs, e.g. a desktop without one), so the sign-ins stay in SDM's settings folder, which only the user's account may read
 #, machine
-	No system keyring answered, so sign-ins and passwords are kept in Munazzil's settings, which only you can read.	கணினி கீரிங் பதிலளிக்கவில்லை, எனவே உள்நுழைவுகளும் கடவுச்சொற்களும் Munazzil அமைப்புகளில் வைக்கப்பட்டுள்ளன; அவற்றை நீங்கள் மட்டுமே படிக்க முடியும்.
+	No system keyring answered, so sign-ins and passwords are kept in SDM's settings, which only you can read.	கணினி கீரிங் பதிலளிக்கவில்லை, எனவே உள்நுழைவுகளும் கடவுச்சொற்களும் SDM அமைப்புகளில் வைக்கப்பட்டுள்ளன; அவற்றை நீங்கள் மட்டுமே படிக்க முடியும்.
 #. message or event log entry in the main window
 #. event log entry: Add trackers changed nothing, the torrent had them all
 #, machine
@@ -2991,7 +2991,7 @@
 #. text in the Options window
 #. Options → Remote → Status: the remote control is off
 #, machine
-	Off: nothing on the network can reach Munazzil.	ஆஃப்: பிணையத்தில் எதுவும் Munazzil-ஐ அடைய முடியாது.
+	Off: nothing on the network can reach SDM.	ஆஃப்: பிணையத்தில் எதுவும் SDM-ஐ அடைய முடியாது.
 #. text in the Options window
 #, machine
 	Offer to download links copied to the clipboard	கிளிப்போர்டுக்கு நகலெடுக்கப்பட்ட இணைப்புகளைப் பதிவிறக்க வழங்கவும்
@@ -3018,7 +3018,7 @@
 #, machine
 	On macOS, only an administrator can schedule a wake	macOS இல், ஒரு நிர்வாகி மட்டுமே விழித்தெழும் நேரத்தை திட்டமிட முடியும்
 #. text in remote.rs
-#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are Munazzil's dialog, tab and button
+#. remote control page (on a phone): how to pair; "Options", "Remote" and "Pair a device" are SDM's dialog, tab and button
 #, machine
 	On the computer, open Options, then Remote, and click Pair a device. Enter the code it shows.	கணினியில், விருப்பத்தேர்வுகள், பின்னர் ரிமோட் என்பதைத் திறந்து, சாதனத்தை இணை என்பதைக் கிளிக் செய்யவும். அது காட்டும் குறியீட்டை உள்ளிடவும்.
 #. text in the Options window
@@ -3067,9 +3067,9 @@
 #. text in the Options window
 #. Options → Remote, at the bottom of the page
 #, machine
-	Only paired devices see or change anything. The first time, the phone's browser warns about Munazzil's own certificate: its fingerprint is the one above.	இணைக்கப்பட்ட சாதனங்கள் மட்டுமே எதையும் பார்க்கவோ அல்லது மாற்றவோ முடியும். முதல் முறையாக, தொலைபேசியின் உலாவி Munazzil-இன் சொந்தச் சான்றிதழ் பற்றி எச்சரிக்கும்: அதன் கைரேகை மேலே உள்ளதாகும்.
+	Only paired devices see or change anything. The first time, the phone's browser warns about SDM's own certificate: its fingerprint is the one above.	இணைக்கப்பட்ட சாதனங்கள் மட்டுமே எதையும் பார்க்கவோ அல்லது மாற்றவோ முடியும். முதல் முறையாக, தொலைபேசியின் உலாவி SDM-இன் சொந்தச் சான்றிதழ் பற்றி எச்சரிக்கும்: அதன் கைரேகை மேலே உள்ளதாகும்.
 #. text in playlistdlg.rs
-#. in Download video, a list longer than Munazzil lists: only its first {n} videos are shown
+#. in Download video, a list longer than SDM lists: only its first {n} videos are shown
 #. {n} = a number (keep the braces as they are)
 #, machine
 	Only the first {n} videos are listed.	முதல் {n} வீடியோக்கள் மட்டுமே பட்டியலிடப்பட்டுள்ளன.
@@ -3089,10 +3089,10 @@
 	Open folder	கோப்புறையைத் திற
 #. checkbox in the Add torrent window
 #, machine
-	Open magnet links and .torrent files with Munazzil	Munazzil உடன் மேக்னட் இணைப்புகள் மற்றும் .torrent கோப்புகளைத் திற
+	Open magnet links and .torrent files with SDM	SDM உடன் மேக்னட் இணைப்புகள் மற்றும் .torrent கோப்புகளைத் திற
 #. text in the tray icon's menu
 #, machine
-	Open Munazzil	Munazzil ஐத் திற
+	Open SDM	SDM ஐத் திற
 #. text in extension.rs
 #. step 2 of turning on the Safari extension; Cmd is the Command key
 #, machine
@@ -3148,7 +3148,7 @@
 #, machine
 	Page address	பக்க முகவரி
 #. text in remote.rs
-#. remote control page (on a phone): button: pair this phone with Munazzil
+#. remote control page (on a phone): button: pair this phone with SDM
 #, machine
 	Pair	இணை
 #. window title in the Options window
@@ -3163,7 +3163,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): title of the pairing screen
 #, machine
-	Pair with Munazzil	Munazzil உடன் இணைக்கவும்
+	Pair with SDM	SDM உடன் இணைக்கவும்
 #. text in the Options window
 #. column title: when the device was paired
 #, machine
@@ -3446,11 +3446,11 @@
 #, machine
 	Remember this path for "{category}" category	"{category}" வகைக்கு இந்தப் பாதையை நினைவில் கொள்ளவும்
 #. text in the Options window
-#. tab title: control Munazzil from a phone or another computer on the local network
+#. tab title: control SDM from a phone or another computer on the local network
 #, machine
 	Remote	ரிமோட்
 #. text in the Options window
-#. Options page title: control Munazzil from a phone or another computer on the local network
+#. Options page title: control SDM from a phone or another computer on the local network
 #, machine
 	Remote control	ரிமோட் கட்டுப்பாடு
 #. button in the Options window; text in remote.rs; button in rssdlg.rs
@@ -3476,9 +3476,9 @@
 #, machine
 	Replace asterisk to	நட்சத்திரத்தை இதற்கு மாற்றவும்
 #. text in crashui.rs
-#. crash report window button: start Munazzil again
+#. crash report window button: start SDM again
 #, machine
-	Restart Munazzil	Munazzil-ஐ மீண்டும் தொடங்கவும்
+	Restart SDM	SDM-ஐ மீண்டும் தொடங்கவும்
 #. button in the Options window; text in the Options window
 #, machine
 	Restore the built-in categories	உள்ளமைக்கப்பட்ட வகைகளை மீட்டமைக்கவும்
@@ -3649,7 +3649,7 @@
 	Select or unselect the download with the dotted outline	புள்ளியிட்ட விளிம்பைக் கொண்ட பதிவிறக்கத்தைத் தேர்ந்தெடுக்கவும் அல்லது தேர்வுநீக்கவும்
 #. group box title in the Options window
 #, machine
-	Select sounds for Munazzil events	Munazzil நிகழ்வுகளுக்கான ஒலிகளைத் தேர்ந்தெடுக்கவும்
+	Select sounds for SDM events	SDM நிகழ்வுகளுக்கான ஒலிகளைத் தேர்ந்தெடுக்கவும்
 #. what a keyboard shortcut does in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	Select the downloads in the box	பெட்டியில் உள்ள பதிவிறக்கங்களைத் தேர்ந்தெடுக்கவும்
@@ -3672,7 +3672,7 @@
 #, machine
 	Send this to a friend:	இதை ஒரு நண்பருக்கு அனுப்பவும்:
 #. text in the Options window
-#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; Munazzil then downloads the files from it (no connections to peers)
+#. Options → Accounts: checkbox: magnet links and .torrent files go to the first account's service, which downloads them; SDM then downloads the files from it (no connections to peers)
 #, machine
 	Send torrents and magnet links to the first account instead of to peers	டாரண்டுகளையும் மேக்னட் இணைப்புகளையும் பியர்களுக்குப் பதிலாக முதல் கணக்கின் சேவைக்கு அனுப்பவும்
 #. text in countries.rs
@@ -3717,8 +3717,8 @@
 #, machine
 	Set file creation date as provided by the server	சேவையகத்தால் வழங்கப்பட்ட கோப்பு உருவாக்கப்பட்ட தேதியை அமை
 #. button in extension.rs; button in the Options window
-#. button in the browser extension's window: register Munazzil's helper with the browsers
-#. button in Test browser integration: register Munazzil's helper with the browsers
+#. button in the browser extension's window: register SDM's helper with the browsers
+#. button in Test browser integration: register SDM's helper with the browsers
 #, machine
 	Set it up	அமைக்கவும்
 #. message or event log entry in the main window
@@ -3865,7 +3865,7 @@
 	Sites Logins	தள உள்நுழைவுகள்
 #. text in helpers.rs
 #, machine
-	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system Munazzil uses yours: install ffmpeg with your package manager.	தளங்கள் அவற்றின் சிறந்த தரத்தை தனித்தனி வீடியோ மற்றும் ஆடியோவாக அனுப்புகின்றன, மேலும் ffmpeg அவற்றை இணைக்கிறது. இந்த அமைப்பில் Munazzil உங்களுடையதைப் பயன்படுத்துகிறது: உங்கள் தொகுப்பு மேலாளருடன் ffmpeg ஐ நிறுவவும்.
+	Sites send their best quality as separate video and audio, and ffmpeg joins them. On this system SDM uses yours: install ffmpeg with your package manager.	தளங்கள் அவற்றின் சிறந்த தரத்தை தனித்தனி வீடியோ மற்றும் ஆடியோவாக அனுப்புகின்றன, மேலும் ffmpeg அவற்றை இணைக்கிறது. இந்த அமைப்பில் SDM உங்களுடையதைப் பயன்படுத்துகிறது: உங்கள் தொகுப்பு மேலாளருடன் ffmpeg ஐ நிறுவவும்.
 #. text in helpers.rs
 #, machine
 	Sites send their best quality as separate video and audio. ffmpeg puts them together into one file that plays anywhere.	தளங்கள் அவற்றின் சிறந்த தரத்தை தனித்தனி வீடியோ மற்றும் ஆடியோவாக அனுப்புகின்றன. ffmpeg அவற்றை எங்கும் இயக்கக்கூடிய ஒரு கோப்பாக இணைக்கிறது.
@@ -3975,7 +3975,7 @@
 	Start download at	பதிவிறக்கத்தைத் தொடங்கும் நேரம்
 #. checkbox in the Scheduler window
 #, machine
-	Start download on Munazzil startup	Munazzil தொடங்கும் போது பதிவிறக்கத்தைத் தொடங்கு
+	Start download on SDM startup	SDM தொடங்கும் போது பதிவிறக்கத்தைத் தொடங்கு
 #. checkbox in the Options window
 #, machine
 	Start downloading immediately while displaying "Download File Info" dialog	"கோப்புத் தகவலைப் பதிவிறக்கு" உரையாடலைக் காட்டும்போது உடனடியாகப் பதிவிறக்கத்தைத் தொடங்கு
@@ -4006,11 +4006,11 @@
 #, machine
 	Started with gallery-dl {version}	gallery-dl {version} உடன் தொடங்கப்பட்டது
 #. text in the Options window
-#. the same tooltip where no notification area (system tray) shows Munazzil's icon (some Linux desktops): its window starts minimized instead
+#. the same tooltip where no notification area (system tray) shows SDM's icon (some Linux desktops): its window starts minimized instead
 #, machine
 	Started with the computer, it starts minimized: no notification area shows its icon here	கணினியுடன் தொடங்கப்பட்டது, இது சிறிதாக்கப்பட்டுத் தொடங்குகிறது: அறிவிப்புப் பகுதியில் அதன் ஐகான் இங்கே காட்டப்படவில்லை
 #. text in the Options window
-#. tooltip of "Launch Munazzil on startup": started with the computer, Munazzil's window stays hidden, its icon in the notification area (system tray)
+#. tooltip of "Launch SDM on startup": started with the computer, SDM's window stays hidden, its icon in the notification area (system tray)
 #, machine
 	Started with the computer, it waits in the notification area	கணினியுடன் தொடங்கப்பட்டது, இது அறிவிப்புப் பகுதியில் காத்திருக்கிறது
 #. message or event log entry in the main window
@@ -4224,13 +4224,13 @@
 #, machine
 	The best qualities, MP3, Opus and FLAC need ffmpeg: install it with your system's package manager (or Homebrew).	சிறந்த தரங்கள், MP3, Opus மற்றும் FLAC ஆகியவற்றிற்கு ffmpeg தேவை: உங்கள் கணினியின் தொகுப்பு மேலாளர் (அல்லது Homebrew) மூலம் அதை நிறுவவும்.
 #. text in the settings
-#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and Munazzil can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
+#. an error: the browser's VPN or proxy extension logs in to its proxy itself, and SDM can't; Options → Proxy / Socks → Network adapter is where an adapter can be chosen
 #, machine
 	the browser's proxy (a VPN or proxy extension) asks for a login only that extension has: use the VPN's own app, or choose its network adapter in Options → Proxy / Socks	உலாவியின் ப்ராக்ஸி (VPN அல்லது ப்ராக்ஸி நீட்டிப்பு) உள்நுழைவைக் கேட்கிறது; அதற்கான உள்நுழைவு விவரங்கள் அந்த நீட்டிப்பிடம் மட்டுமே உள்ளன: VPN-இன் சொந்த பயன்பாட்டைப் பயன்படுத்தவும் அல்லது விருப்பங்கள் → ப்ராக்ஸி / SOCKS என்பதில் அதன் பிணைய அடாப்டரைத் தேர்ந்தெடுக்கவும்
 #. text in extension.rs
-#. a check of Test browser integration: the browsers find Munazzil's helper program
+#. a check of Test browser integration: the browsers find SDM's helper program
 #, machine
-	The browsers can find Munazzil	உலாவிகளால் Munazzilஐக் கண்டறிய முடியும்
+	The browsers can find SDM	உலாவிகளால் SDMஐக் கண்டறிய முடியும்
 #. text in the Options window
 #. Options → Remote → Status: the settings were changed; they apply on OK
 #, machine
@@ -4254,7 +4254,7 @@
 #. text in the Scheduler window
 #. tooltip on the Scheduler's "Wake the computer to run this queue"
 #, machine
-	The computer is woken a minute before the start time and kept awake while the queue runs. Munazzil has to be running (it can wait in the notification area).	தொடக்க நேரத்திற்கு ஒரு நிமிடம் முன்பு கணினி எழுப்பப்பட்டு, வரிசை இயங்கும் வரை விழித்த நிலையில் வைக்கப்படும். Munazzil இயங்கிக்கொண்டிருக்க வேண்டும் (அது அறிவிப்புப் பகுதியில் காத்திருக்கலாம்).
+	The computer is woken a minute before the start time and kept awake while the queue runs. SDM has to be running (it can wait in the notification area).	தொடக்க நேரத்திற்கு ஒரு நிமிடம் முன்பு கணினி எழுப்பப்பட்டு, வரிசை இயங்கும் வரை விழித்த நிலையில் வைக்கப்படும். SDM இயங்கிக்கொண்டிருக்க வேண்டும் (அது அறிவிப்புப் பகுதியில் காத்திருக்கலாம்).
 #. text in the Scheduler window
 #. the Scheduler, under "Wake the computer to run this queue": when it will happen; {date} = e.g. 06/11/2026, {time} = e.g. 22:59:00
 #. {time} = a time of day (keep the braces as they are)
@@ -4299,7 +4299,7 @@
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
 #, machine
-	The download list could not be saved: {error}. Changes are kept while Munazzil runs.	பதிவிறக்கப் பட்டியலைச் சேமிக்க முடியவில்லை: {error}. Munazzil இயங்கும் போது மாற்றங்கள் பாதுகாக்கப்படும்.
+	The download list could not be saved: {error}. Changes are kept while SDM runs.	பதிவிறக்கப் பட்டியலைச் சேமிக்க முடியவில்லை: {error}. SDM இயங்கும் போது மாற்றங்கள் பாதுகாக்கப்படும்.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #, machine
 	The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit.	உங்களுக்கு ஏற்கனவே தெரிந்த பதிவிறக்க மேலாளர், வேகமாக இருக்க மீண்டும் உருவாக்கப்பட்டது. GNU GPL, பதிப்பு 3 அல்லது அதற்குப் பிந்தைய பதிப்பின் கீழ் இலவச மற்றும் திறந்த மூல மென்பொருள். வீடியோக்கள் yt-dlp மூலம் கண்டறியப்படுகின்றன; டோரண்ட்கள் librqbit இல் இயங்குகின்றன.
@@ -4425,7 +4425,7 @@
 #. text in a dialog box
 #. \\n starts a new line: break lines where they fit the translation
 #, machine
-	The selected download is not complete. Are you sure you want to delete\nit from Munazzil list of downloads?	தேர்ந்தெடுக்கப்பட்ட பதிவிறக்கம் முழுமையடையவில்லை. இதை Munazzil பதிவிறக்கப் பட்டியலிலிருந்து\nநீக்க வேண்டுமா?
+	The selected download is not complete. Are you sure you want to delete\nit from SDM list of downloads?	தேர்ந்தெடுக்கப்பட்ட பதிவிறக்கம் முழுமையடையவில்லை. இதை SDM பதிவிறக்கப் பட்டியலிலிருந்து\nநீக்க வேண்டுமா?
 #. text in errors.rs
 #, machine
 	the server answered {status}	சேவையகம் {status} எனப் பதிலளித்தது
@@ -4460,9 +4460,9 @@
 #, machine
 	The symbols couldn't be fetched: some lines of the report show addresses instead of names (the developers can still read them).	குறியீடுகளைப் பெற முடியவில்லை: அறிக்கையின் சில வரிகள் பெயர்களுக்குப் பதிலாக முகவரிகளைக் காட்டுகின்றன (டெவலப்பர்கள் இன்னும் அவற்றைப் படிக்கலாம்).
 #. text in the Options window
-#. Options → Accounts (Linux): the system keyring is locked (Munazzil never unlocks it: that would ask for its password), so the sign-ins stay in Munazzil's settings folder, which only the user's account may read
+#. Options → Accounts (Linux): the system keyring is locked (SDM never unlocks it: that would ask for its password), so the sign-ins stay in SDM's settings folder, which only the user's account may read
 #, machine
-	The system keyring is locked and Munazzil doesn't unlock it, so sign-ins and passwords are kept in Munazzil's settings, which only you can read.	கணினி விசைச்சேமிப்பகம் பூட்டப்பட்டுள்ளது, மேலும் Munazzil அதைத் திறப்பதில்லை. எனவே, உள்நுழைவுகளும் கடவுச்சொற்களும் Munazzil அமைப்புகளில் வைக்கப்படுகின்றன; அவற்றை நீங்கள் மட்டுமே படிக்க முடியும்.
+	The system keyring is locked and SDM doesn't unlock it, so sign-ins and passwords are kept in SDM's settings, which only you can read.	கணினி விசைச்சேமிப்பகம் பூட்டப்பட்டுள்ளது, மேலும் SDM அதைத் திறப்பதில்லை. எனவே, உள்நுழைவுகளும் கடவுச்சொற்களும் SDM அமைப்புகளில் வைக்கப்படுகின்றன; அவற்றை நீங்கள் மட்டுமே படிக்க முடியும்.
 #. text in the Options window
 #. Options → Connection → DNS: the operating system's own DNS (the default)
 #, machine
@@ -4494,7 +4494,7 @@
 #, machine
 	The web page from which this file was obtained:	இந்தக் கோப்பு பெறப்பட்ட வலைப்பக்கம்:
 #. message or event log entry in the main window
-#. the kind of file View → Theme → Add a theme file lists: Munazzil's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
+#. the kind of file View → Theme → Add a theme file lists: SDM's themes (TOML, JSON), Base16 schemes (YAML) and pywal's colors.json
 #, machine
 	Themes and colour schemes	தீம்கள் மற்றும் வண்ணத் திட்டங்கள்
 #. text in the Options window
@@ -4553,7 +4553,7 @@
 #, machine
 	This date has passed: the queue will not start	இந்தத் தேதி கடந்துவிட்டது: வரிசை தொடங்காது
 #. text in remote.rs
-#. remote control page (on a phone): label of the box naming this phone (shown in Munazzil's list of paired devices)
+#. remote control page (on a phone): label of the box naming this phone (shown in SDM's list of paired devices)
 #, machine
 	This device's name	இந்தச் சாதனத்தின் பெயர்
 #. message or event log entry in the main window
@@ -4652,7 +4652,7 @@
 #. message or event log entry in the main window
 #. event log: a torrent goes through the user's debrid account, not to peers; {service} its name ("Real-Debrid")
 #, machine
-	Through {service}: the service downloads the torrent, then Munazzil its files	{service} வழியாக: சேவை டாரண்டைப் பதிவிறக்குகிறது, பின்னர் Munazzil அதன் கோப்புகளைப் பதிவிறக்குகிறது
+	Through {service}: the service downloads the torrent, then SDM its files	{service} வழியாக: சேவை டாரண்டைப் பதிவிறக்குகிறது, பின்னர் SDM அதன் கோப்புகளைப் பதிவிறக்குகிறது
 #. text in the Scheduler window
 #, machine
 	Thursday	வியாழன்
@@ -4789,7 +4789,7 @@
 #. text in extension.rs
 #. step 8 of turning on the Safari extension
 #, machine
-	Turn on "Munazzil" and allow it on all websites.	"Munazzil" என்பதை இயக்கி, எல்லா இணையதளங்களிலும் அனுமதிக்கவும்.
+	Turn on "SDM" and allow it on all websites.	"SDM" என்பதை இயக்கி, எல்லா இணையதளங்களிலும் அனுமதிக்கவும்.
 #. text in extension.rs
 #. step 4 of turning on the Safari extension; the quoted switch name is what Safari's settings show in this language: use Apple's own words for it, or keep the English name when unsure
 #, machine
@@ -4845,7 +4845,7 @@
 #. Options → Add an account: waiting while the user types the code at the service's page; {page} its address, {time} minutes:seconds left
 #. {time} = a time of day (keep the braces as they are)
 #, machine
-	Type this code at {page} and allow Munazzil; waiting for you (the code expires in {time}).	{page} இல் இந்த குறியீட்டை உள்ளிட்டு Munazzil-ஐ அனுமதிக்கவும்; உங்களுக்காக காத்திருக்கிறது (குறியீடு {time} இல் காலாவதியாகிறது).
+	Type this code at {page} and allow SDM; waiting for you (the code expires in {time}).	{page} இல் இந்த குறியீட்டை உள்ளிட்டு SDM-ஐ அனுமதிக்கவும்; உங்களுக்காக காத்திருக்கிறது (குறியீடு {time} இல் காலாவதியாகிறது).
 #. tooltip (why a control is greyed) in the Find window
 #. tooltip of the greyed Find button
 #, machine
@@ -4940,9 +4940,9 @@
 #, machine
 	Use FTP in PASV mode	PASV பயன்முறையில் FTP ஐப் பயன்படுத்து
 #. button in helpers.rs
-#. Video helpers: button: go back to the copy Munazzil downloads and checks itself
+#. Video helpers: button: go back to the copy SDM downloads and checks itself
 #, machine
-	Use Munazzil's own copy	Munazzil இன் சொந்த நகலைப் பயன்படுத்தவும்
+	Use SDM's own copy	SDM இன் சொந்த நகலைப் பயன்படுத்தவும்
 #. text in the Batch download window
 #. why Batch download's OK is greyed
 #, machine
@@ -5136,9 +5136,9 @@
 #, machine
 	Windows allows wake timers only while plugged in	Windows ஆனது செருகப்பட்டிருக்கும்போது மட்டுமே விழித்திருக்கும் டைமர்களை அனுமதிக்கிறது
 #. text in the Options window
-#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in Munazzil's settings, encrypted so that only this Windows account can read them
+#. Options → Accounts: Windows Credential Manager didn't answer, so the sign-ins stay in SDM's settings, encrypted so that only this Windows account can read them
 #, machine
-	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in Munazzil's settings, encrypted for your Windows account.	Windows நற்சான்றிதழ் மேலாளர் பதிலளிக்கவில்லை, எனவே உள்நுழைவு விவரங்களும் கடவுச்சொற்களும் Munazzil அமைப்புகளில் வைக்கப்பட்டுள்ளன; உங்கள் Windows கணக்கால் மட்டுமே படிக்கக்கூடிய வகையில் குறியாக்கம் செய்யப்பட்டுள்ளன.
+	Windows Credential Manager didn't answer, so sign-ins and passwords are kept in SDM's settings, encrypted for your Windows account.	Windows நற்சான்றிதழ் மேலாளர் பதிலளிக்கவில்லை, எனவே உள்நுழைவு விவரங்களும் கடவுச்சொற்களும் SDM அமைப்புகளில் வைக்கப்பட்டுள்ளன; உங்கள் Windows கணக்கால் மட்டுமே படிக்கக்கூடிய வகையில் குறியாக்கம் செய்யப்பட்டுள்ளன.
 #. text in a dialog box
 #. why the computer could not be put to sleep (fills {error})
 #, machine
@@ -5170,7 +5170,7 @@
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed and the code is void now
 #, machine
-	Wrong code. Show a new code in Munazzil and try again.	தவறான குறியீடு. Munazzil இல் புதிய குறியீட்டைக் காட்டி மீண்டும் முயற்சிக்கவும்.
+	Wrong code. Show a new code in SDM and try again.	தவறான குறியீடு. SDM இல் புதிய குறியீட்டைக் காட்டி மீண்டும் முயற்சிக்கவும்.
 #. text in remote.rs
 #. remote control page (on a phone): pairing failed; {n} = how many more codes may be tried
 #. {n} = a number (keep the braces as they are)
@@ -5202,9 +5202,9 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	You have the latest version of Munazzil ({version}).	Munazzil இன் சமீபத்திய பதிப்பு ({version}) உங்களிடம் உள்ளது.
+	You have the latest version of SDM ({version}).	SDM இன் சமீபத்திய பதிப்பு ({version}) உங்களிடம் உள்ளது.
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
-#. Check for updates, under the new version's line, when Munazzil was installed by the Linux system's package manager (pacman, ...), which Munazzil can't update itself
+#. Check for updates, under the new version's line, when SDM was installed by the Linux system's package manager (pacman, ...), which SDM can't update itself
 #. {version} = a version number (keep the braces as they are)
 #, machine
 	You have version {version}, from your system's package manager: update it there.	உங்கள் கணினியின் தொகுப்பு மேலாளரிடமிருந்து பதிப்பு {version} உள்ளது: அங்கேயே புதுப்பிக்கவும்.
@@ -5225,10 +5225,10 @@
 #, machine
 	your Google account has no access to this file, or its owner turned off downloading	உங்கள் Google கணக்கிற்கு இந்தக் கோப்பை அணுக அனுமதி இல்லை, அல்லது அதன் உரிமையாளர் பதிவிறக்கத்தை முடக்கியுள்ளார்
 #. text in helpers.rs
-#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest Munazzil can use
+#. Video helpers: the person's own gallery-dl is too old and not used; {version} = its version, {oldest} = the oldest SDM can use
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Your own program ({version}) is too old: Munazzil needs {oldest} or newer	உங்கள் சொந்த நிரல் ({version}) மிகவும் பழையது: Munazzil-க்கு {oldest} அல்லது புதியது தேவை
+	Your own program ({version}) is too old: SDM needs {oldest} or newer	உங்கள் சொந்த நிரல் ({version}) மிகவும் பழையது: SDM-க்கு {oldest} அல்லது புதியது தேவை
 #. text in helpers.rs
 #. Video helpers: {path} = the program the person chose, {version} = its version
 #. {version} = a version number (keep the braces as they are)
@@ -5323,7 +5323,7 @@
 #. text in the Options window
 #. Options → Remote → Pair a device: done; {device} = the name it was given
 #, machine
-	{device} is paired. It can control Munazzil now.	{device} இணைக்கப்பட்டுள்ளது. இது இப்போது Munazzil ஐக் கட்டுப்படுத்த முடியும்.
+	{device} is paired. It can control SDM now.	{device} இணைக்கப்பட்டுள்ளது. இது இப்போது SDM ஐக் கட்டுப்படுத்த முடியும்.
 #. text in remote.rs
 #. remote control page (on a phone): progress; {done} and {size} are sizes ("1.2 MB of 7.5 MB")
 #. {size} = a file size such as "4.2 MB" (keep the braces as they are)
@@ -5403,7 +5403,7 @@
 #. in the "7-Zip needed" window: {name} is the archive's file name; 7-Zip is a program's name
 #. {name} = a file name (keep the braces as they are)
 #, machine
-	{name} is a 7z or RAR archive. Munazzil extracts those with 7-Zip, which isn't installed.	{name} என்பது 7z அல்லது RAR காப்பகம். Munazzil அவற்றைப் பிரித்தெடுக்க 7-Zip-ஐப் பயன்படுத்துகிறது; 7-Zip நிறுவப்படவில்லை.
+	{name} is a 7z or RAR archive. SDM extracts those with 7-Zip, which isn't installed.	{name} என்பது 7z அல்லது RAR காப்பகம். SDM அவற்றைப் பிரித்தெடுக்க 7-Zip-ஐப் பயன்படுத்துகிறது; 7-Zip நிறுவப்படவில்லை.
 #. text in extracting archives (a download's log, the Archive password window)
 #. in Archive password: {name} is the archive's file name
 #. {name} = a file name (keep the braces as they are)
@@ -5415,10 +5415,10 @@
 #, machine
 	{name} isn't offered as {how}.	{name} {how} முறையில் கிடைக்காது.
 #. text in errors.rs
-#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one Munazzil can use
+#. error: a program chosen as a helper is too old; {name} = gallery-dl, {version} = its version, {oldest} = the oldest one SDM can use
 #. {name} = a file name; {version} = a version number (keep the braces as they are)
 #, machine
-	{name} {version} is too old: Munazzil needs {oldest} or newer	{name} {version} மிகவும் பழையது: Munazzil-க்கு {oldest} அல்லது புதியது தேவை
+	{name} {version} is too old: SDM needs {oldest} or newer	{name} {version} மிகவும் பழையது: SDM-க்கு {oldest} அல்லது புதியது தேவை
 #. text in the Options window
 #. a number of connections the app learned by itself for a server
 #. {n} = a number (keep the braces as they are)
@@ -5434,16 +5434,16 @@
 #, machine
 	{n} of {total} selected	{total} இல் {n} தேர்ந்தெடுக்கப்பட்டது
 #. text in the download list (sizes, speeds, status)
-#. a torrent's status while the user's debrid service downloads it, before Munazzil gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
+#. a torrent's status while the user's debrid service downloads it, before SDM gets its files; {service} the service ("Real-Debrid"), {percent} how far it is ("45%")
 #, machine
 	{percent} at {service}	{service} இல் {percent}
 #. text in errors.rs
 #, machine
 	{problem} ({cause})	{problem} ({cause})
 #. text in errors.rs
-#. a debrid service's error: too many requests; Munazzil waits and retries
+#. a debrid service's error: too many requests; SDM waits and retries
 #, machine
-	{service} asks to slow down; Munazzil will try again in a minute	{service} வேகத்தைக் குறைக்குமாறு கோருகிறது; Munazzil ஒரு நிமிடத்தில் மீண்டும் முயற்சிக்கும்
+	{service} asks to slow down; SDM will try again in a minute	{service} வேகத்தைக் குறைக்குமாறு கோருகிறது; SDM ஒரு நிமிடத்தில் மீண்டும் முயற்சிக்கும்
 #. text in errors.rs
 #. a debrid service's error: it wants the user to allow this computer (it sent an email)
 #, machine
@@ -5453,7 +5453,7 @@
 	{service} can't get this torrent: nobody shares it, or its link can't be read	{service} இந்த டொரண்டைப் பெற முடியாது: யாரும் இதைப் பகிரவில்லை, அல்லது அதன் இணைப்பைப் படிக்க முடியவில்லை
 #. text in errors.rs
 #, machine
-	{service} can't reach this file host right now; Munazzil will try again later	{service} இப்போது இந்தக் கோப்பு ஹோஸ்டை அணுக முடியவில்லை; Munazzil பின்னர் மீண்டும் முயற்சிக்கும்
+	{service} can't reach this file host right now; SDM will try again later	{service} இப்போது இந்தக் கோப்பு ஹோஸ்டை அணுக முடியவில்லை; SDM பின்னர் மீண்டும் முயற்சிக்கும்
 #. text in errors.rs
 #. a debrid service's error: it isn't answering
 #, machine
@@ -5488,7 +5488,7 @@
 	{service}: this needs a premium account	{service}: இதற்கு ஒரு பிரீமியம் கணக்கு தேவை
 #. text in errors.rs
 #, machine
-	{service}: too many downloads at once through your account; Munazzil will try again	{service}: உங்கள் கணக்கு மூலம் ஒரே நேரத்தில் பல பதிவிறக்கங்கள்; Munazzil மீண்டும் முயற்சிக்கும்
+	{service}: too many downloads at once through your account; SDM will try again	{service}: உங்கள் கணக்கு மூலம் ஒரே நேரத்தில் பல பதிவிறக்கங்கள்; SDM மீண்டும் முயற்சிக்கும்
 #. text in errors.rs
 #. a debrid service's error: the account's limit (traffic) for this host is used up
 #, machine
@@ -5523,7 +5523,7 @@
 #, machine
 	{title}: already in the list	{title}: ஏற்கனவே பட்டியலில் உள்ளது
 #. message or event log entry in the main window
-#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (Munazzil never writes into them unasked)
+#. RSS feeds window, under the rules: not added, because files of its names are already in the folder (SDM never writes into them unasked)
 #, machine
 	{title}: not added: files of its names are already in {folder}	{title}: சேர்க்கப்படவில்லை: அதே பெயருடைய கோப்புகள் ஏற்கனவே {folder} இல் உள்ளன
 #. message or event log entry in the main window
@@ -5589,15 +5589,15 @@ column	Time left	மீதமுள்ள நேரம்
 #, machine
 column	Transfer rate	பரிமாற்ற விகிதம்
 #. text in the browser extension
-#. choice under Send downloads to: an Munazzil running on another computer of the network, such as a home server; keep the name Munazzil as it is
+#. choice under Send downloads to: an SDM running on another computer of the network, such as a home server; keep the name SDM as it is
 #, machine
-extension	Another Munazzil (a server)	மற்றொரு Munazzil (ஒரு சர்வர்)
+extension	Another SDM (a server)	மற்றொரு SDM (ஒரு சர்வர்)
 #. text in the browser extension
-#. the name this browser gets in the other Munazzil's list of paired devices
+#. the name this browser gets in the other SDM's list of paired devices
 #, machine
 extension	Browser extension	உலாவி நீட்டிப்பு
 #. text in the browser extension
-#. menu command of the download button over a video: opens its settings in Munazzil
+#. menu command of the download button over a video: opens its settings in SDM
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Button settings...	பொத்தான் அமைப்புகள்...
@@ -5606,41 +5606,41 @@ extension	Button settings...	பொத்தான் அமைப்புக�
 #, machine
 extension	Can't tell which video this is: open its own page and try there	இது எந்த வீடியோ என்று தெரியவில்லை: அதன் சொந்தப் பக்கத்தைத் திறந்து அங்கே முயலுங்கள்
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app; keep the name Munazzil as it is
+#. the toolbar button's status when the browser reaches the app; keep the name SDM as it is
 #, machine
-extension	Connected to Munazzil	Munazzil உடன் இணைக்கப்பட்டுள்ளது
+extension	Connected to SDM	SDM உடன் இணைக்கப்பட்டுள்ளது
 #. text in the browser extension
-#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name Munazzil as it is
+#. the toolbar button's status when the browser reaches the app, with the app's version number; keep the name SDM as it is
 #. {version} = a version number (keep the braces as they are)
 #, machine
-extension	Connected to Munazzil {version}	Munazzil {version} உடன் இணைக்கப்பட்டுள்ளது
+extension	Connected to SDM {version}	SDM {version} உடன் இணைக்கப்பட்டுள்ளது
 #. text in the browser extension
 #. button beside a video, sound or stream in the toolbar button's popup: download it with the app; verb; short
 #, machine
 extension	Download	பதிவிறக்கவும்
 #. text in the browser extension
-#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name Munazzil as it is
+#. command in the browser's right-click menu on a page: download the links of the whole page; keep the name SDM as it is
 #, machine
-extension	Download all links with Munazzil	Munazzil மூலம் அனைத்து இணைப்புகளையும் பதிவிறக்கவும்
+extension	Download all links with SDM	SDM மூலம் அனைத்து இணைப்புகளையும் பதிவிறக்கவும்
 #. text in the browser extension
-#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name Munazzil as it is
+#. command in the browser's right-click menu on selected text: download the links in the selection; keep the name SDM as it is
 #, machine
-extension	Download selected links with Munazzil	Munazzil மூலம் தேர்ந்தெடுக்கப்பட்ட இணைப்புகளைப் பதிவிறக்கவும்
+extension	Download selected links with SDM	SDM மூலம் தேர்ந்தெடுக்கப்பட்ட இணைப்புகளைப் பதிவிறக்கவும்
 #. text in the browser extension
 #. the button over a video on a web page that downloads it; verb; short (it sits on the video)
 #, machine
 extension	Download video	வீடியோவைப் பதிவிறக்கவும்
 #. text in the browser extension
-#. command in the browser's right-click menu on a link, picture, video or sound; keep the name Munazzil as it is
+#. command in the browser's right-click menu on a link, picture, video or sound; keep the name SDM as it is
 #, machine
-extension	Download with Munazzil	Munazzil மூலம் பதிவிறக்கவும்
+extension	Download with SDM	SDM மூலம் பதிவிறக்கவும்
 #. text in the browser extension
 #. shown in the toolbar button's popup after the site was excluded
 #. {site} = a web site's name such as "example.com" (keep the braces as they are)
 #, machine
 extension	Downloads from {site} stay with the browser	{site} இலிருந்து பதிவிறக்கங்கள் உலாவியிலேயே இருக்கும்
 #. text in the browser extension
-#. the toolbar button's status while downloads go to another Munazzil
+#. the toolbar button's status while downloads go to another SDM
 #, machine
 extension	Downloads go to {address}	பதிவிறக்கங்கள் {address} க்குச் செல்கின்றன
 #. text in the browser extension
@@ -5652,9 +5652,9 @@ extension	Drag to move it along the video's edge	வீடியோவின் 
 #, machine
 extension	Enter its https:// address.	அதன் https:// முகவரியை உள்ளிடவும்.
 #. text in the browser extension
-#. the extension's description in the browser's list of extensions; keep the name Munazzil as it is
+#. the extension's description in the browser's list of extensions; keep the name SDM as it is
 #, machine
-extension	Hands downloads from the browser to Munazzil.	உலாவியிலிருந்து பதிவிறக்கங்களை Munazzilக்கு அனுப்புகிறது.
+extension	Hands downloads from the browser to SDM.	உலாவியிலிருந்து பதிவிறக்கங்களை SDMக்கு அனுப்புகிறது.
 #. text in the browser extension
 #. link in the toolbar button's popup to the help page
 #, machine
@@ -5676,7 +5676,7 @@ extension	How to fix it	எப்படிச் சரிசெய்வது
 #, machine
 extension	It didn't work. Try again.	அது வேலை செய்யவில்லை. மீண்டும் முயற்சிக்கவும்.
 #. text in the browser extension
-#. pairing failed: the other Munazzil shows no pairing code; Pair a device is its button
+#. pairing failed: the other SDM shows no pairing code; Pair a device is its button
 #, machine
 extension	It shows no code now: click Pair a device there first.	அது இப்போது குறியீட்டைக் காட்டவில்லை: முதலில் அங்குள்ள சாதனத்தை இணை என்பதைக் கிளிக் செய்யவும்.
 #. text in the browser extension
@@ -5709,33 +5709,33 @@ extension	Live	நேரலை
 #, machine
 extension	Media on this page	இந்தப் பக்கத்தில் உள்ள ஊடகங்கள்
 #. text in the browser extension
-#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name Munazzil as it is
+#. the extension's name in the browser's list of extensions and on its toolbar button; keep the name SDM as it is
 #, machine
-extension	Munazzil	Munazzil
+extension	SDM	SDM
 #. text in the browser extension
-#. status when the app was started for a download but didn't answer in time; keep the name Munazzil as it is
+#. status when the app was started for a download but didn't answer in time; keep the name SDM as it is
 #, machine
-extension	Munazzil didn't start in time	Munazzil சரியான நேரத்தில் தொடங்கவில்லை
+extension	SDM didn't start in time	SDM சரியான நேரத்தில் தொடங்கவில்லை
 #. text in the browser extension
-#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name Munazzil as it is
+#. status when the app refuses this copy of the extension (another copy is installed, or it came from another store); keep the name SDM as it is
 #, machine
-extension	Munazzil doesn't accept this copy of the extension	Munazzil இந்த நீட்டிப்பின் நகலை ஏற்கவில்லை
+extension	SDM doesn't accept this copy of the extension	SDM இந்த நீட்டிப்பின் நகலை ஏற்கவில்லை
 #. text in the browser extension
-#. shown briefly on the download button when the app could not be reached; keep the name Munazzil as it is
+#. shown briefly on the download button when the app could not be reached; keep the name SDM as it is
 #, machine
-extension	Munazzil isn't installed or didn't start	Munazzil நிறுவப்படவில்லை அல்லது தொடங்கவில்லை
+extension	SDM isn't installed or didn't start	SDM நிறுவப்படவில்லை அல்லது தொடங்கவில்லை
 #. text in the browser extension
-#. status when the browser can't find the app's connection; keep the name Munazzil as it is
+#. status when the browser can't find the app's connection; keep the name SDM as it is
 #, machine
-extension	Munazzil isn't installed, or its browser integration isn't set up	Munazzil நிறுவப்படவில்லை, அல்லது அதன் உலாவி ஒருங்கிணைப்பு அமைக்கப்படவில்லை
+extension	SDM isn't installed, or its browser integration isn't set up	SDM நிறுவப்படவில்லை, அல்லது அதன் உலாவி ஒருங்கிணைப்பு அமைக்கப்படவில்லை
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name Munazzil as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension; keep the name SDM as it is
 #, machine
-extension	Munazzil then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	Munazzil இந்த உலாவியின் அதே ப்ராக்ஸி வழியாகப் பதிவிறக்கும். அதை அனுமதிக்க உலாவி ஒருமுறை கேட்கும்; இதை அணைத்தால் அந்த அனுமதி திரும்பப் பெறப்படும்.
+extension	SDM then downloads through the same proxy as this browser. The browser asks you once to allow it; turning this off takes that back.	SDM இந்த உலாவியின் அதே ப்ராக்ஸி வழியாகப் பதிவிறக்கும். அதை அனுமதிக்க உலாவி ஒருமுறை கேட்கும்; இதை அணைத்தால் அந்த அனுமதி திரும்பப் பெறப்படும்.
 #. text in the browser extension
-#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name Munazzil as it is
+#. tooltip of the switch Send downloads through this browser's proxy or VPN extension in Chrome, Edge and the other Chromium browsers (they ask for no permission at the switch); keep the name SDM as it is
 #, machine
-extension	Munazzil then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	Munazzil இந்த உலாவியின் அதே ப்ராக்ஸி வழியாக பதிவிறக்குகிறது. இது முடக்கப்பட்டிருக்கும்போது, நீட்டிப்பு உலாவியின் ப்ராக்ஸியைப் படிக்காது.
+extension	SDM then downloads through the same proxy as this browser. While this is off, the extension doesn't read the browser's proxy.	SDM இந்த உலாவியின் அதே ப்ராக்ஸி வழியாக பதிவிறக்குகிறது. இது முடக்கப்பட்டிருக்கும்போது, நீட்டிப்பு உலாவியின் ப்ராக்ஸியைப் படிக்காது.
 #. text in the browser extension
 #. the small arrow next to the Download video button that opens its menu (read aloud by screen readers)
 #, machine
@@ -5755,11 +5755,11 @@ extension	Never take downloads from {site}	{site} இலிருந்து �
 #, machine
 extension	No video or sound found on this page yet. Play it, then open this again.	இந்தப் பக்கத்தில் இன்னும் வீடியோ அல்லது ஒலி எதுவும் கிடைக்கவில்லை. அதை இயக்கிவிட்டு, இதை மீண்டும் திறக்கவும்.
 #. text in the browser extension
-#. pairing failed: the other Munazzil didn't answer
+#. pairing failed: the other SDM didn't answer
 #, machine
 extension	Not reached. Open its address once in this browser and accept its certificate, then try again.	அடையப்படவில்லை. இந்த உலாவியில் அதன் முகவரியை ஒருமுறை திறந்து அதன் சான்றிதழை ஏற்றுக்கொண்டு, மீண்டும் முயற்சிக்கவும்.
 #. text in the browser extension
-#. button: open the other Munazzil's address in a tab (to accept its certificate once)
+#. button: open the other SDM's address in a tab (to accept its certificate once)
 #, machine
 extension	Open it	திறக்கவும்
 #. text in the browser extension
@@ -5767,20 +5767,20 @@ extension	Open it	திறக்கவும்
 #, machine
 extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or munazzil-cli pair).	அதன் முகவரியை ஒருமுறை திறந்து அதன் சான்றிதழை ஏற்றுக்கொண்டு, அதன் விருப்பத்தேர்வுகள், ரிமோட், சாதனத்தை இணை (அல்லது munazzil-cli pair) என்பதிலிருந்து ஒரு குறியீட்டை உள்ளிடவும்.
 #. text in the browser extension
-#. button in the toolbar button's popup; keep the name Munazzil as it is
+#. button in the toolbar button's popup; keep the name SDM as it is
 #, machine
-extension	Open Munazzil	Munazzilஐத் திறக்கவும்
+extension	Open SDM	SDMஐத் திறக்கவும்
 #. text in the browser extension
 #. button in the toolbar button's popup: open the app's Options
 #. the trailing ... means it is still going on: keep it
 #, machine
 extension	Options...	விருப்பங்கள்...
 #. text in the browser extension
-#. button: pair this browser with the other Munazzil using the code
+#. button: pair this browser with the other SDM using the code
 #, machine
 extension	Pair	இணை
 #. text in the browser extension
-#. placeholder of the box for the 8-digit code the other Munazzil shows
+#. placeholder of the box for the 8-digit code the other SDM shows
 #, machine
 extension	Pairing code	இணைக்கும் குறியீடு
 #. text in the browser extension
@@ -5808,13 +5808,13 @@ extension	Send downloads through this browser's proxy or VPN extension	இந்
 #, machine
 extension	Send downloads to	பதிவிறக்கங்களை இதற்கு அனுப்பவும்
 #. text in the browser extension
-#. shown briefly on the download button after it was clicked; keep the name Munazzil as it is
+#. shown briefly on the download button after it was clicked; keep the name SDM as it is
 #, machine
-extension	Sent to Munazzil	Munazzilக்கு அனுப்பப்பட்டது
+extension	Sent to SDM	SDMக்கு அனுப்பப்பட்டது
 #. text in the browser extension
-#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (Munazzil is free; this is an optional donation)
+#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (SDM is free; this is an optional donation)
 #, machine
-extension	Support Munazzil	Munazzil-ஐ ஆதரிக்கவும்
+extension	Support SDM	SDM-ஐ ஆதரிக்கவும்
 #. text in the browser extension
 #. check box in the toolbar button's popup: on, downloads go to the app; off, the browser keeps them
 #, machine
@@ -5824,9 +5824,9 @@ extension	Take downloads from this browser	இந்த உலாவியில
 #, machine
 extension	The Chrome Web Store's rules keep this copy of the add-on away from this site's videos. Help says what you can do.	Chrome Web Store விதிகள் இந்த நீட்டிப்பு நகலை இந்தத் தளத்தின் வீடியோக்களிலிருந்து விலக்கி வைக்கின்றன. நீங்கள் என்ன செய்யலாம் என்பதை «உதவி» கூறுகிறது.
 #. text in the browser extension
-#. status when the connection to the app broke off (often security software blocking it); keep the name Munazzil as it is
+#. status when the connection to the app broke off (often security software blocking it); keep the name SDM as it is
 #, machine
-extension	The connection to Munazzil failed	Munazzil உடனான இணைப்பு தோல்வியடைந்தது
+extension	The connection to SDM failed	SDM உடனான இணைப்பு தோல்வியடைந்தது
 #. text in the browser extension
 #. shown briefly on the download button over a video when the app's settings keep the button off on this web site
 #, machine
@@ -5844,7 +5844,7 @@ extension	The last download was left to the browser.	கடைசி பதி�
 #, machine
 extension	This browser isn't ticked in Options → General.	இந்த உலாவி விருப்பத்தேர்வுகள் → பொது என்பதில் டிக் செய்யப்படவில்லை.
 #. text in the browser extension
-#. choice under Send downloads to: the Munazzil on this computer
+#. choice under Send downloads to: the SDM on this computer
 #, machine
 extension	This computer	இந்தக் கணினி
 #. text in the browser extension
@@ -5856,9 +5856,9 @@ extension	This download's details were too large to hand over	இந்தப்
 #, machine
 extension	This page's player streams its video in pieces, so there's no file to list. Point at the video and use its Download video button.	இந்தப் பக்கத்தின் பிளேயர் வீடியோவைத் துண்டுகளாக ஸ்ட்ரீம் செய்கிறது, எனவே பட்டியலிட கோப்பு எதுவும் இல்லை. வீடியோவைச் சுட்டிக்காட்டி அதன் «வீடியோவைப் பதிவிறக்கவும்» பொத்தானைப் பயன்படுத்துங்கள்.
 #. text in the browser extension
-#. status when the app is older than the extension; keep the name Munazzil as it is
+#. status when the app is older than the extension; keep the name SDM as it is
 #, machine
-extension	Update Munazzil to use everything this extension offers	இந்த நீட்டிப்பு வழங்கும் அனைத்தையும் பயன்படுத்த Munazzilஐப் புதுப்பிக்கவும்
+extension	Update SDM to use everything this extension offers	இந்த நீட்டிப்பு வழங்கும் அனைத்தையும் பயன்படுத்த SDMஐப் புதுப்பிக்கவும்
 #. text in the browser extension
 #. why a download stayed with the browser: the app's setting 'Use advanced browser integration' is off; keep the setting's name as the app shows it
 #, machine
@@ -5974,7 +5974,7 @@ key	Up / Down	மேல் / கீழ்
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	&About Munazzil	Munazzil பற்றி(&A)
+menu	&About SDM	SDM பற்றி(&A)
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6010,7 +6010,7 @@ menu	&Exit	வெளியேறு(&E)
 #, machine
 menu	&Import	இறக்குமதி(&I)
 #. menu command in the main window
-#. View menu: submenu choosing how large Munazzil draws its windows and text (100 % to 200 %), as a browser's zoom
+#. View menu: submenu choosing how large SDM draws its windows and text (100 % to 200 %), as a browser's zoom
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
 menu	&Interface size	இடைமுக &அளவு
@@ -6127,9 +6127,9 @@ menu	Adwaita	Adwaita
 #, machine
 menu	Aero	Aero
 #. menu command in the main window
-#. View → Draw with: a greyed note under the choices; the choice takes effect when Munazzil is started again
+#. View → Draw with: a greyed note under the choices; the choice takes effect when SDM is started again
 #, machine
-menu	Applies the next time Munazzil starts	அடுத்த முறை Munazzil தொடங்கும்போது பொருந்தும்.
+menu	Applies the next time SDM starts	அடுத்த முறை SDM தொடங்கும்போது பொருந்தும்.
 #. menu command in the main window
 #. View → Theme: a style theme's name (Mac OS X's look), a name: keep "Aqua" as written
 #, machine
@@ -6204,7 +6204,7 @@ menu	C&ustomize URL List...	URL பட்டியலைத் &தனிப்�
 #, machine
 menu	Check for &updates...	&புதுப்பிப்புகளைச் சரிபார்க்கவும்...
 #. menu command in the main window
-#. View → Theme: Munazzil's own look, the default (IDM's layout, Windows 11's controls)
+#. View → Theme: SDM's own look, the default (IDM's layout, Windows 11's controls)
 #, machine
 menu	Classic	கிளாசிக்
 #. menu command in the main window
@@ -6250,7 +6250,7 @@ menu	Download &video from a page...	ஒரு பக்கத்திலிர�
 #, machine
 menu	Download in order	வரிசைப்படி பதிவிறக்கவும்
 #. menu command in the main window
-#. View menu: submenu choosing what draws Munazzil's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
+#. View menu: submenu choosing what draws SDM's windows: OpenGL, or Direct3D, Vulkan or Metal (graphics systems)
 #, machine
 menu	Draw with	வரைவதற்கு
 #. menu command in the main window
@@ -6306,15 +6306,15 @@ menu	Hide drop target	இழுத்துவிடும் இலக்கை
 #, machine
 menu	High contrast	உயர் மாறுபாடு
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in Munazzil's log
+#. View → Draw with: a greyed note under "… didn't start here"; why: another error, written in SDM's log
 #, machine
 menu	It couldn't start: the log says why	தொடங்க முடியவில்லை: பதிவில் காரணம் குறிப்பிடப்பட்டுள்ளது
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so Munazzil started again with OpenGL
+#. View → Draw with: a greyed note under "… didn't start here"; why: the window stayed empty, so SDM started again with OpenGL
 #, machine
 menu	Its first frame didn't show within 10 seconds	அதன் முதல் சட்டம் 10 வினாடிகளுக்குள் காட்டப்படவில்லை
 #. menu command in the main window
-#. View → Draw with: a greyed note under "… didn't start here"; why: Munazzil crashed or was closed while starting with it
+#. View → Draw with: a greyed note under "… didn't start here"; why: SDM crashed or was closed while starting with it
 #, machine
 menu	Its last start ended before its first frame	அதன் கடைசி தொடக்கம் முதல் ஃபிரேம் காட்டப்படுவதற்கு முன்பே முடிந்தது
 #. menu command in the main window
@@ -6336,7 +6336,7 @@ menu	Metro	மெட்ரோ
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Munazzil &Home Page	Munazzil &முகப்புப் பக்கம்
+menu	SDM &Home Page	SDM &முகப்புப் பக்கம்
 #. menu command in the main window
 #, machine
 menu	Move/Rename (Ctrl-M)	நகர்த்து/மறுபெயரிடு (Ctrl-M)
@@ -6449,7 +6449,7 @@ menu	Select &all	எல்லாவற்றையும் &தேர்ந்�
 menu	Show &drop target	&இலக்கைக் காட்டு
 #. menu command in the main window
 #, machine
-menu	Show Munazzil	Munazzilஐக் காட்டு
+menu	Show SDM	SDMஐக் காட்டு
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6471,7 +6471,7 @@ menu	Stop Download	பதிவிறக்கத்தை நிறுத்த
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
-menu	Support &Munazzil	Munazzil-ஐ ஆ&தரிக்கவும்
+menu	Support &SDM	SDM-ஐ ஆ&தரிக்கவும்
 #. menu command in the main window
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #, machine
@@ -6481,7 +6481,7 @@ menu	Tell a &friend	ஒரு &நண்பருக்குத் தெரி
 #, machine
 menu	The graphics card was lost twice in 10 minutes	கிராபிக்ஸ் கார்டு 10 நிமிடங்களில் இருமுறை தொலைந்துவிட்டது
 #. menu command in the main window
-#. View menu: submenu choosing Munazzil's look (colours, sizes, icons): Classic, Native…
+#. View menu: submenu choosing SDM's look (colours, sizes, icons): Classic, Native…
 #, machine
 menu	Theme	தீம்
 #. menu command in the main window
@@ -6605,4 +6605,4 @@ unit	{n} MB	{n} MB
 #. {n} = a number (keep the braces as they are)
 #, machine
 unit	{n} MB/sec	{n} MB/வி
-	Support Munazzil	Munazzil-ஐ ஆதரிக்கவும்
+	Support SDM	SDM-ஐ ஆதரிக்கவும்
