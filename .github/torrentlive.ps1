@@ -57,6 +57,18 @@ public class Btn {
   }
 }
 '@
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+function Press-Ui($win,$name){
+  try {
+    $root=[System.Windows.Automation.AutomationElement]::RootElement
+    $w=$root.FindFirst('Children',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$win)))
+    if(-not $w){ Log "ui: no window $win"; return $false }
+    $b=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name)))
+    if(-not $b){ Log "ui: no button $name"; $all=$w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition); foreach($e in $all){ Log ("ui: "+$e.Current.ControlType.ProgrammaticName+" '"+$e.Current.Name+"'") }; return $false }
+    $r=$b.Current.BoundingRectangle; Log "ui: button at $($r.X),$($r.Y) $($r.Width)x$($r.Height)"
+    Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true
+  } catch { Log "ui error: $_"; return $false }
+}
 function ResetApp { KillApp; Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $data | Out-Null }
 
 $tests = @(
@@ -69,7 +81,7 @@ foreach ($t in $tests) {
   ResetApp
   $n = $t.n; $src = $t.src
   New-Item -ItemType Directory -Force (Join-Path $env:USERPROFILE 'Downloads\Torrents') | Out-Null
-  $secs = if ($n -like 'softara*') { 150 } else { 45 }
+  $secs = if ($n -like 'softara*') { 30 } else { 30 }
   $tdl = "C:\tdl\$n"; New-Item -ItemType Directory -Force $tdl | Out-Null
   "== $n : $src" | Out-File "$Out\$Pre-$n-cli.txt"
   $csrc = $src
@@ -82,7 +94,7 @@ foreach ($t in $tests) {
   Start-App
   $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
   & $Exe $src; Start-Sleep -Seconds 8; Full "$n-1-add"
-  $ok=[Btn]::Press('Add torrent','Download Now'); Log "download-now pressed: $ok"; Start-Sleep -Seconds 20; Full "$n-2"; Start-Sleep -Seconds 30; Full "$n-3"; if ($n -like 'softara*') { Start-Sleep -Seconds 50; Full "$n-4"; Start-Sleep -Seconds 60; Full "$n-5" }
+  $ok=[Btn]::Press('Add torrent','Download Now'); if(-not $ok){ $ok=Press-Ui 'Add torrent' 'Download Now' }; Log "download-now pressed: $ok"; Start-Sleep -Seconds 20; Full "$n-2"; Start-Sleep -Seconds 30; Full "$n-3"; if ($n -like 'softara*') { Start-Sleep -Seconds 50; Full "$n-4"; Start-Sleep -Seconds 60; Full "$n-5" }
   Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue
   KillApp
 }
