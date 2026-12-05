@@ -40,6 +40,23 @@ $env:SDM_OPEN_LOG = $openLog
 $exeDir = Split-Path $Exe
 Copy-Item (Join-Path $exeDir '..\..\ATTRIBUTION.md') (Join-Path $exeDir 'ATTRIBUTION.txt') -Force
 Copy-Item (Join-Path $exeDir '..\..\LICENSE') (Join-Path $exeDir 'LICENSE.txt') -Force
+Add-Type -TypeDefinition @'
+using System; using System.Text; using System.Runtime.InteropServices;
+public class Btn {
+  public delegate bool EP(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EP f, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr p, EP f, IntPtr l);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  static string T(IntPtr h){ var s=new StringBuilder(256); GetWindowText(h,s,256); return s.ToString(); }
+  public static bool Press(string title, string text) {
+    bool done=false;
+    EnumWindows((h,l)=>{ if(!done && IsWindowVisible(h) && T(h)==title){ EnumChildWindows(h,(c,l2)=>{ if(!done && T(c)==text){ SendMessage(c,0xF5,IntPtr.Zero,IntPtr.Zero); done=true; } return true; },IntPtr.Zero);} return true; },IntPtr.Zero);
+    return done;
+  }
+}
+'@
 function ResetApp { KillApp; Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $data | Out-Null }
 
 $tests = @(
@@ -47,21 +64,25 @@ $tests = @(
   @{ n='softara-torrent'; src='https://archive.org/download/softara-essentials-exe-v31-20261203/softara-essentials-exe-v31-20261203_archive.torrent' },
   @{ n='softara-magnet'; src='magnet:?xt=urn:btih:8521b6c6acbf143f3d7ff49e3b10f939b26c5a42&dn=softara-essentials-exe-v31-20261203&tr=http%3A%2F%2Fbt1.archive.org%3A6969%2Fannounce&tr=http%3A%2F%2Fbt2.archive.org%3A6969%2Fannounce&ws=https%3A%2F%2Farchive.org%2Fdownload%2F' }
 )
+New-Item -ItemType Directory -Force C:\tdl | Out-Null
 foreach ($t in $tests) {
   ResetApp
   $n = $t.n; $src = $t.src
+  New-Item -ItemType Directory -Force (Join-Path $env:USERPROFILE 'Downloads\Torrents') | Out-Null
   $secs = if ($n -like 'softara*') { 150 } else { 45 }
   $tdl = "C:\tdl\$n"; New-Item -ItemType Directory -Force $tdl | Out-Null
   "== $n : $src" | Out-File "$Out\$Pre-$n-cli.txt"
-  & $Cli torrent-info $src 2>&1 | Out-File "$Out\$Pre-$n-cli.txt" -Append
-  & $Cli torrent-get $src -o $tdl --seconds $secs 2>&1 | Out-File "$Out\$Pre-$n-cli.txt" -Append
+  $csrc = $src
+  if ($src -like 'http*') { $csrc = "C:\tdl\$n.torrent"; Invoke-WebRequest $src -OutFile $csrc -UseBasicParsing }
+  & $Cli torrent-info $csrc 2>&1 | Out-File "$Out\$Pre-$n-cli.txt" -Append
+  & $Cli torrent-get $csrc -o $tdl --seconds $secs 2>&1 | Out-File "$Out\$Pre-$n-cli.txt" -Append
   Get-ChildItem $tdl -Recurse -File -ErrorAction SilentlyContinue | Select-Object FullName,Length | Out-File "$Out\$Pre-$n-cli.txt" -Append
   Remove-Item $tdl -Recurse -Force -ErrorAction SilentlyContinue
   KillApp
   Start-App
   $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
   & $Exe $src; Start-Sleep -Seconds 8; Full "$n-1-add"
-  [M3]::SetCursorPos(1,1) | Out-Null; Click 593 603; Start-Sleep -Seconds 20; Full "$n-2"; Start-Sleep -Seconds 30; Full "$n-3"; if ($n -like 'softara*') { Start-Sleep -Seconds 50; Full "$n-4"; Start-Sleep -Seconds 60; Full "$n-5" }
+  $ok=[Btn]::Press('Add torrent','Download Now'); Log "download-now pressed: $ok"; Start-Sleep -Seconds 20; Full "$n-2"; Start-Sleep -Seconds 30; Full "$n-3"; if ($n -like 'softara*') { Start-Sleep -Seconds 50; Full "$n-4"; Start-Sleep -Seconds 60; Full "$n-5" }
   Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue
   KillApp
 }

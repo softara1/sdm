@@ -852,14 +852,25 @@ impl Torrents {
             .join(format!("{}.bitv", hash.to_ascii_lowercase()));
         let hash = hash.to_ascii_lowercase();
         tokio::spawn(async move {
-            tokio::time::sleep(Duration::from_secs(20)).await;
             let Ok(i) = id(&hash) else { return };
-            let Some(h) = session.get(i) else { return };
-            let s = h.stats();
-            let peers = s.live.as_ref().map_or(0, |l| l.snapshot.peer_stats.live);
-            if s.finished || peers > 0 || h.is_paused() {
-                return;
-            }
+            // Wait for a stall: no new bytes for 20 seconds (a peer that comes and goes in that
+            // time does not count as a download).
+            let (mut last, mut since) = (u64::MAX, std::time::Instant::now());
+            let h = loop {
+                tokio::time::sleep(Duration::from_secs(4)).await;
+                let Some(h) = session.get(i) else { return };
+                let s = h.stats();
+                if s.finished || h.is_paused() {
+                    return;
+                }
+                if s.progress_bytes != last {
+                    last = s.progress_bytes;
+                    since = std::time::Instant::now();
+                }
+                if since.elapsed() >= Duration::from_secs(20) {
+                    break h;
+                }
+            };
             drop(h);
             let web = Arc::new(webseed::Web::new(plan.total, plan.nfiles));
             map.lock().unwrap().insert(hash.clone(), web.clone());
