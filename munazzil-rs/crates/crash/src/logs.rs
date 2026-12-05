@@ -1,5 +1,5 @@
-//! The log SDM keeps in release builds too: `<data>/logs/mdm.log`, rolled over at a size into
-//! `mdm.1.log` … `mdm.3.log` (the crash monitor keeps `monitor.log` the same way). Each line is
+//! The log SDM keeps in release builds too: `<data>/logs/sdm.log`, rolled over at a size into
+//! `sdm.1.log` … `mdm.3.log` (the crash monitor keeps `monitor.log` the same way). Each line is
 //! written through at once (a crash loses nothing that was logged), and a report takes the last
 //! lines of SDM's.
 
@@ -10,7 +10,7 @@ use std::sync::{Arc, Mutex};
 
 /// A log file grows to this, then rolls over.
 pub const MAX_BYTES: u64 = 2 * 1024 * 1024;
-/// Rolled-over files kept (`mdm.1.log` newest).
+/// Rolled-over files kept (`sdm.1.log` newest).
 pub const KEEP: usize = 3;
 
 /// The log of a data folder.
@@ -30,7 +30,7 @@ fn rolled(dir: &Path, name: &str, n: usize) -> PathBuf {
     dir.join(format!("{name}.{n}.log"))
 }
 
-/// The writer behind the log: appends to `mdm.log`, rolling it over past [`MAX_BYTES`].
+/// The writer behind the log: appends to `sdm.log`, rolling it over past [`MAX_BYTES`].
 #[derive(Clone)]
 pub struct Rolling {
     inner: Arc<Mutex<Inner>>,
@@ -129,7 +129,7 @@ pub fn init(data: &Path, name: &'static str) -> bool {
         .is_ok()
 }
 
-/// The last `n` lines of the log (across the roll-over: the end of `mdm.1.log` when `mdm.log`
+/// The last `n` lines of the log (across the roll-over: the end of `sdm.1.log` when `sdm.log`
 /// is short).
 pub fn tail(data: &Path, n: usize) -> Vec<String> {
     let dir = dir(data);
@@ -157,7 +157,7 @@ mod tests {
         let tmp = tempfile::tempdir().unwrap();
         let mut w = Rolling::new(dir(tmp.path()), APP).unwrap();
         let line = "x".repeat(1023) + "\n";
-        // Past the size: the first lines move to mdm.1.log.
+        // Past the size: the first lines move to sdm.1.log.
         for _ in 0..(MAX_BYTES / 1024 + 10) {
             w.write_all(line.as_bytes()).unwrap();
         }
