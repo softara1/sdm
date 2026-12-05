@@ -1,0 +1,48 @@
+name: verify
+on:
+  push:
+    paths:
+      - '.github/workflows/38-verify.yml'
+      - '.github/verify.ps1'
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, ar]
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            munazzil-rs/target
+          key: rs-${{ runner.os }}-${{ hashFiles('munazzil-rs/Cargo.lock') }}
+          restore-keys: rs-${{ runner.os }}-
+      - name: Tools
+        shell: pwsh
+        run: |
+          choco install nasm ffmpeg -y --no-progress
+          "C:\Program Files\NASM" | Out-File -Append $env:GITHUB_PATH
+          rustup update stable
+      - name: Build release
+        shell: pwsh
+        working-directory: munazzil-rs
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo build --release -p mdm-app -p mdm-cli --no-default-features 2>&1 | Select-Object -Last 30
+          Get-ChildItem target\release\*.exe | Select-Object Name,Length
+      - name: Verify
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path munazzil-rs/target/release/sdm.exe).Path
+          $cli = (Resolve-Path munazzil-rs/target/release/sdm-cli.exe).Path
+          .\.github\verify.ps1 -Exe $exe -Cli $cli -Pre "v-${{ matrix.lang }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: verify-${{ matrix.lang }}
+          path: capture
