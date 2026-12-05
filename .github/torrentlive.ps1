@@ -1,0 +1,66 @@
+param([string]$Exe,[string]$Cli,[string]$Pre,[string]$Out='capture')
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class WinApi { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); }'
+New-Item -ItemType Directory -Force $Out | Out-Null
+$ws = New-Object -ComObject WScript.Shell
+$script:p = $null
+$script:log = @()
+function Log($m) { $script:log += $m; "$Pre : $m" }
+function Hide-Term { Get-Process msedge,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process WindowsTerminal,OpenConsole -ErrorAction SilentlyContinue | ForEach-Object { if ($_.MainWindowHandle -ne 0) { [WinApi]::ShowWindow($_.MainWindowHandle, 6) | Out-Null } } }
+function KillApp { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(sdm|mdm|yt-dlp|ffmpeg)' -and $_.ProcessName -ne 'ffmpegrec' } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
+function Snap($n){ Hide-Term; try { if ($script:p -and -not $script:p.HasExited) { $ws.AppActivate($script:p.Id) | Out-Null } } catch {}; Start-Sleep -Milliseconds 500; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out/$Pre-$n.png"); $g.Dispose(); $im.Dispose() }
+function Start-App { $script:p = Start-Process -FilePath $Exe -PassThru; Start-Sleep -Seconds 8; Hide-Term; $ws.AppActivate($script:p.Id) | Out-Null; Start-Sleep -Seconds 1 }
+$data = Join-Path $env:RUNNER_TEMP "data-$Pre"
+$dl = Join-Path $env:RUNNER_TEMP "dl-$Pre"
+Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $data | Out-Null
+New-Item -ItemType Directory -Force $dl | Out-Null
+$env:SDM_DATA_DIR = $data
+KillApp
+$lang = if ($Pre -like '*ar') { 'ar' } else { 'en' }
+if ($lang -eq 'ar') {
+  Start-App; Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3
+  foreach ($f in Get-ChildItem $data -Recurse -File -Filter *.json) { $t = Get-Content $f.FullName -Raw
+    if ($t -match '"language_asked"') { $j = $t | ConvertFrom-Json
+      $j.settings | Add-Member -NotePropertyName language -NotePropertyValue 'ar' -Force
+      $j.settings | Add-Member -NotePropertyName language_asked -NotePropertyValue $true -Force
+      $j | ConvertTo-Json -Depth 50 | Set-Content $f.FullName -Encoding UTF8 } }
+}
+
+# ---- local test server with one file per type ----
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class M3 { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e); }'
+function Full($n){ Hide-NoEdge; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out/$Pre-$n.png"); $g.Dispose(); $im.Dispose() }
+function Hide-NoEdge { }
+function Click($x,$y){ [M3]::SetCursorPos($x,$y) | Out-Null; Start-Sleep -Milliseconds 300; [M3]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [M3]::mouse_event(4,0,0,0,[UIntPtr]::Zero) }
+# Edge first-run page must not cover the shots
+New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Force | Out-Null
+New-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Name HideFirstRunExperience -Value 1 -PropertyType DWord -Force | Out-Null
+$openLog = Join-Path $env:RUNNER_TEMP "open-$Pre.log"; Remove-Item $openLog -ErrorAction SilentlyContinue
+$env:SDM_OPEN_LOG = $openLog
+# legal files next to the exe, as the installer puts them
+$exeDir = Split-Path $Exe
+Copy-Item (Join-Path $exeDir '..\..\ATTRIBUTION.md') (Join-Path $exeDir 'ATTRIBUTION.txt') -Force
+Copy-Item (Join-Path $exeDir '..\..\LICENSE') (Join-Path $exeDir 'LICENSE.txt') -Force
+function ResetApp { KillApp; Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $data | Out-Null }
+
+$tests = @(
+  @{ n='debian'; src='https://cdimage.debian.org/debian-cd/current/amd64/bt-cd/debian-13.8.0-amd64-netinst.iso.torrent' },
+  @{ n='softara-torrent'; src='https://archive.org/download/softara-essentials-exe-v31-20261203/softara-essentials-exe-v31-20261203_archive.torrent' },
+  @{ n='softara-magnet'; src='magnet:?xt=urn:btih:8521b6c6acbf143f3d7ff49e3b10f939b26c5a42&dn=softara-essentials-exe-v31-20261203&tr=http%3A%2F%2Fbt1.archive.org%3A6969%2Fannounce&tr=http%3A%2F%2Fbt2.archive.org%3A6969%2Fannounce&ws=https%3A%2F%2Farchive.org%2Fdownload%2F' }
+)
+foreach ($t in $tests) {
+  ResetApp
+  $n = $t.n; $src = $t.src
+  $tdl = Join-Path $env:RUNNER_TEMP "tdl-$n"; New-Item -ItemType Directory -Force $tdl | Out-Null
+  "== $n : $src" | Out-File "$Out\$Pre-$n-cli.txt"
+  & $Cli torrent-info $src 2>&1 | Out-File "$Out\$Pre-$n-cli.txt" -Append
+  & $Cli torrent-get $src -o $tdl --seconds 45 2>&1 | Out-File "$Out\$Pre-$n-cli.txt" -Append
+  Get-ChildItem $tdl -Recurse -File -ErrorAction SilentlyContinue | Select-Object FullName,Length | Out-File "$Out\$Pre-$n-cli.txt" -Append
+  Remove-Item $tdl -Recurse -Force -ErrorAction SilentlyContinue
+  KillApp
+  Start-App
+  $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
+  & $Exe $src; Start-Sleep -Seconds 8; Full "$n-1-add"
+  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 20; Full "$n-2"; Start-Sleep -Seconds 30; Full "$n-3"
+  Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue
+  KillApp
+}
