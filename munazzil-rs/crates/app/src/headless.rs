@@ -178,7 +178,7 @@ pub fn main(args: Vec<String>) -> ExitCode {
 /// at start, not at each download.
 fn writable(dir: &std::path::Path) -> std::io::Result<()> {
     std::fs::create_dir_all(dir)?;
-    let probe = dir.join(format!(".mdm-write-test-{}", std::process::id()));
+    let probe = dir.join(format!(".sdm-write-test-{}", std::process::id()));
     std::fs::write(&probe, b"")?;
     std::fs::remove_file(&probe)
 }

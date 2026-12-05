@@ -221,9 +221,9 @@ enum Cmd {
         #[arg(value_parser = ["on", "off"])]
         state: String,
     },
-    /// Continue a paused or interrupted download from its `.mdm.json` state file.
+    /// Continue a paused or interrupted download from its `.sdm.json` state file.
     Resume {
-        /// The `<file>.mdm.json` next to the unfinished download.
+        /// The `<file>.sdm.json` next to the unfinished download.
         state: PathBuf,
         /// Maximum connections (1 to 128).
         #[arg(short, long, default_value_t = Options::default().max_connections,

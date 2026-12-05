@@ -157,7 +157,7 @@ fn prepare_saved(dir: &Path, proxied: bool) {
     let Ok(out) = serde_json::to_string(&doc) else {
         return;
     };
-    let tmp = dir.join("session.json.mdm-tmp");
+    let tmp = dir.join("session.json.sdm-tmp");
     if std::fs::write(&tmp, &out).is_ok()
         && std::fs::read_to_string(&tmp).is_ok_and(|back| back == out)
     {

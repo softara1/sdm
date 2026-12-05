@@ -294,7 +294,7 @@ impl Staging {
     pub fn new(dest: &Path) -> Result<Staging, Error> {
         fs::create_dir_all(dest)?;
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
-        let path = dest.join(format!(".mdm-extract-{}-{n}", std::process::id()));
+        let path = dest.join(format!(".sdm-extract-{}-{n}", std::process::id()));
         if fs::symlink_metadata(&path).is_ok() {
             fs::remove_dir_all(&path)?;
         }

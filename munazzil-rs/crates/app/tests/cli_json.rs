@@ -71,7 +71,7 @@ fn failures_are_json_with_a_failing_exit_code() {
     let out = Command::new(APP)
         .arg(mdm_cli::FLAG)
         .args(["--json", "resume"])
-        .arg(dir.path().join("missing.mdm.json"))
+        .arg(dir.path().join("missing.sdm.json"))
         .output()
         .unwrap();
     assert!(!out.status.success());

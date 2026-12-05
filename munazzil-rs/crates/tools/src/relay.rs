@@ -65,7 +65,7 @@ impl Relay {
         let secret = hex::encode(bytes);
         let rt = tokio::runtime::Builder::new_multi_thread()
             .worker_threads(2)
-            .thread_name("mdm-relay")
+            .thread_name("sdm-relay")
             .enable_all()
             .build()?;
         let listener = {
