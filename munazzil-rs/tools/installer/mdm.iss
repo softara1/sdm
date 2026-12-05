@@ -31,7 +31,7 @@ AppPublisher=Softara Team
 AppPublisherURL=https://softara.yoo7.com/
 AppSupportURL=https://github.com/softara1/munazzil/issues
 AppUpdatesURL=https://github.com/softara1/munazzil/releases
-AppCopyright=Copyright (C) 2026 Ahmed Nefzaoui
+AppCopyright=© Awad Alsudani / Softara Team. Based on Mister Download Manager, (C) Ahmed Nefzaoui, GPL-3.0-or-later
 DefaultDirName={autopf}\SDM
 DisableProgramGroupPage=yes
 PrivilegesRequired=lowest
@@ -59,8 +59,11 @@ ChangesAssociations=yes
 ; fallback for anything else holding the files (a browser running the host).
 CloseApplications=yes
 VersionInfoVersion={#AppVersion}
-VersionInfoCompany=Ahmed Nefzaoui
+VersionInfoCompany=Softara Team
+VersionInfoCopyright=© Awad Alsudani / Softara Team. Based on Mister Download Manager, (C) Ahmed Nefzaoui, GPL-3.0-or-later
+VersionInfoOriginalFileName=SDM-setup.exe
 VersionInfoDescription={#AppName} setup
+VersionInfoTextVersion={#AppVersion}
 VersionInfoProductName={#AppName}
 #ifdef Sign
 SignTool=mdmsign

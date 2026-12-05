@@ -1,5 +1,5 @@
 name: installer-rs
-# rev: credit-click computed coordinates
+# rev: setup exe + helper exes version info
 # Builds Munazzil's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # next to the official 0.5.2 installer's.
 on:
@@ -159,6 +159,10 @@ jobs:
           (Get-Item "$app\sdm.exe").VersionInfo | Format-List * | Out-File capture/versioninfo.txt
           Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -match 'Sudan|SDM|منزّل' } | Format-List DisplayName,DisplayIcon,Publisher,URLInfoAbout,InstallLocation | Out-File capture/uninstall-entry.txt
           'installed ok' | Out-File capture/install-proof.txt
+          # Version info of EVERY shipped binary, setup exe included
+          $files = @(Get-Item $new) + @(Get-ChildItem $app -Recurse -File | Where-Object { $_.Extension -in '.exe','.dll' })
+          $files | ForEach-Object { $v = $_.VersionInfo; "{0}`n  Company={1}`n  Description={2}`n  Product={3}`n  FileVersion={4}`n  ProductVersion={5}`n  Copyright={6}`n  OriginalName={7}`n  InternalName={8}" -f $_.FullName,$v.CompanyName,$v.FileDescription,$v.ProductName,$v.FileVersion,$v.ProductVersion,$v.LegalCopyright,$v.OriginalFilename,$v.InternalName } | Out-File -Encoding utf8 capture/allfiles-versioninfo.txt
+          Get-ChildItem -Recurse $app -Include *.json,*.txt,*.xml,*.js,*.html | Select-String -Pattern 'Nefzaoui|Mister|MDM' -List | ForEach-Object { $_.Path } | Out-File capture/leftover-text-files.txt
           Add-Type -AssemblyName System.Drawing
           '' | Out-File "$env:TEMP\t.torrent"
           $lnkAll = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter *.lnk -Recurse
