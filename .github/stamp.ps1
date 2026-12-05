@@ -26,15 +26,11 @@ function Patch($c){ foreach ($f in Get-ChildItem $data -Recurse -File -Filter *.
 # first start: write settings, then dismiss the browser offer once with "Don't ask again"
 Start-App; Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3
 Patch @{ language=$lang; language_asked=$true; always_dark=$false; dark_mode_support=$false }
-Start-App
-Snap 'offer'
-if ($lang -eq 'ar') { Click 473 551 } else { Click 629 551 }
-Snap 'after-offer'
-Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; KillApp
 foreach ($mode in @('light','dark')) {
   $on = ($mode -eq 'dark')
   Patch @{ always_dark=$on; dark_mode_support=$on }
   Start-App
+  foreach ($k in 1..4) { $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2 }
   Snap "empty-$mode"
   & $Exe /show about; Start-Sleep -Seconds 4
   Snap "about-$mode"
