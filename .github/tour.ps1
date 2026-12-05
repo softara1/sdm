@@ -16,6 +16,7 @@ KillApp
 $lang = if ($Pre -like '*ar') { 'ar' } else { 'en' }
 $mn = if ($lang -eq 'ar') { @{video='ف';opt='خ'} } else { @{video='v';opt='o'} }
 $key = if ($lang -eq 'ar') { @{t='ا';f='م';d='ل';v='ع';h='ت'} } else { @{t='t';f='f';d='d';v='v';h='h'} }
+function AltMenu($k) { if ($k -eq $key['t']) { $ws.SendKeys("%$($key['f'])"); Start-Sleep -Milliseconds 600; $ws.SendKeys($(if ($lang -eq 'ar') { '{RIGHT}' } else { '{LEFT}' })) } else { AltMenu $k } }
 if ($lang -eq 'ar') {
   Start-App; Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3
   foreach ($f in Get-ChildItem $data -Recurse -File -Filter *.json) { $t = Get-Content $f.FullName -Raw
@@ -39,7 +40,7 @@ $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 3; Snap '04-after-esc2'
 $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; Ensure-App
 Snap '05-main'
 # helpers dialog via Tasks > Download video from a page (installs yt-dlp and ffmpeg when asked)
-$ws.SendKeys("%$($key['t'])"); Start-Sleep -Seconds 1; $ws.SendKeys($mn.video); Start-Sleep -Seconds 3
+AltMenu $key['t']; Start-Sleep -Seconds 1; $ws.SendKeys($mn.video); Start-Sleep -Seconds 3
 Snap '06-helpers-start'
 $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2; Snap '07-helpers-step2'
 $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3; Snap '08-helpers-downloading'
@@ -49,14 +50,14 @@ $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Slee
 foreach ($m in 't','f','d','v','h') {
   $k = $key[$m]
   Ensure-App
-  $ws.SendKeys("%$k"); Start-Sleep -Seconds 1; Snap "menu-$m-00"
+  AltMenu $k; Start-Sleep -Seconds 1; Snap "menu-$m-00"
   foreach ($i in 1..22) { $ws.SendKeys('{DOWN}'); Start-Sleep -Milliseconds 400; Snap ("menu-$m-{0:D2}" -f $i) }
   $ws.SendKeys('{ESC}{ESC}'); Start-Sleep -Seconds 1
   # submenu pass
   $open = if ($lang -eq 'ar') { '{LEFT}' } else { '{RIGHT}' }
   foreach ($i in 1..22) {
     Ensure-App
-    $ws.SendKeys("%$k"); Start-Sleep -Milliseconds 700
+    AltMenu $k; Start-Sleep -Milliseconds 700
     $ws.SendKeys(('{DOWN}' * $i)); Start-Sleep -Milliseconds 400
     $ws.SendKeys($open); Start-Sleep -Milliseconds 700
     Snap ("sub-$m-{0:D2}" -f $i)
@@ -69,7 +70,7 @@ foreach ($m in 't','f','d','h') {
   foreach ($i in 1..16) {
     Ensure-App
     $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 300
-    $ws.SendKeys("%$k"); Start-Sleep -Milliseconds 700
+    AltMenu $k; Start-Sleep -Milliseconds 700
     $ws.SendKeys(('{DOWN}' * $i)); Start-Sleep -Milliseconds 300
     $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
     Snap ("win-$m-{0:D2}" -f $i)
@@ -77,13 +78,38 @@ foreach ($m in 't','f','d','h') {
   }
 }
 Ensure-App
+
+# --- View: language dialog, themes, interface size ---
+Ensure-App
+AltMenu $key['v']; Start-Sleep -Milliseconds 700; $ws.SendKeys('{DOWN}' * 11); Start-Sleep -Milliseconds 400; $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
+Snap 'lang-01'
+foreach ($i in 2..9) { $ws.SendKeys('{PGDN}'); Start-Sleep -Milliseconds 600; Snap ("lang-{0:D2}" -f $i) }
+$ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
+Ensure-App
+foreach ($n in 0..5) {
+  Ensure-App
+  AltMenu $key['v']; Start-Sleep -Milliseconds 700; $ws.SendKeys('{DOWN}' * 7); Start-Sleep -Milliseconds 400
+  $open = if ($lang -eq 'ar') { '{LEFT}' } else { '{RIGHT}' }
+  $ws.SendKeys($open); Start-Sleep -Milliseconds 500
+  if ($n -gt 0) { $ws.SendKeys('{DOWN}' * $n); Start-Sleep -Milliseconds 300 }
+  Snap ("theme-{0:D2}-menu" -f $n)
+  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2; Snap ("theme-{0:D2}-applied" -f $n)
+}
+foreach ($n in 0..4) {
+  Ensure-App
+  AltMenu $key['v']; Start-Sleep -Milliseconds 700; $ws.SendKeys('{DOWN}' * 8); Start-Sleep -Milliseconds 400
+  $ws.SendKeys($open); Start-Sleep -Milliseconds 500
+  if ($n -gt 0) { $ws.SendKeys('{DOWN}' * $n); Start-Sleep -Milliseconds 300 }
+  Snap ("uisize-{0:D2}-menu" -f $n)
+  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3; Snap ("uisize-{0:D2}-applied" -f $n)
+}
 # --- settings: every page ---
-$ws.SendKeys("%$($key['t'])"); Start-Sleep -Seconds 1; $ws.SendKeys($mn.opt); Start-Sleep -Seconds 3
+AltMenu $key['t']; Start-Sleep -Seconds 1; $ws.SendKeys($mn.opt); Start-Sleep -Seconds 3
 foreach ($i in 1..12) { Snap ("settings-{0:D2}" -f $i); $ws.SendKeys('^{TAB}'); Start-Sleep -Milliseconds 700 }
 $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
 # --- real YouTube download: Tasks > Download video from a page ---
 Ensure-App
-$ws.SendKeys("%$($key['t'])"); Start-Sleep -Seconds 1; $ws.SendKeys($mn.video); Start-Sleep -Seconds 3
+AltMenu $key['t']; Start-Sleep -Seconds 1; $ws.SendKeys($mn.video); Start-Sleep -Seconds 3
 Snap 'yt-01-dialog'
 Set-Clipboard -Value 'https://www.youtube.com/watch?v=jNQXAC9IVRw'
 $ws.SendKeys('^a'); $ws.SendKeys('^v'); Start-Sleep -Seconds 1; Snap 'yt-02-url'
