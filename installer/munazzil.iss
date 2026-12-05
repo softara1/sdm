@@ -28,9 +28,9 @@ ShowLanguageDialog=yes
 UsePreviousLanguage=no
 LicenseFile=..\LICENSE
 
-[Languages]
-Name: "english"; MessagesFile: "compiler:Default.isl"
-Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
+; The language list lives in langs.inc. The installer workflow regenerates it
+; from every translation Inno Setup itself ships (Arabic first, English second).
+#include "langs.inc"
 
 [Files]
 Source: "..\dist\munazzil.exe"; DestDir: "{app}"; Flags: ignoreversion
