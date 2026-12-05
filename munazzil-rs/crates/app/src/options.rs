@@ -350,7 +350,23 @@ impl OptionsDialog {
                 )
                 .clicked()
                 {
-                    crate::help::open_page("options.md");
+                    crate::help::open_page(&format!(
+                        "options.md#{}",
+                        match self.page {
+                            0 => "general",
+                            1 => "file-types",
+                            2 => "save-to",
+                            3 => "downloads",
+                            4 => "connection",
+                            5 => "proxy-socks",
+                            6 => "sites-logins",
+                            7 => "accounts",
+                            8 => "sounds",
+                            9 => "regional",
+                            10 => "archives",
+                            _ => "remote",
+                        }
+                    ));
                 }
                 if modal {
                     Outcome::Open

@@ -108,7 +108,20 @@ fn local_page(doc: &str, lang: &str) -> Option<String> {
 /// Never in an off-screen test run (SDM_OFFSCREEN), whose clicks come from scripts, not from a
 /// person at the browser.
 pub fn open_page(doc: &str) {
-    if !crate::offscreen() {
+    // Test runs only: SDM_HELP_LOG names a file that gets one line per page asked for (the
+    // address it resolves to), and SDM_TEST_HELP=1 lets an off-screen run open the browser.
+    if let Ok(log) = std::env::var("SDM_HELP_LOG") {
+        use std::io::Write;
+        let target = if doc.starts_with("http") || doc.is_empty() {
+            doc.to_owned()
+        } else {
+            page_url(doc, crate::i18n::code())
+        };
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(log) {
+            let _ = writeln!(f, "{doc}\t{target}");
+        }
+    }
+    if !crate::offscreen() || std::env::var_os("SDM_TEST_HELP").is_some_and(|v| v == "1") {
         // An address (a debrid service's token page) opens as it is.
         if doc.starts_with("https://") || doc.starts_with("http://") {
             crate::launch::open(doc);
