@@ -33,20 +33,24 @@ function Clean($vendor){
   foreach ($p in "HKCU:\Software\$vendor\Extensions","HKLM:\Software\$vendor\Extensions","HKCU:\Software\Policies\$vendor","HKLM:\Software\Policies\$vendor","HKLM:\Software\Wow6432Node\$vendor\Extensions") { Remove-Item $p -Recurse -Force -ErrorAction SilentlyContinue }
 }
 function Run($label,$exe,$vendor,$setup){
-  Get-Process chrome,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-  Clean 'Google\Chrome'; Clean 'Microsoft\Edge'
+  Get-Process chrome,msedge,brave -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Clean 'Google\Chrome'; Clean 'Microsoft\Edge'; Clean 'BraveSoftware\Brave-Browser'
   & $setup
   $ud = Join-Path $env:RUNNER_TEMP "ud-$label"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
   Start-Process $exe -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--window-position=0,0","--window-size=1100,750","chrome://extensions") 
   Start-Sleep 40
   Snap "$label-extensions"
-  Get-Process chrome,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 3
+  Get-Process chrome,msedge,brave -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 3
   $hits = Get-ChildItem $ud -Recurse -Include 'Secure Preferences','Preferences' -ErrorAction SilentlyContinue | Where-Object { (Get-Content $_.FullName -Raw) -match $id }
   L "$label : profile files mentioning the extension: $(@($hits).Count)"
   foreach ($h in $hits) { $j = Get-Content $h.FullName -Raw | ConvertFrom-Json; $e = $j.extensions.settings.$id; if ($e) { L "$label : state=$($e.state) location=$($e.location) disable_reasons=$($e.disable_reasons) path=$($e.path)" } }
   $inst = Get-ChildItem "$ud\Default\Extensions\$id" -ErrorAction SilentlyContinue; L "$label : extension folder in profile: $(@($inst).Count)"
 }
-foreach ($t in @(@('chrome',$chrome,'Google\Chrome'),@('edge',$edge,'Microsoft\Edge'))) {
+choco install brave -y --no-progress 2>&1 | Select-Object -Last 2 | Out-File "$Out\braveinstall.txt"
+$brave=(Get-ChildItem 'C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe' -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+$list=@(@('chrome',$chrome,'Google\Chrome'),@('edge',$edge,'Microsoft\Edge'))
+if ($brave) { L ("Brave: " + (Get-Item $brave).VersionInfo.ProductVersion); $list += ,@('brave',$brave,'BraveSoftware\Brave-Browser') } else { L 'Brave not installed' }
+foreach ($t in $list) {
   $n=$t[0]; $e=$t[1]; $v=$t[2]
   Run "$n-1-hkcu-ext-path" $e $v { New-Item "HKCU:\Software\$v\Extensions\$id" -Force | Out-Null; Set-ItemProperty "HKCU:\Software\$v\Extensions\$id" path $crx; Set-ItemProperty "HKCU:\Software\$v\Extensions\$id" version '1.0.0' }
   Run "$n-2-hkcu-ext-updateurl" $e $v { New-Item "HKCU:\Software\$v\Extensions\$id" -Force | Out-Null; Set-ItemProperty "HKCU:\Software\$v\Extensions\$id" update_url 'http://127.0.0.1:8124/update.xml' }
