@@ -10,7 +10,54 @@ import (
 
 	"munazzil/bridge"
 	"munazzil/mediapage"
+	"munazzil/toolfetch"
 )
+
+// ensureVideoTool returns the yt-dlp binary, fetching it from its official
+// release with checksum verification on first use. p may be nil (badge
+// paths without a popup); with a popup its window shows fetch progress.
+func (u *UI) ensureVideoTool(p *Popup) string {
+	if t := mediapage.FindTool(); t != "" {
+		return t
+	}
+	if u.mgr == nil {
+		return ""
+	}
+	cfg := u.mgr.ConfigDir()
+	tool := toolfetch.YtDlp()
+	if t := toolfetch.Cached(cfg, tool); t != "" {
+		return t
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Minute)
+	defer cancel()
+	if p != nil {
+		p.mu.Lock()
+		p.toolFetch = true
+		p.toolDone, p.toolTotal = 0, -1
+		p.mu.Unlock()
+		p.poke()
+	}
+	path, err := toolfetch.Ensure(ctx, cfg, tool, func(done, total int64) {
+		if p == nil {
+			return
+		}
+		p.mu.Lock()
+		p.toolDone, p.toolTotal = done, total
+		p.mu.Unlock()
+		p.poke()
+	})
+	if p != nil {
+		p.mu.Lock()
+		p.toolFetch = false
+		p.mu.Unlock()
+		p.poke()
+	}
+	if err != nil {
+		u.logMediaError("", "toolfetch", err)
+		return ""
+	}
+	return path
+}
 
 // addMediaPage backs the bridge's /api/add-media endpoint: the browser
 // badge sent a video page address (YouTube and similar). The bundled yt-dlp
@@ -26,7 +73,7 @@ func (u *UI) addMediaPage(ctx context.Context, pageURL, quality, format, referre
 		u.OpenMediaPopup(pageURL, quality, format)
 		return nil
 	}
-	tool := mediapage.FindTool()
+	tool := u.ensureVideoTool(nil)
 	if tool == "" {
 		u.logMediaError(pageURL, quality, fmt.Errorf("tool_missing"))
 		return fmt.Errorf("tool_missing")
@@ -79,7 +126,7 @@ func (u *UI) logMediaError(pageURL, quality string, err error) {
 // raw facts (ext, height, bitrate); the extension renders them in the
 // app's language, which is why Lang travels with the answer.
 func (u *UI) listMediaPage(ctx context.Context, pageURL string) (bridge.ListMediaResult, error) {
-	tool := mediapage.FindTool()
+	tool := u.ensureVideoTool(nil)
 	if tool == "" {
 		err := fmt.Errorf("tool_missing")
 		u.logMediaError(pageURL, "list", err)

@@ -81,6 +81,14 @@ type Popup struct {
 	lastT    time.Time
 	speed    int64
 
+	// First-run video-tool fetch (yt-dlp): shown inside the resolving stage.
+	toolFetch          bool
+	toolDone, toolTotal int64
+
+	// Per-connection live speed, keyed by each segment's Start offset.
+	segPrev  map[int64]segSample
+	segSpeed map[int64]int64
+
 	inv    func()
 	closed bool
 	// auto is set by the CI harness only (MNZ_POPUP_AUTO=start): press Start
@@ -245,11 +253,11 @@ func (p *Popup) probe() {
 }
 
 func (p *Popup) resolve() {
-	tool := mediapage.FindTool()
+	tool := p.u.ensureVideoTool(p)
 	var res mediapage.Result
 	var err error
 	if tool == "" {
-		err = fmt.Errorf("tool_missing")
+		err = fmt.Errorf("tool_fetch_failed")
 	} else {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
 		defer cancel()
@@ -347,8 +355,8 @@ func popupErrText(e string, media bool) string {
 	switch {
 	case strings.Contains(l, "web_page"):
 		return "هذا الرابط يفتح صفحة ويب وليس ملفا. افتح الصفحة في المتصفح واضغط رابط التحميل الحقيقي (أو سجّل الدخول أولا)"
-	case strings.Contains(l, "tool_missing"):
-		return "أداة الفيديو غير موجودة: ضع مجلد bin بجوار munazzil.exe"
+	case strings.Contains(l, "tool_fetch_failed"), strings.Contains(l, "tool_missing"):
+		return "تعذّر تجهيز أداة الفيديو (تحتاج إنترنت لأول مرة). تحقق من الاتصال ثم أعد المحاولة"
 	case strings.Contains(l, "needs_merge"):
 		return "هذه الجودة تحتاج دمج صوت وصورة وهو غير متوفر. اختر جودة أقل"
 	case mediapage.NeedsSignIn(e):
@@ -518,6 +526,26 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 			}
 			p.speed = (p.speed*2 + s) / 3
 			p.lastDone, p.lastT = info.Done, now
+			// Per-connection speeds from the same sampling tick. A segment
+			// keeps its Start across re-splits, so it is a stable key; new
+			// split children simply appear with no history yet.
+			if p.segPrev == nil {
+				p.segPrev = map[int64]segSample{}
+				p.segSpeed = map[int64]int64{}
+			}
+			for _, sg := range info.Segs {
+				if prev, ok := p.segPrev[sg.Start]; ok {
+					pdt := now.Sub(prev.t).Seconds()
+					if pdt > 0 {
+						ps := int64(float64(sg.Done-prev.done) / pdt)
+						if ps < 0 || info.Status != engine.StatusRunning {
+							ps = 0
+						}
+						p.segSpeed[sg.Start] = (p.segSpeed[sg.Start]*2 + ps) / 3
+					}
+				}
+				p.segPrev[sg.Start] = segSample{done: sg.Done, t: now}
+			}
 		}
 	}
 
@@ -560,6 +588,14 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 		msg := "جارٍ قراءة معلومات الملف..."
 		if p.media {
 			msg = "جارٍ تجهيز الفيديو (قد يأخذ دقيقة)..."
+		}
+		if p.toolFetch {
+			msg = "أول مرة: جارٍ تحميل أداة الفيديو من مصدرها الرسمي والتحقق منها..."
+			if p.toolTotal > 0 {
+				msg += fmt.Sprintf(" %s / %s", humanBytes(p.toolDone), humanBytes(p.toolTotal))
+			} else if p.toolDone > 0 {
+				msg += " " + humanBytes(p.toolDone)
+			}
 		}
 		kids = append(kids, layout.Rigid(pu.lbl(13, pal.accent, msg, text.End, 1)), sp(10),
 			layout.Rigid(func(gtx layout.Context) layout.Dimensions {
@@ -900,6 +936,9 @@ func (p *Popup) Layout(gtx layout.Context, snap []engine.Info) layout.Dimensions
 					inf = "اكتمل"
 				} else if status != engine.StatusRunning {
 					inf = "متوقف"
+				} else if sp := p.segSpeed[sg.Start]; sp > 0 {
+					rem := sg.End - sg.Start + 1 - sg.Done
+					inf = fmt.Sprintf("%s/ث   %s", humanBytes(sp), fmtETA(rem/sp))
 				}
 				return pu.lbl(11, pal.text, fmt.Sprintf("%d   %s   %s", i+1, humanBytes(sg.Done), inf), text.End, 1)
 			}
@@ -1043,4 +1082,10 @@ func popupOpenWith(path string) {
 		return
 	}
 	popupOpenFile(path)
+}
+
+// segSample is one per-connection progress reading for speed sampling.
+type segSample struct {
+	done int64
+	t    time.Time
 }

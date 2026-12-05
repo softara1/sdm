@@ -759,9 +759,17 @@ func (d *Download) run(ctx context.Context, client *http.Client, segCount int) {
 }
 
 func (d *Download) runSegmented(ctx context.Context, client *http.Client, segCount int) {
+	if segCount < 1 {
+		segCount = 1
+	}
 	d.mu.Lock()
 	if len(d.Segments) == 0 {
 		d.Segments = splitSegments(d.Size, segCount)
+	}
+	// Preallocate to the re-split ceiling so appending a split never moves
+	// the backing array: the *Segment a worker holds stays valid all run.
+	if cap(d.Segments) < maxSegs(segCount) {
+		d.Segments = append(make([]Segment, 0, maxSegs(segCount)), d.Segments...)
 	}
 	d.mu.Unlock()
 	f, err := os.OpenFile(d.partPath(), os.O_CREATE|os.O_WRONLY, 0o644)
@@ -777,24 +785,58 @@ func (d *Download) runSegmented(ctx context.Context, client *http.Client, segCou
 		}
 	}
 	var wg sync.WaitGroup
+	// A worker pool keeps at most segCount connections busy. A resumed
+	// download can hold more segments than segCount (re-splits persist),
+	// so unfinished segments beyond the cap wait in pending. A worker
+	// that finishes successfully hands its slot to the next pending
+	// segment, or halves the largest remaining range when none wait.
+	d.mu.Lock()
+	var pending []int
 	for i := range d.Segments {
-		seg := &d.Segments[i]
-		if seg.complete() {
-			continue
+		if !d.Segments[i].complete() {
+			pending = append(pending, i)
 		}
+	}
+	active := 0
+	var launch func(idx int)
+	launch = func(idx int) {
+		active++
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if err := d.runSegment(ctx, client, f, seg); err != nil &&
-				!errors.Is(err, context.Canceled) {
-				d.mu.Lock()
-				if d.runErr == nil {
-					d.runErr = err
+			split := false
+			err := d.runSegment(ctx, client, f, &d.Segments[idx])
+			d.mu.Lock()
+			active--
+			if err != nil && !errors.Is(err, context.Canceled) && d.runErr == nil {
+				d.runErr = err
+			}
+			if ctx.Err() == nil {
+				switch {
+				case len(pending) > 0:
+					ni := pending[0]
+					pending = pending[1:]
+					launch(ni)
+				case err == nil && d.runErr == nil:
+					if ni, ok := d.splitLargestLocked(segCount); ok {
+						split = true
+						launch(ni)
+					}
 				}
-				d.mu.Unlock()
+			}
+			d.mu.Unlock()
+			if split {
+				// Persist the refined map so a crash resumes with it.
+				d.saveState()
 			}
 		}()
 	}
+	for active < segCount && len(pending) > 0 {
+		idx := pending[0]
+		pending = pending[1:]
+		launch(idx)
+	}
+	d.mu.Unlock()
 	wg.Wait()
 	f.Close()
 	if errors.Is(d.firstErr(), errResourceChanged) {
@@ -822,7 +864,10 @@ func (d *Download) runSegmented(ctx context.Context, client *http.Client, segCou
 // runSegment fetches one segment with retries and backoff.
 func (d *Download) runSegment(ctx context.Context, client *http.Client, f *os.File, seg *Segment) error {
 	for attempt := 0; ; attempt++ {
-		if seg.complete() {
+		d.mu.Lock()
+		complete := seg.complete()
+		d.mu.Unlock()
+		if complete {
 			return nil
 		}
 		err := d.fetchRange(ctx, client, f, seg)
@@ -848,13 +893,23 @@ func (d *Download) runSegment(ctx context.Context, client *http.Client, f *os.Fi
 }
 
 // fetchRange streams one segment body to its offsets in the part file.
+// A re-split may shrink seg.End mid-flight; the worker then stops at the
+// new boundary and lets the new segment fetch the tail, never writing
+// past the live End.
 func (d *Download) fetchRange(ctx context.Context, client *http.Client, f *os.File, seg *Segment) error {
+	d.mu.Lock()
 	from := seg.Start + seg.Done
+	reqEnd := seg.End
+	d.mu.Unlock()
+	if from > reqEnd {
+		// A re-split took the whole tail between attempts: nothing to do.
+		return nil
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, d.URL, nil)
 	if err != nil {
 		return err
 	}
-	req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", from, seg.End))
+	req.Header.Set("Range", fmt.Sprintf("bytes=%d-%d", from, reqEnd))
 	// If-Range guards resume against the server replacing the file: a
 	// validator that no longer matches makes the server answer 200 with
 	// a full body. Weak ETags never match If-Range, so fall back to
@@ -901,7 +956,9 @@ func (d *Download) fetchRange(ctx context.Context, client *http.Client, f *os.Fi
 	}
 	// Reject impossible response boundaries before touching the part file.
 	// A server may return a smaller valid range; retry its remaining bytes.
-	if rEnd < rStart || rEnd > seg.End || rTotal <= rEnd {
+	// reqEnd, not the live seg.End, is the ceiling: a re-split shrink must
+	// not make an honest in-flight response look invalid.
+	if rEnd < rStart || rEnd > reqEnd || rTotal <= rEnd {
 		return fmt.Errorf("invalid Content-Range end: %q", resp.Header.Get("Content-Range"))
 	}
 	length := rEnd - rStart + 1
@@ -920,19 +977,43 @@ func (d *Download) fetchRange(ctx context.Context, client *http.Client, f *os.Fi
 		}
 		n, rerr := body.Read(buf)
 		if n > 0 {
-			wn, werr := f.WriteAt(buf[:n], off)
+			// Write only up to the live End: a re-split may have handed
+			// the tail to a new segment since this response began.
+			d.mu.Lock()
+			allow := seg.End - off + 1
+			d.mu.Unlock()
+			if allow <= 0 {
+				return nil
+			}
+			chunk := buf[:n]
+			if int64(n) > allow {
+				chunk = buf[:allow]
+			}
+			wn, werr := f.WriteAt(chunk, off)
 			if werr != nil {
 				return werr
 			}
 			off += int64(wn)
 			d.mu.Lock()
 			seg.Done += int64(wn)
+			complete := seg.complete()
 			d.mu.Unlock()
 			atomic.AddInt64(&d.done, int64(wn))
 			d.maybeSaveState()
+			if complete {
+				return nil
+			}
+			if wn < n {
+				// Stopped at the shrunk boundary; the new segment
+				// fetches the rest.
+				return nil
+			}
 		}
 		if rerr == io.EOF {
-			if !seg.complete() {
+			d.mu.Lock()
+			complete := seg.complete()
+			d.mu.Unlock()
+			if !complete {
 				if off == rEnd+1 {
 					return errPartialRange
 				}
