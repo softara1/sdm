@@ -254,6 +254,11 @@ impl Extension {
                     if let Some(dir) = exe.parent() {
                         let folder = if is_gecko(name) { dir.join("extension") } else { dir.join("extension").join("chromium") };
                         crate::launch::open(folder);
+                        // The three short steps, in the interface language, beside it.
+                        let steps = dir.join("extension").join(if crate::i18n::code() == "ar" { "STEPS-ar.txt" } else { "STEPS-en.txt" });
+                        if steps.exists() {
+                            crate::launch::open(steps);
+                        }
                     }
                 }
                 let page = if is_gecko(name) {

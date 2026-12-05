@@ -43,7 +43,7 @@ pub fn chromium_ids() -> Vec<&'static str> {
 /// install from it), once it is listed: the listing's own address, its name then its ID.
 pub fn store_page() -> Option<String> {
     store_id()
-        .map(|id| format!("https://chromewebstore.google.com/detail/mister-download-manager/{id}"))
+        .map(|id| format!("https://chromewebstore.google.com/detail/sudan-download-manager/{id}"))
 }
 
 /// The tutorial that adds the extension: from the stores, and by hand (a build of its own, or
@@ -135,7 +135,7 @@ mod tests {
         assert_eq!(
             store_page().as_deref(),
             Some(
-                "https://chromewebstore.google.com/detail/mister-download-manager/ejoleppdfgjdndddcjoehopknmlglojp"
+                "https://chromewebstore.google.com/detail/sudan-download-manager/ejoleppdfgjdndddcjoehopknmlglojp"
             )
         );
     }
