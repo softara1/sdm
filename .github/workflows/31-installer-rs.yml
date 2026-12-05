@@ -45,6 +45,32 @@ jobs:
         run: |
           Invoke-WebRequest 'https://github.com/anefzaoui/misterdownloadmanager/releases/download/v0.5.2/MisterDownloadManager-0.5.2-setup.exe' -OutFile official-setup.exe
           (Get-FileHash official-setup.exe -Algorithm SHA256).Hash
+      - name: Installer size measurements
+        shell: pwsh
+        working-directory: munazzil-rs
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          $src = Get-Content tools\installer\mdm.iss -Raw
+          New-Item -ItemType Directory -Force ..\capture | Out-Null
+          $res = @()
+          $off = (Get-Item ..\official-setup.exe).Length
+          $res += "official MDM 0.5.2 setup: $off"
+          $variants = @{
+            'A-no-wizard-art' = ($src -replace '(?m)^WizardImageFile=.*\r?\n','' -replace '(?m)^WizardSmallImageFile=.*\r?\n','')
+            'B-current-24bit-bmp' = $src
+            'C-8bit-bmp' = ($src -replace 'art\\','art8\\')
+            'D-png' = ($src -replace 'art\\','artpng\\' -replace '\.bmp','.png')
+            'E-one-size-only-8bit' = ($src -replace 'art\\wizard-100.bmp,art\\wizard-150.bmp,art\\wizard-200.bmp','art8\wizard-100.bmp' -replace 'art\\small-100.bmp,art\\small-150.bmp,art\\small-200.bmp','art8\small-100.bmp')
+          }
+          foreach ($k in $variants.Keys | Sort-Object) {
+            $f = "tools\installer\measure-$k.iss"
+            $variants[$k] | Set-Content $f -Encoding UTF8
+            & $iscc /Qp "/DAppVersion=0.5.2" "/Omeasure-out" "/Fm-$k" $f 2>&1 | Select-Object -Last 3
+            $o = Get-Item "measure-out\m-$k.exe" -ErrorAction SilentlyContinue
+            $res += "$k : $($o.Length)"
+          }
+          $res | Tee-Object ..\capture\size-report.txt
+          Get-ChildItem target\release\*.exe | ForEach-Object { "$($_.Name) $($_.Length)" } | Tee-Object -Append ..\capture\size-report.txt
       - name: Screenshots of both installers
         shell: pwsh
         run: |
