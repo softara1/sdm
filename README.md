@@ -60,10 +60,10 @@
 المتصفحات تمنع التثبيت الصامت للإضافات، فالتثبيت يحتاج ضغطتين منك في المتصفح.
 
 ### أسئلة شائعة
-**هل البرنامج مجاني؟** نعم، مجاني بالكامل ومفتوح المصدر.
-**هل يعمل بدون الإضافة؟** نعم. الإضافة تلتقط تنزيلات المتصفح فقط، ويمكنك لصق الروابط في البرنامج مباشرة.
-**هل يحتاج حساباً؟** لا توجد حسابات في البرنامج. يتصل بالإنترنت للتنزيلات التي تطلبها، وللتحقق من التحديثات، وللأدوات التي توافق على تنزيلها.
-**وجدت مشكلة؟** راجع [`SECURITY.md`](SECURITY.md) للمشاكل الأمنية و[`CONTRIBUTING.md`](CONTRIBUTING.md) للمساهمة.
+- **هل البرنامج مجاني؟** نعم، مجاني بالكامل ومفتوح المصدر.
+- **هل يعمل بدون الإضافة؟** نعم. الإضافة تلتقط تنزيلات المتصفح فقط، ويمكنك لصق الروابط في البرنامج مباشرة.
+- **هل يحتاج حساباً؟** لا توجد حسابات في البرنامج. يتصل بالإنترنت للتنزيلات التي تطلبها، وللتحقق من التحديثات، وللأدوات التي توافق على تنزيلها.
+- **وجدت مشكلة؟** راجع [`SECURITY.md`](SECURITY.md) للمشاكل الأمنية و[`CONTRIBUTING.md`](CONTRIBUTING.md) للمساهمة.
 
 ### الرخصة والشكر
 SDM برنامج حر برخصة **GPL-3.0-or-later**، وهو نسخة معدّلة من مشروع حر مفتوح المصدر. التفاصيل الكاملة والشكر للمشروع الأصلي وللمكتبات والأدوات في [`sdm/NOTICE.md`](sdm/NOTICE.md) و[`sdm/ATTRIBUTION.md`](sdm/ATTRIBUTION.md). النص الكامل للرخصة في [`LICENSE`](LICENSE).
@@ -103,10 +103,10 @@ After setup, the "Add SDM to your browser" window opens. Pick your browser, clic
 Browsers block silent extension installs, so adding it takes two clicks of your own in the browser.
 
 ### FAQ
-**Is it free?** Yes, fully free and open source.
-**Does it work without the extension?** Yes. The extension only catches browser downloads. You can paste links into SDM directly.
-**Does it need an account?** SDM has no accounts. It goes online for the downloads you ask for, for update checks, and for tools you agree to fetch.
-**Found a problem?** See [`SECURITY.md`](SECURITY.md) for security issues and [`CONTRIBUTING.md`](CONTRIBUTING.md) to contribute.
+- **Is it free?** Yes, fully free and open source.
+- **Does it work without the extension?** Yes. The extension only catches browser downloads. You can paste links into SDM directly.
+- **Does it need an account?** SDM has no accounts. It goes online for the downloads you ask for, for update checks, and for tools you agree to fetch.
+- **Found a problem?** See [`SECURITY.md`](SECURITY.md) for security issues and [`CONTRIBUTING.md`](CONTRIBUTING.md) to contribute.
 
 ### Licence and credits
 SDM is free software under **GPL-3.0-or-later**. It is a modified version of an open-source project; the original project, its author, and the libraries and tools SDM uses are credited in [`sdm/NOTICE.md`](sdm/NOTICE.md) and [`sdm/ATTRIBUTION.md`](sdm/ATTRIBUTION.md). The full licence text is in [`LICENSE`](LICENSE).
