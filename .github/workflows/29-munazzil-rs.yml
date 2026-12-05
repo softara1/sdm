@@ -41,20 +41,48 @@ jobs:
           New-Item -ItemType Directory -Force capture | Out-Null
           function Snap($n){ Start-Sleep -Milliseconds 800; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture/$n.png"); $g.Dispose(); $im.Dispose() }
           $ws = New-Object -ComObject WScript.Shell
-          $p = Start-Process -FilePath munazzil-rs/target/release/munazzil.exe -PassThru
+          $exe = (Resolve-Path munazzil-rs/target/release/munazzil.exe).Path
+          # --- English (default) ---
+          $p = Start-Process -FilePath $exe -PassThru
           Start-Sleep -Seconds 8
-          Snap 'm-1-wizard-language'
+          Snap 'en-1-wizard'
           $ws.AppActivate($p.Id) | Out-Null
-          foreach ($i in 2,3,4) {
-            $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
-            Snap "m-$i-wizard-step"
-          }
+          foreach ($i in 2,3,4) { $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2 }
+          Snap 'en-2-after-wizard'
           $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
-          Snap 'm-5-main'
-          $ws.SendKeys('{F1}'); Start-Sleep -Seconds 2
-          Snap 'm-6-after-f1'
+          Snap 'en-3-main'
           $ws.SendKeys('%h'); Start-Sleep -Seconds 1
-          Snap 'm-7-help-menu'
+          Snap 'en-4-help-menu'
+          $ws.SendKeys('{ESC}{ESC}')
+          Start-Sleep -Seconds 2
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
+          # --- find settings and switch to Arabic ---
+          $dir = Join-Path $env:APPDATA 'munazzil'
+          Get-ChildItem $dir -Recurse -File | Select-Object FullName,Length | Out-File capture/datadir.txt
+          $found = $false
+          foreach ($f in Get-ChildItem $dir -Recurse -File -Filter *.json) {
+            $t = Get-Content $f.FullName -Raw
+            if ($t -match '"language_asked"') {
+              $j = $t | ConvertFrom-Json
+              $j.language = 'ar'; $j.language_asked = $true
+              $j | ConvertTo-Json -Depth 50 | Set-Content $f.FullName -Encoding UTF8
+              "patched $($f.Name)" | Out-File capture/patch.txt; $found = $true
+            }
+          }
+          if (-not $found) { "no settings file found" | Out-File capture/patch.txt }
+          # --- Arabic ---
+          $p = Start-Process -FilePath $exe -PassThru
+          Start-Sleep -Seconds 8
+          Snap 'ar-1-start'
+          $ws.AppActivate($p.Id) | Out-Null
+          $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
+          Snap 'ar-2-main'
+          $ws.SendKeys('%h'); Start-Sleep -Seconds 1
+          Snap 'ar-3-menu'
+          $ws.SendKeys('{ESC}{ESC}'); Start-Sleep -Seconds 1
+          $ws.SendKeys('{F1}'); Start-Sleep -Seconds 2
+          Snap 'ar-4-f1'
           "alive=$(-not $p.HasExited)" | Out-File capture/run.txt
       - uses: actions/upload-artifact@v4
         if: always()
@@ -64,3 +92,4 @@ jobs:
           retention-days: 7
 # build 2
 # build 3
+# build 4
