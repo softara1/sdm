@@ -28,10 +28,12 @@ fn main() {
         res.set_icon("assets/icons/app/mdm.ico")
             .set("ProductName", "Sudan Download Manager")
             .set("FileDescription", "Sudan Download Manager")
-            .set("CompanyName", "Ahmed Nefzaoui")
+            .set("OriginalFilename", "sdm.exe")
+            .set("InternalName", "sdm")
+            .set("CompanyName", "Softara Team")
             .set(
                 "LegalCopyright",
-                "Copyright (C) 2026 Ahmed Nefzaoui. GPL-3.0-or-later.",
+                "SDM by Softara Team. Based on Mister Download Manager, (C) Ahmed Nefzaoui, GPL-3.0-or-later",
             );
         if let Err(e) = res.compile() {
             // A missing resource compiler must not break the build; the window still sets

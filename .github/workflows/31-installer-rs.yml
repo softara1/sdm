@@ -144,6 +144,8 @@ jobs:
           $app = "$env:LOCALAPPDATA\Programs\SDM"
           Get-ChildItem -Recurse $app | Select-Object FullName,Length | Out-File capture/installed-files.txt
           if (-not (Test-Path "$app\sdm.exe")) { throw 'sdm.exe missing' }
+          (Get-Item "$app\sdm.exe").VersionInfo | Format-List * | Out-File capture/versioninfo.txt
+          Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -match 'Sudan|SDM|منزّل' } | Format-List DisplayName,DisplayIcon,Publisher,URLInfoAbout,InstallLocation | Out-File capture/uninstall-entry.txt
           'installed ok' | Out-File capture/install-proof.txt
           Add-Type -AssemblyName System.Drawing
           '' | Out-File "$env:TEMP\t.torrent"
@@ -173,3 +175,4 @@ jobs:
 # icons audit
 # r2
 # r3
+# r4
