@@ -1363,8 +1363,8 @@
    "text": "대부분의 번역은 기계 번역되었으며 원어민의 검토를 기다리고 있으므로 일부 표현이 어색하게 들릴 수 있습니다. 아직 번역되지 않은 텍스트는 영어로 표시됩니다. 언어에 능통하다면 직접 수정할 수 있습니다. 각 언어는 저장소에 일반 텍스트 파일로 있으며, <g1>번역 가이드</g1>는 풀 리퀘스트 또는 이슈로 변경 사항을 보내는 방법을 안내합니다."
   },
   "15ce0de13b8b0839": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected…",
-   "text": "예. MDM은 IDM의 익숙한 명령줄 스위치를 지원하며, 터미널에서 다운로드할 수 있는 munazzil-cli를 제공하고, 로컬 토큰 보호 자동화 API를 갖추고 있습니다."
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected…",
+   "text": "예. MDM은 IDM의 익숙한 명령줄 스위치를 지원하며, 터미널에서 다운로드할 수 있는 sdm-cli를 제공하고, 로컬 토큰 보호 자동화 API를 갖추고 있습니다."
   },
   "15f41ea989aec521": {
    "source": "<g1>Base16 and pywal colour schemes as themes</g1>: a Base16 or Base24 scheme (<x2/>, the classic layout and tinted-theming's <x3/> one) or pywal's <x4/> (wallust's pywal-shaped one too), added with <g5>View → Theme → Add a theme file…</g5> or put in the themes folder, is a theme on the classic look: only the colours change. base00 and base01 are the backgrounds, base05 and base04 the text, base0D the focus, the selection and the progress bar (pywal: its background and foreground, color4); text is kept at 4.5:1 or more against every background and the accent at 3:1, moved a little where a scheme falls short. Once <x6/> has run, <g7>View → Theme</g7> lists <g8>pywal</g8>, read from where pywal writes it (<x9/>, <x10/> on Windows), and SDM follows each new wallpaper's colours within two seconds. A theme file can <x11/> a scheme to change more than its colours.",
@@ -2715,8 +2715,8 @@
    "text": "Ctrl+클릭"
   },
   "2a6ff2c6c070bf78": {
-   "source": "SDM comes with an MCP server, munazzil-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
-   "text": "MDM에는 MCP 서버인 munazzil-mcp가 함께 제공되므로 MCP를 지원하는 AI 어시스턴트(Claude Desktop, Claude Code, Cursor, VS Code 등)는 다음을 수행할 수 있습니다."
+   "source": "SDM comes with an MCP server, sdm-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
+   "text": "MDM에는 MCP 서버인 sdm-mcp가 함께 제공되므로 MCP를 지원하는 AI 어시스턴트(Claude Desktop, Claude Code, Cursor, VS Code 등)는 다음을 수행할 수 있습니다."
   },
   "2a737f9f3c493f67": {
    "source": "Machine translations in all 85 languages were checked again against the English and corrected.",
@@ -3623,8 +3623,8 @@
    "text": "MDM이 최소화되거나 트레이에 있는 동안 마그넷 링크 또는 브라우저 다운로드가 도착해도 더 이상 충돌이 발생하지 않습니다."
   },
   "3831fc934d2fedc1": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
-   "text": "예. MDM에는 MCP 서버(munazzil-mcp)가 포함되어 있습니다. Claude Desktop, Claude Code, Cursor, VS Code 또는 MCP를 지원하는 다른 비서에 추가하면…"
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
+   "text": "예. MDM에는 MCP 서버(sdm-mcp)가 포함되어 있습니다. Claude Desktop, Claude Code, Cursor, VS Code 또는 MCP를 지원하는 다른 비서에 추가하면…"
   },
   "3839c8fd3657fbc0": {
    "source": "For new downloads:",
@@ -14027,8 +14027,8 @@
    "text": "<g1>작업 집합</g1>(세부 정보 탭에서 열 추가)은 다른 프로그램과 공유되는 메모리까지 포함합니다. MDM은 그래픽 카드로 창을 그리므로 그래픽 드라이버의 메모리도 포함되어 총 약 120 MB입니다."
   },
   "db518ca5cd5e57ca": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
-   "text": "예. MDM은 IDM의 익숙한 명령줄 스위치를 지원하며, 터미널에서 다운로드할 수 있는 munazzil-cli를 제공하고, 다운로드를 나열, 일시 중지, 시작 및 제거할 수 있는 로컬 토큰 보호 자동화 API를 갖추고 있습니다. 이 API는 사용자가 켤 때까지 꺼져 있습니다. 명령줄 및 자동화를 참조하세요."
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
+   "text": "예. MDM은 IDM의 익숙한 명령줄 스위치를 지원하며, 터미널에서 다운로드할 수 있는 sdm-cli를 제공하고, 다운로드를 나열, 일시 중지, 시작 및 제거할 수 있는 로컬 토큰 보호 자동화 API를 갖추고 있습니다. 이 API는 사용자가 켤 때까지 꺼져 있습니다. 명령줄 및 자동화를 참조하세요."
   },
   "db5e343720753d5c": {
    "source": "A split button's divider at rest: its shadow",
@@ -14327,8 +14327,8 @@
    "text": "직접 확인해 보세요. 무료입니다."
   },
   "e1846d6a94dee510": {
-   "source": "munazzil-cli",
-   "text": "munazzil-cli"
+   "source": "sdm-cli",
+   "text": "sdm-cli"
   },
   "e184a8bf2e5e8059": {
    "source": "<g1>The progress window's Speed Limiter</g1> took a speed set with a screen reader or UI Automation only after the focus moved on, and its \"Remember Speed Limiter settings for this file\" check box had no name. A speed set that way applies at once, and the box is named.",
@@ -15335,8 +15335,8 @@
    "text": "MDM에 전혀 연결할 수 없는 경우(제거되었거나 도우미가 등록되지 않은 경우) 다운로드는 브라우저에 남으므로 아무것도 손실되지 않으며, 도구 모음 버튼에 빨간색 <g1>!</g1>이 표시됩니다. <g2>브라우저와 MDM이 연결되지 않음</g2>을 참조하거나 <g3>옵션 → 일반 → 브라우저 통합 테스트...</g3>를 실행하십시오."
   },
   "f0122065c2796282": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
-   "text": "예. MDM에는 MCP 서버(munazzil-mcp)가 포함되어 있습니다. Claude Desktop, Claude Code, Cursor, VS Code 또는 MCP를 지원하는 다른 비서에 추가하면, 사용자의 말로 다운로드 목록을 보거나, 추가하거나, 일시 중지하거나, 다시 시작하거나, 제거하도록 요청할 수 있습니다. 이 기능은 컴퓨터의 MDM에서만 작동하며, 자동화 API가 켜져 있어야 합니다. AI 비서를 참조하세요."
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
+   "text": "예. MDM에는 MCP 서버(sdm-mcp)가 포함되어 있습니다. Claude Desktop, Claude Code, Cursor, VS Code 또는 MCP를 지원하는 다른 비서에 추가하면, 사용자의 말로 다운로드 목록을 보거나, 추가하거나, 일시 중지하거나, 다시 시작하거나, 제거하도록 요청할 수 있습니다. 이 기능은 컴퓨터의 MDM에서만 작동하며, 자동화 API가 켜져 있어야 합니다. AI 비서를 참조하세요."
   },
   "f0158ad929a46bdf": {
    "source": "<g1>System keychain support:</g1> passwords and account sign-ins are now kept in your system's keychain, not in SDM's settings.",
@@ -16263,8 +16263,8 @@
    "text": "<g1><g2></g2></g1> <g3>모든 연결을 실시간으로</g3> <g4>각 연결의 진행 상황과 속도, 남은 시간이 표시됩니다. 중단된 지점부터 안전하게 다시 다운로드할 수 있습니다.</g4>"
   },
   "fe37ffc179d02087": {
-   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>munazzil</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
-   "text": "<g1>docker/unraid.xml</g1>은 템플릿입니다. 이를 플래시 드라이브의 <x2/>로 복사한 다음 <g3>Docker → 컨테이너 추가</g3>를 선택하고 <g4>munazzil</g4>를 선택합니다. 이는 <x5/>를 <x6/>에, <x7/>를 공유에, 포트 8463을 매핑하고, Unraid의 공유가 예상하는 대로 <x8/>(99:100)로 실행됩니다. 이미지는 서버에서 먼저 빌드하거나(위 참조) 사용하는 레지스트리로 푸시해야 합니다. 컨테이너 로그에 폴더가 다른 사용자에 속한다고 표시되면 <x9/>에 한 번 할당하세요: <x10/>."
+   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>sdm</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
+   "text": "<g1>docker/unraid.xml</g1>은 템플릿입니다. 이를 플래시 드라이브의 <x2/>로 복사한 다음 <g3>Docker → 컨테이너 추가</g3>를 선택하고 <g4>sdm</g4>를 선택합니다. 이는 <x5/>를 <x6/>에, <x7/>를 공유에, 포트 8463을 매핑하고, Unraid의 공유가 예상하는 대로 <x8/>(99:100)로 실행됩니다. 이미지는 서버에서 먼저 빌드하거나(위 참조) 사용하는 레지스트리로 푸시해야 합니다. 컨테이너 로그에 폴더가 다른 사용자에 속한다고 표시되면 <x9/>에 한 번 할당하세요: <x10/>."
   },
   "fe3ad5eb0f0ce650": {
    "source": "The software is provided <g1>\"as is\", without warranty of any kind</g1>, express or implied, including the implied warranties of merchantability and fitness for a particular purpose. The entire risk as to its quality and performance is with you. See sections 15 and 16 of the GPL. Keep backups of anything important.",

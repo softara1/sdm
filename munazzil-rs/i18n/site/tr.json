@@ -1363,8 +1363,8 @@
    "text": "Çevirilerin çoğu makine tarafından yazılmıştır ve ana dili konuşan birinin kontrol etmesini beklemektedir, bu nedenle bazı ifadeler yanlış gelebilir. Henüz çevrilmemiş bir metin İngilizce olarak gösterilir. Bir dili iyi konuşuyorsanız, bunu düzeltebilirsiniz: her biri depoda düz metin dosyasıdır ve <g1>çeviri rehberi</g1> değişiklikleri nasıl göndereceğinizi (çekme isteği veya sorun olarak) gösterir."
   },
   "15ce0de13b8b0839": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected…",
-   "text": "Evet. SDM, IDM'nin bilinen komut satırı anahtarlarını kabul eder, terminalden indirmeler için munazzil-cli ile birlikte gelir ve yerel, belirteç korumalı bir otomasyon API'sine sahiptir…"
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected…",
+   "text": "Evet. SDM, IDM'nin bilinen komut satırı anahtarlarını kabul eder, terminalden indirmeler için sdm-cli ile birlikte gelir ve yerel, belirteç korumalı bir otomasyon API'sine sahiptir…"
   },
   "15f41ea989aec521": {
    "source": "<g1>Base16 and pywal colour schemes as themes</g1>: a Base16 or Base24 scheme (<x2/>, the classic layout and tinted-theming's <x3/> one) or pywal's <x4/> (wallust's pywal-shaped one too), added with <g5>View → Theme → Add a theme file…</g5> or put in the themes folder, is a theme on the classic look: only the colours change. base00 and base01 are the backgrounds, base05 and base04 the text, base0D the focus, the selection and the progress bar (pywal: its background and foreground, color4); text is kept at 4.5:1 or more against every background and the accent at 3:1, moved a little where a scheme falls short. Once <x6/> has run, <g7>View → Theme</g7> lists <g8>pywal</g8>, read from where pywal writes it (<x9/>, <x10/> on Windows), and SDM follows each new wallpaper's colours within two seconds. A theme file can <x11/> a scheme to change more than its colours.",
@@ -2719,8 +2719,8 @@
    "text": "Ctrl+tıkla"
   },
   "2a6ff2c6c070bf78": {
-   "source": "SDM comes with an MCP server, munazzil-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
-   "text": "SDM, bir MCP sunucusu olan munazzil-mcp ile birlikte gelir, böylece MCP'yi destekleyen bir yapay zeka asistanı (Claude Desktop, Claude Code, Cursor, VS Code ve diğerleri) şunları yapabilir..."
+   "source": "SDM comes with an MCP server, sdm-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
+   "text": "SDM, bir MCP sunucusu olan sdm-mcp ile birlikte gelir, böylece MCP'yi destekleyen bir yapay zeka asistanı (Claude Desktop, Claude Code, Cursor, VS Code ve diğerleri) şunları yapabilir..."
   },
   "2a737f9f3c493f67": {
    "source": "Machine translations in all 85 languages were checked again against the English and corrected.",
@@ -3627,8 +3627,8 @@
    "text": "SDM simge durumuna küçültülmüşken veya tepsideyken bir magnet bağlantısı veya tarayıcı indirmesi geldiğinde artık çökme yok."
   },
   "3831fc934d2fedc1": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
-   "text": "Evet. SDM bir MCP sunucusu ile birlikte gelir, munazzil-mcp: bunu Claude Desktop, Claude Code, Cursor, VS Code veya MCP'yi destekleyen başka bir asistana ekleyin…"
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
+   "text": "Evet. SDM bir MCP sunucusu ile birlikte gelir, sdm-mcp: bunu Claude Desktop, Claude Code, Cursor, VS Code veya MCP'yi destekleyen başka bir asistana ekleyin…"
   },
   "3839c8fd3657fbc0": {
    "source": "For new downloads:",
@@ -14031,8 +14031,8 @@
    "text": "<g1>Çalışma kümesi</g1> (Ayrıntılar sekmesinde sütunu ekleyin), diğer programlarla paylaşılan belleği de içerir. SDM pencerelerini grafik kartıyla çizdiği için grafik sürücüsünün belleği de bu değere dahildir. Toplam değer yaklaşık 120 MB'tır."
   },
   "db518ca5cd5e57ca": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
-   "text": "Evet. SDM, IDM'nin bilinen komut satırı anahtarlarını kabul eder, terminalden indirmeler için munazzil-cli ile birlikte gelir ve indirmeleri listeleyebilen, duraklatabilen, başlatabilen ve kaldırabilen yerel, belirteç korumalı bir otomasyon API'sine sahiptir. API, siz açana kadar kapalıdır. Bkz. Komut satırı ve otomasyon."
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
+   "text": "Evet. SDM, IDM'nin bilinen komut satırı anahtarlarını kabul eder, terminalden indirmeler için sdm-cli ile birlikte gelir ve indirmeleri listeleyebilen, duraklatabilen, başlatabilen ve kaldırabilen yerel, belirteç korumalı bir otomasyon API'sine sahiptir. API, siz açana kadar kapalıdır. Bkz. Komut satırı ve otomasyon."
   },
   "db5e343720753d5c": {
    "source": "A split button's divider at rest: its shadow",
@@ -14331,8 +14331,8 @@
    "text": "Kendiniz görün: ücretsizdir."
   },
   "e1846d6a94dee510": {
-   "source": "munazzil-cli",
-   "text": "munazzil-cli"
+   "source": "sdm-cli",
+   "text": "sdm-cli"
   },
   "e184a8bf2e5e8059": {
    "source": "<g1>The progress window's Speed Limiter</g1> took a speed set with a screen reader or UI Automation only after the focus moved on, and its \"Remember Speed Limiter settings for this file\" check box had no name. A speed set that way applies at once, and the box is named.",
@@ -15339,8 +15339,8 @@
    "text": "SDM'ye hiç ulaşılamazsa (kaldırıldıysa veya yardımcı program kayıtlı değilse), indirme tarayıcıda kalır, böylece hiçbir şey kaybolmaz ve araç çubuğu düğmesi kırmızı bir <g1>!</g1> gösterir. <g2>Tarayıcı ve SDM bağlı değil</g2> bölümüne bakın veya <g3>Seçenekler → Genel → Tarayıcı entegrasyonunu test et...</g3> seçeneğini çalıştırın."
   },
   "f0122065c2796282": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
-   "text": "Evet. SDM bir MCP sunucusu ile birlikte gelir, munazzil-mcp: bunu Claude Desktop, Claude Code, Cursor, VS Code veya MCP'yi destekleyen başka bir asistana ekleyin ve indirmeleri listelemesini, eklemesini, duraklatmasını, devam ettirmesini veya kaldırmasını kendi kelimelerinizle isteyebilirsiniz. Yalnızca bilgisayarınızdaki SDM ile çalışır ve otomasyon API'sinin açık olması gerekir. Bkz. Yapay zeka asistanları."
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
+   "text": "Evet. SDM bir MCP sunucusu ile birlikte gelir, sdm-mcp: bunu Claude Desktop, Claude Code, Cursor, VS Code veya MCP'yi destekleyen başka bir asistana ekleyin ve indirmeleri listelemesini, eklemesini, duraklatmasını, devam ettirmesini veya kaldırmasını kendi kelimelerinizle isteyebilirsiniz. Yalnızca bilgisayarınızdaki SDM ile çalışır ve otomasyon API'sinin açık olması gerekir. Bkz. Yapay zeka asistanları."
   },
   "f0158ad929a46bdf": {
    "source": "<g1>System keychain support:</g1> passwords and account sign-ins are now kept in your system's keychain, not in SDM's settings.",
@@ -16267,8 +16267,8 @@
    "text": "<g1><g2></g2></g1> <g3>Her bağlantı, anlık</g3> <g4>Her bağlantı, ilerledikçe hızı ve kalan süresiyle gösterilir. Çökmeye dayanıklı devam özelliği, indirmeyi kaldığı yerden sürdürür.</g4>"
   },
   "fe37ffc179d02087": {
-   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>munazzil</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
-   "text": "<g1>docker/unraid.xml</g1> bir şablondur: flash sürücüdeki <x2/> konumuna kopyalayın, ardından <g3>Docker → Konteyner Ekle</g3> seçeneğini belirleyin ve <g4>munazzil</g4> öğesini seçin. Bu, <x5/>'i <x6/>'e, <x7/>'yi bir paylaşıma, 8463 numaralı bağlantı noktasını eşler ve Unraid'in paylaşımlarının beklediği gibi <x8/> (99:100) olarak çalışır. Görüntü önce sunucuda oluşturulmalı (yukarıda) veya kullandığınız bir kayıt defterine gönderilmelidir. Konteynerin günlüğü bir klasörün başka bir kullanıcıya ait olduğunu söylüyorsa, bir kez <x9/>'e verin: <x10/>."
+   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>sdm</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
+   "text": "<g1>docker/unraid.xml</g1> bir şablondur: flash sürücüdeki <x2/> konumuna kopyalayın, ardından <g3>Docker → Konteyner Ekle</g3> seçeneğini belirleyin ve <g4>sdm</g4> öğesini seçin. Bu, <x5/>'i <x6/>'e, <x7/>'yi bir paylaşıma, 8463 numaralı bağlantı noktasını eşler ve Unraid'in paylaşımlarının beklediği gibi <x8/> (99:100) olarak çalışır. Görüntü önce sunucuda oluşturulmalı (yukarıda) veya kullandığınız bir kayıt defterine gönderilmelidir. Konteynerin günlüğü bir klasörün başka bir kullanıcıya ait olduğunu söylüyorsa, bir kez <x9/>'e verin: <x10/>."
   },
   "fe3ad5eb0f0ce650": {
    "source": "The software is provided <g1>\"as is\", without warranty of any kind</g1>, express or implied, including the implied warranties of merchantability and fitness for a particular purpose. The entire risk as to its quality and performance is with you. See sections 15 and 16 of the GPL. Keep backups of anything important.",

@@ -207,7 +207,7 @@
     "message": "Pasangkan"
   },
   "popup_remote_help": {
-    "message": "Buka alamatnya sekali dan terima sertifikatnya, lalu masukkan kode dari Opsi, Jarak Jauh, Pasangkan perangkat (atau munazzil-cli pair)."
+    "message": "Buka alamatnya sekali dan terima sertifikatnya, lalu masukkan kode dari Opsi, Jarak Jauh, Pasangkan perangkat (atau sdm-cli pair)."
   },
   "status_remote": {
     "message": "Unduhan masuk ke $address$",

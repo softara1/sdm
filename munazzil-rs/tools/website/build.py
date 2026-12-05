@@ -65,7 +65,7 @@ CARGO_VERSION = re.search(r'(?m)^version\s*=\s*"([^"]+)"', (ROOT / "Cargo.toml")
 def github(path: str):
     """GET api.github.com/<path> as JSON, or None (offline, rate-limited)."""
     req = urllib.request.Request(f"https://api.github.com/{path}", headers={
-        "Accept": "application/vnd.github+json", "User-Agent": "munazzil-site"})
+        "Accept": "application/vnd.github+json", "User-Agent": "sdm-site"})
     if os.environ.get("GITHUB_TOKEN"):
         req.add_header("Authorization", f"Bearer {os.environ['GITHUB_TOKEN']}")
     try:
@@ -1583,7 +1583,7 @@ def build_themes() -> None:
         <li id="try-it"><h3>Try it, without building SDM</h3>
           <p>Put the file in SDM's themes folder. <b>View → Theme → Open themes folder</b> opens it, and makes it the first time. It is in SDM's data folder:</p>
           <dl class="fields os-paths">
-            <div><dt>Windows</dt><dd><code translate="no">%APPDATA%\\munazzil\\themes</code></dd></div>
+            <div><dt>Windows</dt><dd><code translate="no">%APPDATA%\\sdm\\themes</code></dd></div>
             <div><dt>Linux</dt><dd><code translate="no">~/.local/share/misterdownloadmanager/themes</code></dd></div>
             <div><dt>macOS</dt><dd><code translate="no">~/Library/Application Support/misterdownloadmanager/themes</code></dd></div>
             <div><dt>Portable copy</dt><dd><code translate="no">data\\themes</code> beside the program</dd></div>

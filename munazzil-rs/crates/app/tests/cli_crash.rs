@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 use mdm_engine::state::{ResumeState, state_path};
 use mdm_labserver::{Config, Faults, LabServer, content};
 
-/// The app's program, which runs munazzil-cli's commands when its launcher
+/// The app's program, which runs sdm-cli's commands when its launcher
 /// (crates/cli) starts it with `--cli`.
 const APP: &str = env!("CARGO_BIN_EXE_misterdownloadmanager");
 

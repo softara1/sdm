@@ -2,7 +2,7 @@
 # Checks the Safari extension's native half without Safari: builds its relay and helper as a
 # small sandboxed program (the same entitlements as the extension, a data folder of its own),
 # asks the helper for Options' rules through it, and expects them back.
-#   tools/safari/selftest.sh <munazzil-nmhost>
+#   tools/safari/selftest.sh <sdm-nmhost>
 set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 helper="$1"

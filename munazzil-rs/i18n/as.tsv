@@ -4375,7 +4375,7 @@
 #, machine
 	the FTP server answered {code} {reply}	FTP চাৰ্ভাৰে {code} {reply} উত্তৰ দিছিল
 #. text in extension.rs
-#. a check of Test browser integration: the browsers are set up, but the small helper program they start (munazzil-nmhost) is gone
+#. a check of Test browser integration: the browsers are set up, but the small helper program they start (sdm-nmhost) is gone
 #, machine
 	The helper program the browsers start is missing	ব্ৰাউজাৰবোৰে আৰম্ভ কৰা সহায়ক প্ৰগ্ৰামটো হেৰাই গৈছে
 #. message or event log entry in the main window
@@ -5763,9 +5763,9 @@ extension	Not reached. Open its address once in this browser and accept its cert
 #, machine
 extension	Open it	ইয়াক খোলক
 #. text in the browser extension
-#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep munazzil-cli pair as it is
+#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep sdm-cli pair as it is
 #, machine
-extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or munazzil-cli pair).	ইয়াৰ ঠিকনা এবাৰ খোলক আৰু ইয়াৰ প্ৰমাণপত্ৰ গ্ৰহণ কৰক, তাৰ পিছত ইয়াৰ বিকল্প, ৰিম'ট, এটা ডিভাইচ যোৰ কৰক (বা munazzil-cli pair) ৰ পৰা এটা ক'ড লিখক।
+extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or sdm-cli pair).	ইয়াৰ ঠিকনা এবাৰ খোলক আৰু ইয়াৰ প্ৰমাণপত্ৰ গ্ৰহণ কৰক, তাৰ পিছত ইয়াৰ বিকল্প, ৰিম'ট, এটা ডিভাইচ যোৰ কৰক (বা sdm-cli pair) ৰ পৰা এটা ক'ড লিখক।
 #. text in the browser extension
 #. button in the toolbar button's popup; keep the name SDM as it is
 #, machine

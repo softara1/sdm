@@ -6,14 +6,14 @@
 ; for Chrome, Edge, Brave and Firefox), .torrent files and magnet links, start with Windows, a
 ; desktop shortcut. A running SDM is asked to save and quit first (/exit). Uninstalling asks
 ; whether to keep the download list and settings; removing them also removes SDM's sign-ins from
-; Windows Credential Manager (munazzil --forget-sign-ins).
+; Windows Credential Manager (sdm --forget-sign-ins).
 
 #ifndef AppVersion
   #define AppVersion "0.5.2"
 #endif
 #define AppName "Sudan Download Manager"
-#define AppExe "munazzil.exe"
-#define HostExe "munazzil-nmhost.exe"
+#define AppExe "sdm.exe"
+#define HostExe "sdm-nmhost.exe"
 #define Root "..\.."
 #define Bin Root + "\target\release"
 
@@ -85,8 +85,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 Source: "{#Bin}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
 Source: "{#Bin}\{#HostExe}"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
-Source: "{#Bin}\munazzil-cli.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
-Source: "{#Bin}\munazzil-mcp.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
+Source: "{#Bin}\sdm-cli.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
+Source: "{#Bin}\sdm-mcp.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
 ; The extension, for "Load unpacked" (Chromium) and about:debugging (Firefox) until it is in
 ; the stores.
 Source: "{#Root}\target\extension\chromium\*"; DestDir: "{app}\extension\chromium"; Flags: ignoreversion recursesubdirs
@@ -191,7 +191,7 @@ var
   Value, Data: String;
   Code: Integer;
 begin
-  Data := ExpandConstant('{userappdata}\munazzil');
+  Data := ExpandConstant('{userappdata}\sdm');
   if CurUninstallStep = usUninstall then
   begin
     ForgetIfOurs('Software\Classes\magnet', ExpandConstant('{app}\{#AppExe}'));

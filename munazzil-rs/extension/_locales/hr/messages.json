@@ -207,7 +207,7 @@
     "message": "Uparivanje"
   },
   "popup_remote_help": {
-    "message": "Otvorite njegovu adresu jednom i prihvatite njegov certifikat, a zatim unesite kôd iz njegovih Mogućnosti, Daljinski, Uparite uređaj (ili munazzil-cli pair)."
+    "message": "Otvorite njegovu adresu jednom i prihvatite njegov certifikat, a zatim unesite kôd iz njegovih Mogućnosti, Daljinski, Uparite uređaj (ili sdm-cli pair)."
   },
   "status_remote": {
     "message": "Preuzimanja idu na $address$",

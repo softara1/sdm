@@ -1363,8 +1363,8 @@
    "text": "بیشتر ترجمه‌ها توسط ماشین نوشته شده‌اند و منتظر بررسی یک بومی‌زبان هستند، بنابراین ممکن است برخی از کلمات نادرست به نظر برسند. متنی که هنوز ترجمه نشده است به انگلیسی نمایش داده می‌شود. اگر به زبانی مسلط هستید، می‌توانید آن را اصلاح کنید: هر یک از آن‌ها یک فایل متنی ساده در مخزن است و <g1>راهنمای ترجمه</g1> نحوه ارسال تغییرات را، به عنوان یک درخواست کشش یا یک مسئله، نشان می‌دهد."
   },
   "15ce0de13b8b0839": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected…",
-   "text": "بله. SDM سوئیچ‌های خط فرمان آشنای IDM را می‌پذیرد، برای بارگیری از ترمینال همراه با munazzil-cli ارائه می‌شود و یک API اتوماسیون محلی و محافظت‌شده با توکن دارد که می‌تواند بارگیری‌ها را فهرست، متوقف، شروع و حذف کند. این API تا زمانی که آن را روشن نکنید، خاموش است. به خط فرمان و اتوماسیون مراجعه کنید."
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected…",
+   "text": "بله. SDM سوئیچ‌های خط فرمان آشنای IDM را می‌پذیرد، برای بارگیری از ترمینال همراه با sdm-cli ارائه می‌شود و یک API اتوماسیون محلی و محافظت‌شده با توکن دارد که می‌تواند بارگیری‌ها را فهرست، متوقف، شروع و حذف کند. این API تا زمانی که آن را روشن نکنید، خاموش است. به خط فرمان و اتوماسیون مراجعه کنید."
   },
   "15f41ea989aec521": {
    "source": "<g1>Base16 and pywal colour schemes as themes</g1>: a Base16 or Base24 scheme (<x2/>, the classic layout and tinted-theming's <x3/> one) or pywal's <x4/> (wallust's pywal-shaped one too), added with <g5>View → Theme → Add a theme file…</g5> or put in the themes folder, is a theme on the classic look: only the colours change. base00 and base01 are the backgrounds, base05 and base04 the text, base0D the focus, the selection and the progress bar (pywal: its background and foreground, color4); text is kept at 4.5:1 or more against every background and the accent at 3:1, moved a little where a scheme falls short. Once <x6/> has run, <g7>View → Theme</g7> lists <g8>pywal</g8>, read from where pywal writes it (<x9/>, <x10/> on Windows), and SDM follows each new wallpaper's colours within two seconds. A theme file can <x11/> a scheme to change more than its colours.",
@@ -2719,8 +2719,8 @@
    "text": "Ctrl+click"
   },
   "2a6ff2c6c070bf78": {
-   "source": "SDM comes with an MCP server, munazzil-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
-   "text": "SDM همراه با سرور MCP به نام munazzil-mcp ارائه می‌شود؛ بنابراین دستیار هوش مصنوعی‌ای که از MCP پشتیبانی می‌کند (Claude Desktop، Claude Code، Cursor، VS Code و دیگران) می‌تواند…"
+   "source": "SDM comes with an MCP server, sdm-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
+   "text": "SDM همراه با سرور MCP به نام sdm-mcp ارائه می‌شود؛ بنابراین دستیار هوش مصنوعی‌ای که از MCP پشتیبانی می‌کند (Claude Desktop، Claude Code، Cursor، VS Code و دیگران) می‌تواند…"
   },
   "2a737f9f3c493f67": {
    "source": "Machine translations in all 85 languages were checked again against the English and corrected.",
@@ -3627,8 +3627,8 @@
    "text": "دیگر هنگام رسیدن پیوند مگنت یا بارگیری مرورگر در حالی که SDM کوچک شده یا در سینی است، برنامه از کار نمی‌افتد."
   },
   "3831fc934d2fedc1": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
-   "text": "بله. SDM همراه با سرور MCP به نام munazzil-mcp ارائه می‌شود: آن را به Claude Desktop، Claude Code، Cursor، VS Code یا دستیار دیگری که از MCP پشتیبانی می‌کند اضافه کنید…"
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
+   "text": "بله. SDM همراه با سرور MCP به نام sdm-mcp ارائه می‌شود: آن را به Claude Desktop، Claude Code، Cursor، VS Code یا دستیار دیگری که از MCP پشتیبانی می‌کند اضافه کنید…"
   },
   "3839c8fd3657fbc0": {
    "source": "For new downloads:",
@@ -14031,8 +14031,8 @@
    "text": "<g1>مجموعه کاری</g1> (در زبانه Details، پس از افزودن ستون) حافظه مشترک با برنامه‌های دیگر را هم در بر می‌گیرد. SDM پنجره‌هایش را با کارت گرافیک ترسیم می‌کند، بنابراین حافظه درایور گرافیک هم در این مقدار محاسبه می‌شود؛ در مجموع حدود 120 مگابایت."
   },
   "db518ca5cd5e57ca": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
-   "text": "بله. SDM سوئیچ‌های خط فرمان آشنای IDM را می‌پذیرد، برای بارگیری از ترمینال همراه با munazzil-cli ارائه می‌شود و یک API اتوماسیون محلی و محافظت‌شده با توکن دارد که می‌تواند بارگیری‌ها را فهرست، متوقف، شروع و حذف کند. این API تا زمانی که آن را روشن نکنید، خاموش است. به خط فرمان و اتوماسیون مراجعه کنید."
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
+   "text": "بله. SDM سوئیچ‌های خط فرمان آشنای IDM را می‌پذیرد، برای بارگیری از ترمینال همراه با sdm-cli ارائه می‌شود و یک API اتوماسیون محلی و محافظت‌شده با توکن دارد که می‌تواند بارگیری‌ها را فهرست، متوقف، شروع و حذف کند. این API تا زمانی که آن را روشن نکنید، خاموش است. به خط فرمان و اتوماسیون مراجعه کنید."
   },
   "db5e343720753d5c": {
    "source": "A split button's divider at rest: its shadow",
@@ -14331,8 +14331,8 @@
    "text": "خودتان ببینید: رایگان است."
   },
   "e1846d6a94dee510": {
-   "source": "munazzil-cli",
-   "text": "munazzil-cli"
+   "source": "sdm-cli",
+   "text": "sdm-cli"
   },
   "e184a8bf2e5e8059": {
    "source": "<g1>The progress window's Speed Limiter</g1> took a speed set with a screen reader or UI Automation only after the focus moved on, and its \"Remember Speed Limiter settings for this file\" check box had no name. A speed set that way applies at once, and the box is named.",
@@ -15339,8 +15339,8 @@
    "text": "اگر دسترسی به SDM به‌کلی ممکن نباشد (مثلا SDM حذف شده باشد یا برنامه کمکی ثبت نشده باشد)، بارگیری در مرورگر انجام می‌شود و چیزی از دست نمی‌رود. در این حالت، دکمه نوار ابزار علامت قرمز <g1>!</g1> را نشان می‌دهد. به <g2>مرورگر و SDM به هم متصل نیستند</g2> مراجعه کنید یا <g3>گزینه‌ها → عمومی → آزمایش یکپارچه‌سازی مرورگر...</g3> را اجرا کنید."
   },
   "f0122065c2796282": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
-   "text": "بله. SDM همراه با سرور MCP به نام munazzil-mcp ارائه می‌شود: آن را به Claude Desktop، Claude Code، Cursor، VS Code یا دستیار دیگری که از MCP پشتیبانی می‌کند اضافه کنید تا بتوانید با زبان خودتان از آن بخواهید بارگیری‌ها را فهرست کند، اضافه کند، متوقف کند، از سر بگیرد یا حذف کند. این قابلیت فقط با SDM روی رایانه‌تان کار می‌کند و API اتوماسیون باید روشن باشد. به دستیارهای هوش مصنوعی مراجعه کنید."
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
+   "text": "بله. SDM همراه با سرور MCP به نام sdm-mcp ارائه می‌شود: آن را به Claude Desktop، Claude Code، Cursor، VS Code یا دستیار دیگری که از MCP پشتیبانی می‌کند اضافه کنید تا بتوانید با زبان خودتان از آن بخواهید بارگیری‌ها را فهرست کند، اضافه کند، متوقف کند، از سر بگیرد یا حذف کند. این قابلیت فقط با SDM روی رایانه‌تان کار می‌کند و API اتوماسیون باید روشن باشد. به دستیارهای هوش مصنوعی مراجعه کنید."
   },
   "f0158ad929a46bdf": {
    "source": "<g1>System keychain support:</g1> passwords and account sign-ins are now kept in your system's keychain, not in SDM's settings.",
@@ -16267,8 +16267,8 @@
    "text": "<g1><g2></g2></g1> <g3>هر اتصال، زنده</g3> <g4>هر اتصال با پر شدن آن، با سرعت و زمان باقی‌مانده نمایش داده می‌شود. ازسرگیری ایمن در برابر خرابی از جایی که متوقف شده بود ادامه می‌دهد.</g4>"
   },
   "fe37ffc179d02087": {
-   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>munazzil</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
-   "text": "<g1>docker/unraid.xml</g1> یک الگو است: آن را در <x2/> روی فلش درایو کپی کنید، سپس <g3>Docker → Add Container</g3> را انتخاب کرده و <g4>munazzil</g4> را برگزینید. این الگو <x5/> را به <x6/>، <x7/> را به یک اشتراک، پورت 8463 را نگاشت می‌کند و به عنوان <x8/> (99:100) اجرا می‌شود، همانطور که اشتراک‌های Unraid انتظار دارند. تصویر باید ابتدا (بالا) روی سرور ساخته شود یا به یک رجیستری که استفاده می‌کنید، ارسال شود. اگر لاگ کانتینر می‌گوید یک پوشه متعلق به کاربر دیگری است، یک بار آن را به <x9/> بدهید: <x10/>."
+   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>sdm</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
+   "text": "<g1>docker/unraid.xml</g1> یک الگو است: آن را در <x2/> روی فلش درایو کپی کنید، سپس <g3>Docker → Add Container</g3> را انتخاب کرده و <g4>sdm</g4> را برگزینید. این الگو <x5/> را به <x6/>، <x7/> را به یک اشتراک، پورت 8463 را نگاشت می‌کند و به عنوان <x8/> (99:100) اجرا می‌شود، همانطور که اشتراک‌های Unraid انتظار دارند. تصویر باید ابتدا (بالا) روی سرور ساخته شود یا به یک رجیستری که استفاده می‌کنید، ارسال شود. اگر لاگ کانتینر می‌گوید یک پوشه متعلق به کاربر دیگری است، یک بار آن را به <x9/> بدهید: <x10/>."
   },
   "fe3ad5eb0f0ce650": {
    "source": "The software is provided <g1>\"as is\", without warranty of any kind</g1>, express or implied, including the implied warranties of merchantability and fitness for a particular purpose. The entire risk as to its quality and performance is with you. See sections 15 and 16 of the GPL. Keep backups of anything important.",

@@ -16,21 +16,21 @@ Everything below ships together, in version 0.5.0.
 - ✅ Menus on compositors that animate windows (Hyprland): no border and no slide-in, and going from
   title to title moves one window, so nothing fades; the reporter confirmed it
   ([#277](https://github.com/anefzaoui/misterdownloadmanager/issues/277))
-- ✅ A very slow first window on Windows: SDM draws with Direct3D 12 by default and keeps it through
+- ✅ A very slow first window on Windows: MDM draws with Direct3D 12 by default and keeps it through
   a slow start ([#57](https://github.com/anefzaoui/misterdownloadmanager/issues/57))
 - ✅ A crash on Linux as Download File Info opens
   ([#48](https://github.com/anefzaoui/misterdownloadmanager/issues/48))
 - ✅ Linux on GNOME Wayland: right-click menus open where you click, and windows fit their buttons
   ([#29](https://github.com/anefzaoui/misterdownloadmanager/issues/29))
 - ✅ Windows 11 Insider builds: no black band across the top of menus, the drop target, the
-  progress window and the windows whose title bar SDM draws (the style themes); the reporter
+  progress window and the windows whose title bar MDM draws (the style themes); the reporter
   confirmed it ([#208](https://github.com/anefzaoui/misterdownloadmanager/issues/208))
 - ✅ The progress window's Download status tab: as much room above its first row as below its
   last; where the server is says "this computer" or "the local network", each with its icon
 - ✅ **View → Interface size**: every window larger, 100 % to 200 %, with Ctrl + / Ctrl − / Ctrl 0
   as in a browser; a window larger than the screen scrolls. Sharper text on Windows (part of
   [#262](https://github.com/anefzaoui/misterdownloadmanager/issues/262))
-- ✅ Linux: Update now asks the package manager which package SDM is; a copy installed by
+- ✅ Linux: Update now asks the package manager which package MDM is; a copy installed by
   another package manager (pacman) is left to the system's updates, with a plain message
 - ✅ Linux: the .deb and .rpm install the browsers' host files for everyone and remove them on
   uninstall, so nothing is left in the home folders for Chrome, Chromium, Edge, Brave, Vivaldi and
@@ -54,7 +54,7 @@ Everything below ships together, in version 0.5.0.
   others), in the packages' descriptions too; the macOS ones keep it
 - ✅ Linux packages checked in clean Ubuntu 24.04, Debian 12 and Fedora 45 systems: install, the
   command line, the window, the desktop entry and icon, browser integration and uninstall; the
-  .deb and .rpm now bring the keyboard library SDM's window needs under X11 and the CA
+  .deb and .rpm now bring the keyboard library MDM's window needs under X11 and the CA
   certificates downloads need, and require the glibc their programs were built for (part of
   [#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164))
 - ✅ Options → Proxy's Get System and the Scheduler's "when done" drop-down fit in the last
@@ -64,11 +64,11 @@ Everything below ships together, in version 0.5.0.
   and a few more: a title too long for one line beside Get System takes two
   ([#192](https://github.com/anefzaoui/misterdownloadmanager/issues/192))
 - ✅ Linux: galleries work with the gallery-dl the distribution ships (Ubuntu 24.04's 1.26.9
-  failed at once): SDM passes only the options that release accepts, from 1.20 on, and an older
-  one gives way to SDM's own copy, saying why; the lab's test streams are real ones, which ffmpeg
+  failed at once): MDM passes only the options that release accepts, from 1.20 on, and an older
+  one gives way to MDM's own copy, saying why; the lab's test streams are real ones, which ffmpeg
   6.1 and 8 download to the end
   ([#236](https://github.com/anefzaoui/misterdownloadmanager/issues/236))
-- ✅ Run SDM on a server without a window (Docker, Unraid, any Linux machine), and send it
+- ✅ Run MDM on a server without a window (Docker, Unraid, any Linux machine), and send it
   downloads from the phone or the browser extension
   ([#157](https://github.com/anefzaoui/misterdownloadmanager/issues/157))
 - ✅ Better translations in every language: each language has a style guide and the terms its
@@ -80,14 +80,14 @@ Everything below ships together, in version 0.5.0.
   reliably, even while a browser still runs the old one, and put back at each start if it went
   missing; Test browser integration says when it is missing, or why setting it up failed
   ([#253](https://github.com/anefzaoui/misterdownloadmanager/issues/253))
-- ✅ The extension's popup shows **Open SDM** whole: it was cut to "Open Mister
+- ✅ The extension's popup shows **Open Mister Download Manager** whole: it was cut to "Open Mister
   Do…" on Linux and in longer languages; Options moves below it when both don't fit on one line
   (part of [#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164))
 - ✅ The crash report window's status line (such as "The symbols couldn't be fetched: …") stays
   inside the window: cut with "…" at its margin and shown whole under the pointer; its title is
-  in SDM's language, and its title bar in SDM's light or dark (part of
+  in MDM's language, and its title bar in MDM's light or dark (part of
   [#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164))
-- ✅ Control SDM from a phone or another computer on the local network: **Options → Remote**, off
+- ✅ Control MDM from a phone or another computer on the local network: **Options → Remote**, off
   by default; a paired device adds links, magnets and torrents, sees the list and pauses, starts
   and removes downloads ([#141](https://github.com/anefzaoui/misterdownloadmanager/issues/141))
 - ✅ Linux: moving the pointer from an open submenu back onto its menu, or to another item, closes
@@ -109,18 +109,18 @@ Everything below ships together, in version 0.5.0.
   link that asks to "confirm you're not a bot" works when you're signed in there; and the button
   over videos now passes the page's cookies to the download as well as to the look-up
   ([#229](https://github.com/anefzaoui/misterdownloadmanager/issues/229))
-- ✅ When the browser keeps a download, SDM says why: each one is in SDM's log with the setting
+- ✅ When the browser keeps a download, MDM says why: each one is in MDM's log with the setting
   that decided, and the extension's button shows the last one. The extension from the Chrome Web
-  Store needs this release (0.2.x serves only the copy in SDM's folder)
+  Store needs this release (0.2.x serves only the copy in MDM's folder)
   ([#208](https://github.com/anefzaoui/misterdownloadmanager/issues/208))
-- ✅ Waterfox, and Firefox set to ask what to do with each file: SDM takes the download before
+- ✅ Waterfox, and Firefox set to ask what to do with each file: MDM takes the download before
   the browser's *What should … do with this file?* dialog, which no longer shows for the files
-  SDM takes ([#208](https://github.com/anefzaoui/misterdownloadmanager/issues/208))
+  MDM takes ([#208](https://github.com/anefzaoui/misterdownloadmanager/issues/208))
 - ✅ More file types taken from the browser by default: DMG, PKG, DEB, RPM, APPIMAGE, MSIX, APPX,
   CAB, JAR, XZ, ZST, WEBM, FLAC, OPUS and others; a list never edited gains them
   ([#208](https://github.com/anefzaoui/misterdownloadmanager/issues/208))
 - ✅ Windows: Download File Info and the progress window open in front of the browser, even when
-  Windows doesn't let SDM take the foreground; the keyboard stays where it was until a click
+  Windows doesn't let MDM take the foreground; the keyboard stays where it was until a click
   ([#208](https://github.com/anefzaoui/misterdownloadmanager/issues/208))
 - ✅ The window no longer freezes on Linux when the system's sleep service (logind) or keyring
   (Secret Service) is slow or doesn't answer: keeping the computer awake for a woken queue is
@@ -130,12 +130,12 @@ Everything below ships together, in version 0.5.0.
 - ✅ Linux: Dark Mode support follows the desktop's dark or light theme on XFCE, MATE and others
   without the portal's setting, and on GNOME without the portal, live
   ([#156](https://github.com/anefzaoui/misterdownloadmanager/issues/156))
-- ✅ Started with the computer, SDM waits in the notification area instead of opening its window
+- ✅ Started with the computer, MDM waits in the notification area instead of opening its window
   in front, on Windows, Linux and macOS (minimized where no notification area shows its icon);
   startup entries written before are updated, and the installer writes the new one
   ([#226](https://github.com/anefzaoui/misterdownloadmanager/issues/226))
 - ✅ Open folder in Download complete no longer freezes the window on Linux when the file
-  manager is slow to answer or never does: SDM asks in the background and opens the folder after
+  manager is slow to answer or never does: MDM asks in the background and opens the folder after
   5 seconds without an answer; every other program a window starts (Set it up, the Trash, an
   update being put in place, pages and folders) no longer holds the window either
   ([#222](https://github.com/anefzaoui/misterdownloadmanager/issues/222))
@@ -144,7 +144,7 @@ Everything below ships together, in version 0.5.0.
   folder's own drive (shared network folders too) instead of listing every drive; and the host
   connection limit test tells a reconnect from a connection too many ([#224](https://github.com/anefzaoui/misterdownloadmanager/issues/224))
 - ✅ The crash report window in every language: the report keeps its lines (German and Arabic
-  ran them together) and reads left to right in Arabic and Persian; **End and restart SDM** fits
+  ran them together) and reads left to right in Arabic and Persian; **End and restart MDM** fits
   its text ([#204](https://github.com/anefzaoui/misterdownloadmanager/issues/204))
 - ✅ Every window's buttons fit their text in every language: Download File Info (German
   **Später herunterladen** was cut), Download complete, Add torrent, Download a gallery, the
@@ -166,10 +166,10 @@ Everything below ships together, in version 0.5.0.
   which it didn't before ([#201](https://github.com/anefzaoui/misterdownloadmanager/issues/201))
 - ✅ A window closed with its title bar's × keeps its contents until it goes, instead of turning
   black for a moment (seconds on Linux) ([#207](https://github.com/anefzaoui/misterdownloadmanager/issues/207))
-- ✅ A freeze while SDM handles a command, or minimized, opens the crash report window and writes
+- ✅ A freeze while MDM handles a command, or minimized, opens the crash report window and writes
   its freeze report again ([#202](https://github.com/anefzaoui/misterdownloadmanager/issues/202))
 - ✅ Where a download's server is: its country's flag and name and its round trip (near, medium or
-  far) in Download File Info, the progress window and Properties, from a table that comes with SDM
+  far) in Download File Info, the progress window and Properties, from a table that comes with MDM
   (no address is sent anywhere); a proxy or a CDN said as such
   ([#140](https://github.com/anefzaoui/misterdownloadmanager/issues/140))
 - ✅ Torrents: Download in order, to watch a video while it downloads (each file's first and last
@@ -181,7 +181,7 @@ Everything below ships together, in version 0.5.0.
   ([#185](https://github.com/anefzaoui/misterdownloadmanager/issues/185),
   [#170](https://github.com/anefzaoui/misterdownloadmanager/issues/170))
 - ✅ A Linux test machine for every change, scripted: an Ubuntu 24.04 desktop that builds each
-  branch and drives SDM, Firefox and Chrome there (part of
+  branch and drives MDM, Firefox and Chrome there (part of
   [#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164))
 - ✅ The Linux test machine also has KDE Plasma, Cinnamon and XFCE copies, which test a build
   without making it; store packages and theme windows are checked there too (part of
@@ -197,7 +197,7 @@ Everything below ships together, in version 0.5.0.
   the button over the video, the right-click menu and the media list, read only when asked
   ([#171](https://github.com/anefzaoui/misterdownloadmanager/issues/171))
 - ✅ The extension in the [Chrome Web Store](https://chromewebstore.google.com/detail/mister-download-manager/ejoleppdfgjdndddcjoehopknmlglojp): **Add to Chrome** beside **Add to Firefox**
-  on the website, in the help, the FAQ and the README; SDM's **Add SDM to
+  on the website, in the help, the FAQ and the README; MDM's **Add Mister Download Manager to
   your browser** window opens the store in Chrome, Edge, Brave, Opera and Vivaldi, with the
   manual install as the fallback
 - ✅ Themes, the groundwork: every colour and size the controls are drawn with comes from one
@@ -217,14 +217,14 @@ Everything below ships together, in version 0.5.0.
   ([#45](https://github.com/anefzaoui/misterdownloadmanager/issues/45))
 - ✅ Themes: Luna, Aero and Aqua, the looks of Windows XP, Windows 7 and Mac OS X (shaded and
   glossy buttons, their check boxes and progress bars, their title bars on Windows, icons drawn
-  for SDM); Metro, Adwaita and Breeze get SDM's own icons where theirs had none
+  for MDM); Metro, Adwaita and Breeze get MDM's own icons where theirs had none
   ([#45](https://github.com/anefzaoui/misterdownloadmanager/issues/45))
 - ✅ Themes: Base16 and pywal colour schemes imported as themes (View → Theme → Add a theme
   file…, or the themes folder); **pywal** follows `wal` as it writes new colours, text kept
   readable (4.5:1) ([#45](https://github.com/anefzaoui/misterdownloadmanager/issues/45))
 - ✅ Dark mode: grey notes and error texts readable (4.5:1), Options' failed checks no longer dark
   red on the dark dialog ([#45](https://github.com/anefzaoui/misterdownloadmanager/issues/45))
-- ✅ A minimized SDM keeps working: queues, the Scheduler, download limits, the kill switch and
+- ✅ A minimized MDM keeps working: queues, the Scheduler, download limits, the kill switch and
   saving the list no longer wait for the window to be restored
 - ✅ Download video: every button fits its text in every language (German **ffmpeg installieren**
   was cut), right to left too ([#172](https://github.com/anefzaoui/misterdownloadmanager/issues/172))
@@ -236,20 +236,20 @@ Everything below ships together, in version 0.5.0.
   ([#155](https://github.com/anefzaoui/misterdownloadmanager/issues/155))
 - ✅ A download or magnet link sent while the window is minimized opens its window at once
   ([#162](https://github.com/anefzaoui/misterdownloadmanager/issues/162))
-- ✅ Linux: Ubuntu's Firefox (the Snap) reaches SDM: browser integration is set up for it, and the
-  help says what the desktop asks the first time; Chromium as a Snap, which can't reach SDM, is no
+- ✅ Linux: Ubuntu's Firefox (the Snap) reaches MDM: browser integration is set up for it, and the
+  help says what the desktop asks the first time; Chromium as a Snap, which can't reach MDM, is no
   longer offered (part of [#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164))
 - ✅ A smaller download: the installer 15 % and the zips 19 % smaller, nothing removed
   ([#158](https://github.com/anefzaoui/misterdownloadmanager/issues/158))
-- ✅ Linux: SDM's first window opens seconds sooner; the system's fonts are looked up all at once
+- ✅ Linux: MDM's first window opens seconds sooner; the system's fonts are looked up all at once
   while it starts, not one by one in the window (on a busy computer that froze it, part of
   [#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164))
 - ✅ Firefox's add-on offered from [addons.mozilla.org](https://addons.mozilla.org/firefox/addon/mister-download-manager/)
-  first: **Add to Firefox** on the website, in the help, the FAQ and the README, and in SDM's
-  **Add SDM to your browser** window (for Zen and LibreWolf too)
-- ✅ Support SDM: a way to support its creator on [GitHub Sponsors](https://github.com/sponsors/anefzaoui),
-  asked for only (**Help → Support SDM**, a line in About, the website, the README, the
-  extension's popup and GitHub's Sponsor button); SDM stays free, nothing changes or unlocks
+  first: **Add to Firefox** on the website, in the help, the FAQ and the README, and in MDM's
+  **Add Mister Download Manager to your browser** window (for Zen and LibreWolf too)
+- ✅ Support MDM: a way to support its creator on [GitHub Sponsors](https://github.com/sponsors/anefzaoui),
+  asked for only (**Help → Support MDM**, a line in About, the website, the README, the
+  extension's popup and GitHub's Sponsor button); MDM stays free, nothing changes or unlocks
 - ✅ A server that can't resume a download no longer gets the file downloaded twice on a busy
   computer (part of [#136](https://github.com/anefzaoui/misterdownloadmanager/issues/136))
 - ✅ Translators: a reviewed translation is never replaced by machine translation, and CI checks it;
@@ -259,11 +259,11 @@ Everything below ships together, in version 0.5.0.
   ([#111](https://github.com/anefzaoui/misterdownloadmanager/issues/111))
 - ✅ Less memory in the notification area after Minimize too, and again 2 minutes after hiding
   ([#72](https://github.com/anefzaoui/misterdownloadmanager/issues/72))
-- ✅ Windows: SDM draws with Direct3D 12 by default; **View → Draw with** goes back to OpenGL, and
+- ✅ Windows: MDM draws with Direct3D 12 by default; **View → Draw with** goes back to OpenGL, and
   either one falls back to the other when it can't start
   ([#89](https://github.com/anefzaoui/misterdownloadmanager/issues/89))
 - ✅ A slow start no longer turns Direct3D off for good: its 10 seconds for the first frame count
-  only Direct3D's own time, not SDM's loading (on one computer that sent SDM to OpenGL, where
+  only Direct3D's own time, not MDM's loading (on one computer that sent MDM to OpenGL, where
   Intel's driver froze it); crash and freeze reports say near the top what drew, on which card
   and driver, and why
   ([#280](https://github.com/anefzaoui/misterdownloadmanager/issues/280))
@@ -361,7 +361,7 @@ Everything below ships together, in version 0.5.0.
   ([#28](https://github.com/anefzaoui/misterdownloadmanager/issues/28))
 - ✅ The extension's Download video menu keeps its highlight inside its edge
   ([#81](https://github.com/anefzaoui/misterdownloadmanager/issues/81))
-- ✅ No crash when a window opens while SDM is minimized or in the notification area, such as a
+- ✅ No crash when a window opens while MDM is minimized or in the notification area, such as a
   download or a magnet link from the browser
   ([#22](https://github.com/anefzaoui/misterdownloadmanager/issues/22),
   [#145](https://github.com/anefzaoui/misterdownloadmanager/issues/145))
@@ -395,8 +395,8 @@ Everything below ships together, in version 0.5.0.
   ([#228](https://github.com/anefzaoui/misterdownloadmanager/issues/228))
 - ✅ Website in European Portuguese, and an [intended use](https://misterdownloadmanager.com/intended-use.html) page
 - ✅ Website: the [free IDM alternative](https://misterdownloadmanager.com/idm-alternative.html) page compares
-  SDM with IDM and with nine other free download managers, each checked on its own site, with
-  their logos, a feature-by-feature form and an SDM-vs-IDM label with the benchmark's times to scale
+  MDM with IDM and with nine other free download managers, each checked on its own site, with
+  their logos, a feature-by-feature form and an MDM-vs-IDM label with the benchmark's times to scale
 - ✅ Website: the header fits its row in every language at every width (it hides the Sponsor heart,
   then tightens, then turns into the menu, only as far as a language needs)
   ([#168](https://github.com/anefzaoui/misterdownloadmanager/issues/168)), and no page scrolls
@@ -409,7 +409,7 @@ Everything below ships together, in version 0.5.0.
   [Themes](https://misterdownloadmanager.com/themes.html) page with every built-in theme, light and
   dark, and how to make, try and share your own
   ([#260](https://github.com/anefzaoui/misterdownloadmanager/issues/260))
-- ✅ Thanks to the people who make SDM possible: everyone who sent a pull request, opened an issue
+- ✅ Thanks to the people who make MDM possible: everyone who sent a pull request, opened an issue
   or commented on GitHub, as round photos in the home page's first view and the README, on a
   [Contributors](https://misterdownloadmanager.com/contributors.html) page with what each one did,
   at the end of each release on the News page, and in each release's notes on GitHub
@@ -424,7 +424,7 @@ Everything below ships together, in version 0.5.0.
   and on KDE Plasma, Cinnamon and Xfce; Wayland sessions (through XWayland, menus under their
   titles on sway too); the .deb and .rpm installed in clean Ubuntu, Debian and Fedora systems, the
   AppImage and the tar.gz; the tray, Dark Mode support and Launch on startup on all four desktops;
-  the Snap Firefox, Google Chrome and Brave reaching SDM
+  the Snap Firefox, Google Chrome and Brave reaching MDM
   ([#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164)), and its release files
   named without "-experimental"
 - ✅ Every screenshot taken again on Windows and Linux (smaller files, WebP), and every page of the
@@ -436,11 +436,11 @@ Everything below ships together, in version 0.5.0.
 Bug fixes from the first days of 0.5.0, a Safari extension, and more file types.
 
 - ✅ A link from the browser no longer ends in 403 where a site refuses the browser's
-  User-Agent: SDM asks once more as itself ([#372](https://github.com/anefzaoui/misterdownloadmanager/issues/372))
+  User-Agent: MDM asks once more as itself ([#372](https://github.com/anefzaoui/misterdownloadmanager/issues/372))
 - ✅ The video button no longer covers a control of the page (a preview's own button): it takes
   a free corner, and dragging it keeps it where you put it
   ([#421](https://github.com/anefzaoui/misterdownloadmanager/issues/421))
-- ✅ A background task stopping as SDM closes no longer shows a crash report
+- ✅ A background task stopping as MDM closes no longer shows a crash report
   ([#422](https://github.com/anefzaoui/misterdownloadmanager/issues/422))
 - ✅ A freeze that was over before its dump was taken is reported as a freeze, not a crash in the
   watchdog (part of [#420](https://github.com/anefzaoui/misterdownloadmanager/issues/420))
@@ -462,7 +462,7 @@ Bug fixes from the first days of 0.5.0, a Safari extension, and more file types.
 - ✅ Download video shows the size of a plain file (what the server says), not "size unknown"
   (part of [#320](https://github.com/anefzaoui/misterdownloadmanager/issues/320))
 - ✅ Download video on pages whose player first loads a manifest's address answering something else
-  (SVT Play): the real manifest goes to SDM, not that first answer
+  (SVT Play): the real manifest goes to MDM, not that first answer
   ([#377](https://github.com/anefzaoui/misterdownloadmanager/issues/377))
 - ✅ Windows: sharp, evenly spaced text at every interface size: letters no longer run together
   or drift apart ([#323](https://github.com/anefzaoui/misterdownloadmanager/issues/323),
@@ -472,7 +472,7 @@ Bug fixes from the first days of 0.5.0, a Safari extension, and more file types.
   ([#382](https://github.com/anefzaoui/misterdownloadmanager/issues/382))
 - ✅ A save folder relative to the home folder is found where it really is
 - ✅ Browser link import: tighter handling of site data
-- ✅ The extension asks for a newer SDM only when a whole release separates them, not over a
+- ✅ The extension asks for a newer MDM only when a whole release separates them, not over a
   bug-fix version
 - ✅ Add URL: a YouTube playlist opens the video window; Dailymotion's embedded player is looked
   up as the video's own page ([#338](https://github.com/anefzaoui/misterdownloadmanager/issues/338),
@@ -491,17 +491,17 @@ These ship in a later version, when they're ready.
 
 ### Being built
 
-- 🔄 macOS: video look-ups in a copy of SDM a browser downloaded, without the Terminal command
+- 🔄 macOS: video look-ups in a copy of MDM a browser downloaded, without the Terminal command
   ([#330](https://github.com/anefzaoui/misterdownloadmanager/issues/330),
   [#339](https://github.com/anefzaoui/misterdownloadmanager/issues/339)): yt-dlp's folder build,
   unpacked once and checked against its signed list; built and checked on macOS, still to
   confirm on a person's Mac
 - 🔄 In English, the list's dates on the system's 12- or 24-hour clock
   ([#392](https://github.com/anefzaoui/misterdownloadmanager/issues/392)): in review
-- 🔄 Help: when an antivirus or VirusTotal flags SDM
+- 🔄 Help: when an antivirus or VirusTotal flags MDM
 - 🔄 Linux, what's left ([#164](https://github.com/anefzaoui/misterdownloadmanager/issues/164)):
-  screen readers (Orca) reading SDM's windows; browsers installed as a Flatpak (Firefox from
-  Flathub may reach SDM through the desktop, as the Snap does: to check); native Wayland windows
+  screen readers (Orca) reading MDM's windows; browsers installed as a Flatpak (Firefox from
+  Flathub may reach MDM through the desktop, as the Snap does: to check); native Wayland windows
   (`MDM_WAYLAND=1`) placing their menus, which needs popup windows the window library doesn't
   have yet, so XWayland stays the default; Vulkan as the default renderer (below)
 
@@ -519,7 +519,7 @@ These ship in a later version, when they're ready.
 
 ### Bugs being looked into
 
-- 🔄 Closing the main window follows a setting (on by default, SDM keeps running), and with no
+- 🔄 Closing the main window follows a setting (on by default, MDM keeps running), and with no
   tray icon the window goes to the taskbar instead of vanishing: fix in review
   ([#457](https://github.com/anefzaoui/misterdownloadmanager/pull/457))
 - 🔄 Download File Info staying open but invisible, with later browser downloads waiting behind
@@ -537,7 +537,7 @@ These ship in a later version, when they're ready.
   ([#374](https://github.com/anefzaoui/misterdownloadmanager/issues/374)): fix in review
 - 🔄 "Hide tab" in a download's window only going back to Download status, the tab still
   there ([#326](https://github.com/anefzaoui/misterdownloadmanager/issues/326)): fix in review
-- 🔍 A site's bot check refusing SDM's request (testfile.org, a Cloudflare challenge): the\n  message now says so ([#376](https://github.com/anefzaoui/misterdownloadmanager/issues/376)); a way to hand the download back to the browser is still to decide
+- 🔍 A site's bot check refusing MDM's request (testfile.org, a Cloudflare challenge): the\n  message now says so ([#376](https://github.com/anefzaoui/misterdownloadmanager/issues/376)); a way to hand the download back to the browser is still to decide
 - 🔄 A download starting again by itself after Stop, when it is in a running queue\n  ([#341](https://github.com/anefzaoui/misterdownloadmanager/issues/341)): fix in review
 - 🔄 A crash when removing the last feed in the RSS feeds window
   ([#321](https://github.com/anefzaoui/misterdownloadmanager/issues/321)): fix in review
@@ -545,9 +545,9 @@ These ship in a later version, when they're ready.
   ([#354](https://github.com/anefzaoui/misterdownloadmanager/issues/354)): fix in review
 - 🔄 Alt and F10 opening the menu bar with a control focused
   ([#328](https://github.com/anefzaoui/misterdownloadmanager/issues/328)): fix in review
-- 🔄 Crash on Windows when a window opens while SDM falls back from Direct3D to OpenGL
+- 🔄 Crash on Windows when a window opens while MDM falls back from Direct3D to OpenGL
   ([#337](https://github.com/anefzaoui/misterdownloadmanager/issues/337)): fix in review
-- 🔄 Crash on Windows when a screen goes away while SDM runs
+- 🔄 Crash on Windows when a screen goes away while MDM runs
   ([#335](https://github.com/anefzaoui/misterdownloadmanager/issues/335)): fix in review
 - 🔄 A duplicate prompt for a finished file that is gone
   ([#342](https://github.com/anefzaoui/misterdownloadmanager/issues/342)): fix in review
@@ -555,7 +555,7 @@ These ship in a later version, when they're ready.
   ([#304](https://github.com/anefzaoui/misterdownloadmanager/issues/304)): most likely the
   computer waking from sleep; waiting on the reporter's full report
 - 🔄 Crash reports: a monitor that cannot open its socket exits, and an unreachable one is
-  cleaned up instead of staying beside SDM: fix in review
+  cleaned up instead of staying beside MDM: fix in review
   ([#458](https://github.com/anefzaoui/misterdownloadmanager/pull/458))
 
 ## Planned

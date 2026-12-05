@@ -2,7 +2,7 @@
 #   mkdir -p docker/config /srv/downloads    # first, as the user below: Docker would make them root's
 #   docker compose -f docker/compose.yml up -d --build
 #   docker compose -f docker/compose.yml logs mdm         # the address and a pairing code
-#   docker compose -f docker/compose.yml exec mdm munazzil-cli pair
+#   docker compose -f docker/compose.yml exec mdm sdm-cli pair
 services:
   mdm:
     build:

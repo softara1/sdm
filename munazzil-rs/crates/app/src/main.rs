@@ -208,7 +208,7 @@ fn main() -> std::process::ExitCode {
     // PAC's myIpAddress from the routing table, not a UDP socket (a firewall prompt, #35).
     #[cfg(windows)]
     mdm_engine::net::set_source_lookup(win32::source_address);
-    // munazzil-cli's commands (crates/cli): its launcher starts this program for
+    // sdm-cli's commands (crates/cli): its launcher starts this program for
     // them. Nothing of the app's runs: no window, instance, crash monitor or crash log.
     if let Some(cli) = mdm_cli::launched(std::env::args_os().collect()) {
         // A windowed program has no console: the launcher's, unless the output goes to a file
@@ -246,7 +246,7 @@ fn app() -> eframe::Result {
         return crashui::monitor_main(m);
     }
 
-    // A windowed app has no console: record panics in %APPDATA%\munazzil\crash.log.
+    // A windowed app has no console: record panics in %APPDATA%\sdm\crash.log.
     let default_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
         if let Some(dir) = mdm_ipc::data_dir() {
@@ -398,7 +398,7 @@ fn app() -> eframe::Result {
         event_loop_builder: unix::event_loop_hook(),
         ..Default::default()
     };
-    let result = renderer::run("munazzil", &plan, options, move |cc| {
+    let result = renderer::run("sdm", &plan, options, move |cc| {
         #[cfg(windows)]
         win32::set_main_window(cc);
         scale::start(&cc.egui_ctx, z);

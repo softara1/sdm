@@ -207,7 +207,7 @@
     "message": "配对"
   },
   "popup_remote_help": {
-    "message": "请先打开其地址并接受其证书，然后从其“选项”、“远程”、“配对设备”中输入代码（或 munazzil-cli pair）。"
+    "message": "请先打开其地址并接受其证书，然后从其“选项”、“远程”、“配对设备”中输入代码（或 sdm-cli pair）。"
   },
   "status_remote": {
     "message": "下载发送到 $address$",

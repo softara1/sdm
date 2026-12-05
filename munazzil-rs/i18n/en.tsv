@@ -3230,7 +3230,7 @@
 #. {code} is the FTP server's reply number (such as 550), {reply} the words it sent with it (left as sent)
 	the FTP server answered {code} {reply}	the FTP server answered {code} {reply}
 #. text in extension.rs
-#. a check of Test browser integration: the browsers are set up, but the small helper program they start (munazzil-nmhost) is gone
+#. a check of Test browser integration: the browsers are set up, but the small helper program they start (sdm-nmhost) is gone
 	The helper program the browsers start is missing	The helper program the browsers start is missing
 #. message or event log entry in the main window
 #. {error} = an error message (keep the braces as they are)
@@ -4263,8 +4263,8 @@ extension	Not reached. Open its address once in this browser and accept its cert
 #. button: open the other SDM's address in a tab (to accept its certificate once)
 extension	Open it	Open it
 #. text in the browser extension
-#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep munazzil-cli pair as it is
-extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or munazzil-cli pair).	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or munazzil-cli pair).
+#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep sdm-cli pair as it is
+extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or sdm-cli pair).	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or sdm-cli pair).
 #. text in the browser extension
 #. button in the toolbar button's popup; keep the name SDM as it is
 extension	Open SDM	Open SDM

@@ -207,7 +207,7 @@
     "message": "Seznani"
   },
   "popup_remote_help": {
-    "message": "Enkrat odprite njegov naslov in sprejmite njegovo potrdilo, nato vnesite kodo iz možnosti, oddaljeno, seznani napravo (ali munazzil-cli pair)."
+    "message": "Enkrat odprite njegov naslov in sprejmite njegovo potrdilo, nato vnesite kodo iz možnosti, oddaljeno, seznani napravo (ali sdm-cli pair)."
   },
   "status_remote": {
     "message": "Prenosi gredo na $address$",

@@ -75,10 +75,10 @@ jobs:
           Start-Process -FilePath $new -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
           $app = "$env:LOCALAPPDATA\Programs\SDM"
           Get-ChildItem -Recurse $app | Select-Object FullName,Length | Out-File capture/installed-files.txt
-          if (-not (Test-Path "$app\munazzil.exe")) { throw 'munazzil.exe missing' }
+          if (-not (Test-Path "$app\sdm.exe")) { throw 'sdm.exe missing' }
           'installed ok' | Out-File capture/install-proof.txt
           Get-ChildItem $app -Filter 'unins*.exe' | Select-Object -First 1 | ForEach-Object { Start-Process $_.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait }
-          if (Test-Path "$app\munazzil.exe") { throw 'uninstall left files' }
+          if (Test-Path "$app\sdm.exe") { throw 'uninstall left files' }
           'uninstall clean' | Add-Content capture/install-proof.txt
       - uses: actions/upload-artifact@v4
         if: always()

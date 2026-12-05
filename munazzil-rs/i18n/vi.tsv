@@ -4375,7 +4375,7 @@
 #, machine
 	the FTP server answered {code} {reply}	máy chủ FTP đã trả lời {code} {reply}
 #. text in extension.rs
-#. a check of Test browser integration: the browsers are set up, but the small helper program they start (munazzil-nmhost) is gone
+#. a check of Test browser integration: the browsers are set up, but the small helper program they start (sdm-nmhost) is gone
 #, machine
 	The helper program the browsers start is missing	Chương trình trợ giúp mà trình duyệt khởi động bị thiếu
 #. message or event log entry in the main window
@@ -5763,9 +5763,9 @@ extension	Not reached. Open its address once in this browser and accept its cert
 #, machine
 extension	Open it	Mở
 #. text in the browser extension
-#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep munazzil-cli pair as it is
+#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep sdm-cli pair as it is
 #, machine
-extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or munazzil-cli pair).	Mở địa chỉ của nó một lần và chấp nhận chứng chỉ của nó, sau đó nhập mã từ Tùy chọn, Từ xa, Ghép nối thiết bị (hoặc munazzil-cli pair).
+extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or sdm-cli pair).	Mở địa chỉ của nó một lần và chấp nhận chứng chỉ của nó, sau đó nhập mã từ Tùy chọn, Từ xa, Ghép nối thiết bị (hoặc sdm-cli pair).
 #. text in the browser extension
 #. button in the toolbar button's popup; keep the name SDM as it is
 #, machine

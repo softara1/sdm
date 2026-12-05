@@ -207,7 +207,7 @@
     "message": "Associa"
   },
   "popup_remote_help": {
-    "message": "Apri una volta il suo indirizzo e accetta il suo certificato, poi inserisci un codice da Opzioni → Remoto → Associa un dispositivo (o munazzil-cli pair)."
+    "message": "Apri una volta il suo indirizzo e accetta il suo certificato, poi inserisci un codice da Opzioni → Remoto → Associa un dispositivo (o sdm-cli pair)."
   },
   "status_remote": {
     "message": "I download vanno a $address$",

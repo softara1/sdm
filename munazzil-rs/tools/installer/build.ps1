@@ -55,7 +55,7 @@ function New-Zip([string]$name, [bool]$portable) {
   $stage = Join-Path $dist "stage\$name"
   if (Test-Path $stage) { Remove-Item -LiteralPath $stage -Recurse -Force }
   New-Item -ItemType Directory -Force $stage | Out-Null
-  foreach ($exe in "munazzil.exe", "munazzil-nmhost.exe", "munazzil-cli.exe", "munazzil-mcp.exe") {
+  foreach ($exe in "sdm.exe", "sdm-nmhost.exe", "sdm-cli.exe", "sdm-mcp.exe") {
     Copy-Item (Join-Path $bin $exe) $stage
   }
   New-Item -ItemType Directory -Force (Join-Path $stage "extension") | Out-Null

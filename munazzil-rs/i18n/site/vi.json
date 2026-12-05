@@ -1363,8 +1363,8 @@
    "text": "Hầu hết các bản dịch được viết bằng máy và đang chờ người bản xứ kiểm tra, vì vậy một số cách diễn đạt có thể nghe không đúng. Một văn bản chưa được dịch sẽ hiển thị bằng tiếng Anh. Nếu bạn nói tốt một ngôn ngữ, bạn có thể sửa nó: mỗi bản dịch là một tệp văn bản thuần túy trong kho lưu trữ, và <g1>hướng dẫn dịch</g1> chỉ cách gửi thay đổi, dưới dạng yêu cầu kéo hoặc vấn đề."
   },
   "15ce0de13b8b0839": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected…",
-   "text": "Có. SDM chấp nhận các tùy chọn dòng lệnh quen thuộc của IDM, đi kèm với munazzil-cli để tải xuống từ terminal, và có một API tự động hóa cục bộ, được bảo vệ bằng token…"
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected…",
+   "text": "Có. SDM chấp nhận các tùy chọn dòng lệnh quen thuộc của IDM, đi kèm với sdm-cli để tải xuống từ terminal, và có một API tự động hóa cục bộ, được bảo vệ bằng token…"
   },
   "15f41ea989aec521": {
    "source": "<g1>Base16 and pywal colour schemes as themes</g1>: a Base16 or Base24 scheme (<x2/>, the classic layout and tinted-theming's <x3/> one) or pywal's <x4/> (wallust's pywal-shaped one too), added with <g5>View → Theme → Add a theme file…</g5> or put in the themes folder, is a theme on the classic look: only the colours change. base00 and base01 are the backgrounds, base05 and base04 the text, base0D the focus, the selection and the progress bar (pywal: its background and foreground, color4); text is kept at 4.5:1 or more against every background and the accent at 3:1, moved a little where a scheme falls short. Once <x6/> has run, <g7>View → Theme</g7> lists <g8>pywal</g8>, read from where pywal writes it (<x9/>, <x10/> on Windows), and SDM follows each new wallpaper's colours within two seconds. A theme file can <x11/> a scheme to change more than its colours.",
@@ -2719,8 +2719,8 @@
    "text": "Ctrl+nhấp chuột"
   },
   "2a6ff2c6c070bf78": {
-   "source": "SDM comes with an MCP server, munazzil-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
-   "text": "SDM đi kèm với một máy chủ MCP, munazzil-mcp, để một trợ lý AI hỗ trợ MCP (Claude Desktop, Claude Code, Cursor, VS Code và các trợ lý khác) có thể…"
+   "source": "SDM comes with an MCP server, sdm-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
+   "text": "SDM đi kèm với một máy chủ MCP, sdm-mcp, để một trợ lý AI hỗ trợ MCP (Claude Desktop, Claude Code, Cursor, VS Code và các trợ lý khác) có thể…"
   },
   "2a737f9f3c493f67": {
    "source": "Machine translations in all 85 languages were checked again against the English and corrected.",
@@ -3627,8 +3627,8 @@
    "text": "Không còn lỗi treo khi liên kết magnet hoặc tải xuống từ trình duyệt đến trong khi SDM đang thu nhỏ hoặc ở khay hệ thống."
   },
   "3831fc934d2fedc1": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
-   "text": "Có. SDM đi kèm với một máy chủ MCP, munazzil-mcp: thêm nó vào Claude Desktop, Claude Code, Cursor, VS Code hoặc một trợ lý khác hỗ trợ MCP…"
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
+   "text": "Có. SDM đi kèm với một máy chủ MCP, sdm-mcp: thêm nó vào Claude Desktop, Claude Code, Cursor, VS Code hoặc một trợ lý khác hỗ trợ MCP…"
   },
   "3839c8fd3657fbc0": {
    "source": "For new downloads:",
@@ -14023,8 +14023,8 @@
    "text": "<g1>Tập hợp làm việc</g1> (tab Details, thêm cột này) bao gồm bộ nhớ chia sẻ với các chương trình khác. SDM vẽ các cửa sổ của nó bằng card đồ họa, vì vậy bộ nhớ của trình điều khiển đồ họa cũng được tính vào đây, tổng cộng khoảng 120 MB."
   },
   "db518ca5cd5e57ca": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
-   "text": "Có. SDM chấp nhận các tùy chọn dòng lệnh quen thuộc của IDM, đi kèm với munazzil-cli để tải xuống từ terminal, và có một API tự động hóa cục bộ, được bảo vệ bằng token, có thể liệt kê, tạm dừng, bắt đầu và xóa các lượt tải xuống. API này tắt cho đến khi bạn bật nó lên. Xem Dòng lệnh và tự động hóa."
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
+   "text": "Có. SDM chấp nhận các tùy chọn dòng lệnh quen thuộc của IDM, đi kèm với sdm-cli để tải xuống từ terminal, và có một API tự động hóa cục bộ, được bảo vệ bằng token, có thể liệt kê, tạm dừng, bắt đầu và xóa các lượt tải xuống. API này tắt cho đến khi bạn bật nó lên. Xem Dòng lệnh và tự động hóa."
   },
   "db5e343720753d5c": {
    "source": "A split button's divider at rest: its shadow",
@@ -14323,8 +14323,8 @@
    "text": "Tự mình trải nghiệm: hoàn toàn miễn phí."
   },
   "e1846d6a94dee510": {
-   "source": "munazzil-cli",
-   "text": "munazzil-cli"
+   "source": "sdm-cli",
+   "text": "sdm-cli"
   },
   "e184a8bf2e5e8059": {
    "source": "<g1>The progress window's Speed Limiter</g1> took a speed set with a screen reader or UI Automation only after the focus moved on, and its \"Remember Speed Limiter settings for this file\" check box had no name. A speed set that way applies at once, and the box is named.",
@@ -15331,8 +15331,8 @@
    "text": "Nếu không thể kết nối với SDM (SDM đã bị gỡ cài đặt hoặc trình trợ giúp chưa được đăng ký), trình duyệt sẽ tiếp tục tải xuống nên không mất gì, còn nút trên thanh công cụ sẽ hiển thị dấu <g1>!</g1> màu đỏ. Xem <g2>Trình duyệt và SDM không được kết nối</g2> hoặc chạy <g3>Tùy chọn → Chung → Kiểm tra tích hợp trình duyệt...</g3>."
   },
   "f0122065c2796282": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
-   "text": "Có. SDM đi kèm với một máy chủ MCP, munazzil-mcp: thêm nó vào Claude Desktop, Claude Code, Cursor, VS Code hoặc một trợ lý khác hỗ trợ MCP, và bạn có thể dùng lời nói của mình để yêu cầu liệt kê, thêm, tạm dừng, tiếp tục hoặc xóa các mục tải xuống. Nó chỉ hoạt động với SDM trên máy tính của bạn và cần bật API tự động hóa. Xem Trợ lý AI."
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
+   "text": "Có. SDM đi kèm với một máy chủ MCP, sdm-mcp: thêm nó vào Claude Desktop, Claude Code, Cursor, VS Code hoặc một trợ lý khác hỗ trợ MCP, và bạn có thể dùng lời nói của mình để yêu cầu liệt kê, thêm, tạm dừng, tiếp tục hoặc xóa các mục tải xuống. Nó chỉ hoạt động với SDM trên máy tính của bạn và cần bật API tự động hóa. Xem Trợ lý AI."
   },
   "f0158ad929a46bdf": {
    "source": "<g1>System keychain support:</g1> passwords and account sign-ins are now kept in your system's keychain, not in SDM's settings.",
@@ -16259,8 +16259,8 @@
    "text": "<g1><g2></g2></g1> <g3>Mọi kết nối, trực tiếp</g3> <g4>Mỗi kết nối được vẽ khi nó đầy, với tốc độ và thời gian còn lại. Tiếp tục tải an toàn sau sự cố từ nơi nó dừng lại.</g4>"
   },
   "fe37ffc179d02087": {
-   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>munazzil</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
-   "text": "<g1>docker/unraid.xml</g1> là một mẫu: sao chép nó vào <x2/> trên ổ đĩa flash, sau đó <g3>Docker → Thêm Container</g3> và chọn <g4>munazzil</g4>. Nó ánh xạ <x5/> tới <x6/>, <x7/> tới một thư mục chia sẻ, cổng 8463 và chạy với tư cách <x8/> (99:100), như các thư mục chia sẻ của Unraid yêu cầu. Hình ảnh phải được xây dựng trước (ở trên), trên máy chủ hoặc được đẩy tới một registry mà bạn sử dụng. Nếu nhật ký của container cho biết một thư mục thuộc về người dùng khác, hãy cấp quyền cho <x9/> một lần: <x10/>."
+   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>sdm</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
+   "text": "<g1>docker/unraid.xml</g1> là một mẫu: sao chép nó vào <x2/> trên ổ đĩa flash, sau đó <g3>Docker → Thêm Container</g3> và chọn <g4>sdm</g4>. Nó ánh xạ <x5/> tới <x6/>, <x7/> tới một thư mục chia sẻ, cổng 8463 và chạy với tư cách <x8/> (99:100), như các thư mục chia sẻ của Unraid yêu cầu. Hình ảnh phải được xây dựng trước (ở trên), trên máy chủ hoặc được đẩy tới một registry mà bạn sử dụng. Nếu nhật ký của container cho biết một thư mục thuộc về người dùng khác, hãy cấp quyền cho <x9/> một lần: <x10/>."
   },
   "fe3ad5eb0f0ce650": {
    "source": "The software is provided <g1>\"as is\", without warranty of any kind</g1>, express or implied, including the implied warranties of merchantability and fitness for a particular purpose. The entire risk as to its quality and performance is with you. See sections 15 and 16 of the GPL. Keep backups of anything important.",

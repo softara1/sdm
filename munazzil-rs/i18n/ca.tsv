@@ -4375,7 +4375,7 @@
 #, machine
 	the FTP server answered {code} {reply}	el servidor FTP ha respost {code} {reply}
 #. text in extension.rs
-#. a check of Test browser integration: the browsers are set up, but the small helper program they start (munazzil-nmhost) is gone
+#. a check of Test browser integration: the browsers are set up, but the small helper program they start (sdm-nmhost) is gone
 #, machine
 	The helper program the browsers start is missing	Falta el programa d'ajuda que inicien els navegadors
 #. message or event log entry in the main window
@@ -5763,9 +5763,9 @@ extension	Not reached. Open its address once in this browser and accept its cert
 #, machine
 extension	Open it	Obrir-lo
 #. text in the browser extension
-#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep munazzil-cli pair as it is
+#. help under the pairing boxes; Options, Remote and Pair a device are the app's window, tab and button; keep sdm-cli pair as it is
 #, machine
-extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or munazzil-cli pair).	Obriu la seva adreça una vegada i accepteu el seu certificat, i introduïu un codi des de les seves Opcions, Remot, Empllaçar un dispositiu (o munazzil-cli pair).
+extension	Open its address once and accept its certificate, then enter a code from its Options, Remote, Pair a device (or sdm-cli pair).	Obriu la seva adreça una vegada i accepteu el seu certificat, i introduïu un codi des de les seves Opcions, Remot, Empllaçar un dispositiu (o sdm-cli pair).
 #. text in the browser extension
 #. button in the toolbar button's popup; keep the name SDM as it is
 #, machine

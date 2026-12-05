@@ -1363,8 +1363,8 @@
    "text": "A maioria das traduções foi feita por máquina e está à espera de ser verificada por um falante nativo, pelo que algumas formulações podem parecer incorretas. Um texto ainda não traduzido aparece em inglês. Se dominar bem um idioma, pode corrigi-lo: cada um é um ficheiro de texto simples no repositório, e o <g1>guia de tradução</g1> mostra como enviar alterações, como um pedido de pull ou um problema."
   },
   "15ce0de13b8b0839": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected…",
-   "text": "Sim. O SDM aceita os conhecidos parâmetros de linha de comandos do IDM, inclui munazzil-cli para transferências a partir de um terminal e tem uma API de automação local, protegida por token…"
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected…",
+   "text": "Sim. O SDM aceita os conhecidos parâmetros de linha de comandos do IDM, inclui sdm-cli para transferências a partir de um terminal e tem uma API de automação local, protegida por token…"
   },
   "15f41ea989aec521": {
    "source": "<g1>Base16 and pywal colour schemes as themes</g1>: a Base16 or Base24 scheme (<x2/>, the classic layout and tinted-theming's <x3/> one) or pywal's <x4/> (wallust's pywal-shaped one too), added with <g5>View → Theme → Add a theme file…</g5> or put in the themes folder, is a theme on the classic look: only the colours change. base00 and base01 are the backgrounds, base05 and base04 the text, base0D the focus, the selection and the progress bar (pywal: its background and foreground, color4); text is kept at 4.5:1 or more against every background and the accent at 3:1, moved a little where a scheme falls short. Once <x6/> has run, <g7>View → Theme</g7> lists <g8>pywal</g8>, read from where pywal writes it (<x9/>, <x10/> on Windows), and SDM follows each new wallpaper's colours within two seconds. A theme file can <x11/> a scheme to change more than its colours.",
@@ -2719,8 +2719,8 @@
    "text": "Ctrl+clique"
   },
   "2a6ff2c6c070bf78": {
-   "source": "SDM comes with an MCP server, munazzil-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
-   "text": "O SDM vem com um servidor MCP, munazzil-mcp, para que um assistente de IA que suporte MCP (Claude Desktop, Claude Code, Cursor, VS Code e outros) possa..."
+   "source": "SDM comes with an MCP server, sdm-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
+   "text": "O SDM vem com um servidor MCP, sdm-mcp, para que um assistente de IA que suporte MCP (Claude Desktop, Claude Code, Cursor, VS Code e outros) possa..."
   },
   "2a737f9f3c493f67": {
    "source": "Machine translations in all 85 languages were checked again against the English and corrected.",
@@ -3627,8 +3627,8 @@
    "text": "Acabou-se o encerramento inesperado quando uma ligação magnética ou uma transferência do navegador chega enquanto o SDM está minimizado ou na bandeja do sistema."
   },
   "3831fc934d2fedc1": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
-   "text": "Sim. O SDM inclui um servidor MCP, munazzil-mcp: adicione-o ao Claude Desktop, Claude Code, Cursor, VS Code ou outro assistente que suporte MCP…"
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
+   "text": "Sim. O SDM inclui um servidor MCP, sdm-mcp: adicione-o ao Claude Desktop, Claude Code, Cursor, VS Code ou outro assistente que suporte MCP…"
   },
   "3839c8fd3657fbc0": {
    "source": "For new downloads:",
@@ -14035,8 +14035,8 @@
    "text": "<g1>Conjunto de trabalho</g1> (separador Detalhes, adicione a coluna) adiciona memória partilhada com outros programas. O SDM desenha as suas janelas com a placa gráfica, por isso a memória do controlador gráfico também conta aqui, cerca de 120 MB no total."
   },
   "db518ca5cd5e57ca": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
-   "text": "Sim. O SDM aceita os conhecidos parâmetros de linha de comandos do IDM, inclui munazzil-cli para transferências a partir de um terminal e tem uma API de automação local, protegida por token, que pode listar, pausar, iniciar e remover transferências. A API está desativada até que a ative. Consulte Linha de comandos e automação."
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
+   "text": "Sim. O SDM aceita os conhecidos parâmetros de linha de comandos do IDM, inclui sdm-cli para transferências a partir de um terminal e tem uma API de automação local, protegida por token, que pode listar, pausar, iniciar e remover transferências. A API está desativada até que a ative. Consulte Linha de comandos e automação."
   },
   "db5e343720753d5c": {
    "source": "A split button's divider at rest: its shadow",
@@ -14335,8 +14335,8 @@
    "text": "Veja por si mesmo: é grátis."
   },
   "e1846d6a94dee510": {
-   "source": "munazzil-cli",
-   "text": "munazzil-cli"
+   "source": "sdm-cli",
+   "text": "sdm-cli"
   },
   "e184a8bf2e5e8059": {
    "source": "<g1>The progress window's Speed Limiter</g1> took a speed set with a screen reader or UI Automation only after the focus moved on, and its \"Remember Speed Limiter settings for this file\" check box had no name. A speed set that way applies at once, and the box is named.",
@@ -15343,8 +15343,8 @@
    "text": "Se o SDM não puder ser acedido de todo (foi desinstalado, ou o assistente não está registado), o download permanece com o navegador, para que nada se perca, e o botão da barra de ferramentas mostra um <g1>!</g1> vermelho. Consulte <g2>O navegador e o SDM não estão ligados</g2>, ou execute <g3>Opções → Geral → Testar integração do navegador...</g3>."
   },
   "f0122065c2796282": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
-   "text": "Sim. O SDM inclui um servidor MCP, munazzil-mcp: adicione-o ao Claude Desktop, Claude Code, Cursor, VS Code ou outro assistente que suporte MCP, e poderá pedir-lhe, com as suas próprias palavras, para listar, adicionar, pausar, retomar ou remover transferências. Funciona apenas com o SDM no seu computador e requer que a API de automação esteja ativa. Consulte Assistentes de IA."
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
+   "text": "Sim. O SDM inclui um servidor MCP, sdm-mcp: adicione-o ao Claude Desktop, Claude Code, Cursor, VS Code ou outro assistente que suporte MCP, e poderá pedir-lhe, com as suas próprias palavras, para listar, adicionar, pausar, retomar ou remover transferências. Funciona apenas com o SDM no seu computador e requer que a API de automação esteja ativa. Consulte Assistentes de IA."
   },
   "f0158ad929a46bdf": {
    "source": "<g1>System keychain support:</g1> passwords and account sign-ins are now kept in your system's keychain, not in SDM's settings.",
@@ -16267,8 +16267,8 @@
    "text": "<g1><g2></g2></g1> <g3>Todas as ligações, em direto</g3> <g4>Cada ligação desenhada à medida que preenche, com a velocidade e o tempo restante. A retoma segura após falhas continua de onde parou.</g4>"
   },
   "fe37ffc179d02087": {
-   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>munazzil</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
-   "text": "<g1>docker/unraid.xml</g1> é um modelo: copie-o para <x2/> na pen, depois <g3>Docker → Adicionar Contentor</g3> e escolha <g4>munazzil</g4>. Mapeia <x5/> para <x6/>, <x7/> para uma partilha, a porta 8463, e executa como <x8/> (99:100), como as partilhas do Unraid esperam. A imagem deve ser construída primeiro (acima), no servidor ou enviada para um registo que utilize. Se o registo do contentor disser que uma pasta pertence a outro utilizador, atribua-a a <x9/> uma vez: <x10/>."
+   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>sdm</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
+   "text": "<g1>docker/unraid.xml</g1> é um modelo: copie-o para <x2/> na pen, depois <g3>Docker → Adicionar Contentor</g3> e escolha <g4>sdm</g4>. Mapeia <x5/> para <x6/>, <x7/> para uma partilha, a porta 8463, e executa como <x8/> (99:100), como as partilhas do Unraid esperam. A imagem deve ser construída primeiro (acima), no servidor ou enviada para um registo que utilize. Se o registo do contentor disser que uma pasta pertence a outro utilizador, atribua-a a <x9/> uma vez: <x10/>."
   },
   "fe3ad5eb0f0ce650": {
    "source": "The software is provided <g1>\"as is\", without warranty of any kind</g1>, express or implied, including the implied warranties of merchantability and fitness for a particular purpose. The entire risk as to its quality and performance is with you. See sections 15 and 16 of the GPL. Keep backups of anything important.",

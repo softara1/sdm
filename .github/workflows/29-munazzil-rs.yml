@@ -40,11 +40,11 @@ jobs:
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
           Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class WinApi { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); }'
           function Hide-Term { Get-Process msedge,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process WindowsTerminal,OpenConsole -ErrorAction SilentlyContinue | ForEach-Object { if ($_.MainWindowHandle -ne 0) { [WinApi]::ShowWindow($_.MainWindowHandle, 6) | Out-Null } } }
-          function KillApp { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(munazzil|misterdownloadmanager)' } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
+          function KillApp { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(sdm|munazzil|misterdownloadmanager)' } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
           New-Item -ItemType Directory -Force capture | Out-Null
           function Snap($n){ Hide-Term; try { $ws.AppActivate($p.Id) | Out-Null } catch {}; Start-Sleep -Milliseconds 800; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture/$n.png"); $g.Dispose(); $im.Dispose() }
           $ws = New-Object -ComObject WScript.Shell
-          $exe = (Resolve-Path munazzil-rs/target/release/munazzil.exe).Path
+          $exe = (Resolve-Path munazzil-rs/target/release/sdm.exe).Path
           # --- English (default) ---
           $p = Start-Process -FilePath $exe -PassThru
           Start-Sleep -Seconds 8
@@ -73,7 +73,7 @@ jobs:
           Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; KillApp
           Start-Sleep -Seconds 3
           # --- find settings and switch to Arabic ---
-          $dir = Join-Path $env:APPDATA 'munazzil'
+          $dir = Join-Path $env:APPDATA 'sdm'
           Get-ChildItem $dir -Recurse -File | Select-Object FullName,Length | Out-File capture/datadir.txt
           $found = $false
           foreach ($f in Get-ChildItem $dir -Recurse -File -Filter *.json) {
@@ -109,11 +109,11 @@ jobs:
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
           Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class WinApi { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); }'
           function Hide-Term { Get-Process WindowsTerminal,OpenConsole -ErrorAction SilentlyContinue | ForEach-Object { if ($_.MainWindowHandle -ne 0) { [WinApi]::ShowWindow($_.MainWindowHandle, 6) | Out-Null } } }
-          function KillApp { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(munazzil|misterdownloadmanager)' } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
+          function KillApp { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(sdm|munazzil|misterdownloadmanager)' } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
           New-Item -ItemType Directory -Force capture | Out-Null
           function Snap($n){ Hide-Term; try { $ws.AppActivate($p.Id) | Out-Null } catch {}; Start-Sleep -Milliseconds 500; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture/$n.png"); $g.Dispose(); $im.Dispose() }
           $ws = New-Object -ComObject WScript.Shell
-          $exe = (Resolve-Path munazzil-rs/target/release/munazzil.exe).Path
+          $exe = (Resolve-Path munazzil-rs/target/release/sdm.exe).Path
           foreach ($lang in 'en','ar') {
             $data = Join-Path $env:RUNNER_TEMP "data-$lang"
             Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue

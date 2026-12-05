@@ -207,7 +207,7 @@
     "message": "Emparelhar"
   },
   "popup_remote_help": {
-    "message": "Abra o endereço uma vez e aceite o certificado, depois introduza um código das Opções, Remoto, Emparelhar um dispositivo (ou munazzil-cli pair)."
+    "message": "Abra o endereço uma vez e aceite o certificado, depois introduza um código das Opções, Remoto, Emparelhar um dispositivo (ou sdm-cli pair)."
   },
   "status_remote": {
     "message": "Os downloads vão para $address$",

@@ -1363,7 +1363,7 @@
    "text": "ほとんどの翻訳は機械翻訳であり、ネイティブ スピーカーによる確認を待っているため、一部の表現が不自然に聞こえる場合があります。まだ翻訳されていないテキストは英語で表示されます。もしあなたがその言語に堪能であれば、修正することができます。各言語はリポジトリ内のプレーン テキスト ファイルであり、<g1>翻訳ガイド</g1>には、プル リクエストまたはイシューとして変更を送信する方法が示されています。"
   },
   "15ce0de13b8b0839": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected…",
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected…",
    "text": "はい。MDMはIDMでおなじみのコマンドラインスイッチに対応しており、ターミナルからダウンロードするためのmisterdownloadmanager-cliが付属しています。また、トークンで保護されたローカルの自動化APIも備えており…"
   },
   "15f41ea989aec521": {
@@ -2719,8 +2719,8 @@
    "text": "Ctrl+クリック"
   },
   "2a6ff2c6c070bf78": {
-   "source": "SDM comes with an MCP server, munazzil-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
-   "text": "MDMにはMCPサーバー、munazzil-mcpが付属しているため、MCPをサポートするAIアシスタント（Claude Desktop、Claude Code、Cursor、VS Codeなど）は…"
+   "source": "SDM comes with an MCP server, sdm-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
+   "text": "MDMにはMCPサーバー、sdm-mcpが付属しているため、MCPをサポートするAIアシスタント（Claude Desktop、Claude Code、Cursor、VS Codeなど）は…"
   },
   "2a737f9f3c493f67": {
    "source": "Machine translations in all 85 languages were checked again against the English and corrected.",
@@ -3623,7 +3623,7 @@
    "text": "SDM が最小化されているか、トレイにあるときにマグネット リンクやブラウザーのダウンロードが到着してもクラッシュしなくなりました。"
   },
   "3831fc934d2fedc1": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
    "text": "はい。MDMにはMCPサーバーのmisterdownloadmanager-mcpが付属しています。Claude Desktop、Claude Code、Cursor、VS Code、またはMCPに対応した他のアシスタントに追加すると…"
   },
   "3839c8fd3657fbc0": {
@@ -14019,7 +14019,7 @@
    "text": "<g1>ワーキングセット</g1>（「詳細」タブで列を追加）は、他のプログラムと共有されるメモリも加算されます。MDMはグラフィックカードでウィンドウを描画するため、グラフィックドライバーのメモリもここにカウントされ、合計で約120MBになります。"
   },
   "db518ca5cd5e57ca": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
    "text": "はい。MDMはIDMでおなじみのコマンドラインスイッチに対応しており、ターミナルからダウンロードするためのmisterdownloadmanager-cliが付属しています。また、ダウンロードのリスト表示、一時停止、開始、削除ができる、トークンで保護されたローカルの自動化APIも備えています。このAPIは、有効にするまでオフになっています。コマンドラインと自動化をご覧ください。"
   },
   "db5e343720753d5c": {
@@ -14319,8 +14319,8 @@
    "text": "ご自身でお試しください。無料です。"
   },
   "e1846d6a94dee510": {
-   "source": "munazzil-cli",
-   "text": "munazzil-cli"
+   "source": "sdm-cli",
+   "text": "sdm-cli"
   },
   "e184a8bf2e5e8059": {
    "source": "<g1>The progress window's Speed Limiter</g1> took a speed set with a screen reader or UI Automation only after the focus moved on, and its \"Remember Speed Limiter settings for this file\" check box had no name. A speed set that way applies at once, and the box is named.",
@@ -15327,7 +15327,7 @@
    "text": "SDM にまったく接続できない場合（アンインストールされている、またはヘルパーが登録されていない場合）、ダウンロードはブラウザーで続行されるため、失われることはありません。ツールバーのボタンには赤い<g1>!</g1>が表示されます。<g2>ブラウザーと SDM が接続されていません</g2>を参照するか、<g3>オプション → 一般 → ブラウザー統合のテスト...</g3>を実行してください。"
   },
   "f0122065c2796282": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
    "text": "はい。MDMにはMCPサーバーのmisterdownloadmanager-mcpが付属しています。Claude Desktop、Claude Code、Cursor、VS Code、またはMCPに対応した他のアシスタントに追加すると、普段の言葉でダウンロードの一覧表示、追加、一時停止、再開、削除を依頼できます。お使いのコンピューター上のMDMでのみ動作し、自動化APIを有効にする必要があります。AIアシスタントをご覧ください。"
   },
   "f0158ad929a46bdf": {
@@ -16255,8 +16255,8 @@
    "text": "<g1><g2></g2></g1> <g3>すべての接続をリアルタイムで表示</g3> <g4>各接続の進捗、速度、残り時間を表示します。クラッシュしても、中断したところから安全に再開できます。</g4>"
   },
   "fe37ffc179d02087": {
-   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>munazzil</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
-   "text": "<g1>docker/unraid.xml</g1>はテンプレートです。これをフラッシュドライブの<x2/>にコピーし、<g3>Docker → コンテナを追加</g3>を選択して<g4>munazzil</g4>を選びます。<x5/>を<x6/>に、<x7/>を共有フォルダーに、ポート8463をマッピングし、Unraidの共有フォルダーが期待するように<x8/>（99:100）として実行します。イメージは、サーバー上で、または使用するレジストリにプッシュして、最初にビルドする必要があります（上記参照）。コンテナのログにフォルダーが別のユーザーに属していると表示された場合は、一度<x9/>に割り当ててください。<x10/>。"
+   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>sdm</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
+   "text": "<g1>docker/unraid.xml</g1>はテンプレートです。これをフラッシュドライブの<x2/>にコピーし、<g3>Docker → コンテナを追加</g3>を選択して<g4>sdm</g4>を選びます。<x5/>を<x6/>に、<x7/>を共有フォルダーに、ポート8463をマッピングし、Unraidの共有フォルダーが期待するように<x8/>（99:100）として実行します。イメージは、サーバー上で、または使用するレジストリにプッシュして、最初にビルドする必要があります（上記参照）。コンテナのログにフォルダーが別のユーザーに属していると表示された場合は、一度<x9/>に割り当ててください。<x10/>。"
   },
   "fe3ad5eb0f0ce650": {
    "source": "The software is provided <g1>\"as is\", without warranty of any kind</g1>, express or implied, including the implied warranties of merchantability and fitness for a particular purpose. The entire risk as to its quality and performance is with you. See sections 15 and 16 of the GPL. Keep backups of anything important.",

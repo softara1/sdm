@@ -120,7 +120,7 @@ pub fn monitor_main(m: MonitorArgs) -> eframe::Result {
     );
     plan.watched = false;
     let data = m.data.clone();
-    crate::renderer::run("munazzil-crash", &plan, options, move |cc| {
+    crate::renderer::run("sdm-crash", &plan, options, move |cc| {
         crate::scale::start(&cc.egui_ctx, zoom);
         crate::theme::select(&crate::theme::startup_id(&settings.theme), &cc.egui_ctx);
         crate::theme::apply(&cc.egui_ctx);

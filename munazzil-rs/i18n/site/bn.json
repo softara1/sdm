@@ -1363,8 +1363,8 @@
    "text": "বেশিরভাগ অনুবাদ মেশিন দ্বারা লেখা হয়েছে এবং একজন নেটিভ স্পিকারের দ্বারা যাচাইয়ের অপেক্ষায় আছে, তাই কিছু শব্দ ভুল মনে হতে পারে। যে লেখাগুলো এখনো অনুবাদ করা হয়নি, সেগুলো ইংরেজিতে দেখানো হবে। আপনি যদি কোনো ভাষায় ভালোভাবে কথা বলতে পারেন, তাহলে আপনি এটি ঠিক করতে পারেন: প্রতিটিই রিপোজিটরিতে একটি সাধারণ টেক্সট ফাইল, এবং <g1>অনুবাদ নির্দেশিকা</g1> দেখায় কিভাবে পুল রিকোয়েস্ট বা ইস্যু হিসাবে পরিবর্তন পাঠাতে হয়।"
   },
   "15ce0de13b8b0839": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected…",
-   "text": "হ্যাঁ। SDM, IDM-এর পরিচিত কমান্ড-লাইন সুইচগুলি গ্রহণ করে, টার্মিনাল থেকে ডাউনলোডের জন্য munazzil-cli সহ আসে এবং একটি স্থানীয়, টোকেন-সুরক্ষিত…"
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected…",
+   "text": "হ্যাঁ। SDM, IDM-এর পরিচিত কমান্ড-লাইন সুইচগুলি গ্রহণ করে, টার্মিনাল থেকে ডাউনলোডের জন্য sdm-cli সহ আসে এবং একটি স্থানীয়, টোকেন-সুরক্ষিত…"
   },
   "15f41ea989aec521": {
    "source": "<g1>Base16 and pywal colour schemes as themes</g1>: a Base16 or Base24 scheme (<x2/>, the classic layout and tinted-theming's <x3/> one) or pywal's <x4/> (wallust's pywal-shaped one too), added with <g5>View → Theme → Add a theme file…</g5> or put in the themes folder, is a theme on the classic look: only the colours change. base00 and base01 are the backgrounds, base05 and base04 the text, base0D the focus, the selection and the progress bar (pywal: its background and foreground, color4); text is kept at 4.5:1 or more against every background and the accent at 3:1, moved a little where a scheme falls short. Once <x6/> has run, <g7>View → Theme</g7> lists <g8>pywal</g8>, read from where pywal writes it (<x9/>, <x10/> on Windows), and SDM follows each new wallpaper's colours within two seconds. A theme file can <x11/> a scheme to change more than its colours.",
@@ -2719,8 +2719,8 @@
    "text": "Ctrl+ক্লিক"
   },
   "2a6ff2c6c070bf78": {
-   "source": "SDM comes with an MCP server, munazzil-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
-   "text": "SDM একটি MCP সার্ভার, munazzil-mcp সহ আসে, তাই একটি AI অ্যাসিস্ট্যান্ট যা MCP সমর্থন করে (Claude Desktop, Claude Code, Cursor, VS Code এবং অন্যান্য) পারে..."
+   "source": "SDM comes with an MCP server, sdm-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
+   "text": "SDM একটি MCP সার্ভার, sdm-mcp সহ আসে, তাই একটি AI অ্যাসিস্ট্যান্ট যা MCP সমর্থন করে (Claude Desktop, Claude Code, Cursor, VS Code এবং অন্যান্য) পারে..."
   },
   "2a737f9f3c493f67": {
    "source": "Machine translations in all 85 languages were checked again against the English and corrected.",
@@ -3627,8 +3627,8 @@
    "text": "SDM মিনিমাইজ করা বা ট্রেতে থাকা অবস্থায় ম্যাগনেট লিঙ্ক বা ব্রাউজার ডাউনলোড এলে আর ক্র্যাশ হয় না।"
   },
   "3831fc934d2fedc1": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
-   "text": "হ্যাঁ। SDM-এর সঙ্গে একটি MCP সার্ভার রয়েছে, munazzil-mcp: এটি Claude Desktop, Claude Code, Cursor, VS Code বা MCP সমর্থন করে এমন অন্য কোনো সহকারীতে যোগ করুন…"
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
+   "text": "হ্যাঁ। SDM-এর সঙ্গে একটি MCP সার্ভার রয়েছে, sdm-mcp: এটি Claude Desktop, Claude Code, Cursor, VS Code বা MCP সমর্থন করে এমন অন্য কোনো সহকারীতে যোগ করুন…"
   },
   "3839c8fd3657fbc0": {
    "source": "For new downloads:",
@@ -14031,8 +14031,8 @@
    "text": "<g1>ওয়ার্কিং সেট</g1> (ডিটেইলস ট্যাব, কলাম যোগ করুন) অন্যান্য প্রোগ্রামের সাথে শেয়ার করা মেমরি যোগ করে। SDM গ্রাফিক্স কার্ড দিয়ে তার উইন্ডো আঁকে, তাই গ্রাফিক্স ড্রাইভারের মেমরিও এখানে গণনা করা হয়, সব মিলিয়ে প্রায় 120 MB।"
   },
   "db518ca5cd5e57ca": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
-   "text": "হ্যাঁ। SDM, IDM-এর পরিচিত কমান্ড-লাইন সুইচগুলি গ্রহণ করে, টার্মিনাল থেকে ডাউনলোডের জন্য munazzil-cli সহ আসে এবং একটি স্থানীয়, টোকেন-সুরক্ষিত অটোমেশন API আছে যা ডাউনলোডগুলি তালিকাভুক্ত করতে, থামাতে, শুরু করতে এবং সরাতে পারে। আপনি চালু না করা পর্যন্ত API বন্ধ থাকে। কমান্ড লাইন এবং অটোমেশন দেখুন।"
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
+   "text": "হ্যাঁ। SDM, IDM-এর পরিচিত কমান্ড-লাইন সুইচগুলি গ্রহণ করে, টার্মিনাল থেকে ডাউনলোডের জন্য sdm-cli সহ আসে এবং একটি স্থানীয়, টোকেন-সুরক্ষিত অটোমেশন API আছে যা ডাউনলোডগুলি তালিকাভুক্ত করতে, থামাতে, শুরু করতে এবং সরাতে পারে। আপনি চালু না করা পর্যন্ত API বন্ধ থাকে। কমান্ড লাইন এবং অটোমেশন দেখুন।"
   },
   "db5e343720753d5c": {
    "source": "A split button's divider at rest: its shadow",
@@ -14331,8 +14331,8 @@
    "text": "নিজেই দেখে নিন: এটি বিনামূল্যে।"
   },
   "e1846d6a94dee510": {
-   "source": "munazzil-cli",
-   "text": "munazzil-cli"
+   "source": "sdm-cli",
+   "text": "sdm-cli"
   },
   "e184a8bf2e5e8059": {
    "source": "<g1>The progress window's Speed Limiter</g1> took a speed set with a screen reader or UI Automation only after the focus moved on, and its \"Remember Speed Limiter settings for this file\" check box had no name. A speed set that way applies at once, and the box is named.",
@@ -15339,8 +15339,8 @@
    "text": "যদি SDM-এর সাথে একেবারেই যোগাযোগ করা না যায় (এটি আনইনস্টল করা হয়েছিল, অথবা হেল্পারটি নিবন্ধিত নয়), ডাউনলোডটি ব্রাউজারের সাথে থাকে, তাই কিছুই হারায় না, এবং টুলবার বাটনটি একটি লাল <g1>!</g1> দেখায়। <g2>ব্রাউজার এবং SDM সংযুক্ত নয়</g2> দেখুন, অথবা <g3>বিকল্প → সাধারণ → ব্রাউজার ইন্টিগ্রেশন পরীক্ষা করুন...</g3> চালান।"
   },
   "f0122065c2796282": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
-   "text": "হ্যাঁ। SDM-এর সঙ্গে একটি MCP সার্ভার রয়েছে, munazzil-mcp: এটি Claude Desktop, Claude Code, Cursor, VS Code বা MCP সমর্থন করে এমন অন্য কোনো সহকারীতে যোগ করুন। তারপর নিজের ভাষায় তাকে ডাউনলোডের তালিকা দেখাতে, ডাউনলোড যোগ করতে, বিরতি দিতে, আবার শুরু করতে বা সরাতে বলতে পারবেন। এটি শুধু আপনার কম্পিউটারে থাকা SDM-এর সঙ্গে কাজ করে এবং অটোমেশন API চালু থাকতে হবে। AI সহকারী দেখুন।"
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
+   "text": "হ্যাঁ। SDM-এর সঙ্গে একটি MCP সার্ভার রয়েছে, sdm-mcp: এটি Claude Desktop, Claude Code, Cursor, VS Code বা MCP সমর্থন করে এমন অন্য কোনো সহকারীতে যোগ করুন। তারপর নিজের ভাষায় তাকে ডাউনলোডের তালিকা দেখাতে, ডাউনলোড যোগ করতে, বিরতি দিতে, আবার শুরু করতে বা সরাতে বলতে পারবেন। এটি শুধু আপনার কম্পিউটারে থাকা SDM-এর সঙ্গে কাজ করে এবং অটোমেশন API চালু থাকতে হবে। AI সহকারী দেখুন।"
   },
   "f0158ad929a46bdf": {
    "source": "<g1>System keychain support:</g1> passwords and account sign-ins are now kept in your system's keychain, not in SDM's settings.",
@@ -16267,8 +16267,8 @@
    "text": "<g1><g2></g2></g1> <g3>প্রতিটি সংযোগ, লাইভ</g3> <g4>প্রতিটি সংযোগ পূরণ হওয়ার সাথে সাথে আঁকা হয়, গতি এবং বাকি সময় সহ। ক্র্যাশ-সেফ রেজিউম যেখানে থেমেছিল সেখান থেকে শুরু হয়।</g4>"
   },
   "fe37ffc179d02087": {
-   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>munazzil</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
-   "text": "<g1>docker/unraid.xml</g1> একটি টেমপ্লেট: এটি ফ্ল্যাশ ড্রাইভে <x2/> এ কপি করুন, তারপর <g3>Docker → Add Container</g3> এবং <g4>munazzil</g4> নির্বাচন করুন। এটি <x5/> কে <x6/> এ, <x7/> কে একটি শেয়ারে, পোর্ট 8463 এ ম্যাপ করে এবং <x8/> (99:100) হিসাবে চলে, যেমন Unraid এর শেয়ারগুলি আশা করে। ইমেজটি প্রথমে তৈরি করতে হবে (উপরে), সার্ভারে বা আপনার ব্যবহৃত একটি রেজিস্ট্রিতে পুশ করতে হবে। যদি কন্টেইনারের লগ বলে যে একটি ফোল্ডার অন্য ব্যবহারকারীর অন্তর্গত, তাহলে একবার <x9/> কে এটি দিন: <x10/>।"
+   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>sdm</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
+   "text": "<g1>docker/unraid.xml</g1> একটি টেমপ্লেট: এটি ফ্ল্যাশ ড্রাইভে <x2/> এ কপি করুন, তারপর <g3>Docker → Add Container</g3> এবং <g4>sdm</g4> নির্বাচন করুন। এটি <x5/> কে <x6/> এ, <x7/> কে একটি শেয়ারে, পোর্ট 8463 এ ম্যাপ করে এবং <x8/> (99:100) হিসাবে চলে, যেমন Unraid এর শেয়ারগুলি আশা করে। ইমেজটি প্রথমে তৈরি করতে হবে (উপরে), সার্ভারে বা আপনার ব্যবহৃত একটি রেজিস্ট্রিতে পুশ করতে হবে। যদি কন্টেইনারের লগ বলে যে একটি ফোল্ডার অন্য ব্যবহারকারীর অন্তর্গত, তাহলে একবার <x9/> কে এটি দিন: <x10/>।"
   },
   "fe3ad5eb0f0ce650": {
    "source": "The software is provided <g1>\"as is\", without warranty of any kind</g1>, express or implied, including the implied warranties of merchantability and fitness for a particular purpose. The entire risk as to its quality and performance is with you. See sections 15 and 16 of the GPL. Keep backups of anything important.",

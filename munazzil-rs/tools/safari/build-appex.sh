@@ -5,7 +5,7 @@
 #     <swift target>      arm64-apple-macos14.0 or x86_64-apple-macos14.0
 #     <extension folder>  target/extension/safari (tools/extension/pack.ps1): the web extension,
 #                         the same files as for the other browsers
-#     <helper>            the release munazzil-nmhost for that processor: copied in
+#     <helper>            the release sdm-nmhost for that processor: copied in
 #                         and signed to run inside the extension's sandbox (the app's own copy,
 #                         which the other browsers start, must not carry that signature)
 #     [identity]          codesign identity; "-" (ad hoc) when left out

@@ -5,7 +5,7 @@
 # served by the lab server on 127.0.0.1. Needs a release-mode build with the `test-update`
 # feature (vmtest or release profile: debug builds are "built from source" and never update).
 #
-#   tools/lab/update/upd-lin.sh <folder with munazzil and labserver> [scenario ...]
+#   tools/lab/update/upd-lin.sh <folder with sdm and labserver> [scenario ...]
 #   e.g. upd-lin.sh ~/src/mdm/target/vmtest     (every scenario)
 #
 # Scenarios and what each must show (the run fails otherwise, exit status 1):
@@ -57,7 +57,7 @@ keys=$work/keys
 release() { # release <name> <kind targz|file> <asset> [mkrel args]
   local name=$1 kind=$2 asset=$3; shift 3
   python3 "$here/mkrel.py" --keys "$keys" --out "$work/rel-$name" --base "$base" --asset "$asset" \
-    --kind "$kind" --program "$bin/misterdownloadmanager" --program-name munazzil "$@" |
+    --kind "$kind" --program "$bin/misterdownloadmanager" --program-name sdm "$@" |
     sed 's/^/  /' | tee -a "$work/log.txt"
 }
 TGZ=SDM-9.9.9-linux-x86_64.tar.gz

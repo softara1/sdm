@@ -97,7 +97,7 @@ fn startup_entry(exe: &Path, macos: bool) -> String {
             .collect();
         format!(
             "[Desktop Entry]\nType=Application\nName=SDM\n\
-             Exec=\"{quoted}\" {arg}\nIcon=munazzil\nTerminal=false\n\
+             Exec=\"{quoted}\" {arg}\nIcon=sdm\nTerminal=false\n\
              X-GNOME-Autostart-enabled=true\n"
         )
     }
@@ -170,7 +170,7 @@ pub fn update_run_at_startup() {
 }
 
 /// The browsers' helper program (crates/nmhost), beside this one.
-const HOST: &str = "munazzil-nmhost";
+const HOST: &str = "sdm-nmhost";
 /// The manifest it writes in each browser's folder.
 const MANIFEST: &str = "com.misterdownloadmanager.host.json";
 /// How long the helper's `--register` has at a start (it writes a few small files).
@@ -476,7 +476,7 @@ pub fn set_torrent_handlers(on: bool) {
     if on && !cfg!(target_os = "macos") {
         spawn(Command::new("xdg-mime").args([
             "default",
-            "munazzil.desktop",
+            "sdm.desktop",
             "x-scheme-handler/magnet",
             "application/x-bittorrent",
         ]));

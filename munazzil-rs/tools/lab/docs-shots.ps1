@@ -10,7 +10,7 @@
 # there (cap-own.ps1). Dialogs open through the app's
 # own command line (/show <window>), so nothing is clicked or typed on the screen.
 #
-#   tools\lab\docs-shots.ps1 -Exe target\release\munazzil.exe -Server target\release\labserver.exe
+#   tools\lab\docs-shots.ps1 -Exe target\release\sdm.exe -Server target\release\labserver.exe
 #   tools\lab\docs-shots.ps1 ... -Lang ar -Only arabic-main
 param(
   [Parameter(Mandatory)][string]$Exe,
@@ -270,11 +270,11 @@ try {
     }
     if ($what -like "@menu:*") {
       & $Exe /show $what.Substring(6)
-      for ($i = 0; $i -lt 50 -and -not (@(Titles $app.Id) -like "munazzil menu*"); $i++) { Start-Sleep -Milliseconds 200 }
+      for ($i = 0; $i -lt 50 -and -not (@(Titles $app.Id) -like "sdm menu*"); $i++) { Start-Sleep -Milliseconds 200 }
       Start-Sleep -Milliseconds 1200
       Shot $app.Id "" $name -All
       # The menu's windows are ours: closed like any other.
-      Close-Ours $app.Id "munazzil menu*"
+      Close-Ours $app.Id "sdm menu*"
       Start-Sleep -Milliseconds 800
       continue
     }

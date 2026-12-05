@@ -355,7 +355,7 @@ pub fn description(kind: Kind, notes: &Notes) -> &'static str {
 
 /// A short, stable name for the problem, the same for every report of it (it finds the issue
 /// already filed for it): the kind and the first of SDM's own functions on the stack that
-/// matters ("freeze in munazzil::winui::combo_edit").
+/// matters ("freeze in sdm::winui::combo_edit").
 pub fn signature(kind: Kind, input: &Input) -> String {
     let main_module = main_module(input);
     // The freeze ended before the snapshot: its stack says nothing about it, and without this
@@ -525,12 +525,12 @@ fn over_before_snapshot(kind: Kind, input: &Input) -> bool {
 
 /// The first frame in the program's own code, past the system, Rust's standard library, locks,
 /// panics and the crash reporter itself: a function of the program's own crates first (named as
-/// its main module, the dump's first: "munazzil", or SDM's `mdm_*` crates), else
+/// its main module, the dump's first: "sdm", or SDM's `mdm_*` crates), else
 /// of any crate linked into it (egui, winit…).
 fn first_own_frame(frames: &[Frame], main_module: Option<&str>) -> Option<String> {
     let own_crate = main_module
         .map(|m| m.split('.').next().unwrap_or(m).replace('-', "_"))
-        .unwrap_or_else(|| "munazzil".to_owned());
+        .unwrap_or_else(|| "sdm".to_owned());
     let paths: Vec<String> = frames
         .iter()
         .filter(|f| main_module.is_none_or(|m| f.module.as_deref() == Some(m)))
@@ -681,7 +681,7 @@ mod tests {
             function: Some(f.to_owned()),
             file: Some(r"D:\build\mdm\crates\app\src\winui.rs".to_owned()),
             line: Some(2088),
-            module: Some("munazzil.exe".to_owned()),
+            module: Some("sdm.exe".to_owned()),
             offset: 0x1234,
         }
     }
@@ -696,8 +696,8 @@ mod tests {
                     frames: vec![
                         frame("parking_lot::raw_rwlock::RawRwLock::lock_exclusive_slow"),
                         frame("egui::context::Context::write<egui::memory::Memory>"),
-                        frame("munazzil::winui::combo_edit::{{closure}}"),
-                        frame("munazzil::dialogs::AddUrl::show"),
+                        frame("sdm::winui::combo_edit::{{closure}}"),
+                        frame("sdm::dialogs::AddUrl::show"),
                     ],
                 },
                 Thread {
@@ -736,7 +736,7 @@ mod tests {
         };
         assert_eq!(
             signature(Kind::Freeze, &input),
-            "freeze in munazzil::winui::combo_edit"
+            "freeze in sdm::winui::combo_edit"
         );
         let t = text(&input, Some(Path::new(r"C:\Users\Someone")));
         assert!(t.contains("-- Window thread (frozen): main (1) --"));
@@ -804,8 +804,8 @@ mod tests {
     fn stopped_in_own_code() -> Analysis {
         let mut a = frozen();
         a.threads[0].frames = vec![
-            frame("munazzil::app::App::dialogs"),
-            frame("munazzil::app::impl$2::ui"),
+            frame("sdm::app::App::dialogs"),
+            frame("sdm::app::impl$2::ui"),
         ];
         a
     }
@@ -825,12 +825,12 @@ mod tests {
         // Without symbols, SDM's own module counts as ordinary code, a system one as a wait.
         let mut bare = stopped_in_own_code();
         bare.modules = vec![crate::analyze::ModuleInfo {
-            name: "munazzil.exe".into(),
+            name: "sdm.exe".into(),
             ..Default::default()
         }];
         bare.threads[0].frames[0].function = None;
         let f = freeze_with(&bare, 400).notes.freeze.unwrap();
-        let main = Some("munazzil.exe");
+        let main = Some("sdm.exe");
         assert_eq!(
             stuck(&f, bare.threads[0].frames.first(), main),
             Some(Stuck::Starved)
@@ -843,7 +843,7 @@ mod tests {
     }
 
     /// #355, as reported: the dump was written 7 s after it was asked for, when the window thread
-    /// was back in the event loop. Not a deadlock, not "in munazzil::app".
+    /// was back in the event loop. Not a deadlock, not "in sdm::app".
     #[test]
     fn a_freeze_over_before_the_snapshot_says_so() {
         let mut a = frozen();
@@ -859,8 +859,8 @@ mod tests {
                 "winit::platform_impl::windows::event_loop::EventLoop::wait_for_messages<enum2$<eframe::native::winit_integration::UserEvent> >",
             ),
             frame("eframe::run_native"),
-            frame("munazzil::app"),
-            frame("munazzil::main"),
+            frame("sdm::app"),
+            frame("sdm::main"),
         ];
         let input = freeze_with(&a, 0);
         assert_eq!(
@@ -883,7 +883,7 @@ mod tests {
         let input = freeze_with(&a, 10);
         assert_eq!(
             signature(Kind::Freeze, &input),
-            "freeze in munazzil::winui::combo_edit"
+            "freeze in sdm::winui::combo_edit"
         );
         assert!(
             text(&input, None).contains("Its thread was waiting (it ran 0.0 of 7.5 s): a deadlock")
@@ -896,7 +896,7 @@ mod tests {
         let input = freeze_with(&a, 7_300);
         assert_eq!(
             signature(Kind::Freeze, &input),
-            "freeze in munazzil::app::App::dialogs"
+            "freeze in sdm::app::App::dialogs"
         );
         assert!(
             text(&input, None)
@@ -939,8 +939,8 @@ mod tests {
     #[test]
     fn function_names_lose_generics_and_closures() {
         assert_eq!(
-            trim_function("munazzil::winui::combo_edit::{{closure}}"),
-            "munazzil::winui::combo_edit"
+            trim_function("sdm::winui::combo_edit::{{closure}}"),
+            "sdm::winui::combo_edit"
         );
         assert_eq!(
             trim_function("mdm_engine::job::Job<alloc::string::String>::run"),

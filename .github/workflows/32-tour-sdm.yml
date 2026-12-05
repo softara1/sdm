@@ -38,7 +38,7 @@ jobs:
       - name: Tour
         shell: pwsh
         run: |
-          $exe = (Resolve-Path munazzil-rs/target/release/munazzil.exe).Path
+          $exe = (Resolve-Path munazzil-rs/target/release/sdm.exe).Path
           .\.github\tour.ps1 -Exe $exe -Pre "sdm-${{ matrix.lang }}"
       - uses: actions/upload-artifact@v4
         if: always()

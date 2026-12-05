@@ -18,7 +18,7 @@ bin="$root/target/release"
 version="$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' "$root/Cargo.toml" | head -1)"
 [ -n "$version" ] || { echo "no version in Cargo.toml" >&2; exit 1; }
 name="SDM-$version-linux-x86_64"
-programs=(munazzil munazzil-nmhost munazzil-cli munazzil-mcp)
+programs=(sdm sdm-nmhost sdm-cli sdm-mcp)
 
 if [ "${1:-}" != "--no-build" ]; then
   # The build machine's paths out of the programs (#25): panic locations and debug info say
@@ -66,8 +66,8 @@ cat > "$tree/usr/share/applications/misterdownloadmanager.desktop" <<EOF
 Type=Application
 Name=SDM
 Comment=Download manager
-Exec=munazzil %U
-Icon=munazzil
+Exec=sdm %U
+Icon=sdm
 Terminal=false
 Categories=Network;FileTransfer;
 MimeType=x-scheme-handler/magnet;application/x-bittorrent;
@@ -100,7 +100,7 @@ cp -r "$system/." "$deb/"
 rm -rf "$deb/usr/lib64"
 mkdir -p "$deb/DEBIAN"
 cat > "$deb/DEBIAN/control" <<EOF
-Package: munazzil
+Package: sdm
 Version: $version
 Architecture: amd64
 Maintainer: SDM <https://github.com/anefzaoui/misterdownloadmanager>
@@ -118,7 +118,7 @@ dpkg-deb --root-owner-group --build "$deb" "$dist/$name.deb"
 rpm="$stage/rpm"
 mkdir -p "$rpm"/{BUILD,RPMS,SOURCES,SPECS,SRPMS}
 cat > "$rpm/SPECS/mdm.spec" <<EOF
-Name: munazzil
+Name: sdm
 Version: $version
 Release: 1
 Summary: Download manager
@@ -162,7 +162,7 @@ chmod +x "$tool"
 # Update information (#24): AppImageLauncher, Gear Lever and AppImageUpdate read it from the
 # AppImage, find the latest release's .zsync and download only the parts that changed. SDM's own
 # Update now doesn't need it. The pattern also matches the names up to 0.2.4, with "-experimental".
-update="gh-releases-zsync|anefzaoui|munazzil|latest|SDM-*-linux-x86_64*.AppImage.zsync"
+update="gh-releases-zsync|anefzaoui|sdm|latest|SDM-*-linux-x86_64*.AppImage.zsync"
 # No FUSE on CI runners: the tool runs from its own extracted copy.
 # zstd at its strongest level (#25; unpacking is as fast): the tool's 128K blocks stay, as 1M
 # blocks make the AppImage start slower (AppImage/appimagetool#64).

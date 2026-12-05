@@ -95,10 +95,10 @@ impl Startup {
             let auto = config.join("autostart");
             std::fs::create_dir_all(&auto).unwrap();
             std::fs::write(
-                auto.join("munazzil.desktop"),
+                auto.join("sdm.desktop"),
                 format!(
                     "[Desktop Entry]\nType=Application\nName=SDM\n\
-                     Exec=\"{APP}\"\nIcon=munazzil\nTerminal=false\n\
+                     Exec=\"{APP}\"\nIcon=sdm\nTerminal=false\n\
                      X-GNOME-Autostart-enabled=true\n"
                 ),
             )

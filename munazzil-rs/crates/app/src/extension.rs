@@ -570,7 +570,7 @@ pub fn set_up(ctx: &egui::Context) {
             if let Ok(exe) = std::env::current_exe() {
                 crate::launch::run_within(
                     std::process::Command::new(
-                        exe.with_file_name("munazzil-nmhost.exe"),
+                        exe.with_file_name("sdm-nmhost.exe"),
                     )
                     .arg("--register"),
                     SET_UP_LIMIT,
@@ -639,7 +639,7 @@ pub fn checks(settings: &crate::settings::Settings) -> Vec<Check> {
             tracing::warn!("browser integration: {} is missing", path.display());
             check(
                 false,
-                // i18n: a check of Test browser integration: the browsers are set up, but the small helper program they start (munazzil-nmhost) is gone
+                // i18n: a check of Test browser integration: the browsers are set up, but the small helper program they start (sdm-nmhost) is gone
                 "The helper program the browsers start is missing",
                 Some("not-installed"),
             )

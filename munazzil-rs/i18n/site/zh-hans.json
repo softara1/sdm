@@ -1363,8 +1363,8 @@
    "text": "大多数翻译是由机器完成的，正在等待母语使用者进行校对，因此某些措辞可能听起来不自然。尚未翻译的文本会显示为英文。如果您精通某种语言，可以帮助修正：每种语言都是仓库中的一个纯文本文件，<g1>翻译指南</g1>会说明如何通过拉取请求或问题报告来提交更改。"
   },
   "15ce0de13b8b0839": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected…",
-   "text": "是。SDM 接受 IDM 熟悉的命令行开关，附带 munazzil-cli 用于从终端下载，并具有一个本地的、受令牌保护的…"
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected…",
+   "text": "是。SDM 接受 IDM 熟悉的命令行开关，附带 sdm-cli 用于从终端下载，并具有一个本地的、受令牌保护的…"
   },
   "15f41ea989aec521": {
    "source": "<g1>Base16 and pywal colour schemes as themes</g1>: a Base16 or Base24 scheme (<x2/>, the classic layout and tinted-theming's <x3/> one) or pywal's <x4/> (wallust's pywal-shaped one too), added with <g5>View → Theme → Add a theme file…</g5> or put in the themes folder, is a theme on the classic look: only the colours change. base00 and base01 are the backgrounds, base05 and base04 the text, base0D the focus, the selection and the progress bar (pywal: its background and foreground, color4); text is kept at 4.5:1 or more against every background and the accent at 3:1, moved a little where a scheme falls short. Once <x6/> has run, <g7>View → Theme</g7> lists <g8>pywal</g8>, read from where pywal writes it (<x9/>, <x10/> on Windows), and SDM follows each new wallpaper's colours within two seconds. A theme file can <x11/> a scheme to change more than its colours.",
@@ -2719,8 +2719,8 @@
    "text": "Ctrl+点击"
   },
   "2a6ff2c6c070bf78": {
-   "source": "SDM comes with an MCP server, munazzil-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
-   "text": "SDM 附带一个 MCP 服务器 munazzil-mcp，因此支持 MCP 的 AI 助手（Claude Desktop、Claude Code、Cursor、VS Code 及其他）可以…"
+   "source": "SDM comes with an MCP server, sdm-mcp, so an AI assistant that supports MCP (Claude Desktop, Claude Code, Cursor, VS Code and others) can…",
+   "text": "SDM 附带一个 MCP 服务器 sdm-mcp，因此支持 MCP 的 AI 助手（Claude Desktop、Claude Code、Cursor、VS Code 及其他）可以…"
   },
   "2a737f9f3c493f67": {
    "source": "Machine translations in all 85 languages were checked again against the English and corrected.",
@@ -3627,8 +3627,8 @@
    "text": "当 SDM 最小化或在系统托盘中时，接收到磁力链接或浏览器下载不再导致崩溃。"
   },
   "3831fc934d2fedc1": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
-   "text": "可以。SDM 自带 MCP 服务器，munazzil-mcp：将其添加到 Claude Desktop、Claude Code、Cursor、VS Code 或其他支持 MCP 的助手…"
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP…",
+   "text": "可以。SDM 自带 MCP 服务器，sdm-mcp：将其添加到 Claude Desktop、Claude Code、Cursor、VS Code 或其他支持 MCP 的助手…"
   },
   "3839c8fd3657fbc0": {
    "source": "For new downloads:",
@@ -14031,8 +14031,8 @@
    "text": "<g1>工作集</g1>（“详细信息”选项卡，添加该列）会加上与其他程序共享的内存。SDM 使用显卡绘制窗口，因此显卡驱动程序的内存也计算在内，总共大约 120 MB。"
   },
   "db518ca5cd5e57ca": {
-   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with munazzil-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
-   "text": "是。SDM 接受 IDM 熟悉的命令行开关，附带 munazzil-cli 用于从终端下载，并具有一个本地的、受令牌保护的自动化 API，可以列出、暂停、开始和删除下载。此 API 默认关闭，直到您将其打开。请参阅命令行和自动化。"
+   "source": "Yes. SDM accepts IDM's familiar command-line switches, comes with sdm-cli for downloads from a terminal, and has a local, token-protected automation API that can list, pause, start and remove downloads. The API is off until you turn it on. See Command line and automation.",
+   "text": "是。SDM 接受 IDM 熟悉的命令行开关，附带 sdm-cli 用于从终端下载，并具有一个本地的、受令牌保护的自动化 API，可以列出、暂停、开始和删除下载。此 API 默认关闭，直到您将其打开。请参阅命令行和自动化。"
   },
   "db5e343720753d5c": {
    "source": "A split button's divider at rest: its shadow",
@@ -14331,8 +14331,8 @@
    "text": "亲身体验：它是免费的。"
   },
   "e1846d6a94dee510": {
-   "source": "munazzil-cli",
-   "text": "munazzil-cli"
+   "source": "sdm-cli",
+   "text": "sdm-cli"
   },
   "e184a8bf2e5e8059": {
    "source": "<g1>The progress window's Speed Limiter</g1> took a speed set with a screen reader or UI Automation only after the focus moved on, and its \"Remember Speed Limiter settings for this file\" check box had no name. A speed set that way applies at once, and the box is named.",
@@ -15339,8 +15339,8 @@
    "text": "如果完全无法连接到 SDM（它已被卸载，或助手未注册），下载将由浏览器处理，因此不会丢失任何内容，并且工具栏按钮会显示红色的 <g1>!</g1>。请参阅 <g2>浏览器和 SDM 未连接</g2>，或运行 <g3>选项 → 常规 → 测试浏览器集成...</g3>。"
   },
   "f0122065c2796282": {
-   "source": "Yes. SDM comes with an MCP server, munazzil-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
-   "text": "可以。SDM 自带 MCP 服务器，munazzil-mcp：将其添加到 Claude Desktop、Claude Code、Cursor、VS Code 或其他支持 MCP 的助手中，即可用自己的话要求它列出、添加、暂停、恢复或删除下载。它只能连接您电脑上的 SDM，并且需要启用自动化 API。请参阅 AI 助手。"
+   "source": "Yes. SDM comes with an MCP server, sdm-mcp: add it to Claude Desktop, Claude Code, Cursor, VS Code or another assistant that supports MCP, and you can ask it in your own words to list, add, pause, resume or remove downloads. It works with the SDM on your computer only, and needs the automation API on. See AI assistants.",
+   "text": "可以。SDM 自带 MCP 服务器，sdm-mcp：将其添加到 Claude Desktop、Claude Code、Cursor、VS Code 或其他支持 MCP 的助手中，即可用自己的话要求它列出、添加、暂停、恢复或删除下载。它只能连接您电脑上的 SDM，并且需要启用自动化 API。请参阅 AI 助手。"
   },
   "f0158ad929a46bdf": {
    "source": "<g1>System keychain support:</g1> passwords and account sign-ins are now kept in your system's keychain, not in SDM's settings.",
@@ -16267,8 +16267,8 @@
    "text": "<g1><g2></g2></g1> <g3>实时显示每个连接</g3> <g4>实时显示每个连接的进度、速度和剩余时间。崩溃后可从中断处继续下载。</g4>"
   },
   "fe37ffc179d02087": {
-   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>munazzil</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
-   "text": "<g1>docker/unraid.xml</g1> 是一个模板：将其复制到闪存驱动器上的 <x2/>，然后选择 <g3>Docker → 添加容器</g3> 并选择 <g4>munazzil</g4>。它将 <x5/> 映射到 <x6/>，将 <x7/> 映射到一个共享，端口为 8463，并以 <x8/> (99:100) 身份运行，正如 Unraid 的共享所期望的那样。镜像必须先在服务器上构建（如上所述），或者推送到您使用的注册表。如果容器日志显示某个文件夹属于其他用户，请将其一次性授予 <x9/>：<x10/>。"
+   "source": "<g1>docker/unraid.xml</g1> is a template: copy it to <x2/> on the flash drive, then <g3>Docker → Add Container</g3> and pick <g4>sdm</g4>. It maps <x5/> to <x6/>, <x7/> to a share, the port 8463, and runs as <x8/> (99:100), as Unraid's shares expect. The image must be built first (above), on the server or pushed to a registry you use. If the container's log says a folder belongs to another user, give it to <x9/> once: <x10/>.",
+   "text": "<g1>docker/unraid.xml</g1> 是一个模板：将其复制到闪存驱动器上的 <x2/>，然后选择 <g3>Docker → 添加容器</g3> 并选择 <g4>sdm</g4>。它将 <x5/> 映射到 <x6/>，将 <x7/> 映射到一个共享，端口为 8463，并以 <x8/> (99:100) 身份运行，正如 Unraid 的共享所期望的那样。镜像必须先在服务器上构建（如上所述），或者推送到您使用的注册表。如果容器日志显示某个文件夹属于其他用户，请将其一次性授予 <x9/>：<x10/>。"
   },
   "fe3ad5eb0f0ce650": {
    "source": "The software is provided <g1>\"as is\", without warranty of any kind</g1>, express or implied, including the implied warranties of merchantability and fitness for a particular purpose. The entire risk as to its quality and performance is with you. See sections 15 and 16 of the GPL. Keep backups of anything important.",

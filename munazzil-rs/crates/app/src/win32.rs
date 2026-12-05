@@ -2768,7 +2768,7 @@ mod startup_tests {
     use super::{startup_command, startup_outdated};
     use std::path::Path;
 
-    const EXE: &str = r"C:\Program Files\SDM\munazzil.exe";
+    const EXE: &str = r"C:\Program Files\SDM\sdm.exe";
 
     /// The entry Options and the installer write (#226): the program, quoted, then `/startup`.
     #[test]
@@ -2806,7 +2806,7 @@ mod startup_tests {
         assert!(!startup_outdated(&format!("\"{EXE}\" /STARTUP"), exe));
         // Another copy's (a portable one, a build elsewhere).
         assert!(!startup_outdated(
-            r#""D:\mdm\munazzil.exe""#,
+            r#""D:\mdm\sdm.exe""#,
             exe
         ));
         assert!(!startup_outdated("", exe));
@@ -3716,7 +3716,7 @@ pub fn process_alive(pid: u32) -> bool {
     }
 }
 
-/// The command line in this windowed program (main.rs, `munazzil-cli`'s
+/// The command line in this windowed program (main.rs, `sdm-cli`'s
 /// launcher started it): the console it was started from, for what it prints and reads and for
 /// Ctrl+C. Input and output the launcher handed over stay as they are (a file, a pipe, the console
 /// itself); only those it didn't have get the console's. With the launcher's process id, this

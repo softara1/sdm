@@ -21,8 +21,8 @@ fn main() {
 
     let dir = tempfile::tempdir().unwrap();
     let exe = std::env::consts::EXE_SUFFIX;
-    let launcher = dir.path().join(format!("munazzil-cli{exe}"));
-    let program = dir.path().join(format!("munazzil{exe}"));
+    let launcher = dir.path().join(format!("sdm-cli{exe}"));
+    let program = dir.path().join(format!("sdm{exe}"));
     std::fs::copy(LAUNCHER, &launcher).unwrap();
     std::fs::copy(std::env::current_exe().unwrap(), &program).unwrap();
 

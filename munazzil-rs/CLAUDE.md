@@ -1,12 +1,12 @@
-# SDM (SDM) — agent guide
+# Mister Download Manager (MDM) — agent guide
 
-SDM (SDM) is a download manager for Windows in Rust (egui + storytold
+Mister Download Manager (MDM) is a download manager for Windows in Rust (egui + storytold
 craft-libs), laid out the way Internet Download Manager users expect. Start by reading
 [README.md](README.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ## Rules
 
-1. **Clean room.** SDM contains no code, binaries, artwork, icons, sounds or text from
+1. **Clean room.** MDM contains no code, binaries, artwork, icons, sounds or text from
    Internet Download Manager or any other download manager. Never disassemble, decompile,
    debug-attach or patch any IDM file, and never bypass its licensing or trial. Behaviour is
    learned only from public documentation, screenshots and black-box use of a licensed copy.
@@ -36,7 +36,7 @@ craft-libs), laid out the way Internet Download Manager users expect. Start by r
   script); `node tools/extension/e2e.mjs` — the extension in real headless browsers.
 - `cargo run -p mdm-labserver -- --faults "rate=2M"` — test server (GET / lists the faults).
 - `cargo run -p mdm-app -- --cli get <url> -o <dir>` — headless download with progress (the
-  app's program runs the command line; `munazzil-cli` is only its launcher).
+  app's program runs the command line; `misterdownloadmanager-cli` is only its launcher).
 - `tools/extension/pack.ps1` — build the extension for Chromium and Firefox into
   `target/extension/`; `node tools/extension/test.mjs` — its logic against fake browser APIs.
 - `tools/installer/build.ps1` — the Windows installer and portable zip into `target/dist/`.

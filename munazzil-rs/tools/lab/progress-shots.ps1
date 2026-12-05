@@ -39,8 +39,8 @@ param(
 $ErrorActionPreference = "Stop"
 $root = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $bin = (Resolve-Path (Join-Path $root $Bin)).Path
-$exe = Join-Path $bin "munazzil.exe"
-$cli = Join-Path $bin "munazzil-cli.exe"
+$exe = Join-Path $bin "sdm.exe"
+$cli = Join-Path $bin "sdm-cli.exe"
 $out = if ([IO.Path]::IsPathRooted($OutDir)) { $OutDir } else { Join-Path $root $OutDir }
 # Under the repository (ignored target/): the temp folder's path names the user.
 $work = if ($Work) { $Work } else { Join-Path $root "target\progress-shots" }
@@ -144,7 +144,7 @@ try {
   New-Item -ItemType Directory -Force $work, $out | Out-Null
 
   if (Want "video") {
-    $tools = Join-Path ([Environment]::GetFolderPath("ApplicationData")) "munazzil\tools"
+    $tools = Join-Path ([Environment]::GetFolderPath("ApplicationData")) "sdm\tools"
     if ($YtDlp) {
       # A tools folder of the run's own, holding the given yt-dlp as SDM installs it.
       $tools = Join-Path $work "tools"

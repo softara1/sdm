@@ -103,7 +103,7 @@ const MOZILLA: [&str; 2] = [
 ];
 
 /// Linux: every folder for everyone a browser reads host manifests from, with the family whose
-/// manifest goes there: where the .deb and .rpm put theirs (`munazzil-nmhost
+/// manifest goes there: where the .deb and .rpm put theirs (`sdm-nmhost
 /// --package-manifests`), and `--register --all-users` too.
 pub const LINUX_SYSTEM_HOST_DIRS: &[(&str, Family)] = &[
     (ETC_CHROME, Family::Chromium),

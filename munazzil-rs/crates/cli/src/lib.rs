@@ -1,6 +1,6 @@
-//! `munazzil-cli`'s commands. The app's program carries them (#25: one download
-//! engine shipped, not two): `munazzil-cli` (main.rs) is a small launcher that runs
-//! `munazzil --cli <arguments>`, and the app's `main` hands those to [`main`].
+//! `sdm-cli`'s commands. The app's program carries them (#25: one download
+//! engine shipped, not two): `sdm-cli` (main.rs) is a small launcher that runs
+//! `sdm --cli <arguments>`, and the app's `main` hands those to [`main`].
 
 use std::ffi::OsString;
 use std::io::Write;
@@ -362,7 +362,7 @@ fn act(action: &str, ids: Vec<u64>) -> anyhow::Result<()> {
 pub const FLAG: &str = "--cli";
 
 /// The launcher's name, which the commands' help and messages show.
-pub const NAME: &str = "munazzil-cli";
+pub const NAME: &str = "sdm-cli";
 
 /// The app's program, started for the command line.
 pub struct Launch {
@@ -408,7 +408,7 @@ pub fn launched(args: Vec<OsString>) -> Option<Launch> {
     })
 }
 
-/// Run the command line `args` (without the program's name): what `munazzil-cli`
+/// Run the command line `args` (without the program's name): what `sdm-cli`
 /// does, its output, and its exit code (1 when a command fails).
 pub fn main(args: Vec<OsString>) -> ExitCode {
     main_with(args, None)

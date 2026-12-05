@@ -207,7 +207,7 @@
     "message": "Eşle"
   },
   "popup_remote_help": {
-    "message": "Adresini bir kez açın ve sertifikasını kabul edin, sonra Seçenekler, Uzak, Bir cihazı eşle'den (veya munazzil-cli pair) bir kod girin."
+    "message": "Adresini bir kez açın ve sertifikasını kabul edin, sonra Seçenekler, Uzak, Bir cihazı eşle'den (veya sdm-cli pair) bir kod girin."
   },
   "status_remote": {
     "message": "İndirmeler $address$ adresine gidiyor",

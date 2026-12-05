@@ -12,7 +12,7 @@
 //!   `explicit`, the toolbar button's list of the tab's media asked, wherever the button shows);
 //!   `{"hideSite": host}` keeps it off that site from now on;
 //!   `{"openOptions": true}` opens Options where it is set up.
-//! - `munazzil-nmhost --register` / `--unregister`: writes / removes the host
+//! - `sdm-nmhost --register` / `--unregister`: writes / removes the host
 //!   manifests (Chromium's names the extension's origin, Firefox's its add-on ID). Windows: beside
 //!   this exe, with the per-user (HKCU) registry entries the browsers look up; with `--all-users`
 //!   (the installer, installing for everyone, elevated) under HKLM instead. Linux and macOS: in
@@ -20,9 +20,9 @@
 //!   installer step), or the system-wide ones with `--all-users`. A browser that reads a
 //!   system-wide manifest naming this same program (the .deb's or .rpm's) gets none in the home
 //!   folder: the package manager removes the package's with it (#266).
-//! - `munazzil-nmhost --safari` (macOS): the same host for Safari, started by the
+//! - `sdm-nmhost --safari` (macOS): the same host for Safari, started by the
 //!   app's Safari extension (tools/safari), which passes each message on; nothing to register.
-//! - `munazzil-nmhost --package-manifests <root>` (Linux, the .deb and .rpm build):
+//! - `sdm-nmhost --package-manifests <root>` (Linux, the .deb and .rpm build):
 //!   writes the system-wide manifests under `<root>`, naming the packaged helper
 //!   (`/usr/bin/misterdownloadmanager-nmhost`). Nothing else.
 
@@ -601,9 +601,9 @@ fn deliver(cmd: &mdm_ipc::Command) -> Result<(), Undelivered> {
     let app = match std::fs::read_to_string(dir.join("app-path")) {
         Ok(path) if !path.trim().is_empty() => PathBuf::from(path.trim()),
         _ => dir.join(if cfg!(windows) {
-            "munazzil.exe"
+            "sdm.exe"
         } else {
-            "munazzil"
+            "sdm"
         }),
     };
     let safari = SAFARI.load(std::sync::atomic::Ordering::Relaxed);
@@ -1058,7 +1058,7 @@ fn main() {
         )),
     };
     if let Err(e) = result {
-        eprintln!("munazzil-nmhost: {e}");
+        eprintln!("sdm-nmhost: {e}");
         std::process::exit(1);
     }
 }
