@@ -130,6 +130,17 @@ foreach ($i in $items) { & $Cli pause $i.id 2>&1 | Out-Null }; Start-Sleep -Seco
 foreach ($i in $items) { & $Cli delete $i.id 2>&1 | Out-Null }; Start-Sleep -Seconds 3; Full "gm-13-deleted"
 $left = Get-ChildItem "$env:USERPROFILE\Downloads" -Recurse -File -ErrorAction SilentlyContinue | ? { $_.Name -match '^(big|second|third)' }
 Res 'Delete removes the downloads and their files' (-not ($left | ? { $_.Name -match 'second|third' })) "left: $($left.Name -join ',')"
+
+# ---- dialog tour: toolbar dialogs and every Options tab ----
+$names = if ($lang -eq 'ar') { @{opt='خيارات'; sch='المجدول'; url='إضافة URL'; tor='إضافة تورنت'} } else { @{opt='Options'; sch='Scheduler'; url='Add URL'; tor='Add torrent'} }
+Start-App; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
+foreach ($k in 'url','tor','sch') { $o = Press-Ui '' $names[$k]; Start-Sleep -Seconds 3; Full "dlg-$k"; Res "Dialog opens: $k" ([bool]($o|Select-Object -Last 1)) ''; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2 }
+$o = Press-Ui '' $names['opt']; Start-Sleep -Seconds 3; Full "opt-00"
+Res 'Options dialog opens' ([bool]($o|Select-Object -Last 1)) ''
+1..12 | % { $ws.SendKeys('^{TAB}'); Start-Sleep -Milliseconds 900; Full ("opt-{0:00}" -f $_) }
+$ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
+foreach ($m in @(@('%h','help'),@('%t','tasks'),@('%d','downloads'),@('%v','view'),@('%f','file'))) { $ws.SendKeys($m[0]); Start-Sleep -Seconds 1; Full ("menu-"+$m[1]); $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 500 }
+KillApp
 Stop-Process -Id $py.Id -Force -ErrorAction SilentlyContinue
 KillApp
 $res | ConvertTo-Json | Out-File "$Out\$Pre-gui-matrix.json"
