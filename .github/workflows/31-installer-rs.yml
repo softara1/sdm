@@ -62,7 +62,7 @@ jobs:
             Get-Process | Where-Object { $_.ProcessName -match 'setup|munazzil|misterdownload|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 2
           }
-          $new = (Get-ChildItem munazzil-rs\target\dist -Filter *-setup.exe | Select-Object -First 1).FullName
+          $new = (Get-ChildItem munazzil-rs\target\dist -Filter SDM-setup.exe | Select-Object -First 1).FullName
           "new=$new" | Out-File capture/info.txt
           Steps $new '' 'new-en'
           Steps 'official-setup.exe' '' 'off-en'
@@ -71,7 +71,7 @@ jobs:
       - name: Silent install proof
         shell: pwsh
         run: |
-          $new = (Get-ChildItem munazzil-rs\target\dist -Filter *-setup.exe | Select-Object -First 1).FullName
+          $new = (Get-ChildItem munazzil-rs\target\dist -Filter SDM-setup.exe | Select-Object -First 1).FullName
           Start-Process -FilePath $new -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
           $app = "$env:LOCALAPPDATA\Programs\SDM"
           Get-ChildItem -Recurse $app | Select-Object FullName,Length | Out-File capture/installed-files.txt
@@ -89,3 +89,4 @@ jobs:
 # build 10 softara
 # build 11
 # sdm
+# sdm2
