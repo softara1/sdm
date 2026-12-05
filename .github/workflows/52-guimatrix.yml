@@ -1,0 +1,51 @@
+name: guimatrix
+on:
+  push:
+    paths:
+      - '.github/workflows/52-guimatrix.yml'
+      - '.github/guimatrix.ps1'
+      - '.github/httpsrv.py'
+jobs:
+  shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en]
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sdm/target
+          key: rs-${{ runner.os }}-${{ hashFiles('sdm/Cargo.lock') }}
+          restore-keys: rs-${{ runner.os }}-
+      - name: Tools
+        shell: pwsh
+        run: |
+          choco install nasm -y --no-progress
+          rustup update stable
+      - name: Build release
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo build --release -p mdm-app -p mdm-cli --no-default-features 2>&1 | Select-Object -Last 30
+          echo skip
+          New-Item -ItemType Directory -Force target\release\examples | Out-Null
+          Get-ChildItem target\release\examples\swarm*.exe | Select-Object Name,Length
+          Get-ChildItem target\release\*.exe | Select-Object Name,Length
+      - name: Shots
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path sdm/target/release/sdm.exe).Path
+          $cli = (Resolve-Path sdm/target/release/sdm-cli.exe).Path
+          .\.github\guimatrix.ps1 -Exe $exe -Cli $cli -Pre "gm-${{ matrix.lang }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guimatrix-${{ matrix.lang }}
+          path: capture
