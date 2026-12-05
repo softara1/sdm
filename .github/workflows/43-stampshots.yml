@@ -45,3 +45,4 @@ jobs:
         with:
           name: stampshots-${{ matrix.lang }}
           path: capture
+# run qa1
