@@ -1,0 +1,49 @@
+name: helpshots2
+on:
+  push:
+    paths:
+      - '.github/workflows/44-helpshots2.yml'
+      - '.github/helpshots2.ps1'
+jobs:
+  shots:
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, ar]
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            munazzil-rs/target
+          key: rs-${{ runner.os }}-${{ hashFiles('munazzil-rs/Cargo.lock') }}
+          restore-keys: rs-${{ runner.os }}-
+      - name: Tools
+        shell: pwsh
+        run: |
+          choco install nasm -y --no-progress
+          rustup update stable
+      - name: Build release
+        shell: pwsh
+        working-directory: munazzil-rs
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo build --release -p mdm-app -p mdm-cli --no-default-features 2>&1 | Select-Object -Last 30
+          cargo build --release -p mdm-torrent --example swarm 2>&1 | Select-Object -Last 15
+          New-Item -ItemType Directory -Force target\release\examples | Out-Null
+          Get-ChildItem target\release\*.exe | Select-Object Name,Length
+      - name: Shots
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path munazzil-rs/target/release/sdm.exe).Path
+          $cli = (Resolve-Path munazzil-rs/target/release/sdm-cli.exe).Path
+          .\.github\helpshots2.ps1 -Exe $exe -Cli $cli -Pre "h2-${{ matrix.lang }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: helpshots2-${{ matrix.lang }}
+          path: capture
