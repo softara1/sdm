@@ -56,6 +56,9 @@ fn site_lang(code: &str) -> Option<&'static str> {
 /// `"README.md#tutorials"`; the guide's contents are README.md), `""` the home page. The mapping
 /// is build.py's: docs/README.md is /help/, docs/<page>.md /help/<page>.html.
 pub fn page_url(doc: &str, lang: &str) -> String {
+    if let Some(local) = local_page(doc, lang) {
+        return local;
+    }
     if !HELP_PAGES_LIVE {
         return format!("{SITE}/");
     }
@@ -72,12 +75,45 @@ pub fn page_url(doc: &str, lang: &str) -> String {
     format!("{SITE}{folder}{path}{anchor}")
 }
 
-/// Open a page of the user guide on the website, in the interface language when the site has
+/// The offline help page for `doc` as a file address: SDM ships its help pages in the
+/// installation folder, `help/<ar|en>/<page>.html` (README.md is index.html), in Arabic when the
+/// interface language is Arabic and English otherwise, English when a page is missing in Arabic.
+/// None when the folder has no such page (a build without the help bundle).
+fn local_page(doc: &str, lang: &str) -> Option<String> {
+    if doc.is_empty() {
+        return None;
+    }
+    let (file, anchor) = match doc.split_once('#') {
+        Some((f, a)) => (f, format!("#{a}")),
+        None => (doc, String::new()),
+    };
+    let name = match file {
+        "README.md" => "index".to_owned(),
+        f => f.strip_suffix(".md").unwrap_or(f).to_owned(),
+    };
+    let base = std::env::current_exe().ok()?.parent()?.join("help");
+    let code = if lang.to_ascii_lowercase().starts_with("ar") { "ar" } else { "en" };
+    for l in [code, "en"] {
+        let f = base.join(l).join(format!("{name}.html"));
+        if f.is_file() {
+            let path = f.to_string_lossy().replace('\\', "/").replace('%', "%25").replace(' ', "%20");
+            return Some(format!("file:///{path}{anchor}"));
+        }
+    }
+    None
+}
+
+/// Open a page of the user guide, in the interface language when the site has
 /// it (`doc` as page_url takes it: `"video.md"`, `"README.md#tutorials"`, `""` the home page).
 /// Never in an off-screen test run (MDM_OFFSCREEN), whose clicks come from scripts, not from a
 /// person at the browser.
 pub fn open_page(doc: &str) {
     if !crate::offscreen() {
+        // An address (a debrid service's token page) opens as it is.
+        if doc.starts_with("https://") || doc.starts_with("http://") {
+            crate::launch::open(doc);
+            return;
+        }
         if doc.is_empty() {
             // SDM's own home is the Softara forum.
             crate::launch::open("https://softara.yoo7.com/");
