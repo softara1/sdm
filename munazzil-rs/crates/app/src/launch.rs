@@ -38,6 +38,13 @@ pub fn run_detached_with_fallback(
 /// and Linux, until it exits on macOS).
 pub fn open(target: impl AsRef<OsStr>) {
     let target = target.as_ref().to_owned();
+    // Test runs only: SDM_OPEN_LOG names a file that gets one line per address or file opened.
+    if let Some(log) = std::env::var_os("SDM_OPEN_LOG") {
+        use std::io::Write;
+        if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(log) {
+            let _ = writeln!(f, "{}", target.to_string_lossy());
+        }
+    }
     let started = std::thread::Builder::new()
         .name("launch".into())
         .spawn(move || {

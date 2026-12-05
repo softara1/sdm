@@ -1,5 +1,5 @@
 name: installer-rs
-# rev: final4 no-help (help held for user preview)
+# rev: credit-en-fix
 # Builds Munazzil's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # next to the official 0.5.2 installer's.
 on:
@@ -118,12 +118,12 @@ jobs:
           if ($mog) { Steps $mog '' 'mog-en'; Steps $mog '/LANG=lang_ar' 'mog-ar' }
           Steps 'official-setup.exe' '/LANG=lang_ar' 'off-ar'
           Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class Mouse { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e); }'
-          foreach ($lg in @('', '/LANG=lang_ar')) {
-            $tag = if ($lg) { 'ar' } else { 'en' }
+          foreach ($lg in @('/LANG=lang_en', '/LANG=lang_ar')) {
+            $tag = if ($lg -like '*ar') { 'ar' } else { 'en' }
             Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
             Get-Process | Where-Object { $_.ProcessName -match '^(sdm|munazzil|misterdownloadmanager|mdm)' } | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 2
-            $p = if ($lg) { Start-Process -FilePath $new -ArgumentList $lg -PassThru } else { Start-Process -FilePath $new -PassThru }
+            $p = Start-Process -FilePath $new -ArgumentList $lg -PassThru
             Start-Sleep -Seconds 5; $ws.AppActivate($p.Id) | Out-Null
             $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
             $ws.AppActivate($p.Id) | Out-Null; Start-Sleep -Seconds 1
@@ -134,7 +134,7 @@ jobs:
             $r = New-Object RECT
             if ($h -ne [IntPtr]::Zero) { [W32F]::GetWindowRect($h,[ref]$r) | Out-Null } else { $r.Left=200; $r.Right=820; $r.Bottom=600 }
             $y = $r.Bottom - 30
-            $xs = if ($lg) { ($r.Right-40),($r.Right-60),($r.Right-80) } else { ($r.Left+40),($r.Left+60),($r.Left+80) }
+            $xs = if ($tag -eq 'ar') { ($r.Right-40),($r.Right-60),($r.Right-80) } else { ($r.Left+40),($r.Left+60),($r.Left+80) }
             foreach ($x in $xs) { [Mouse]::SetCursorPos($x,$y) | Out-Null; Start-Sleep -Milliseconds 300; [Mouse]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Mouse]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 800 }
             Start-Sleep -Seconds 6
             Snap "credit-$tag-after"
