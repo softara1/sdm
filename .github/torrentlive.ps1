@@ -50,17 +50,18 @@ $tests = @(
 foreach ($t in $tests) {
   ResetApp
   $n = $t.n; $src = $t.src
+  $secs = if ($n -like 'softara*') { 150 } else { 45 }
   $tdl = Join-Path $env:RUNNER_TEMP "tdl-$n"; New-Item -ItemType Directory -Force $tdl | Out-Null
   "== $n : $src" | Out-File "$Out\$Pre-$n-cli.txt"
   & $Cli torrent-info $src 2>&1 | Out-File "$Out\$Pre-$n-cli.txt" -Append
-  & $Cli torrent-get $src -o $tdl --seconds 45 2>&1 | Out-File "$Out\$Pre-$n-cli.txt" -Append
+  & $Cli torrent-get $src -o $tdl --seconds $secs 2>&1 | Out-File "$Out\$Pre-$n-cli.txt" -Append
   Get-ChildItem $tdl -Recurse -File -ErrorAction SilentlyContinue | Select-Object FullName,Length | Out-File "$Out\$Pre-$n-cli.txt" -Append
   Remove-Item $tdl -Recurse -Force -ErrorAction SilentlyContinue
   KillApp
   Start-App
   $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
   & $Exe $src; Start-Sleep -Seconds 8; Full "$n-1-add"
-  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 20; Full "$n-2"; Start-Sleep -Seconds 30; Full "$n-3"
+  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 20; Full "$n-2"; Start-Sleep -Seconds 30; Full "$n-3"; if ($n -like 'softara*') { Start-Sleep -Seconds 50; Full "$n-4"; Start-Sleep -Seconds 60; Full "$n-5" }
   Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue
   KillApp
 }
