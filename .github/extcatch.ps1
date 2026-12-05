@@ -1,0 +1,92 @@
+param([string]$Exe,[string]$Cli,[string]$Pre,[string]$Out='capture')
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class WinApi { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); }'
+New-Item -ItemType Directory -Force $Out | Out-Null
+$ws = New-Object -ComObject WScript.Shell
+$script:p = $null
+$script:log = @()
+function Log($m) { $script:log += $m; "$Pre : $m" }
+function Hide-Term { Get-Process msedge,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process WindowsTerminal,OpenConsole -ErrorAction SilentlyContinue | ForEach-Object { if ($_.MainWindowHandle -ne 0) { [WinApi]::ShowWindow($_.MainWindowHandle, 6) | Out-Null } } }
+function KillApp { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(sdm|munazzil|misterdownloadmanager|mdm|yt-dlp|ffmpeg)' -and $_.ProcessName -ne 'ffmpegrec' } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
+function Snap($n){ Hide-Term; try { if ($script:p -and -not $script:p.HasExited) { $ws.AppActivate($script:p.Id) | Out-Null } } catch {}; Start-Sleep -Milliseconds 500; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out/$Pre-$n.png"); $g.Dispose(); $im.Dispose() }
+function Start-App { $script:p = Start-Process -FilePath $Exe -PassThru; Start-Sleep -Seconds 8; Hide-Term; $ws.AppActivate($script:p.Id) | Out-Null; Start-Sleep -Seconds 1 }
+$data = Join-Path $env:RUNNER_TEMP "data-$Pre"
+$dl = Join-Path $env:RUNNER_TEMP "dl-$Pre"
+Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $data | Out-Null
+New-Item -ItemType Directory -Force $dl | Out-Null
+$env:SDM_DATA_DIR = $data
+KillApp
+$lang = if ($Pre -like '*ar') { 'ar' } else { 'en' }
+if ($lang -eq 'ar') {
+  Start-App; Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3
+  foreach ($f in Get-ChildItem $data -Recurse -File -Filter *.json) { $t = Get-Content $f.FullName -Raw
+    if ($t -match '"language_asked"') { $j = $t | ConvertFrom-Json
+      $j.settings | Add-Member -NotePropertyName language -NotePropertyValue 'ar' -Force
+      $j.settings | Add-Member -NotePropertyName language_asked -NotePropertyValue $true -Force
+      $j | ConvertTo-Json -Depth 50 | Set-Content $f.FullName -Encoding UTF8 } }
+}
+
+
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class FW2 { [StructLayout(LayoutKind.Sequential)] public struct R { public int L,T,Rt,B; } [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(int f,int x,int y,int d,int e); }'
+function Fg(){ $r = New-Object FW2+R; [FW2]::GetWindowRect([FW2]::GetForegroundWindow(), [ref]$r) | Out-Null; $r }
+function Click($x,$y){ [FW2]::SetCursorPos($x,$y) | Out-Null; Start-Sleep -Milliseconds 300; [FW2]::mouse_event(2,0,0,0,0); [FW2]::mouse_event(4,0,0,0,0); Start-Sleep -Seconds 1 }
+function SnapFg($n){ Start-Sleep -Milliseconds 700; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size)
+  $r = Fg; $x=[Math]::Max(0,$r.L); $y=[Math]::Max(0,$r.T); $w=[Math]::Min($b.Width,$r.Rt)-$x; $h=[Math]::Min($b.Height,$r.B)-$y
+  if ($w -gt 150 -and $h -gt 100) { $c=$im.Clone((New-Object System.Drawing.Rectangle($x,$y,$w,$h)),$im.PixelFormat); $c.Save("$Out/$Pre-$n.png"); $c.Dispose() } else { $im.Save("$Out/$Pre-$n-FULL.png") }
+  $g.Dispose(); $im.Dispose() }
+$log = @()
+function L($m){ $script:log += $m; $m; $m | Out-File "$Out\$Pre-result.txt" -Append }
+# layout as installed: exe, host, extension\chromium, extension\sdm-firefox.xpi, STEPS
+$rel = Split-Path $Exe
+$host_ = Join-Path $rel 'sdm-nmhost.exe'
+$extsrc = (Resolve-Path (Join-Path $rel '..\extension')).Path
+New-Item -ItemType Directory -Force "$rel\extension" | Out-Null
+Copy-Item "$extsrc\chromium" "$rel\extension\chromium" -Recurse -Force
+Copy-Item "$extsrc\sdm-firefox.xpi" "$rel\extension\" -Force
+Copy-Item (Join-Path $PSScriptRoot '..\munazzil-rs\tools\installer\ext-steps-en.txt') "$rel\extension\STEPS-en.txt" -Force
+Copy-Item (Join-Path $PSScriptRoot '..\munazzil-rs\tools\installer\ext-steps-ar.txt') "$rel\extension\STEPS-ar.txt" -Force
+& $host_ --register 2>&1 | Out-File "$Out\$Pre-register.txt"
+reg query "HKCU\Software\Google\Chrome\NativeMessagingHosts" /s 2>&1 | Out-File "$Out\$Pre-reg-chrome.txt"
+Get-Content "$rel\extension\chromium\manifest.json" -Raw | Out-File "$Out\$Pre-manifest.json"
+Get-ChildItem "$env:LOCALAPPDATA\*" -Recurse -Filter "com.softara.sdm.host*.json" -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName; Get-Content $_.FullName -Raw } | Out-File "$Out\$Pre-hostmanifest.txt"
+# local files to download
+$srv = Join-Path $env:RUNNER_TEMP "srv-$Pre"; New-Item -ItemType Directory -Force $srv | Out-Null
+$fs = [System.IO.File]::Create("$srv\catch-me.bin"); $fs.SetLength(3MB); $fs.Close()
+@'
+import http.server, os, sys
+os.chdir(sys.argv[1]); http.server.ThreadingHTTPServer(('127.0.0.1',8123),http.server.SimpleHTTPRequestHandler).serve_forever()
+'@ | Out-File "$env:RUNNER_TEMP\srv.py" -Encoding ascii
+$py = Start-Process python -ArgumentList "$env:RUNNER_TEMP\srv.py",$srv -PassThru -WindowStyle Hidden
+Start-Sleep -Seconds 3
+Start-App
+$ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
+# 1 the dialog and "Show me how" on the Chrome row
+& $Exe /show extension; Start-Sleep -Seconds 3; $ws.AppActivate($script:p.Id) | Out-Null; SnapFg 'dialog'
+$r = Fg; $bx = if ($lang -eq 'ar') { $r.L + 85 } else { $r.Rt - 85 }
+Click $bx ($r.T + 100); Start-Sleep -Seconds 6; SnapFg 'after-show-me-how'
+$b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out/$Pre-after-show-me-how-FULL.png"); $g.Dispose(); $im.Dispose()
+Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object ProcessName,MainWindowTitle | Out-File "$Out\$Pre-windows-after-click.txt"
+Get-Process chrome,msedge,notepad,explorer -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -ne 'explorer' } | Stop-Process -Force -ErrorAction SilentlyContinue
+# 2 catch a download from each Chromium browser with OUR extension loaded unpacked
+$chrome = 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+$edge = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+foreach ($br in @(@('chrome',$chrome),@('edge',$edge))) {
+  $name=$br[0]; $exep=$br[1]
+  if (-not (Test-Path $exep)) { L "$name : browser not found"; continue }
+  Get-Process chrome,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  $ud = Join-Path $env:RUNNER_TEMP "ud-$name-$Pre"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
+  $args_ = @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--disable-features=DisableLoadExtensionCommandLineSwitch","--load-extension=$rel\extension\chromium","--new-window","http://127.0.0.1:8123/catch-me.bin")
+  Start-Process $exep -ArgumentList $args_
+  Start-Sleep -Seconds 15
+  SnapFg "$name-after-download-link"
+  $ws.AppActivate($script:p.Id) | Out-Null; Start-Sleep -Seconds 2; SnapFg "$name-sdm-side"
+  Get-Process | Where-Object { $_.MainWindowTitle } | Select-Object ProcessName,MainWindowTitle | Out-File "$Out\$Pre-windows-$name.txt"
+  $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out/$Pre-$name-FULL.png"); $g.Dispose(); $im.Dispose()
+  $dlgs = Get-Process sdm -ErrorAction SilentlyContinue | ForEach-Object { $_.MainWindowTitle }
+  L "$name : SDM windows after the browser opened the file: $($dlgs -join ' | ')"
+  Get-Process chrome,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+}
+& $Exe /show options:test; Start-Sleep -Seconds 4; $ws.AppActivate($script:p.Id) | Out-Null; SnapFg 'options-test-integration'
+Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue
+Stop-Process -Id $py.Id -Force -ErrorAction SilentlyContinue
+KillApp
