@@ -24,7 +24,7 @@ jobs:
         run: |
           Add-Type -AssemblyName System.Windows.Forms,System.Drawing
           Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class WinApi { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); }'
-          function Hide-Term { Get-Process WindowsTerminal,OpenConsole -ErrorAction SilentlyContinue | ForEach-Object { if ($_.MainWindowHandle -ne 0) { [WinApi]::ShowWindow($_.MainWindowHandle, 6) | Out-Null } } }
+          function Hide-Term { Get-Process msedge,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process WindowsTerminal,OpenConsole -ErrorAction SilentlyContinue | ForEach-Object { if ($_.MainWindowHandle -ne 0) { [WinApi]::ShowWindow($_.MainWindowHandle, 6) | Out-Null } } }
           function KillApp { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(munazzil|misterdownloadmanager)' } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
           New-Item -ItemType Directory -Force capture | Out-Null
           Copy-Item sha.txt,exes.txt capture/
@@ -40,7 +40,7 @@ jobs:
           Snap 'en-2-after-wizard'
           $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
           Snap 'en-3-main'
-          $ws.AppActivate($p.Id) | Out-Null
+          Hide-Term; $ws.AppActivate($p.Id) | Out-Null; Start-Sleep -Seconds 1
           $ws.SendKeys('%t'); Start-Sleep -Seconds 1; $ws.SendKeys('{UP}{ENTER}'); Start-Sleep -Seconds 3
           foreach ($i in 1..12) { Snap "en-set-$i"; $ws.SendKeys('^{TAB}'); Start-Sleep -Milliseconds 700 }
           $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
@@ -72,7 +72,7 @@ jobs:
           $ws.AppActivate($p.Id) | Out-Null
           $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
           Snap 'ar-2-main'
-          $ws.AppActivate($p.Id) | Out-Null
+          Hide-Term; $ws.AppActivate($p.Id) | Out-Null; Start-Sleep -Seconds 1
           $ws.SendKeys('%ا'); Start-Sleep -Seconds 1; $ws.SendKeys('{UP}{ENTER}'); Start-Sleep -Seconds 3
           foreach ($i in 1..12) { Snap "ar-set-$i"; $ws.SendKeys('^{TAB}'); Start-Sleep -Milliseconds 700 }
           $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
@@ -134,3 +134,4 @@ jobs:
 # build 9
 # build 11
 # settings shots
+# rerun 2
