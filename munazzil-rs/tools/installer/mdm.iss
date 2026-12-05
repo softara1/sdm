@@ -86,6 +86,8 @@ lang_ar.PrivilegesRequiredOverrideText2=يمكن تثبيت منزّل سودا�
 
 [CustomMessages]
 lang_en.AppDisplayName={#AppName}
+lang_ar.ExtLink=إضافة المتصفح
+lang_en.ExtLink=browser extension
 lang_en.CreditBy=Softara Team
 lang_en.CreditLink=softara.yoo7.com
 lang_en.TaskBrowser=Set up &browser integration (Chrome, Edge, Brave, Firefox)
@@ -121,7 +123,7 @@ Source: "{#Root}\help\*"; DestDir: "{app}\help"; Flags: ignoreversion recursesub
 [Icons]
 Name: "{autoprograms}\{cm:AppDisplayName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{cm:AppDisplayName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
-Name: "{autoprograms}\{cm:AppDisplayName} browser extension"; Filename: "{app}\extension"
+Name: "{autoprograms}\{cm:AppDisplayName} - {cm:ExtLink}"; Filename: "{app}\extension"
 
 [Registry]
 ; The language chosen in the wizard ({language}: "lang_" + a languages.tsv code with "_" for "-",
