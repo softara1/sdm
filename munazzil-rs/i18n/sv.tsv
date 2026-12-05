@@ -5812,7 +5812,7 @@ extension	Send downloads to	Skicka nedladdningar till
 #, machine
 extension	Sent to SDM	Skickades till SDM
 #. text in the browser extension
-#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (SDM is free; this is an optional donation)
+#. link at the foot of the toolbar button's popup to the owner's Ko-fi page (SDM is free; this is an optional donation)
 #, machine
 extension	Support SDM	Stöd SDM
 #. text in the browser extension

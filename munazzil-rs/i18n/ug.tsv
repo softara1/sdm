@@ -5812,7 +5812,7 @@ extension	Send downloads to	چۈشۈرۈشلەرنى ئەۋەتىش ئورنى
 #, machine
 extension	Sent to SDM	SDM غا ئەۋەتىلدى
 #. text in the browser extension
-#. link at the foot of the toolbar button's popup to the creator's GitHub Sponsors page (SDM is free; this is an optional donation)
+#. link at the foot of the toolbar button's popup to the owner's Ko-fi page (SDM is free; this is an optional donation)
 #, machine
 extension	Support SDM	SDM نى قوللاڭ
 #. text in the browser extension

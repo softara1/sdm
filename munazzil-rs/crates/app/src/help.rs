@@ -13,9 +13,8 @@ use crate::winui::{self, ButtonKind, r};
 
 /// The repository: problem reports, releases, source, licences.
 pub const REPO: &str = "https://github.com/softara1/munazzil";
-/// The creator's GitHub Sponsors page: Help → Support SDM, About's last line. The website, the
-/// extension's popup and the repository's Sponsor button (.github/FUNDING.yml) point there too.
-pub const SPONSORS: &str = "https://softara.yoo7.com/";
+/// The owner's Ko-fi support page (his choice): Help → Support SDM, About's last line.
+pub const SPONSORS: &str = "https://ko-fi.com/almoatn";
 /// The Softara forum, About's link.
 pub const FORUM: &str = "https://softara.yoo7.com/";
 const LATEST: &str = "https://api.github.com/repos/softara1/munazzil/releases/latest";
@@ -790,7 +789,7 @@ impl About {
                 ) {
                     crate::launch::open(format!("{REPO}/blob/main/ATTRIBUTION.md"));
                 }
-                // Its own row under them: the creator's Sponsors page (Help → Support SDM).
+                // Its own row under them: the owner's Ko-fi page (Help → Support SDM).
                 y += 22.0;
                 if winui::link(
                     ui,
