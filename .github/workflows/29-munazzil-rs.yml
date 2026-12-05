@@ -54,6 +54,10 @@ jobs:
           Snap 'en-2-after-wizard'
           $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
           Snap 'en-3-main'
+          $ws.AppActivate($p.Id) | Out-Null
+          $ws.SendKeys('%t'); Start-Sleep -Seconds 1; $ws.SendKeys('{UP}{ENTER}'); Start-Sleep -Seconds 3
+          foreach ($i in 1..12) { Snap "en-set-$i"; $ws.SendKeys('^{TAB}'); Start-Sleep -Milliseconds 700 }
+          $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
           foreach ($k in 't','f','d','v','h') {
             $ws.SendKeys("%$k"); Start-Sleep -Seconds 1
             Snap "en-menu-$k"
@@ -89,6 +93,10 @@ jobs:
           $ws.AppActivate($p.Id) | Out-Null
           $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
           Snap 'ar-2-main'
+          $ws.AppActivate($p.Id) | Out-Null
+          $ws.SendKeys('%ا'); Start-Sleep -Seconds 1; $ws.SendKeys('{UP}{ENTER}'); Start-Sleep -Seconds 3
+          foreach ($i in 1..12) { Snap "ar-set-$i"; $ws.SendKeys('^{TAB}'); Start-Sleep -Milliseconds 700 }
+          $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
           $ws.SendKeys('%h'); Start-Sleep -Seconds 1
           Snap 'ar-3-menu'
           $ws.SendKeys('{ESC}{ESC}'); Start-Sleep -Seconds 1
@@ -157,3 +165,4 @@ jobs:
 # build 9
 # build 10 softara
 # build 11
+# settings shots
