@@ -1,0 +1,25 @@
+name: extinstall
+on:
+  push:
+    paths:
+      - '.github/workflows/47-extinstall.yml'
+      - '.github/extinstall.ps1'
+      - '.github/extinstall.py'
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack
+        shell: pwsh
+        working-directory: sdm
+        run: pwsh tools\extension\pack.ps1 2>&1 | Select-Object -Last 4
+      - name: Test
+        shell: pwsh
+        run: .\.github\extinstall.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: extinstall
+          path: capture
