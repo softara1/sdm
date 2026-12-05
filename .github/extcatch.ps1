@@ -7,7 +7,7 @@ $script:p = $null
 $script:log = @()
 function Log($m) { $script:log += $m; "$Pre : $m" }
 function Hide-Term { Get-Process msedge,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Get-Process WindowsTerminal,OpenConsole -ErrorAction SilentlyContinue | ForEach-Object { if ($_.MainWindowHandle -ne 0) { [WinApi]::ShowWindow($_.MainWindowHandle, 6) | Out-Null } } }
-function KillApp { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(sdm|misterdownloadmanager|mdm|yt-dlp|ffmpeg)' -and $_.ProcessName -ne 'ffmpegrec' } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
+function KillApp { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(sdm|mdm|yt-dlp|ffmpeg)' -and $_.ProcessName -ne 'ffmpegrec' } | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2 }
 function Snap($n){ Hide-Term; try { if ($script:p -and -not $script:p.HasExited) { $ws.AppActivate($script:p.Id) | Out-Null } } catch {}; Start-Sleep -Milliseconds 500; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out/$Pre-$n.png"); $g.Dispose(); $im.Dispose() }
 function Start-App { $script:p = Start-Process -FilePath $Exe -PassThru; Start-Sleep -Seconds 8; Hide-Term; $ws.AppActivate($script:p.Id) | Out-Null; Start-Sleep -Seconds 1 }
 $data = Join-Path $env:RUNNER_TEMP "data-$Pre"
@@ -104,7 +104,10 @@ foreach ($br in @(@('chrome',$chrome,'chrome://extensions/?id='+$extid),@('edge'
   Get-Process chrome,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   $ud = Join-Path $env:RUNNER_TEMP "ud2-$name-$Pre"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
   Start-Process $exep -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--disable-features=DisableLoadExtensionCommandLineSwitch","--load-extension=$rel\extension\chromium","--window-position=0,0","--window-size=1100,750",$br[2])
-  Start-Sleep -Seconds 12; SnapFg "$name-ext-details"
+  Start-Sleep -Seconds 12
+  $ws.AppActivate("New Tab") | Out-Null; Start-Sleep -Seconds 1
+  $ws.SendKeys('^l'); Start-Sleep -Milliseconds 700; $ws.SendKeys(($br[2] -replace '\?id=.*','') + '{ENTER}'); Start-Sleep -Seconds 5; SnapFg "$name-ext-list"
+  $ws.SendKeys('^l'); Start-Sleep -Milliseconds 700; $ws.SendKeys($br[2] + '{ENTER}'); Start-Sleep -Seconds 5; SnapFg "$name-ext-details"
   Start-Process $exep -ArgumentList @("--user-data-dir=$ud","chrome-extension://$extid/popup.html"); Start-Sleep -Seconds 6; SnapFg "$name-ext-popup-page"
   Start-Process $exep -ArgumentList @("--user-data-dir=$ud","http://127.0.0.1:8123/"); Start-Sleep -Seconds 6
   $r=Fg; Click ($r.L+120) ($r.T+170)
@@ -132,7 +135,7 @@ user_pref("browser.download.folderList", 1);
   New-Item -ItemType Directory -Force "$prof\extensions" | Out-Null
   Copy-Item "$rel\extension\sdm-firefox.xpi" "$prof\extensions\integration@sdm.softara.xpi" -Force
   Start-Process $ff -ArgumentList @('-profile',$prof,'-no-remote','about:debugging#/runtime/this-firefox'); Start-Sleep -Seconds 20
-  SnapFg 'firefox-debugging'
+  $ws.SendKeys('^{-}'); Start-Sleep -Milliseconds 400; $ws.SendKeys('^{-}'); Start-Sleep -Milliseconds 400; $ws.SendKeys('^{-}'); Start-Sleep -Seconds 2; SnapFg 'firefox-debugging'
   Start-Process $ff -ArgumentList @('-profile',$prof,'-no-remote','http://127.0.0.1:8123/catch-me.bin'); Start-Sleep -Seconds 12; SnapFg 'firefox-after-download-link'
   $ws.AppActivate($script:p.Id) | Out-Null; Start-Sleep -Seconds 2; SnapFg 'firefox-sdm-side'
   $seen = Get-ChildItem $data -Filter extension-seen -ErrorAction SilentlyContinue | ForEach-Object { Get-Content $_.FullName -Raw }

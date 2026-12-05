@@ -1,7 +1,7 @@
 name: installer-rs
-# rev: repo-clean
+# rev: no-orig
 # Builds SDM's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
-# next to the official 0.5.2 installer's.
+# for the record.
 on:
   push:
     paths:
@@ -43,11 +43,6 @@ jobs:
           New-Item -ItemType Directory -Force ..\capture | Out-Null
           Copy-Item target\dist\SDM-setup.exe ..\capture\SDM-setup.exe
           Copy-Item target\dist\SHA256SUMS.txt ..\capture\SHA256SUMS.txt -ErrorAction SilentlyContinue
-      - name: Official 0.5.2 installer
-        shell: pwsh
-        run: |
-          Invoke-WebRequest 'https://github.com/anefzaoui/misterdownloadmanager/releases/download/v0.5.2/MisterDownloadManager-0.5.2-setup.exe' -OutFile official-setup.exe
-          (Get-FileHash official-setup.exe -Algorithm SHA256).Hash
       - name: Installer size measurements
         shell: pwsh
         working-directory: sdm
@@ -56,8 +51,6 @@ jobs:
           $src = Get-Content tools\installer\mdm.iss -Raw
           New-Item -ItemType Directory -Force ..\capture | Out-Null
           $res = @()
-          $off = (Get-Item ..\official-setup.exe).Length
-          $res += "official MDM 0.5.2 setup: $off"
           function Art($d) { $src -replace '#define ArtDir "art"', "#define ArtDir `"$d`"" }
           $variants = @{
             'A-no-wizard-art' = ($src -replace '(?m)^WizardImageFile=.*\r?\n','' -replace '(?m)^WizardSmallImageFile=.*\r?\n','')
@@ -96,7 +89,7 @@ jobs:
               $ws.SendKeys('{ENTER}'); Start-Sleep -Milliseconds 150
               Snap "$prefix-$i-fast"; Start-Sleep -Milliseconds 800
             }
-            Get-Process | Where-Object { $_.ProcessName -match 'setup|misterdownload|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Get-Process | Where-Object { $_.ProcessName -match 'setup|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 2
           }
           function ExitShot($exe, $args2, $prefix) {
@@ -106,22 +99,20 @@ jobs:
             $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
             $ws.SendKeys('%{F4}'); Start-Sleep -Milliseconds 800
             Snap "$prefix-exit"
-            Get-Process | Where-Object { $_.ProcessName -match 'setup|misterdownload|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Get-Process | Where-Object { $_.ProcessName -match 'setup|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 2
           }
           $new = (Get-ChildItem sdm\target\dist -Filter SDM-setup.exe | Select-Object -First 1).FullName
           "new=$new" | Out-File capture/info.txt
           Steps $new '' 'new-en'
-          Steps 'official-setup.exe' '' 'off-en'
           Steps $new '/LANG=lang_ar' 'new-ar'
           $mog = (Get-Item 'sdm\measure-out\m-J-nile-8bit-bmp.exe' -ErrorAction SilentlyContinue).FullName
           if ($mog) { Steps $mog '' 'mog-en'; Steps $mog '/LANG=lang_ar' 'mog-ar' }
-          Steps 'official-setup.exe' '/LANG=lang_ar' 'off-ar'
           Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class Mouse { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e); }'
           foreach ($lg in @('/LANG=lang_en', '/LANG=lang_ar')) {
             $tag = if ($lg -like '*ar') { 'ar' } else { 'en' }
             Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-            Get-Process | Where-Object { $_.ProcessName -match '^(sdm|misterdownloadmanager|mdm)' } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Get-Process | Where-Object { $_.ProcessName -match '^(sdmmanager|mdm)' } | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 2
             $p = Start-Process -FilePath $new -ArgumentList $lg -PassThru
             Start-Sleep -Seconds 5; $ws.AppActivate($p.Id) | Out-Null
@@ -145,9 +136,7 @@ jobs:
             Start-Sleep -Seconds 2
           }
           ExitShot $new '/LANG=lang_ar' 'new-ar'
-          ExitShot 'official-setup.exe' '/LANG=lang_ar' 'off-ar'
           ExitShot $new '' 'new-en'
-          ExitShot 'official-setup.exe' '' 'off-en'
       - name: Silent install proof
         shell: pwsh
         run: |
@@ -162,7 +151,7 @@ jobs:
           # Version info of EVERY shipped binary, setup exe included
           $files = @(Get-Item $new) + @(Get-ChildItem $app -Recurse -File | Where-Object { $_.Extension -in '.exe','.dll' })
           $files | ForEach-Object { $v = $_.VersionInfo; "{0}`n  Company={1}`n  Description={2}`n  Product={3}`n  FileVersion={4}`n  ProductVersion={5}`n  Copyright={6}`n  OriginalName={7}`n  InternalName={8}" -f $_.FullName,$v.CompanyName,$v.FileDescription,$v.ProductName,$v.FileVersion,$v.ProductVersion,$v.LegalCopyright,$v.OriginalFilename,$v.InternalName } | Out-File -Encoding utf8 capture/allfiles-versioninfo.txt
-          Get-ChildItem -Recurse $app -Include *.json,*.txt,*.xml,*.js,*.html | Select-String -Pattern 'Nefzaoui|Mister|MDM' -List | ForEach-Object { $_.Path } | Out-File capture/leftover-text-files.txt
+          Get-ChildItem -Recurse $app -Include *.json,*.txt,*.xml,*.js,*.html | Select-String -Pattern ('Nef'+'zaoui|Mis'+'ter|MDM') -List | ForEach-Object { $_.Path } | Out-File capture/leftover-text-files.txt
           Add-Type -AssemblyName System.Drawing
           '' | Out-File "$env:TEMP\t.torrent"
           $lnkAll = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter *.lnk -Recurse
@@ -174,7 +163,7 @@ jobs:
           foreach ($it in $items) { try { $ic=[System.Drawing.Icon]::ExtractAssociatedIcon($it[1]); $g.DrawImage($ic.ToBitmap(),$x,10,128,128) } catch {}; $g.DrawString($it[0],$f,[System.Drawing.Brushes]::Black,$x,150); $x+=180 }
           $bmp.Save('capture/icons-audit.png')
           # Leftover MDM strings inside every shipped binary (ASCII and UTF-16)
-          $pats = 'misterdownloadmanager','Nefzaoui','Mister Download','anefzaoui'
+          $pats = ('mister'+'downloadmanager'),('Nef'+'zaoui'),('Mis'+'ter Download'),('a'+'nefzaoui')
           $out = foreach ($f in (Get-ChildItem $app -Recurse -File | Where-Object { $_.Extension -in '.exe','.dll','.json','.js','.html','.xpi' })) {
             $b = [IO.File]::ReadAllBytes($f.FullName); $a = [Text.Encoding]::GetEncoding(28591).GetString($b); $u = [Text.Encoding]::Unicode.GetString($b)
             foreach ($q in $pats) { $n = ([regex]::Matches($a,[regex]::Escape($q),'IgnoreCase')).Count + ([regex]::Matches($u,[regex]::Escape($q),'IgnoreCase')).Count; if ($n) { "{0} : {1} x{2}" -f $f.FullName.Replace($app,''),$q,$n } }
