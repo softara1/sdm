@@ -7244,3 +7244,13 @@ mod tests {
         assert!(rects[1].min.x > 170.0);
     }
 }
+
+/// The seal of the author, drawn faint (the theme's text colour at about 10 %) so what lies on
+/// it keeps its reading. `at` is in the window's own units, like `r`.
+pub fn stamp(ui: &egui::Ui, at: egui::Rect, alpha: u8) {
+    let t = TEXT();
+    let ink = egui::Color32::from_rgba_unmultiplied(t.r(), t.g(), t.b(), alpha);
+    egui::Image::new(egui::include_image!("../assets/icons/app/stamp.png"))
+        .tint(ink)
+        .paint_at(ui, rect(at));
+}

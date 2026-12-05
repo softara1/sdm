@@ -780,6 +780,14 @@ impl About {
             |ui, o| {
                 let p = ui.painter().clone();
                 let ink = winui::TEXT();
+                winui::stamp(
+                    ui,
+                    egui::Rect::from_min_size(
+                        pos2(o.x + 420.0 - 150.0, o.y + 40.0),
+                        egui::vec2(130.0, 130.0),
+                    ),
+                    26,
+                );
                 egui::Image::from_bytes(
                     "bytes://mdm-48.png",
                     include_bytes!("../assets/icons/app/mdm-48.png"),

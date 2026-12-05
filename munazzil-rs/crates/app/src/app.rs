@@ -1262,6 +1262,12 @@ impl App {
         // The block: icon 40, title, reason, link; in the middle, or under the header when
         // the list is short.
         let block_h = 40.0 + 14.0 + 16.0 + 8.0 + 13.0 + 14.0 + 13.0;
+        {
+            let side = 170.0_f32.min(body.height() - 8.0).max(0.0);
+            if side > 60.0 {
+                winui::stamp(ui, egui::Rect::from_center_size(body.center(), egui::vec2(side, side)), 26);
+            }
+        }
         let top = (body.center().y - block_h / 2.0).max(body.top() + 16.0);
         let cx = body.center().x;
         // A download glyph in the muted ink (outlined, as the toolbar's icons are).
