@@ -56,6 +56,13 @@ func (u *UI) ensureVideoTool(p *Popup) string {
 		u.logMediaError("", "toolfetch", err)
 		return ""
 	}
+	// The QuickJS runtime rides along best-effort: it unlocks player
+	// challenges on some sites, but a failure must never block video.
+	if toolfetch.Cached(cfg, toolfetch.QJS()) == "" {
+		if _, qerr := toolfetch.Ensure(ctx, cfg, toolfetch.QJS(), nil); qerr != nil {
+			u.logMediaError("", "toolfetch-qjs", qerr)
+		}
+	}
 	return path
 }
 

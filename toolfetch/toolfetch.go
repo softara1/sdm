@@ -53,6 +53,13 @@ var (
 		ExeName:  "ffmpeg.exe",
 		ZipEntry: "/bin/ffmpeg.exe",
 	}
+	// qjs is the QuickJS runtime yt-dlp uses for player challenges on
+	// some sites. Small and optional: a fetch failure never blocks video.
+	qjs = Tool{
+		Name:    "qjs",
+		Version: "v0.18.0",
+		ExeName: "qjs.exe",
+	}
 )
 
 func init() {
@@ -62,6 +69,8 @@ func init() {
 		ytDlp.SHA256 = "622ed48023cac1daa52a3bf3a6ac38f03514de214b5f0fa069389fd0f6d17e5c"
 		ffmpeg.URL = "https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/download/autobuild-2026-12-04-12-45/ffmpeg-n8.1.4-3-gdda796fddf-win64-lgpl-8.1.zip"
 		ffmpeg.SHA256 = "c4b0c8d8e1b90861be009c3596c9b6f14299ba4cf99c643e3198e5def5d4c1bb"
+		qjs.URL = "https://github.com/quickjs-ng/quickjs/releases/download/v0.18.0/qjs-windows-x86_64.exe"
+		qjs.SHA256 = "ff03398d74ea6e6bd3a8e58058f7003225abcac229d7d57775b7aaae812a49c7"
 	case "linux":
 		// Linux exists for the CI end-to-end test; the app ships for Windows.
 		ytDlp.URL = "https://github.com/yt-dlp/yt-dlp/releases/download/2026.11.23/yt-dlp"
@@ -83,6 +92,9 @@ func YtDlp() Tool { return ytDlp }
 
 // FFmpeg returns the pinned FFmpeg spec for this platform.
 func FFmpeg() Tool { return ffmpeg }
+
+// QJS returns the pinned QuickJS spec for this platform.
+func QJS() Tool { return qjs }
 
 // ErrUnsupportedPlatform means no asset is pinned for this OS/arch.
 var ErrUnsupportedPlatform = errors.New("no tool build for this platform")
