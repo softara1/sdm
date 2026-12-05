@@ -64,6 +64,17 @@ type Download struct {
 	Desc      string    `json:"desc,omitempty"`     // free note typed in the file-info popup
 	LastTry   time.Time `json:"last_try,omitempty"` // last start attempt
 
+	// Pair downloads (video sites that serve picture and sound apart):
+	// AudioURL is the sound track fetched after the video completes, then
+	// FFmpeg merges both into the final file. AudioSize is learned during
+	// the audio fetch; PairPhase tracks crash-safe progress ("",
+	// pairVideo, pairAudio) across restarts.
+	AudioURL  string `json:"audio_url,omitempty"`
+	AudioSize int64  `json:"audio_size,omitempty"`
+	PairPhase string `json:"pair_phase,omitempty"`
+
+	cfgDir string // config dir for toolfetch; set by the Manager, not persisted
+
 	done       int64 // atomic: bytes written so far (includes resumed progress)
 	mu         sync.Mutex
 	saveMu     sync.Mutex // serializes state-file writes (one shared tmp path)
@@ -76,6 +87,14 @@ type Download struct {
 
 func (d *Download) partPath() string  { return filepath.Join(d.Dir, d.Filename+".mnz.part") }
 func (d *Download) statePath() string { return d.partPath() + ".json" }
+func (d *Download) videoPath() string { return filepath.Join(d.Dir, d.Filename+".mnz.video") }
+func (d *Download) audioPath() string { return filepath.Join(d.Dir, d.Filename+".mnz.audio") }
+
+// Pair phases, persisted so a crash mid-merge resumes where it stopped.
+const (
+	pairVideo = "video_done" // video file complete, audio not yet
+	pairAudio = "audio_done" // both files present, merge not yet
+)
 
 func (d *Download) setStatus(s Status) {
 	d.mu.Lock()
@@ -746,6 +765,16 @@ func splitSegments(size int64, n int) []Segment {
 
 // run executes the download to completion, pause or error.
 func (d *Download) run(ctx context.Context, client *http.Client, segCount int) {
+	// A pair download whose video half already finished (phase recorded)
+	// continues with the sound track and merge instead of refetching the
+	// video.
+	d.mu.Lock()
+	pairResume := d.AudioURL != "" && d.PairPhase != ""
+	d.mu.Unlock()
+	if pairResume {
+		d.finish(ctx, client)
+		return
+	}
 	var base int64
 	for i := range d.Segments {
 		base += d.Segments[i].Done
@@ -839,7 +868,7 @@ func (d *Download) runSegmented(ctx context.Context, client *http.Client, segCou
 	d.mu.Unlock()
 	wg.Wait()
 	f.Close()
-	if errors.Is(d.firstErr(), errResourceChanged) {
+	if errors.Is(d.firstErr(), errResourceChanged) && d.AudioURL == "" {
 		// The server swapped the resource mid-download. Once, and only
 		// once, drop all progress and fetch the new content from zero;
 		// a second swap surfaces as an error instead of looping.
@@ -858,7 +887,7 @@ func (d *Download) runSegmented(ctx context.Context, client *http.Client, segCou
 		}
 		d.mu.Unlock()
 	}
-	d.finish(ctx)
+	d.finish(ctx, client)
 }
 
 // runSegment fetches one segment with retries and backoff.
@@ -1093,11 +1122,12 @@ func (d *Download) runSingle(ctx context.Context, client *http.Client) {
 		}
 	}
 	f.Close()
-	d.finish(ctx)
+	d.finish(ctx, client)
 }
 
-// finish renames the part file when everything arrived.
-func (d *Download) finish(ctx context.Context) {
+// finish renames the part file when everything arrived. A pair download
+// (separate sound track) instead goes on to fetch the audio and merge.
+func (d *Download) finish(ctx context.Context, client *http.Client) {
 	if ctx.Err() != nil {
 		d.setStatus(StatusPaused)
 		d.saveState()
@@ -1108,7 +1138,7 @@ func (d *Download) finish(ctx context.Context) {
 		d.saveState()
 		return
 	}
-	if d.Size > 0 {
+	if d.Size > 0 && d.PairPhase == "" {
 		var total int64
 		d.mu.Lock()
 		if len(d.Segments) == 0 {
@@ -1126,6 +1156,11 @@ func (d *Download) finish(ctx context.Context) {
 			d.saveState()
 			return
 		}
+	}
+	if d.AudioURL != "" {
+		// The video half is complete; fetch the sound track and merge.
+		d.finishPair(ctx, client)
+		return
 	}
 	if err := os.Rename(d.partPath(), filepath.Join(d.Dir, d.Filename)); err != nil {
 		d.setError(err)
@@ -1163,8 +1198,9 @@ func (d *Download) saveState() {
 	snap := Download{
 		ID: d.ID, URL: d.URL, Filename: d.Filename, Dir: d.Dir,
 		Size: d.Size, ETag: d.ETag, LastMod: d.LastMod, Resumable: d.Resumable,
-		Segments: append([]Segment(nil), d.Segments...),
-		Status:   d.Status, Err: d.Err, Created: d.Created,
+		Segments:  append([]Segment(nil), d.Segments...),
+		Status:    d.Status, Err: d.Err, Created: d.Created,
+		AudioURL:  d.AudioURL, AudioSize: d.AudioSize, PairPhase: d.PairPhase,
 	}
 	d.mu.Unlock()
 	if snap.Status == StatusRunning {
@@ -1196,8 +1232,9 @@ func (m *Manager) saveQueueLocked() {
 		snap := &Download{
 			ID: d.ID, URL: d.URL, Filename: d.Filename, Dir: d.Dir,
 			Size: d.Size, ETag: d.ETag, LastMod: d.LastMod, Resumable: d.Resumable,
-			Segments: append([]Segment(nil), d.Segments...),
-			Status:   d.Status, Err: d.Err, Created: d.Created,
+			Segments:  append([]Segment(nil), d.Segments...),
+			Status:    d.Status, Err: d.Err, Created: d.Created,
+			AudioURL:  d.AudioURL, AudioSize: d.AudioSize, PairPhase: d.PairPhase,
 		}
 		d.mu.Unlock()
 		saved = append(saved, snap)
@@ -1230,6 +1267,7 @@ func (m *Manager) load() error {
 	}
 	for _, d := range saved {
 		d.limiter = m.Limiter
+		d.cfgDir = m.cfgDir
 		if d.Status == StatusRunning {
 			// Interrupted by app exit: resume automatically on launch.
 			d.Status = StatusPaused

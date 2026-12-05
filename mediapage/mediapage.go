@@ -68,9 +68,12 @@ func Expr(q string) (string, error) {
 }
 
 // Result is what Resolve learned: the direct file address plus a clean
-// file name built from the video title.
+// file name built from the video title. AudioURL is set when the site
+// serves picture and sound as two files; the engine downloads both and
+// FFmpeg merges them, the way the classic managers handle high quality.
 type Result struct {
-	URL      string // direct file address for the engine
+	URL      string // direct file address for the engine (video, or the single file)
+	AudioURL string // separate sound track to merge, empty for single-file results
 	Filename string // "<title>.<ext>", scrubbed for Windows
 	Title    string
 	Ext      string
@@ -109,7 +112,9 @@ type info struct {
 	// RequestedFormats is set when the selector picked separate video and
 	// audio files that must be merged; there is then no single URL.
 	RequestedFormats []struct {
-		URL string `json:"url"`
+		URL    string `json:"url"`
+		Vcodec string `json:"vcodec"`
+		Acodec string `json:"acodec"`
 	} `json:"requested_formats"`
 }
 
@@ -120,10 +125,35 @@ func parseInfo(raw []byte) (Result, error) {
 		return Result{}, fmt.Errorf("tool_output_unreadable")
 	}
 	if in.URL == "" {
-		if len(in.RequestedFormats) > 0 {
-			return Result{}, fmt.Errorf("needs_merge")
+		// Two files, picture plus sound: hand both to the engine for the
+		// download-then-merge path instead of refusing the quality.
+		var vURL, aURL string
+		for _, rf := range in.RequestedFormats {
+			noV := rf.Vcodec == "" || rf.Vcodec == "none"
+			noA := rf.Acodec == "" || rf.Acodec == "none"
+			switch {
+			case noV && !noA:
+				aURL = rf.URL
+			case noA && !noV:
+				vURL = rf.URL
+			}
 		}
-		return Result{}, fmt.Errorf("no_direct_url")
+		if vURL == "" || aURL == "" {
+			return Result{}, fmt.Errorf("no_direct_url")
+		}
+		if !strings.HasPrefix(vURL, "http") || !strings.HasPrefix(aURL, "http") {
+			return Result{}, fmt.Errorf("no_direct_url")
+		}
+		title := strings.TrimSpace(in.Title)
+		if title == "" {
+			title = "video"
+		}
+		ext := strings.ToLower(strings.TrimSpace(in.Ext))
+		if ext == "" || len(ext) > 5 || strings.ContainsAny(ext, `/\ .`) {
+			ext = "mp4"
+		}
+		return Result{URL: vURL, AudioURL: aURL, Title: title, Ext: ext,
+			Filename: SanitizeName(title) + "." + ext}, nil
 	}
 	if !strings.HasPrefix(in.URL, "http://") && !strings.HasPrefix(in.URL, "https://") {
 		return Result{}, fmt.Errorf("no_direct_url")
