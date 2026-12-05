@@ -346,12 +346,12 @@ fn skip(b: &[u8], at: usize, depth: usize) -> Option<usize> {
 mod tests {
     #[test]
     fn web_seeds_listed_and_archive_fallback() {
-        let t = b"d8:announce30:http://bt1.archive.org/announce8:url-listl28:https://archive.org/download/22:http://mirror.test/x/y/e4:infod4:name1:aee";
+        let t = b"d8:announce31:http://bt1.archive.org/announce8:url-listl29:https://archive.org/download/23:http://mirror.test/x/y/e4:infod4:name1:aee";
         assert_eq!(
             web_seeds(t),
             vec!["https://archive.org/download/".to_owned(), "http://mirror.test/x/y/".to_owned()]
         );
-        let none = b"d8:announce30:http://bt1.archive.org/announce4:infod4:name1:aee";
+        let none = b"d8:announce31:http://bt1.archive.org/announce4:infod4:name1:aee";
         assert_eq!(web_seeds(none), vec!["https://archive.org/download/".to_owned()]);
         let plain = b"d8:announce22:http://tracker.test/an4:infod4:name1:aee";
         assert!(web_seeds(plain).is_empty());
