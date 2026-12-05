@@ -20,9 +20,9 @@
 [Setup]
 ; SDM has its own AppId (the original program's differs), so both can be installed side by side. Never change it again: upgrades and the uninstaller find the installation by it.
 AppId={{8AB95E35-1C5B-47A0-B5C4-6FF00B5671CB}
-AppName={#AppName}
+AppName={cm:AppDisplayName}
 AppVersion={#AppVersion}
-AppVerName={#AppName} {#AppVersion}
+AppVerName={cm:AppDisplayName} {#AppVersion}
 AppPublisher=Ahmed Nefzaoui
 AppPublisherURL=https://softara.yoo7.com/
 AppSupportURL=https://github.com/softara1/munazzil/issues
@@ -71,6 +71,7 @@ SignedUninstaller=yes
 #include "languages.iss"
 
 [CustomMessages]
+lang_en.AppDisplayName={#AppName}
 lang_en.TaskBrowser=Set up &browser integration (Chrome, Edge, Brave, Firefox)
 lang_en.TaskTorrents=Open .&torrent files and magnet links with {#AppName}
 lang_en.TaskStartup=Start {#AppName} when &Windows starts

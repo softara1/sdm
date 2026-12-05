@@ -55,9 +55,9 @@ jobs:
             $p = if ($args2) { Start-Process -FilePath $exe -ArgumentList $args2 -PassThru } else { Start-Process -FilePath $exe -PassThru }
             Start-Sleep -Seconds 5
             $ws.AppActivate($p.Id) | Out-Null
-            foreach ($i in 1..9) {
+            foreach ($i in 1..14) {
               Snap "$prefix-$i"
-              $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 3
+              $ws.SendKeys('{ENTER}'); Start-Sleep -Milliseconds 1500
             }
             Get-Process | Where-Object { $_.ProcessName -match 'setup|munazzil|misterdownload|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
             Start-Sleep -Seconds 2
@@ -92,3 +92,4 @@ jobs:
 # sdm2
 # r
 # icon C
+# ar name
