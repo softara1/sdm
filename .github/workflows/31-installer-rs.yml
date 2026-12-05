@@ -1,5 +1,5 @@
 name: installer-rs
-# rev: seal-front
+# rev: seal-dark
 # Builds SDM's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # for the record.
 on:
