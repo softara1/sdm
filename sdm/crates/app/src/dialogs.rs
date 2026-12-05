@@ -3061,6 +3061,14 @@ pub fn ensure_folder<T>(
             if folder.as_os_str().is_empty() || folder.is_dir() {
                 return Outcome::Done(v);
             }
+            // The category folders inside the user's own Downloads folder (Compressed, Music,
+            // Torrents...) are made without asking; any other missing folder is asked about.
+            if let (Some(down), Some(parent)) = (dirs::download_dir(), folder.parent())
+                && parent == down
+                && std::fs::create_dir(folder).is_ok()
+            {
+                return Outcome::Done(v);
+            }
             *asking = Some((CreateFolder::new(folder.to_owned()), v));
         }
         // While the question is up the dialog's own "start" waits for the answer.

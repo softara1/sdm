@@ -23,17 +23,17 @@ $o = Run 'info-page' @('video-info','http://127.0.0.1:8140/page.html','--json')
 Row 'Video info for a page with an HTML5 video' $(if ($o -match 'title|formats|choices') {'PASS'} else {'FAIL'}) ($o.Substring(0,[Math]::Min(300,$o.Length)) -replace '\s+',' ')
 foreach ($q in @(@('best','b','page.html'),@('audio-only (as the site has it)','ba','page.html'),@('mp3 128 kbps','mp3:128','page.html'),@('opus audio','opus:','page.html'),@('flac audio','flac:','page.html'),@('HLS stream (m3u8)','b','hlspage.html'))) {
   $d="$root\dl\$($q[0] -replace '[^a-z0-9]','')"; New-Item -ItemType Directory -Force $d | Out-Null
-  $o = Run "get-$($q[1] -replace '[^a-z0-9]','')-$($q[2])" @('video-get',"http://127.0.0.1:8140/$($q[2])",'-q',$q[1],'-o',$d,'--json')
+  $o = Run "get-$($q[1] -replace '[^a-z0-9]','')-$($q[2])" @('video-get',"http://127.0.0.1:8140/$($q[2])",'-f',$q[1],'-o',$d,'--json')
   $f = Get-ChildItem $d -File -Recurse | ? { $_.Extension -notin '.part','.json','.ytdl' } | select -First 1
   if ($f -and $f.Length -gt 1000) { Row "Video grab: $($q[0])" PASS "$($f.Name), $($f.Length) bytes, $(Dur $f.FullName) s" } else { Row "Video grab: $($q[0])" FAIL (($o -split "`n" | select -Last 3) -join ' ') }
 }
 $d="$root\dl\subs"; New-Item -ItemType Directory -Force $d | Out-Null
-$o = Run 'subs' @('video-get','http://127.0.0.1:8140/page.html','-q','b','-o',$d,'--subs','all','--json')
+$o = Run 'subs' @('video-get','http://127.0.0.1:8140/page.html','-f','b','-o',$d,'--subs','all','--json')
 Row 'Subtitles option runs (local page has no subtitle track; checks it does not break the grab)' $(if (Get-ChildItem $d -File | ? Length -gt 1000) {'PASS'} else {'FAIL'}) ''
 $o = Run 'playlist-info' @('playlist-info','http://127.0.0.1:8140/two.html','--json')
 Row 'Playlist info (page with 2 videos)' $(if (($o | Select-String '"title"' -AllMatches).Matches.Count -ge 2 -or $o -match 'entries') {'PASS'} else {'CHECK'}) ($o.Substring(0,[Math]::Min(300,$o.Length)) -replace '\s+',' ')
 $d="$root\dl\playlist"; New-Item -ItemType Directory -Force $d | Out-Null
-$o = Run 'playlist-get' @('playlist-get','http://127.0.0.1:8140/two.html','-q','b','-o',$d,'--json')
+$o = Run 'playlist-get' @('playlist-get','http://127.0.0.1:8140/two.html','-f','b','-o',$d,'--json')
 $n = (Get-ChildItem $d -File -Recurse | ? Length -gt 1000 | Measure-Object).Count
 Row 'Playlist download (2 videos)' $(if ($n -ge 2) {'PASS'} else {'FAIL'}) "$n files"
 $o = Run 'youtube' @('video-info','https://www.youtube.com/watch?v=aqz-KE-bpKQ','--json')

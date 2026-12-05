@@ -2,7 +2,7 @@ name: videomatrix
 on:
   push:
     paths:
-      - '.github/workflows/50-videomatrix.yml'
+      - '.github/workflows/51-videomatrix.yml'
       - '.github/videomatrix.ps1'
       - '.github/httpsrv.py'
 jobs:
