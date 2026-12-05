@@ -32,18 +32,18 @@ L ("Chrome: " + (Get-Item $chrome).VersionInfo.ProductVersion + "  Edge: " + (Ge
 function Clean($vendor){
   foreach ($p in "HKCU:\Software\$vendor\Extensions","HKLM:\Software\$vendor\Extensions","HKCU:\Software\Policies\$vendor","HKLM:\Software\Policies\$vendor","HKLM:\Software\Wow6432Node\$vendor\Extensions") { Remove-Item $p -Recurse -Force -ErrorAction SilentlyContinue }
 }
-function Run($label,$exe,$vendor,$setup){
+function Run($label,$exe,$vendor,$setup,$extra=@()){
   Get-Process chrome,msedge,brave -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
   Clean 'Google\Chrome'; Clean 'Microsoft\Edge'; Clean 'BraveSoftware\Brave-Browser'
   & $setup
   $ud = Join-Path $env:RUNNER_TEMP "ud-$label"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
-  Start-Process $exe -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--window-position=0,0","--window-size=1100,750","chrome://extensions") 
+  Start-Process $exe -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--window-position=0,0","--window-size=1100,750","chrome://extensions") + $extra 
   Start-Sleep 40
   Snap "$label-extensions"
   Get-Process chrome,msedge,brave -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 3
-  $hits = Get-ChildItem $ud -Recurse -Include 'Secure Preferences','Preferences' -ErrorAction SilentlyContinue | Where-Object { (Get-Content $_.FullName -Raw) -match $id }
+  $hits = Get-ChildItem $ud -Recurse -Include 'Secure Preferences','Preferences' -ErrorAction SilentlyContinue | Where-Object { (Get-Content $_.FullName -Raw) -match ($id + '|extsrc') }
   L "$label : profile files mentioning the extension: $(@($hits).Count)"
-  foreach ($h in $hits) { $j = Get-Content $h.FullName -Raw | ConvertFrom-Json; $e = $j.extensions.settings.$id; if ($e) { L "$label : state=$($e.state) location=$($e.location) disable_reasons=$($e.disable_reasons) path=$($e.path)" } }
+  foreach ($h in $hits) { $j = Get-Content $h.FullName -Raw | ConvertFrom-Json; foreach ($k in $j.extensions.settings.PSObject.Properties) { $e=$k.Value; if ($k.Name -eq $id -or "$($e.path)" -match 'extsrc') { { L "$label : state=$($e.state) location=$($e.location) disable_reasons=$($e.disable_reasons) path=$($e.path)" } } }
   $inst = Get-ChildItem "$ud\Default\Extensions\$id" -ErrorAction SilentlyContinue; L "$label : extension folder in profile: $(@($inst).Count)"
 }
 choco install brave -y --no-progress 2>&1 | Select-Object -Last 2 | Out-File "$Out\braveinstall.txt"
@@ -56,6 +56,7 @@ foreach ($t in $list) {
   Run "$n-2-hkcu-ext-updateurl" $e $v { New-Item "HKCU:\Software\$v\Extensions\$id" -Force | Out-Null; Set-ItemProperty "HKCU:\Software\$v\Extensions\$id" update_url 'http://127.0.0.1:8124/update.xml' }
   Run "$n-3-hklm-ext-path" $e $v { New-Item "HKLM:\Software\Wow6432Node\$v\Extensions\$id" -Force | Out-Null; Set-ItemProperty "HKLM:\Software\Wow6432Node\$v\Extensions\$id" path $crx; Set-ItemProperty "HKLM:\Software\Wow6432Node\$v\Extensions\$id" version '1.0.0' }
   Run "$n-4-hkcu-policy-forcelist" $e $v { New-Item "HKCU:\Software\Policies\$v\ExtensionInstallForcelist" -Force | Out-Null; Set-ItemProperty "HKCU:\Software\Policies\$v\ExtensionInstallForcelist" 1 "$id;http://127.0.0.1:8124/update.xml" }
+  Run "$n-6-load-extension-flag" $e $v { } @('--disable-features=DisableLoadExtensionCommandLineSwitch',"--load-extension=$W\chromium")
   Run "$n-5-hklm-policy-forcelist" $e $v { New-Item "HKLM:\Software\Policies\$v\ExtensionInstallForcelist" -Force | Out-Null; Set-ItemProperty "HKLM:\Software\Policies\$v\ExtensionInstallForcelist" 1 "$id;http://127.0.0.1:8124/update.xml" }
 }
 Clean 'Google\Chrome'; Clean 'Microsoft\Edge'
@@ -71,7 +72,8 @@ if (Test-Path $ff) {
     Remove-Item 'C:\Program Files\Mozilla Firefox\distribution' -Recurse -Force -ErrorAction SilentlyContinue
     & $setup
     $prof = Join-Path $env:RUNNER_TEMP "ffp-$label"; Remove-Item $prof -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory $prof | Out-Null
-    Start-Process $ff -ArgumentList @('-profile',$prof,'-no-remote','about:addons'); Start-Sleep 40; Snap "$label-addons"
+    'user_pref("browser.aboutwelcome.enabled", false);user_pref("datareporting.policy.dataSubmissionPolicyBypassNotification", true);user_pref("browser.shell.checkDefaultBrowser", false);' | Set-Content "$prof\user.js" -Encoding ascii
+    Start-Process $ff -ArgumentList @('-profile',$prof,'-no-remote','about:addons'); Start-Sleep 60; Snap "$label-addons"
     Get-Process firefox -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 3
     if (Test-Path "$prof\extensions.json") { $j = Get-Content "$prof\extensions.json" -Raw | ConvertFrom-Json; $a = $j.addons | Where-Object { $_.id -eq $fid }; if ($a) { L "$label : found id=$($a.id) active=$($a.active) userDisabled=$($a.userDisabled) appDisabled=$($a.appDisabled) signedState=$($a.signedState) location=$($a.location)" } else { L "$label : not in extensions.json" } } else { L "$label : no extensions.json" }
   }
