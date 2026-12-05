@@ -61,10 +61,14 @@ Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
 function Press-Ui($win,$name){
   try {
     $root=[System.Windows.Automation.AutomationElement]::RootElement
-    $w=$root.FindFirst('Children',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$win)))
-    if(-not $w){ Log "ui: no window $win"; return $false }
-    $b=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name)))
-    if(-not $b){ Log "ui: no button $name"; $all=$w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition); foreach($e in $all){ Log ("ui: "+$e.Current.ControlType.ProgrammaticName+" '"+$e.Current.Name+"'") }; return $false }
+    $b=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name)))
+    if(-not $b){
+      Log "ui: no element $name; top windows:"
+      foreach($e in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ Log ("ui: top '"+$e.Current.Name+"' class "+$e.Current.ClassName+" pid "+$e.Current.ProcessId) }
+      $pw=$root.FindFirst('Children',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty,$script:p.Id)))
+      if($pw){ $n=0; foreach($e in $pw.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($n++ -lt 60){ Log ("ui: "+$e.Current.ControlType.ProgrammaticName+" '"+$e.Current.Name+"'") } } }
+      return $false
+    }
     $r=$b.Current.BoundingRectangle; Log "ui: button at $($r.X),$($r.Y) $($r.Width)x$($r.Height)"
     Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true
   } catch { Log "ui error: $_"; return $false }
