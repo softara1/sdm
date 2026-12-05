@@ -185,9 +185,12 @@ begin
     Img.Stretch := True;
     Img.Width := ScaleX(100);
     Img.Height := ScaleY(100);
-    Img.Left := Host.Width - Img.Width - ScaleX(6);
-    Img.Top := Host.Height - Img.Height - ScaleY(6);
-    Img.Anchors := [akRight, akBottom];
+    { Inside the white margin, under the text: its right edge is the text's right edge. }
+    if I = 0 then
+      Img.Left := WizardForm.WelcomeLabel2.Left + WizardForm.WelcomeLabel2.Width - Img.Width
+    else
+      Img.Left := WizardForm.FinishedLabel.Left + WizardForm.FinishedLabel.Width - Img.Width;
+    Img.Top := WizardForm.ClientHeight - WizardForm.ClientHeight div 5 - Img.Height - ScaleY(20);
     Img.SendToBack;
   end;
   for I := 0 to WizardForm.InnerNotebook.PageCount - 1 do
