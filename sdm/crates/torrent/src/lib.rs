@@ -94,6 +94,47 @@ pub fn magnet_link(torrent: &[u8]) -> Option<String> {
     Some(link)
 }
 
+/// For a magnet that names archive.org (a tracker or its web seed), the site's own
+/// `<name>_archive.torrent`, only if its info hash is the magnet's.
+async fn archive_torrent(magnet: &str) -> Option<Vec<u8>> {
+    let (_, query) = magnet.split_once('?')?;
+    let (mut hash, mut name, mut archive) = (None, None, false);
+    for (k, v) in url::form_urlencoded::parse(query.as_bytes()) {
+        let k = k.to_ascii_lowercase();
+        if k == "xt" {
+            hash = v.strip_prefix("urn:btih:").map(|h| h.to_ascii_lowercase());
+        } else if k == "dn" {
+            name = Some(v.into_owned());
+        } else if (k == "tr" || k == "ws") && v.contains("archive.org") {
+            archive = true;
+        }
+    }
+    let (hash, name) = (hash?, name?);
+    if !archive
+        || name.is_empty()
+        || !name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+    {
+        return None;
+    }
+    let url = format!("https://archive.org/download/{name}/{name}_archive.torrent");
+    let client = reqwest::Client::builder()
+        .timeout(Duration::from_secs(20))
+        .build()
+        .ok()?;
+    let r = client.get(url).send().await.ok()?;
+    if !r.status().is_success() {
+        return None;
+    }
+    let bytes = r.bytes().await.ok()?;
+    if bytes.len() > 4 << 20 {
+        return None;
+    }
+    let got = librqbit::torrent_from_bytes(&bytes).ok()?.info_hash.as_string();
+    (got.to_ascii_lowercase() == hash).then(|| bytes.to_vec())
+}
+
 /// Read the safe file list from a saved torrent without starting a session.
 pub fn files_from_bytes(torrent: &[u8]) -> Result<Vec<FileEntry>, TorrentError> {
     check_bytes(torrent)?;
@@ -656,6 +697,20 @@ impl Torrents {
         wait: Duration,
         lookup: Option<&Lookup>,
     ) -> Result<Meta, TorrentError> {
+        // An archive.org magnet has no seeders to hand over its file list: the site serves the
+        // .torrent itself, so take it from there when it is the same torrent.
+        let fetched = match src {
+            Source::Magnet(m) if !self.proxied => archive_torrent(m).await,
+            _ => None,
+        };
+        let owned;
+        let src = match fetched {
+            Some(b) => {
+                owned = Source::File(b);
+                &owned
+            }
+            None => src,
+        };
         let add = match src {
             // Only the trackers SDM may contact (#40, `trackers`).
             Source::Magnet(m) => {
