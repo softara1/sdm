@@ -2547,7 +2547,7 @@
 	SDM closed unexpectedly	SDM se je nepričakovano zaprl
 #. window title in the Options window
 #, machine
-	SDM Configuration	Konfiguracija programa SDM
+	Sudan Download Manager Configuration	Konfiguracija programa SDM
 #. text in crashui.rs
 #, machine
 	SDM crash report	Poročilo o zrušitvi programa SDM

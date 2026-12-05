@@ -2547,7 +2547,7 @@
 	SDM closed unexpectedly	Hindi inaasahang nagsara ang SDM
 #. window title in the Options window
 #, machine
-	SDM Configuration	Configuration ng SDM
+	Sudan Download Manager Configuration	Configuration ng SDM
 #. text in crashui.rs
 #, machine
 	SDM crash report	Ulat ng pag-crash ng SDM

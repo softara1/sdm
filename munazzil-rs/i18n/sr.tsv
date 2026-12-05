@@ -2547,7 +2547,7 @@
 	SDM closed unexpectedly	SDM је неочекивано затворен
 #. window title in the Options window
 #, machine
-	SDM Configuration	Подешавања програма SDM
+	Sudan Download Manager Configuration	Подешавања програма SDM
 #. text in crashui.rs
 #, machine
 	SDM crash report	Извештај о паду програма SDM

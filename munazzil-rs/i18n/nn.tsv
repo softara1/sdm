@@ -2547,7 +2547,7 @@
 	SDM closed unexpectedly	SDM lukka uventa
 #. window title in the Options window
 #, machine
-	SDM Configuration	SDM-konfigurasjon
+	Sudan Download Manager Configuration	SDM-konfigurasjon
 #. text in crashui.rs
 #, machine
 	SDM crash report	SDM-krasjrapport

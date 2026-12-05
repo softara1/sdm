@@ -1926,7 +1926,7 @@
 #. crash report window heading: SDM crashed and is gone
 	SDM closed unexpectedly	توقف منزّل سودان بشكل غير متوقع
 #. window title in the Options window
-	SDM Configuration	إعدادات منزّل سودان
+	Sudan Download Manager Configuration	إعدادات | منزّل سودان
 #. text in crashui.rs
 	SDM crash report	تقرير تعطل منزّل سودان
 #. text in crashui.rs

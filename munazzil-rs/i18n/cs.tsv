@@ -2547,7 +2547,7 @@
 	SDM closed unexpectedly	Aplikace SDM se neočekávaně zavřela
 #. window title in the Options window
 #, machine
-	SDM Configuration	Konfigurace SDM
+	Sudan Download Manager Configuration	Konfigurace SDM
 #. text in crashui.rs
 #, machine
 	SDM crash report	Zpráva o pádu aplikace SDM

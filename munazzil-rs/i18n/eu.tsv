@@ -2547,7 +2547,7 @@
 	SDM closed unexpectedly	SDM ustekabean itxi da
 #. window title in the Options window
 #, machine
-	SDM Configuration	SDM konfigurazioa
+	Sudan Download Manager Configuration	SDM konfigurazioa
 #. text in crashui.rs
 #, machine
 	SDM crash report	SDM hutsegite-txostena

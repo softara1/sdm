@@ -2547,7 +2547,7 @@
 	SDM closed unexpectedly	SDM netikėtai užsidarė
 #. window title in the Options window
 #, machine
-	SDM Configuration	„SDM“ konfigūracija
+	Sudan Download Manager Configuration	„SDM“ konfigūracija
 #. text in crashui.rs
 #, machine
 	SDM crash report	SDM avarijos ataskaita

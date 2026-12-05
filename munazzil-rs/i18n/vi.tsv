@@ -2547,7 +2547,7 @@
 	SDM closed unexpectedly	SDM đã đóng đột ngột
 #. window title in the Options window
 #, machine
-	SDM Configuration	Cấu hình SDM
+	Sudan Download Manager Configuration	Cấu hình SDM
 #. text in crashui.rs
 #, machine
 	SDM crash report	Báo cáo sự cố SDM

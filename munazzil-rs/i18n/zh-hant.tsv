@@ -2542,7 +2542,7 @@
 	SDM closed unexpectedly	SDM 意外關閉
 #. window title in the Options window
 #, machine
-	SDM Configuration	SDM 設定
+	Sudan Download Manager Configuration	SDM 設定
 #. text in crashui.rs
 #, machine
 	SDM crash report	SDM 當機報告

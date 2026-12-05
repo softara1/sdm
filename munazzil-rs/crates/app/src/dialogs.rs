@@ -2085,7 +2085,7 @@ impl TurnOffCountdown {
         question(
             ctx,
             "turn-off",
-            "SDM",
+            "Sudan Download Manager",
             [374.0, 100.0],
             false,
             winui::LIGHT_BG(),
@@ -3231,7 +3231,7 @@ mod tests {
                         ui.painter().text(
                             origin + vec2(10.0, 10.0),
                             egui::Align2::LEFT_TOP,
-                            "SDM",
+                            "Sudan Download Manager",
                             egui::FontId::proportional(12.0),
                             egui::Color32::BLACK,
                         );

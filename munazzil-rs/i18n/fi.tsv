@@ -2547,7 +2547,7 @@
 	SDM closed unexpectedly	SDM sulkeutui odottamatta
 #. window title in the Options window
 #, machine
-	SDM Configuration	SDM:n asetukset
+	Sudan Download Manager Configuration	SDM:n asetukset
 #. text in crashui.rs
 #, machine
 	SDM crash report	SDM-kaatumisraportti

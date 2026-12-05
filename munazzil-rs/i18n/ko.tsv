@@ -2547,7 +2547,7 @@
 	SDM closed unexpectedly	SDM이(가) 예기치 않게 종료되었습니다.
 #. window title in the Options window
 #, machine
-	SDM Configuration	SDM 구성
+	Sudan Download Manager Configuration	SDM 구성
 #. text in crashui.rs
 #, machine
 	SDM crash report	SDM 크래시 보고서

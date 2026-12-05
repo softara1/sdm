@@ -2547,7 +2547,7 @@
 	SDM closed unexpectedly	SDM beklenmedik şekilde kapandı
 #. window title in the Options window
 #, machine
-	SDM Configuration	SDM Yapılandırması
+	Sudan Download Manager Configuration	SDM Yapılandırması
 #. text in crashui.rs
 #, machine
 	SDM crash report	SDM kilitlenme raporu
