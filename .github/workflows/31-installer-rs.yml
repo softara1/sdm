@@ -121,7 +121,8 @@ jobs:
             $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
             Snap "credit-$tag-before"
             $before = @(Get-Process msedge,chrome,firefox -ErrorAction SilentlyContinue).Count
-            foreach ($x in 300,340,380,420) { [Mouse]::SetCursorPos($x,570) | Out-Null; Start-Sleep -Milliseconds 300; [Mouse]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Mouse]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 800 }
+            $xs = if ($lg) { 540,560,580,600 } else { 250,280,310,340 }
+            foreach ($x in $xs) { [Mouse]::SetCursorPos($x,483) | Out-Null; Start-Sleep -Milliseconds 300; [Mouse]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Mouse]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 800 }
             Start-Sleep -Seconds 6
             Snap "credit-$tag-after"
             $after = @(Get-Process msedge,chrome,firefox -ErrorAction SilentlyContinue).Count
@@ -168,3 +169,4 @@ jobs:
 # icon C
 # ar name
 # icons audit
+# r2
