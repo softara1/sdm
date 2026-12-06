@@ -267,7 +267,7 @@ jobs:
           Res 'the exe was replaced by the new build' ($h1 -ne $h2) ''
           Res 'user data survived (download list kept)' ((Test-Path $dj) -and ((Get-Content $dj -Raw) -match 'seed-old')) ''
           Res 'torrent association kept' ((Test-Path 'HKCU:\SOFTWARE\Classes\SDM.torrent') -or (Test-Path 'HKLM:\SOFTWARE\Classes\SDM.torrent')) ''
-          $mag = (Get-ItemProperty 'HKCU:\SOFTWARE\Classes\magnet' -ErrorAction SilentlyContinue).'URL Protocol'; if(-not $mag){ $mag = (Get-ItemProperty 'HKLM:\SOFTWARE\Classes\magnet' -ErrorAction SilentlyContinue).'URL Protocol' }
+          $mag = (Get-ItemProperty 'HKCU:\SOFTWARE\Classes\magnet' -ErrorAction SilentlyContinue).'URL Protocol'; if($null -eq $mag){ $mag = (Get-ItemProperty 'HKLM:\SOFTWARE\Classes\magnet' -ErrorAction SilentlyContinue).'URL Protocol' }
           Res 'magnet association kept' ($null -ne $mag) ''
           $lnk = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Sudan Download Manager.lnk'
           Res 'start menu shortcut kept' (Test-Path $lnk) $lnk
@@ -300,3 +300,4 @@ jobs:
 # r2
 # r3
 # r4
+# upgrade-proof: URL Protocol is an empty string, -not eats it
