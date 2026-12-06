@@ -144,6 +144,9 @@ foreach ($n in 1..3) { Add1 "http://127.0.0.1:8130/slow/big.bin?q=$n" "q$n" }
 Start-Sleep -Seconds 3; Full 'fm-queue-added'
 $st = StatusJson; Res 'Slow downloads show as running or queued' (@($st.downloads | ? { "$($_.status)" -notmatch 'omplete' }).Count -ge 1) "$(@($st.downloads).Count) items"
 Fix; Click (Tx 104) 317; Start-Sleep -Seconds 1; Full 'fm-queues-folder'
+if ($lang -eq 'ar') {
+  foreach ($nm in @('حول منزّل سودان','&حول منزّل سودان')) { Fix; Click (Tx 239) 67; Start-Sleep -Seconds 1; $o = Press-Ui '' $nm; Start-Sleep -Seconds 3; if ([bool]($o|Select-Object -Last 1)) { Full 'fm-help-about'; $ws.SendKeys('{ESC}{ESC}'); break } else { Full 'fm-help-menu-ar'; $ws.SendKeys('{ESC}{ESC}') } }
+}
 Stop-Process -Id $py.Id -Force -ErrorAction SilentlyContinue
 KillApp
 $res | ConvertTo-Json | Out-File "$Out\$Pre-fm.json"
