@@ -97,10 +97,12 @@ L "installed: $(Test-Path (Join-Path $app 'sdm.exe'))"
 Start-Sdm; Start-Sleep 3; Kill-Sys; Dismiss-First
 Fast-Dl 'report-sample.pdf'
 foreach($u in 'sample-video.mp4?kbps=10'){ Add-Url "http://127.0.0.1:8140/slow/$u"; $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 3; $null = Click-Prog 'Hide to the notification area'; Start-Sleep 2 }
+for($k=0;$k -lt 3;$k++){ $null = Click-In 'Enter new address to download' 'Cancel'; $null = Click-In 'Performance Options' 'Cancel'; $null = Click-In 'System Properties' 'OK'; Start-Sleep 1 }
+$null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 2
 Rec-Start "$full\scene_20_tray.mp4" 60
 Snap "$full\o_main.png"
 [CapU]::ShowWindow($script:p.MainWindowHandle,6) | Out-Null; Start-Sleep 2
-Cur-Move 960 1075 400; Start-Sleep 2; Snap "$full\o_taskbar.png"
+Cur-Move 960 1079 400; Start-Sleep 2.5; Snap "$full\o_taskbar.png"; Cur-Move 1500 1070 400; Start-Sleep 1
 Cur-Move 1740 1056 500; Start-Sleep 2; Snap "$full\o_hover.png"
 Cur-RClick 1740 1056; Start-Sleep 2; Snap "$full\o_menu_a.png"; L (Dump-Ui 'tray menu' | Out-String)
 $its=@(MenuRects); L ("tray items: " + (($its | % { $_[0] + '@' + $_[1] + ',' + $_[2] }) -join ' | '))
