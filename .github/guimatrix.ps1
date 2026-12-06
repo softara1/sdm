@@ -1,6 +1,6 @@
 param([string]$Exe,[string]$Cli,[string]$Pre,[string]$Out='capture')
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
-Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class WinApi { [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); }'
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class WinApi { [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int ht,bool r); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h, int c); }'
 New-Item -ItemType Directory -Force $Out | Out-Null
 $ws = New-Object -ComObject WScript.Shell
 $script:p = $null
@@ -65,7 +65,8 @@ function Press-Ui($win,$name){
   } catch { Log "ui error: $_"; return $false }
 }
 function Tx($x){ if ($lang -eq 'ar') { 998-$x } else { $x } }
-function Tb($x,$y){ Click (Tx $x) $y; Start-Sleep -Seconds 3; return $true }
+function Fix { Get-Process firefox,chrome,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; try { $script:p.Refresh(); [WinApi]::MoveWindow($script:p.MainWindowHandle,34,26,930,502,$true) | Out-Null } catch {}; Start-Sleep -Milliseconds 800 }
+function Tb($x,$y){ Fix; Click (Tx $x) $y; Start-Sleep -Seconds 3; return $true }
 function Dismiss { foreach ($n in @('Not now','ليس الآن')) { $c=[System.Windows.Automation.AutomationElement]::RootElement.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); $best=$null; foreach($e in $c){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 30 -and $r.Height -gt 12 -and $r.Y -gt 0 -and ($best -eq $null -or $r.Y -gt $best.Y)){ $best=$r } }; if($best){ Log "dismiss $n at $($best.X),$($best.Y)"; Click ([int]($best.X+$best.Width/2)) ([int]($best.Y+$best.Height/2)); Start-Sleep -Seconds 2 } } }
 function ApplyLang {
   Start-App; Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3
@@ -142,7 +143,7 @@ $o = Tb 578 105; Full "opt-00"
 Res 'Options dialog opens' $true 'screenshot'
 1..12 | % { $ws.SendKeys('^{TAB}'); Start-Sleep -Milliseconds 900; Full ("opt-{0:00}" -f $_) }
 $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
-foreach ($m in @(@(55,'tasks'),@(92,'file'),@(144,'downloads'),@(200,'view'),@(239,'help'))) { Click (Tx $m[0]) 67; Start-Sleep -Seconds 1; Full ("menu-"+$m[1]); $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 500 }
+Fix; foreach ($m in @(@(55,'tasks'),@(92,'file'),@(144,'downloads'),@(200,'view'),@(239,'help'))) { Click (Tx $m[0]) 67; Start-Sleep -Seconds 1; Full ("menu-"+$m[1]); $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 500 }
 KillApp
 Stop-Process -Id $py.Id -Force -ErrorAction SilentlyContinue
 KillApp
