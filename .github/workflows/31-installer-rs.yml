@@ -257,6 +257,8 @@ jobs:
           $seed = if (Test-Path $dj) { (Get-FileHash $dj).Hash } else { '' }
           "downloads.json after seed: $seed" | Add-Content capture\upgrade-proof.txt
 
+          'settings-marker' | Set-Content (Join-Path $data 'marker.txt'); $before = @(Get-ChildItem $data -File | Where-Object { $_.Name -notmatch 'lock|ipc|bak|direct3d' } | ForEach-Object { $_.Name })
+          "data files before: $($before -join ', ')" | Add-Content capture\upgrade-proof.txt
           '== install the NEW build over it, SDM still running ==' | Add-Content capture\upgrade-proof.txt
           $runningBefore = -not $p.HasExited
           "sdm running at upgrade time: $runningBefore" | Add-Content capture\upgrade-proof.txt
@@ -266,6 +268,9 @@ jobs:
           "new exe sha256: $h2" | Add-Content capture\upgrade-proof.txt
           Res 'the exe was replaced by the new build' ($h1 -ne $h2) ''
           Res 'user data survived (download list kept)' ((Test-Path $dj) -and ((Get-Content $dj -Raw) -match 'seed-old')) ''
+          $after = @(Get-ChildItem $data -File | ForEach-Object { $_.Name }); $lost = @($before | Where-Object { $after -notcontains $_ }); Res 'every data/settings file kept (none lost)' ($lost.Count -eq 0) ($lost -join ',')
+          Res 'marker file untouched' ((Get-Content (Join-Path $data 'marker.txt') -ErrorAction SilentlyContinue) -eq 'settings-marker') ''
+          Res 'installed exe version is the new build' ((Get-Item "$app\sdm.exe").VersionInfo.ProductVersion -eq '1.0.0') ''
           Res 'torrent association kept' ((Test-Path 'HKCU:\SOFTWARE\Classes\SDM.torrent') -or (Test-Path 'HKLM:\SOFTWARE\Classes\SDM.torrent')) ''
           $mag = (Get-ItemProperty 'HKCU:\SOFTWARE\Classes\magnet' -ErrorAction SilentlyContinue).'URL Protocol'; if($null -eq $mag){ $mag = (Get-ItemProperty 'HKLM:\SOFTWARE\Classes\magnet' -ErrorAction SilentlyContinue).'URL Protocol' }
           Res 'magnet association kept' ($null -ne $mag) ''
@@ -303,3 +308,4 @@ jobs:
 # upgrade-proof: URL Protocol is an empty string, -not eats it
 # upgrade-proof: log the over-install
 # upgrade-proof repeat 2: is the over-install result stable
+# upgrade-proof: data-file preservation checks
