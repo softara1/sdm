@@ -75,7 +75,7 @@ jobs:
         run: |
           choco install ffmpeg -y --no-progress | Select-Object -Last 2
           $env:PATH += ";C:\ProgramData\chocolatey\bin"
-          .\.github\cap-d.ps1 -Setup (Resolve-Path inst\SDM-setup.exe).Path
+          .\.github\cap-${{ contains(github.event.head_commit.message, '[e]') && 'e' || 'd' }}.ps1 -Setup (Resolve-Path inst\SDM-setup.exe).Path
       - uses: actions/upload-artifact@v4
         if: always()
         with:
