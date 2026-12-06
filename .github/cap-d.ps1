@@ -23,8 +23,7 @@ function Click-In($winName,$name){ $root=[System.Windows.Automation.AutomationEl
 # first launch: set 150% via View > Interface size
 Start-Sdm; Start-Sleep 3; Dismiss-First
 Kill-Sys
-foreach($i in 1..1){ $null = UIAClickName 'View'; Start-Sleep 1; $null = UIAClickName 'Interface size'; Start-Sleep 1.5; $null = UIAClickName '150%'; Start-Sleep 3 }
-[CapU]::MoveWindow($script:p.MainWindowHandle,60,40,1560,940,$true) | Out-Null; Start-Sleep 2
+[CapU]::MoveWindow($script:p.MainWindowHandle,60,40,1500,900,$true) | Out-Null; Start-Sleep 2
 $ws.SendKeys('{ESC}'); Kill-Sys; Snap "$full\base_150.png"
 
 function Close-Explorers { try { $sh=New-Object -ComObject Shell.Application; foreach($w in @($sh.Windows())){ try { $w.Quit() } catch {} } } catch {}; Get-Process explorer | ? { $_.MainWindowTitle } | % { $_.CloseMainWindow() | Out-Null } }
@@ -33,7 +32,7 @@ function Cycle([string]$tag,[string]$file,[int]$mb){
   Kill-Sys; $null = Click-In 'Add SDM to your browser' 'Close'
   Rec-Start "$full\scene_05_$tag.mp4" 60
   Cur-Move 700 500 400; Start-Sleep 1
-  for($try=0;$try -lt 4 -and -not (Win-Exists 'Download File Info');$try++){ try { $ws.AppActivate($script:p.Id) | Out-Null } catch {}; Start-Sleep 1; Cur-Click 700 55; $ws.SendKeys('{ESC}'); Start-Sleep 0.5; $null = UIAClickName 'Add URL'; Start-Sleep 2.5 }; if(-not (Win-Exists 'Download File Info')){ Snap "$full\scene_05_${tag}_NOPOPUP.png"; L (Dump-Ui 'nopopup' | Out-String); $null = UIAClickName 'Add URL'; Start-Sleep 2.5 }; Snap "$full\scene_05_${tag}_popup.png"
+  for($try=0;$try -lt 4 -and -not (Win-Exists 'Download File Info');$try++){ try { $ws.AppActivate($script:p.Id) | Out-Null } catch {}; Start-Sleep 1; Cur-Click 700 55; $ws.SendKeys('{ESC}'); Start-Sleep 0.5; Cur-Click 100 122; Start-Sleep 2.5 }; if(-not (Win-Exists 'Download File Info')){ Snap "$full\scene_05_${tag}_NOPOPUP.png"; L (Dump-Ui 'nopopup' | Out-String); Cur-Click 100 122; Start-Sleep 2.5 }; Snap "$full\scene_05_${tag}_popup.png"
   if($tag -eq 'audio'){ L (Dump-App $script:p.Id 'popup audio' | Out-String) }
   $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 3
   Snap "$full\scene_05_${tag}_progress.png"
@@ -41,7 +40,7 @@ function Cycle([string]$tag,[string]$file,[int]$mb){
   $t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 45){ Start-Sleep 1; $t++ }
   L "$tag complete dialog after ${t}s"; Start-Sleep 2; Snap "$full\scene_05_${tag}_done.png"
   if($tag -eq 'audio'){ L (Dump-Ui 'complete' | Out-String) }
-  if($tag -in 'audio','video','pdf','image'){ $null = Click-In 'Download complete' 'Open'; Start-Sleep 7; Snap "$full\scene_05_${tag}_opened.png"; L (Dump-Ui "opened $tag" | Out-String); Start-Sleep 2; Get-Process msedge,wmplayer,Microsoft.Media.Player,Video.UI,PhotosApp,Microsoft.Photos,mspaint,mpc-hc* -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; if(-not (Win-Exists 'Download complete')){ L 'complete dialog gone after open' } }
+  if($tag -in 'audio','video','pdf','image','docx','xlsx'){ $null = Click-In 'Download complete' 'Open'; Start-Sleep 7; Snap "$full\scene_05_${tag}_opened.png"; L (Dump-Ui "opened $tag" | Out-String); Start-Sleep 2; Get-Process soffice,soffice.bin,msedge,wmplayer,Microsoft.Media.Player,Video.UI,PhotosApp,Microsoft.Photos,mspaint,mpc-hc* -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; if(-not (Win-Exists 'Download complete')){ L 'complete dialog gone after open' } }
   $null = Click-In 'Download complete' 'Open Folder'; Start-Sleep 4.5; Snap "$full\scene_05_${tag}_folder.png"
   Close-Explorers; Start-Sleep 1
   $null = Click-In 'Download complete' 'Close'; Start-Sleep 2
