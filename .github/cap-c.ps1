@@ -1,0 +1,57 @@
+param([string]$Setup,[string]$Out='capture')
+. "$PSScriptRoot\cap.ps1"
+New-Item -ItemType Directory -Force $Out | Out-Null
+$full=(Resolve-Path $Out).Path
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+$ws = New-Object -ComObject WScript.Shell
+function L($m){ $m | Tee-Object -Append "$full\take.log" }
+L "build sha256 $((Get-FileHash $Setup).Hash)"
+$srv='C:\capsrv'; Remove-Item $srv -Recurse -Force -ErrorAction SilentlyContinue; Make-Media $srv
+Start-Process python -ArgumentList "$PSScriptRoot\cap-srv.py",$srv -WindowStyle Hidden
+Start-Process pwsh -ArgumentList '-NoProfile','-File',"$PSScriptRoot\cap-cursor.ps1" -WindowStyle Hidden
+Start-Sleep -Seconds 3; Hide-Term
+L (Prep-Desktop | Out-String)
+Start-Process $Setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+$app = Join-Path $env:LOCALAPPDATA 'Programs\SDM'
+$env:SDM_DATA_DIR = Join-Path $env:RUNNER_TEMP 'data-cap'
+$dl = Join-Path $env:USERPROFILE 'Downloads'
+function Start-Sdm { $script:p = Start-Process "$app\sdm.exe" -PassThru; Start-Sleep -Seconds 8; Hide-Term; [CapU]::MoveWindow($script:p.MainWindowHandle,60,40,1500,900,$true) | Out-Null; Start-Sleep 1 }
+function Dismiss-First { $null = Click-In 'Get ready for video downloads' 'Not now'; Start-Sleep 1.5; $null = Click-In 'Add SDM to your browser' 'Close'; Start-Sleep 1.5 }
+function Click-In($winName,$name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$winName)))){ $e=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } } }; return $false }
+# first launch: set 150% via View > Interface size
+Start-Sdm; Start-Sleep 3; Dismiss-First
+foreach($i in 1..2){ $null = UIAClickName 'View'; Start-Sleep 1; $null = UIAClickName 'Interface size'; Start-Sleep 1.5; $null = UIAClickName '150%'; Start-Sleep 3 }
+[CapU]::MoveWindow($script:p.MainWindowHandle,60,40,1560,940,$true) | Out-Null; Start-Sleep 2
+Snap "$full\base_150.png"
+
+function Win-Exists($t){ $root=[System.Windows.Automation.AutomationElement]::RootElement; return [bool]($root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$t)))) }
+function Close-Explorers { try { $sh=New-Object -ComObject Shell.Application; foreach($w in @($sh.Windows())){ try { $w.Quit() } catch {} } } catch {}; Get-Process explorer | ? { $_.MainWindowTitle } | % { $_.CloseMainWindow() | Out-Null } }
+function Cycle([string]$tag,[string]$file,[int]$mb){
+  $kbps=[int]($mb*1024/10); Set-Clipboard -Value "http://127.0.0.1:8140/slow/$file?kbps=$kbps"
+  Rec-Start "$full\scene_05_$tag.mp4" 60
+  Cur-Move 700 500 400; Start-Sleep 1
+  $null = UIAClickName 'Add URL'; Start-Sleep 2.5; Snap "$full\scene_05_${tag}_popup.png"
+  if($tag -eq 'audio'){ L (Dump-App $script:p.Id 'popup audio' | Out-String) }
+  $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 3
+  Snap "$full\scene_05_${tag}_progress.png"
+  if($tag -eq 'audio'){ L (Dump-Ui 'progress' | Out-String); L (Dump-App $script:p.Id 'progress audio' | Out-String) }
+  $t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 120){ Start-Sleep 1; $t++ }
+  L "$tag complete dialog after ${t}s"; Start-Sleep 2; Snap "$full\scene_05_${tag}_done.png"
+  if($tag -eq 'audio'){ L (Dump-Ui 'complete' | Out-String) }
+  $null = Click-In 'Download complete' 'Open Folder'; Start-Sleep 4.5; Snap "$full\scene_05_${tag}_folder.png"
+  Close-Explorers; Start-Sleep 1
+  $null = Click-In 'Download complete' 'Close'; Start-Sleep 2
+  Rec-Stop
+  Get-ChildItem $dl -Recurse -File | % { L "  file: $($_.FullName.Substring($dl.Length)) $($_.Length)" }
+}
+Cycle 'audio' 'relaxing-tone.mp3' 5
+Cycle 'video' 'sample-video.mp4' 14
+Cycle 'pdf' 'report-sample.pdf' 12
+Cycle 'zip' 'archive-sample.zip' 20
+Cycle '7z' 'data-backup.7z' 18
+Cycle 'exe' 'installer-sample.exe' 25
+Cycle 'iso' 'linux-sample.iso' 40
+Cycle 'image' 'photo-sample.jpg' 9
+Cycle 'docx' 'slides-sample.docx' 8
+Cycle 'xlsx' 'sheet-sample.xlsx' 8
+Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force

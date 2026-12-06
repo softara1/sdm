@@ -54,3 +54,27 @@ jobs:
           name: capture-scenes-b
           path: capture/
           retention-days: 5
+
+  scenes-c:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-rs
+          path: inst
+          run-id: 47610678848
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Scene 05 file types
+        shell: pwsh
+        run: |
+          choco install ffmpeg -y --no-progress | Select-Object -Last 2
+          $env:PATH += ";C:\ProgramData\chocolatey\bin"
+          .\.github\cap-c.ps1 -Setup (Resolve-Path inst\SDM-setup.exe).Path
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capture-scenes-c
+          path: capture/
+          retention-days: 5
