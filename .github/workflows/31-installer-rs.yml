@@ -260,7 +260,7 @@ jobs:
           '== install the NEW build over it, SDM still running ==' | Add-Content capture\upgrade-proof.txt
           $runningBefore = -not $p.HasExited
           "sdm running at upgrade time: $runningBefore" | Add-Content capture\upgrade-proof.txt
-          Start-Process (Resolve-Path new\SDM-setup.exe) -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          Start-Process (Resolve-Path new\SDM-setup.exe) -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG=capture\inst-new.log' -Wait; "sdm still running after install: $([bool](Get-Process sdm -ErrorAction SilentlyContinue))" | Add-Content capture\upgrade-proof.txt
           Res 'new installer ran over the old install' (Test-Path "$app\sdm.exe") ''
           $h2 = (Get-FileHash "$app\sdm.exe").Hash
           "new exe sha256: $h2" | Add-Content capture\upgrade-proof.txt
@@ -301,3 +301,4 @@ jobs:
 # r3
 # r4
 # upgrade-proof: URL Protocol is an empty string, -not eats it
+# upgrade-proof: log the over-install
