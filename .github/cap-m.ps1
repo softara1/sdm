@@ -111,3 +111,4 @@ Cur-Click 234 81; Start-Sleep 1; $null = Click-Any 'Tray icon'; Start-Sleep 2; S
 $null = Click-Any 'Minimize'
 $ws.SendKeys('%{F4}'); Start-Sleep 3; Snap "$full\m_tray_b.png"
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
+# r2
