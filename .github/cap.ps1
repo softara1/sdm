@@ -5,18 +5,19 @@ $script:rec = $null
 function Cap-Screen { $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; "$($b.Width)x$($b.Height)" }
 function Rec-Start($file,[int]$fps=30){
   $script:recFile=$file
-  $args2 = @('-y','-f','gdigrab','-framerate',"$fps",'-draw_mouse','1','-i','desktop','-c:v','libx264','-preset','ultrafast','-crf','20','-pix_fmt','yuv420p',$file)
-  $script:rec = Start-Process ffmpeg -ArgumentList $args2 -PassThru -WindowStyle Hidden -RedirectStandardError "$file.log"
+  $psi=New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName=(Get-Command ffmpeg).Source
+  $psi.Arguments="-y -f gdigrab -framerate $fps -draw_mouse 1 -i desktop -c:v libx264 -preset ultrafast -crf 20 -pix_fmt yuv420p `"$file`""
+  $psi.RedirectStandardInput=$true; $psi.RedirectStandardError=$true; $psi.UseShellExecute=$false; $psi.CreateNoWindow=$true
+  $script:rec=[System.Diagnostics.Process]::Start($psi)
+  $script:recErr=$script:rec.StandardError.ReadToEndAsync()
   Start-Sleep -Seconds 2
 }
 function Rec-Stop {
-  if($script:rec -and -not $script:rec.HasExited){
-    # graceful stop: send 'q' is not possible without stdin; use Ctrl+C equivalent via taskkill without /F
-    Start-Sleep -Seconds 1
-    Stop-Process -Id $script:rec.Id -ErrorAction SilentlyContinue
-    $script:rec.WaitForExit(15000) | Out-Null
-  }
+  if($script:rec -and -not $script:rec.HasExited){ Start-Sleep -Seconds 1; $script:rec.StandardInput.WriteLine('q'); $script:rec.StandardInput.Flush(); $script:rec.WaitForExit(30000) | Out-Null }
+  if($script:recErr){ try { ($script:recErr.Result -split "`n" | Select-Object -Last 6) -join "`n" | Set-Content "$($script:recFile).log" } catch {} }
 }
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class Res { [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Ansi)] public struct DM { [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string n; public short a,b,c,d; public int f; public short o,col,dup,yr,tt,sc; [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string fn; public short lg; public int bpp,w,h,fl,freq,i1,i2,i3,i4,i5; } [DllImport("user32.dll")] public static extern bool EnumDisplaySettings(string d,int m,ref DM dm); [DllImport("user32.dll")] public static extern int ChangeDisplaySettings(ref DM dm,int f); public static string Modes(){ var dm=new DM(); dm.c=(short)Marshal.SizeOf(typeof(DM)); var r=new System.Collections.Generic.HashSet<string>(); int i=0; while(EnumDisplaySettings(null,i++,ref dm)) r.Add(dm.w+"x"+dm.h); return string.Join(",",r);} public static int Set(int w,int h){ var dm=new DM(); dm.c=(short)Marshal.SizeOf(typeof(DM)); EnumDisplaySettings(null,-1,ref dm); dm.w=w; dm.h=h; dm.f=0x80000|0x100000; return ChangeDisplaySettings(ref dm,0);} }'
 function Cur-Move($x,$y,[int]$ms=700){
   $p=New-Object CapU+POINT; [CapU]::GetCursorPos([ref]$p) | Out-Null
   $n=[Math]::Max(8,[int]($ms/16)); $x0=$p.X; $y0=$p.Y

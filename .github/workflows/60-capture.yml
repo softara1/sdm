@@ -22,8 +22,12 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force capture | Out-Null
+          choco install ffmpeg -y --no-progress | Select-Object -Last 3
           . .\.github\cap.ps1
-          "screen: $(Cap-Screen)" | Tee-Object capture\take.log
+          "modes: $([Res]::Modes())" | Tee-Object capture\take.log
+          "set 1920x1080 result: $([Res]::Set(1920,1080))" | Tee-Object -Append capture\take.log
+          Start-Sleep -Seconds 3
+          "screen: $(Cap-Screen)" | Tee-Object -Append capture\take.log
           (Get-FileHash inst\SDM-setup.exe).Hash | Tee-Object -Append capture\take.log
           Get-Command ffmpeg | Select-Object -ExpandProperty Source | Tee-Object -Append capture\take.log
           Start-Process (Resolve-Path inst\SDM-setup.exe) -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
