@@ -1,0 +1,50 @@
+name: capture
+on:
+  push:
+    paths:
+      - '.github/workflows/60-capture.yml'
+      - '.github/cap.ps1'
+      - '.github/cap-*.ps1'
+jobs:
+  proof:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: SDM v4 installer (run 47610678848)
+        uses: actions/download-artifact@v4
+        with:
+          name: installer-rs
+          path: inst
+          run-id: 47610678848
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Video proof
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture | Out-Null
+          . .\.github\cap.ps1
+          "screen: $(Cap-Screen)" | Tee-Object capture\take.log
+          (Get-FileHash inst\SDM-setup.exe).Hash | Tee-Object -Append capture\take.log
+          Get-Command ffmpeg | Select-Object -ExpandProperty Source | Tee-Object -Append capture\take.log
+          Start-Process (Resolve-Path inst\SDM-setup.exe) -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\SDM'
+          Test-Path "$app\sdm.exe" | Tee-Object -Append capture\take.log
+          $env:SDM_DATA_DIR = Join-Path $env:RUNNER_TEMP 'data-proof'
+          $full = (Resolve-Path capture).Path
+          Rec-Start "$full\proof_30s.mp4" 60
+          $p = Start-Process "$app\sdm.exe" -PassThru; Start-Sleep -Seconds 8
+          [CapU]::MoveWindow($p.MainWindowHandle,34,26,930,502,$true) | Out-Null
+          Cur-Move 300 300 600; Cur-Move 66 105 800; Cur-Move 400 200 800; Cur-Move 700 120 800; Cur-Move 120 250 800
+          Start-Sleep -Seconds 3
+          Snap "$full\proof_still.png"
+          Start-Sleep -Seconds 8
+          Rec-Stop
+          Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
+          Get-ChildItem capture | Select-Object Name,Length | Tee-Object -Append capture\take.log
+          Get-Content "$full\proof_30s.mp4.log" -Tail 5
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capture-proof
+          path: capture/
+          retention-days: 5
