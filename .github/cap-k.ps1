@@ -82,7 +82,7 @@ function Fast-Dl($file){ Add-Url "http://127.0.0.1:8140/files/$file"; $null = Cl
 function Ctrls($tag){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $names=@(); foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.ProcessId -eq $script:p.Id -and $w.Current.Name -ne 'Sudan Download Manager 1.0.0'){ foreach($e in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.Name){ $names += "$($e.Current.ControlType.ProgrammaticName -replace 'ControlType\.',''):$($e.Current.Name)" } } ; L "WIN $tag : $($w.Current.Name)" } }; L "CTRL $tag : $(($names | Select-Object -First 70) -join ' | ')" }
 
 function Type-Edit($win,$text){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -like "*$win*"){ $e=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Edit))); if($e){ $r=$e.Current.BoundingRectangle; Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep 0.5; $ws.SendKeys($text); return $true } } }; return $false }
-function Tasks-Item($it){ Cur-Click 70 71; Start-Sleep 1; return (Click-Any $it) }
+function Tasks-Item($it){ Cur-Click 70 71; Start-Sleep 1; Ctrls "tasksmenu $it"; $r=Click-Any $it; L "Tasks-Item $it : $r"; return $r }
 Cur-Move 700 500 400; Start-Sleep 1
 # batch
 Rec-Start "$full\scene_13_batch.mp4" 60
@@ -101,7 +101,7 @@ if(Tasks-Item 'RSS feeds...'){ Start-Sleep 2.5; $okE = Type-Edit 'RSS' 'http://1
 Rec-Stop
 $null = Click-In 'RSS feeds' 'Close'; Start-Sleep 1
 # video helpers: accept the real first-run prompt
-Fast-Dl 'report-sample.pdf'
+Fast-Dl 'sheet-sample.xlsx'
 Rec-Start "$full\scene_12a_helpers.mp4" 60
 for($w=0;$w -lt 10 -and -not (Win-Exists 'Get ready for video downloads');$w++){ Start-Sleep 1 }
 Snap "$full\k_helpers_a.png"
