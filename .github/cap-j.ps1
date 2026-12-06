@@ -102,3 +102,4 @@ Cur-Move 1890 1050 300; Start-Sleep 3; Snap "$full\banner_ar_progress.png"
 Start-Sleep 12; Snap "$full\banner_ar_progress2.png"
 Start-Sleep 10; Snap "$full\banner_ar_progress3.png"
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
+# w2j
