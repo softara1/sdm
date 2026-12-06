@@ -72,16 +72,16 @@ function Cycle([string]$tag,[string]$file,[int]$mb){
   Rec-Stop
   Get-ChildItem $dl -Recurse -File | % { L "  file: $($_.FullName.Substring($dl.Length)) $($_.Length)" }
 }
-#Cycle 'audio' 'relaxing-tone.mp3' 5
+Cycle 'audio' 'relaxing-tone.mp3' 5
 ##Cycle 'video' 'sample-video.mp4' 14
 ##Cycle 'pdf' 'report-sample.pdf' 12
-#Cycle 'zip' 'archive-sample.zip' 20
-#Cycle '7z' 'data-backup.7z' 18
-#Cycle 'exe' 'installer-sample.exe' 25
-#Cycle 'iso' 'linux-sample.iso' 40
-#Cycle 'image' 'photo-sample.jpg' 9
+Cycle 'zip' 'archive-sample.zip' 20
+Cycle '7z' 'data-backup.7z' 18
+Cycle 'exe' 'installer-sample.exe' 25
+Cycle 'iso' 'linux-sample.iso' 40
+Cycle 'image' 'photo-sample.jpg' 9
 Cycle 'docx' 'slides-sample.docx' 8
-#Cycle 'xlsx' 'sheet-sample.xlsx' 8
+Cycle 'xlsx' 'sheet-sample.xlsx' 8
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
 # retake
 # r2
