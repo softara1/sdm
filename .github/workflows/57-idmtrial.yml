@@ -1,0 +1,20 @@
+name: idmtrial
+on:
+  push:
+    paths:
+      - '.github/workflows/57-idmtrial.yml'
+      - '.github/idm.ps1'
+jobs:
+  idm:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: IDM trial behaviour
+        shell: pwsh
+        run: .\.github\idm.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: idmtrial
+          path: capture
