@@ -113,3 +113,4 @@ Cur-Click 1740 1056; Start-Sleep 3; Snap "$full\o_restored.png"
 Start-Sleep 2
 Rec-Stop
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
+# w2o
