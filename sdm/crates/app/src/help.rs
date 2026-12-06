@@ -801,8 +801,8 @@ impl About {
                     ink,
                 );
                 let version = crate::i18n::fmt(
-                    crate::i18n::t("Version {version} ({commit})"),
-                    &[("version", VERSION), ("commit", COMMIT)],
+                    crate::i18n::t("Version {version}"),
+                    &[("version", VERSION)],
                 );
                 // Copyable: bug reports ask for it.
                 let rect = winui::text(&p, o.x + 80.0, o.y + 46.0, &version, winui::MUTED());

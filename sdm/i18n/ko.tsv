@@ -5031,7 +5031,7 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Version {version} ({commit})	버전 {version} ({commit})
+	Version {version}	버전 {version}
 #. text in the download list (sizes, speeds, status)
 #. category name: video files
 #, machine

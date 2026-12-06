@@ -3800,7 +3800,7 @@
 	Verifying...	قيد التحقق...
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
-	Version {version} ({commit})	الإصدار {version} ({commit})
+	Version {version}	الإصدار {version}
 #. text in the download list (sizes, speeds, status)
 #. category name: video files
 	Video	فيديو
