@@ -82,8 +82,8 @@ for pair in "${targets[@]}"; do
 <plist version="1.0">
 <dict>
   <key>CFBundleName</key><string>SDM</string>
-  <key>CFBundleDisplayName</key><string>SDM</string>
-  <key>CFBundleIdentifier</key><string>io.github.anefzaoui.misterdownloadmanager</string>
+  <key>CFBundleDisplayName</key><string>Sudan Download Manager</string>
+  <key>CFBundleIdentifier</key><string>io.github.softara1.sdm</string>
   <key>CFBundleVersion</key><string>$version</string>
   <key>CFBundleShortVersionString</key><string>$version</string>
   <key>CFBundlePackageType</key><string>APPL</string>
@@ -96,7 +96,7 @@ for pair in "${targets[@]}"; do
 EOF
   # The Safari extension (it carries its own copy of the helper, signed for its sandbox).
   "$root/tools/safari/build-appex.sh" "$app" "$arch-apple-macos14.0" "$root/target/extension/safari" \
-    "$app/Contents/MacOS/misterdownloadmanager-nmhost" "$version" "$sign"
+    "$app/Contents/MacOS/sdm-nmhost" "$version" "$sign"
   # The helper programs, then the app, which signs its own program (not --deep: that would sign
   # the extension again, without the entitlements it was given). Signing the app's own program
   # alone asks for the others to be signed already, which Intel builds made on an Apple Silicon

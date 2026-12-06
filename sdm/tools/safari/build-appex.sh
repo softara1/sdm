@@ -16,7 +16,7 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 app="$1" target="$2" ext="$3" helper="$4" version="$5" identity="${6:--}"
 min_macos="${target##*macos}"
-bundle_id="io.github.anefzaoui.misterdownloadmanager.safari"
+bundle_id="io.github.softara1.sdm.safari"
 appex="$app/Contents/PlugIns/SDM.appex"
 
 # A real identity: the hardened runtime and Apple's timestamp, which notarization asks for.
@@ -36,10 +36,10 @@ xcrun swiftc -O -parse-as-library -application-extension \
 sed -e "s|@BUNDLE_ID@|$bundle_id|" -e "s|@VERSION@|$version|" -e "s|@MIN_MACOS@|$min_macos|" \
   "$here/Info.plist.in" > "$appex/Contents/Info.plist"
 cp -R "$ext/." "$appex/Contents/Resources/"
-cp "$helper" "$appex/Contents/MacOS/misterdownloadmanager-nmhost"
+cp "$helper" "$appex/Contents/MacOS/sdm-nmhost"
 
 # Inside the sandbox the extension has: the helper takes it on (com.apple.security.inherit).
 codesign --force --sign "$identity" ${opts[@]+"${opts[@]}"} \
-  --entitlements "$here/helper.entitlements" "$appex/Contents/MacOS/misterdownloadmanager-nmhost"
+  --entitlements "$here/helper.entitlements" "$appex/Contents/MacOS/sdm-nmhost"
 codesign --force --sign "$identity" ${opts[@]+"${opts[@]}"} \
   --entitlements "$here/extension.entitlements" "$appex"

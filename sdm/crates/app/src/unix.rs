@@ -37,7 +37,7 @@ fn startup_file() -> Option<PathBuf> {
             .map(PathBuf::from)
             .filter(|p| p.is_absolute())
             .unwrap_or_else(|| home.join(".config"));
-        Some(config.join("autostart/misterdownloadmanager.desktop"))
+        Some(config.join("autostart/sdm.desktop"))
     }
 }
 
@@ -2346,7 +2346,7 @@ mod host_copy_tests {
         );
         write(&b, &helper);
         assert_eq!(registration_in(dirs(), false), Registration::Ready);
-        let gone = t.path().join("gone/misterdownloadmanager-nmhost");
+        let gone = t.path().join("gone/sdm-nmhost");
         write(&b, &gone);
         assert_eq!(
             registration_in(dirs(), false),
@@ -2379,8 +2379,8 @@ mod startup_tests {
     fn the_startup_entries_start_mdm_in_the_tray() {
         for exe in [
             "/home/ana/Apps/SDM.AppImage",
-            "/opt/mdm/misterdownloadmanager",
-            "/Applications/SDM.app/Contents/MacOS/misterdownloadmanager",
+            "/opt/mdm/sdm",
+            "/Applications/SDM.app/Contents/MacOS/sdm",
             "/home/a\"b$c/m&d<m>",
         ] {
             for macos in [false, true] {
@@ -2390,11 +2390,11 @@ mod startup_tests {
                 assert!(!startup_outdated(&text, Path::new(exe), macos));
             }
         }
-        let desktop = startup_entry(Path::new("/opt/mdm/misterdownloadmanager"), false);
-        assert!(desktop.contains("Exec=\"/opt/mdm/misterdownloadmanager\" /startup\n"));
-        let plist = startup_entry(Path::new("/opt/mdm/misterdownloadmanager"), true);
+        let desktop = startup_entry(Path::new("/opt/mdm/sdm"), false);
+        assert!(desktop.contains("Exec=\"/opt/mdm/sdm\" /startup\n"));
+        let plist = startup_entry(Path::new("/opt/mdm/sdm"), true);
         assert!(plist.contains(
-            "<array><string>/opt/mdm/misterdownloadmanager</string><string>/startup</string></array>"
+            "<array><string>/opt/mdm/sdm</string><string>/startup</string></array>"
         ));
     }
 

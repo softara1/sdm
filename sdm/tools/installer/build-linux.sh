@@ -37,8 +37,8 @@ mkdir -p "$stage"
 # One tree in the usual Linux layout; every package is made from it.
 tree="$stage/tree"
 mkdir -p "$tree/usr/bin" "$tree/usr/share/applications" \
-  "$tree/usr/share/icons/hicolor/256x256/apps" "$tree/usr/share/misterdownloadmanager" \
-  "$tree/usr/share/doc/misterdownloadmanager"
+  "$tree/usr/share/icons/hicolor/256x256/apps" "$tree/usr/share/sdm" \
+  "$tree/usr/share/doc/sdm"
 for p in "${programs[@]}"; do install -m 755 "$bin/$p" "$tree/usr/bin/$p"; done
 # Crash reports: the release's symbols from the programs' debug info (the -symbols zip), then the
 # programs without it or their symbol table (#25; the build id that matches them to the symbols,
@@ -52,20 +52,22 @@ glibc=$(for p in "${programs[@]}"; do objdump -T "$tree/usr/bin/$p"; done \
   | grep -o 'GLIBC_[0-9][0-9.]*' | sed 's/GLIBC_//' | sort -V | tail -1)
 [ -n "$glibc" ] || { echo "no glibc version found in the programs" >&2; exit 1; }
 echo "the programs need glibc $glibc or newer"
-cp -r "$root/target/extension/chromium" "$tree/usr/share/misterdownloadmanager/extension-chromium"
-cp "$root/target/extension/sdm-firefox.xpi" "$tree/usr/share/misterdownloadmanager/"
-cp "$root/LICENSE" "$root/ATTRIBUTION.md" "$tree/usr/share/doc/misterdownloadmanager/"
+cp -r "$root/target/extension/chromium" "$tree/usr/share/sdm/extension-chromium"
+cp "$root/target/extension/sdm-firefox.xpi" "$tree/usr/share/sdm/"
+cp "$root/LICENSE" "$root/ATTRIBUTION.md" "$tree/usr/share/doc/sdm/"
 python3 - "$root/art/SDM.png" \
-  "$tree/usr/share/icons/hicolor/256x256/apps/misterdownloadmanager.png" <<'EOF'
+  "$tree/usr/share/icons/hicolor/256x256/apps/sdm.png" <<'EOF'
 import sys
 from PIL import Image
 Image.open(sys.argv[1]).convert("RGBA").resize((256, 256), Image.LANCZOS).save(sys.argv[2])
 EOF
-cat > "$tree/usr/share/applications/misterdownloadmanager.desktop" <<EOF
+cat > "$tree/usr/share/applications/sdm.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=SDM
+Name=Sudan Download Manager
+Name[ar]=منزّل سودان
 Comment=Download manager
+Comment[ar]=مدير تنزيلات
 Exec=sdm %U
 Icon=sdm
 Terminal=false
@@ -77,8 +79,8 @@ EOF
 plain="$stage/$name"
 mkdir -p "$plain"
 for p in "${programs[@]}"; do cp "$tree/usr/bin/$p" "$plain/"; done
-cp -r "$tree/usr/share/misterdownloadmanager/extension-chromium" "$plain/extension-chromium"
-cp "$tree/usr/share/misterdownloadmanager/sdm-firefox.xpi" "$plain/"
+cp -r "$tree/usr/share/sdm/extension-chromium" "$plain/extension-chromium"
+cp "$tree/usr/share/sdm/sdm-firefox.xpi" "$plain/"
 cp "$root/LICENSE" "$root/ATTRIBUTION.md" "$plain/"
 tar -C "$stage" -czf "$dist/$name.tar.gz" "$name"
 
@@ -88,11 +90,11 @@ tar -C "$stage" -czf "$dist/$name.tar.gz" "$name"
 # starts, HTTP ones too ("No CA certificates were loaded from the system"). GTK pulls in the rest.
 # The browsers' host manifests for everyone (#266), in the .deb and .rpm only: each folder the
 # browsers read them from (/etc/opt/chrome, /etc/chromium, /etc/opt/edge, /usr/lib/mozilla and
-# /usr/lib64/mozilla), naming /usr/bin/misterdownloadmanager-nmhost. The package owns them, so
+# /usr/lib64/mozilla), naming /usr/bin/sdm-nmhost. The package owns them, so
 # uninstalling it removes them (not conffiles: `apt remove` takes them too), and SDM writes none
 # in the home folder for a browser that reads them. The AppImage and the tar.gz register per user.
 system="$stage/system"
-"$tree/usr/bin/misterdownloadmanager-nmhost" --package-manifests "$system"
+"$tree/usr/bin/sdm-nmhost" --package-manifests "$system"
 deb="$stage/deb"
 cp -r "$tree" "$deb"
 # Debian and Ubuntu's Firefox reads /usr/lib/mozilla; lib64's is Fedora's and openSUSE's.
@@ -103,12 +105,12 @@ cat > "$deb/DEBIAN/control" <<EOF
 Package: sdm
 Version: $version
 Architecture: amd64
-Maintainer: SDM <https://github.com/anefzaoui/misterdownloadmanager>
+Maintainer: Softara Team <https://softara.yoo7.com>
 Depends: libc6 (>= $glibc), libgtk-3-0, libgl1, libegl1, libxkbcommon0, libxkbcommon-x11-0, ca-certificates
 Section: net
 Priority: optional
-Homepage: https://github.com/anefzaoui/misterdownloadmanager
-Description: Download manager
+Homepage: https://softara.yoo7.com
+Description: Sudan Download Manager
  Speeds up downloads with several connections at once, resumes them, catches them from the
  browser, and downloads videos and torrents.
 EOF
@@ -121,9 +123,9 @@ cat > "$rpm/SPECS/mdm.spec" <<EOF
 Name: sdm
 Version: $version
 Release: 1
-Summary: Download manager
+Summary: Sudan Download Manager
 License: GPL-3.0-or-later
-URL: https://github.com/anefzaoui/misterdownloadmanager
+URL: https://softara.yoo7.com
 Requires: glibc >= $glibc, gtk3, mesa-libGL, mesa-libEGL, libxkbcommon, libxkbcommon-x11, ca-certificates
 AutoReqProv: no
 
@@ -136,14 +138,14 @@ cp -a "$tree/." %{buildroot}/
 cp -a "$system/." %{buildroot}/
 
 %files
-/usr/bin/misterdownloadmanager
-/usr/bin/misterdownloadmanager-nmhost
-/usr/bin/misterdownloadmanager-cli
-/usr/bin/misterdownloadmanager-mcp
-/usr/share/applications/misterdownloadmanager.desktop
-/usr/share/icons/hicolor/256x256/apps/misterdownloadmanager.png
-/usr/share/misterdownloadmanager
-/usr/share/doc/misterdownloadmanager
+/usr/bin/sdm
+/usr/bin/sdm-nmhost
+/usr/bin/sdm-cli
+/usr/bin/sdm-mcp
+/usr/share/applications/sdm.desktop
+/usr/share/icons/hicolor/256x256/apps/sdm.png
+/usr/share/sdm
+/usr/share/doc/sdm
 $(cd "$system" && find . -mindepth 1 -type d | sed 's|^\.||' | grep -Ev '^/(etc|etc/opt|usr|usr/lib|usr/lib64)$' | sort | sed 's|^|%dir |')
 $(cd "$system" && find . -type f | sed 's|^\.||' | sort)
 EOF
@@ -153,16 +155,16 @@ cp "$rpm"/RPMS/x86_64/*.rpm "$dist/$name.rpm"
 # AppImage: the same tree as an AppDir.
 appdir="$stage/AppDir"
 cp -r "$tree" "$appdir"
-ln -s usr/bin/misterdownloadmanager "$appdir/AppRun"
-cp "$tree/usr/share/applications/misterdownloadmanager.desktop" "$appdir/"
-cp "$tree/usr/share/icons/hicolor/256x256/apps/misterdownloadmanager.png" "$appdir/"
+ln -s usr/bin/sdm "$appdir/AppRun"
+cp "$tree/usr/share/applications/sdm.desktop" "$appdir/"
+cp "$tree/usr/share/icons/hicolor/256x256/apps/sdm.png" "$appdir/"
 tool="$stage/appimagetool"
 python3 "$root/tools/installer/fetch_release.py" AppImage/appimagetool continuous appimagetool-x86_64.AppImage "$tool"
 chmod +x "$tool"
 # Update information (#24): AppImageLauncher, Gear Lever and AppImageUpdate read it from the
 # AppImage, find the latest release's .zsync and download only the parts that changed. SDM's own
 # Update now doesn't need it. The pattern also matches the names up to 0.2.4, with "-experimental".
-update="gh-releases-zsync|anefzaoui|sdm|latest|SDM-*-linux-x86_64*.AppImage.zsync"
+update="gh-releases-zsync|softara1|sdm|latest|SDM-*-linux-x86_64*.AppImage.zsync"
 # No FUSE on CI runners: the tool runs from its own extracted copy.
 # zstd at its strongest level (#25; unpacking is as fast): the tool's 128K blocks stay, as 1M
 # blocks make the AppImage start slower (AppImage/appimagetool#64).
