@@ -114,3 +114,4 @@ Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
 
 # r
 # k rerun
+# w2k
