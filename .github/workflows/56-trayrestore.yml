@@ -43,6 +43,8 @@ jobs:
         run: |
           $exe = (Resolve-Path sdm/target/release/sdm.exe).Path
           $cli = (Resolve-Path sdm/target/release/sdm-cli.exe).Path
+          New-Item -ItemType Directory -Force capture\data | Out-Null
+          $env:SDM_DATA_DIR = "$PWD\capture\data"
           .\.github\tr.ps1 -Exe $exe -Cli $cli -Pre "tr-${{ matrix.lang }}"
       - uses: actions/upload-artifact@v4
         if: always()
