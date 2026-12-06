@@ -1,0 +1,33 @@
+name: capres
+on:
+  push:
+    paths:
+      - '.github/workflows/61-capres.yml'
+      - '.github/cap-res.ps1'
+jobs:
+  res:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Native modes
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture | Out-Null
+          .\.github\cap-res.ps1 *>&1 | Tee-Object capture\res-native.txt
+      - name: Parsec VDD (free, official release)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/nomi-san/parsec-vdd/releases/download/v0.45.1/ParsecVDisplay-v0.45-setup.exe -OutFile pv.exe
+          Start-Process .\pv.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          Start-Sleep 8
+          Get-PnpDevice -ErrorAction SilentlyContinue | ? { $_.FriendlyName -match 'Parsec|Virtual Display|Idd' } | Format-List FriendlyName,Status,Class | Out-String | Tee-Object capture\res-parsec.txt
+          Get-ChildItem "C:\Program Files\Parsec Virtual Display Driver","C:\Program Files\Parsec*" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 40 FullName | Out-String | Tee-Object -Append capture\res-parsec.txt
+          .\.github\cap-res.ps1 *>&1 | Tee-Object capture\res-after-parsec.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capres
+          path: capture/
+          retention-days: 3

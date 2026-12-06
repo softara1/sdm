@@ -5,6 +5,7 @@ on:
       - '.github/workflows/60-capture.yml'
       - '.github/cap.ps1'
       - '.github/cap-*.ps1'
+      - '.github/cap-srv.py'
 jobs:
   proof:
     runs-on: windows-latest
@@ -54,5 +55,29 @@ jobs:
         if: always()
         with:
           name: capture-proof
+          path: capture/
+          retention-days: 5
+
+  scenes-a:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-rs
+          path: inst
+          run-id: 47610678848
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Scenes 01-02
+        shell: pwsh
+        run: |
+          choco install ffmpeg -y --no-progress | Select-Object -Last 2
+          $env:PATH += ";C:\ProgramData\chocolatey\bin"
+          .\.github\cap-a.ps1 -Setup (Resolve-Path inst\SDM-setup.exe).Path
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capture-scenes-a
           path: capture/
           retention-days: 5
