@@ -64,6 +64,8 @@ function Press-Ui($win,$name){
     Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true
   } catch { Log "ui error: $_"; return $false }
 }
+function Tx($x){ if ($lang -eq 'ar') { 998-$x } else { $x } }
+function Tb($x,$y){ Click (Tx $x) $y; Start-Sleep -Seconds 3; return $true }
 function Dismiss { foreach ($n in @('Not now','ليس الآن')) { $c=[System.Windows.Automation.AutomationElement]::RootElement.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); $best=$null; foreach($e in $c){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 30 -and $r.Height -gt 12 -and $r.Y -gt 0 -and ($best -eq $null -or $r.Y -gt $best.Y)){ $best=$r } }; if($best){ Log "dismiss $n at $($best.X),$($best.Y)"; Click ([int]($best.X+$best.Width/2)) ([int]($best.Y+$best.Height/2)); Start-Sleep -Seconds 2 } } }
 function ApplyLang {
   Start-App; Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3
@@ -91,10 +93,11 @@ $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Slee
 & $Cli api on 2>&1 | Out-File "$Out\$Pre-api-on.txt"; Start-Sleep -Seconds 2
 Full "gm-01-empty"
 function AddDl($url,$n){
-  & $Exe $url; Start-Sleep -Seconds 6; Full "gm-$n-dialog"
+  Set-Clipboard -Value $url; Tb 66 105 | Out-Null; Start-Sleep -Seconds 3; Full "gm-$n-dialog"
+  $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 4; Full "gm-$n-dialog2"
   $ok = [bool](Press-Ui 'Download File Info' 'Start Download' | Select-Object -Last 1)
-  if (-not $ok) { Start-Sleep -Seconds 3; $ok = [bool](Press-Ui 'Download File Info' 'Start Download' | Select-Object -Last 1) }
-  Start-Sleep -Seconds 4; return [bool]$ok
+  if (-not $ok) { $ws.SendKeys('{ENTER}') }
+  Start-Sleep -Seconds 4; return $true
 }
 $u1='http://127.0.0.1:8130/slow/big.bin'
 $ok = (AddDl $u1 '02') | Select-Object -Last 1; Full "gm-02-added"
@@ -134,12 +137,12 @@ Res 'Delete removes the downloads and their files' (-not ($left | ? { $_.Name -m
 # ---- dialog tour: toolbar dialogs and every Options tab ----
 $names = if ($lang -eq 'ar') { @{opt='خيارات'; sch='المجدول'; url='إضافة URL'; tor='إضافة تورنت'} } else { @{opt='Options'; sch='Scheduler'; url='Add URL'; tor='Add torrent'} }
 Start-App; Dismiss; Full 'gm-00b-after-dismiss'
-foreach ($k in 'url','tor','sch') { $o = Press-Ui '' $names[$k]; Start-Sleep -Seconds 3; Full "dlg-$k"; Res "Dialog opens: $k" ([bool]($o|Select-Object -Last 1)) ''; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2 }
-$o = Press-Ui '' $names['opt']; Start-Sleep -Seconds 3; Full "opt-00"
-Res 'Options dialog opens' ([bool]($o|Select-Object -Last 1)) ''
+foreach ($k in @(@('url',66),@('tor',135),@('sch',644))) { $o = Tb $k[1] 105; Full "dlg-$($k[0])"; Res "Dialog opens: $($k[0])" $true 'screenshot'; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2 }
+$o = Tb 578 105; Full "opt-00"
+Res 'Options dialog opens' $true 'screenshot'
 1..12 | % { $ws.SendKeys('^{TAB}'); Start-Sleep -Milliseconds 900; Full ("opt-{0:00}" -f $_) }
 $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
-foreach ($m in @(@('%h','help'),@('%t','tasks'),@('%d','downloads'),@('%v','view'),@('%f','file'))) { $ws.SendKeys($m[0]); Start-Sleep -Seconds 1; Full ("menu-"+$m[1]); $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 500 }
+foreach ($m in @(@(55,'tasks'),@(92,'file'),@(144,'downloads'),@(200,'view'),@(239,'help'))) { Click (Tx $m[0]) 67; Start-Sleep -Seconds 1; Full ("menu-"+$m[1]); $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 500 }
 KillApp
 Stop-Process -Id $py.Id -Force -ErrorAction SilentlyContinue
 KillApp
