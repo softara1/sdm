@@ -75,3 +75,4 @@ function Prep-Desktop([int]$w=1920,[int]$h=1080){
   if(-not (Get-Process explorer -ErrorAction SilentlyContinue)){ Start-Process explorer.exe; Start-Sleep 4 }
   [CapU]::SetCursorPos(900,500) | Out-Null
 }
+function Cur-RClick($x,$y){ Cur-Move $x $y; Start-Sleep -Milliseconds 250; [CapU]::mouse_event(8,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 80; [CapU]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 600 }

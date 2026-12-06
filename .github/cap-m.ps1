@@ -89,14 +89,12 @@ foreach($f in 'report-sample.pdf','photo-sample.jpg','archive-sample.zip','data-
 Start-Sleep 2; Strays; Snap "$full\m_list.png"
 # row context menu
 Rec-Start "$full\scene_17_context.mp4" 60
-Cur-Click 400 150; Start-Sleep 1
-$ws.SendKeys('+{F10}'); Start-Sleep 1.5; Snap "$full\m_ctx_a.png"; L ("CTX: " + (((MenuRects) | % { $_[0] + '@' + $_[1] + ',' + $_[2] }) -join ' | '))
-foreach($it in (MenuRects)){ Cur-Move $it[1] $it[2] 300; Start-Sleep 0.4 }; Snap "$full\m_ctx_b.png"
+Cur-RClick 400 205; Start-Sleep 1; Snap "$full\m_ctx_a.png"; $cm=@(MenuRects); L ("CTX: " + (($cm | % { $_[0] + '@' + $_[1] + ',' + $_[2] }) -join ' | '))
+foreach($it in $cm){ Cur-Move $it[1] $it[2] 300; Start-Sleep 0.4 }; Snap "$full\m_ctx_b.png"
 $ws.SendKeys('{ESC}'); Start-Sleep 1
 Rec-Stop
-# properties / checksum via context menu candidates
-foreach($cand in 'Properties','File properties','Checksum','Calculate checksum','Verify checksum','Extract'){
-  Cur-Click 400 150; Start-Sleep 1; $ws.SendKeys('+{F10}'); Start-Sleep 1.2
+foreach($cand in 'Properties','File properties','Checksum','Calculate checksum','Verify checksum','Extract','Open File Properties'){
+  Cur-RClick 400 205; Start-Sleep 1
   if(Click-Any $cand){ Start-Sleep 3; Snap "$full\m_ctx_$($cand -replace ' ','').png"; Ctrls $cand; $ws.SendKeys('{ESC}'); Start-Sleep 1; $null = Click-Any 'Close'; $null = Click-Any 'Cancel'; Start-Sleep 1 } else { L "ctx item $cand not found"; $ws.SendKeys('{ESC}'); Start-Sleep 1 }
 }
 # export / import
@@ -104,7 +102,7 @@ foreach($sub in 'Export','Import'){
   Rec-Start "$full\scene_17_$sub.mp4" 60
   Cur-Click 89 81; Start-Sleep 1; $null = Click-Any $sub; Start-Sleep 1.5; Snap "$full\m_${sub}_a.png"; $its=@(MenuRects); L "$sub items: $(($its | % { $_[0] + '@' + $_[1] + ',' + $_[2] }) -join ' | ')"
   $first=$its | ? { $_[0] -like 'From*' -or $_[0] -like 'To*' -or $_[0] -like '*text*' } | Select-Object -First 1
-  if($first){ Cur-Click $first[1] $first[2]; Start-Sleep 3; Snap "$full\m_${sub}_b.png"; Ctrls "$sub dlg"; $ws.SendKeys('{ESC}'); Start-Sleep 1; $null = Click-Any 'Cancel' }
+  if($first){ Cur-Click $first[1] $first[2]; Start-Sleep 3; Snap "$full\m_${sub}_b.png"; Ctrls "$sub dlg"; if($sub -eq "Export"){ Set-Clipboard -Value "C:\capseed\sdm-export.txt"; $ws.SendKeys("^v"); Start-Sleep 1; Snap "$full\m_Export_c.png"; $ws.SendKeys("{ENTER}"); Start-Sleep 3; Snap "$full\m_Export_d.png" } else { $ws.SendKeys("{ESC}") }; Start-Sleep 1; $null = Click-Any 'Cancel' }
   $ws.SendKeys('{ESC}{ESC}'); Start-Sleep 1
   Rec-Stop
 }
