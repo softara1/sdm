@@ -85,8 +85,8 @@ Cur-Move 700 500 400; Start-Sleep 1
 Rec-Start "$full\scene_02_wizard.mp4" 60
 Kill-Sys; Start-Process $Setup; Start-Sleep 6; Kill-Sys; Cur-Move 700 700 300; Snap "$full\n_wiz_0.png"; L (Dump-Ui 'wizard' | Out-String)
 for($i=1;$i -le 10;$i++){
-  $done=$false; Kill-Sys; Start-Sleep 1; L (Dump-Ui "wiz $i" | Out-String); Ctrls "wiz $i"
-  foreach($b in 'Install for me only (recommended)','I accept the agreement','I accept the agreement.','&Next >','Next >','Next','Install','&Install','Finish','&Finish','Launch','Close'){ if(Click-Any $b){ L "wiz click $b"; $done=$true; Start-Sleep 3; Snap "$full\n_wiz_$i.png"; break } }
+  $done=$false; Kill-Sys; if(Win-Exists 'Select Setup Language'){ Snap "$full\n_wiz_lang.png"; $null = Click-In 'Select Setup Language' 'OK'; Start-Sleep 3 }; Start-Sleep 1; L (Dump-Ui "wiz $i" | Out-String); Ctrls "wiz $i"
+  foreach($b in 'Install for me only (recommended)','I accept the agreement','I accept the agreement.','&Next >','Next >','Next','Install','&Install','Finish','&Finish','Launch SDM'){ if(Click-Any $b){ L "wiz click $b"; $done=$true; Start-Sleep 3; Snap "$full\n_wiz_$i.png"; break } }
   if(-not $done){ L "no wizard button at $i"; Snap "$full\n_wiz_none_$i.png"; Start-Sleep 3 }
   if(Test-Path (Join-Path $app 'sdm.exe')){ if(-not (Get-Process 'SDM-setup','setup','*setup*' -ErrorAction SilentlyContinue)){ break } }
 }
