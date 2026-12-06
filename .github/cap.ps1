@@ -48,19 +48,17 @@ function Make-Media($dir){
   New-Item -ItemType Directory -Force $dir | Out-Null
   ffmpeg -v error -y -f lavfi -i "sine=frequency=440:duration=240" -b:a 192k "$dir\relaxing-tone.mp3"
   ffmpeg -v error -y -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=90" -f lavfi -i "sine=frequency=330:duration=90" -c:v libx264 -b:v 6M -c:a aac -shortest "$dir\sample-video.mp4"
-  $rng = New-Object System.Random 5; $b = New-Object byte[] 1MB
-  foreach($x in @(@('archive-sample.zip',20),@('data-backup.7z',18),@('linux-sample.iso',40),@('installer-sample.exe',25),@('report-sample.pdf',12),@('slides-sample.docx',8),@('sheet-sample.xlsx',8),@('photo-sample.jpg',9),@('big-file.bin',60))){ $fs=[IO.File]::OpenWrite("$dir\$($x[0])"); 1..$x[1] | % { $rng.NextBytes($b); $fs.Write($b,0,$b.Length) }; $fs.Close() }
-}
-
-function Prep-Desktop([int]$w=1920,[int]$h=1080){
-  "set $w x $h -> $([R2]::Set($w,$h))"; Start-Sleep 2
-  # no version/test-mode watermark text, solid dark-blue background, auto-hide taskbar, no desktop icons
-  Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name PaintDesktopVersion -Value 0 -ErrorAction SilentlyContinue
-  Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name WallPaper -Value '' -ErrorAction SilentlyContinue
-  Set-ItemProperty 'HKCU:\Control Panel\Colors' -Name Background -Value '24 52 88' -ErrorAction SilentlyContinue
-  Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name HideIcons -Value 1 -ErrorAction SilentlyContinue
-  $k='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3'; try { $v=(Get-ItemProperty $k).Settings; $v[8]=3; Set-ItemProperty $k -Name Settings -Value $v } catch { "taskbar autohide failed: $_" }
-  Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue; Start-Sleep 4
-  if(-not (Get-Process explorer -ErrorAction SilentlyContinue)){ Start-Process explorer.exe; Start-Sleep 4 }
-  [CapU]::SetCursorPos(900,500) | Out-Null
+  python "$PSScriptRoot\cap-media.py" $dir
+  Add-Type -AssemblyName System.Drawing
+  $bm=New-Object System.Drawing.Bitmap(1920,1080); $g=[System.Drawing.Graphics]::FromImage($bm); $br=New-Object System.Drawing.Drawing2D.LinearGradientBrush((New-Object System.Drawing.Point(0,0)),(New-Object System.Drawing.Point(1920,1080)),[System.Drawing.Color]::FromArgb(255,20,90,160),[System.Drawing.Color]::FromArgb(255,240,160,40)); $g.FillRectangle($br,0,0,1920,1080)
+  $f=New-Object System.Drawing.Font('Segoe UI',72); $g.DrawString('Sample photo',$f,[System.Drawing.Brushes]::White,100,420); $g.Dispose(); $bm.Save("$dir\photo-sample.jpg",[System.Drawing.Imaging.ImageFormat]::Jpeg); $bm.Dispose()
+  $sz="C:\Program Files\7-Zip\7z.exe"; & $sz a -t7z "$dir\data-backup.7z" "$dir\report-sample.pdf" "$dir\slides-sample.docx" "$dir\sheet-sample.xlsx" "$dir\photo-sample.jpg" | Out-Null
+  Copy-Item "$env:WINDIR\System32\notepad.exe" "$dir\installer-sample.exe" -Force
+  try { $fs=New-Object -ComObject IMAPI2FS.MsftFileSystemImage; $fs.FileSystemsToCreate=3; $fs.VolumeName='SAMPLE'; $fs.Root.AddTree("$dir\isosrc",$false) } catch {}
+  New-Item -ItemType Directory -Force "$dir\isosrc" | Out-Null; Copy-Item "$dir\report-sample.pdf","$dir\photo-sample.jpg","$dir\relaxing-tone.mp3" "$dir\isosrc" -Force
+  try { $fs=New-Object -ComObject IMAPI2FS.MsftFileSystemImage; $fs.FileSystemsToCreate=3; $fs.VolumeName='SAMPLE'; $fs.Root.AddTree("$dir\isosrc",$false); $res=$fs.CreateResultImage(); $st=$res.ImageStream
+    Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices.ComTypes; public class IsoW { public static void Save(object o,string p){ IStream s=(IStream)o; System.Runtime.InteropServices.ComTypes.STATSTG st; s.Stat(out st,1); var fo=System.IO.File.OpenWrite(p); byte[] b=new byte[65536]; IntPtr pr=System.Runtime.InteropServices.Marshal.AllocHGlobal(4); long left=st.cbSize; while(left>0){ s.Read(b,b.Length,pr); int n=System.Runtime.InteropServices.Marshal.ReadInt32(pr); if(n<=0)break; fo.Write(b,0,n); left-=n;} fo.Close(); } }'
+    [IsoW]::Save($st,"$dir\linux-sample.iso") } catch { "iso failed: $_" }
+  if(-not (Test-Path "$dir\linux-sample.iso")){ $b=New-Object byte[] (30MB); (New-Object System.Random 3).NextBytes($b); [IO.File]::WriteAllBytes("$dir\linux-sample.iso",$b) }
+  Get-ChildItem $dir -File | % { "media: $($_.Name) $($_.Length)" }
 }
