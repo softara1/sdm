@@ -12,7 +12,7 @@ class H(http.server.BaseHTTPRequestHandler):
         import re
         if p == '/page' or p == '/page.html':
             links = ''.join('<li><a href="/files/%s">%s</a></li>' % (n,n) for n in ('report-sample.pdf','photo-sample.jpg','archive-sample.zip','data-backup.7z','sheet-sample.xlsx','slides-sample.docx','relaxing-tone.mp3'))
-            body = ('<html><head><title>SDM sample page</title></head><body style="font:20px sans-serif"><h1>Sample files</h1><ul>%s</ul><video controls width="640" src="/files/sample-video.mp4"></video></body></html>' % links).encode()
+            body = ('<html><head><title>SDM sample page</title><meta property="og:video" content="http://127.0.0.1:8140/files/sample-video.mp4"><meta property="og:video:type" content="video/mp4"></head><body style="font:20px sans-serif"><h1>Sample files</h1><ul>%s</ul><video controls width="640" src="/files/sample-video.mp4"></video></body></html>' % links).encode()
             self.send_response(200); self.send_header('Content-Type','text/html'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
         if p == '/feed.xml':
             items = ''.join('<item><title>%s</title><link>http://127.0.0.1:8140/files/%s</link><guid>%s</guid><enclosure url="http://127.0.0.1:8140/files/%s" length="1" type="application/octet-stream"/></item>' % (n,n,n,n) for n in ('report-sample.pdf','photo-sample.jpg','archive-sample.zip'))

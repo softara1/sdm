@@ -81,12 +81,13 @@ function Ctrls($tag){ $root=[System.Windows.Automation.AutomationElement]::RootE
 function Fast-Dl($file){ Add-Url "http://127.0.0.1:8140/files/$file"; $null = Click-In 'Download File Info' 'Start Download'; Strays; $t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 40){ Start-Sleep 1; $t++ }; $null = Click-In 'Download complete' 'Close'; Start-Sleep 1.5 }
 function Ctrls($tag){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $names=@(); foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.ProcessId -eq $script:p.Id -and $w.Current.Name -ne 'Sudan Download Manager 1.0.0'){ foreach($e in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.Name){ $names += "$($e.Current.ControlType.ProgrammaticName -replace 'ControlType\.',''):$($e.Current.Name)" } } ; L "WIN $tag : $($w.Current.Name)" } }; L "CTRL $tag : $(($names | Select-Object -First 70) -join ' | ')" }
 
+function Type-Edit($win,$text){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -like "*$win*"){ $e=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Edit))); if($e){ $r=$e.Current.BoundingRectangle; Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep 0.5; $ws.SendKeys($text); return $true } } }; return $false }
 function Tasks-Item($it){ Cur-Click 89 81; Start-Sleep 1; return (Click-Any $it) }
 Cur-Move 700 500 400; Start-Sleep 1
 # batch
 Rec-Start "$full\scene_13_batch.mp4" 60
 Set-Clipboard -Value ' '
-if(Tasks-Item 'Add batch download'){ Start-Sleep 2.5; $ws.SendKeys('http://127.0.0.1:8140/files/img-(*).jpg'); Start-Sleep 1; Cur-Click 541 390; $ws.SendKeys('^a'); $ws.SendKeys('1'); Cur-Click 646 390; $ws.SendKeys('^a'); $ws.SendKeys('5'); Start-Sleep 1.5; Snap "$full\k_batch_a.png"; $null = Click-In 'Batch download' 'OK'; Start-Sleep 3; Snap "$full\k_batch_b.png"; Ctrls 'batch b'; foreach($b in 'Start Download','Download Later','OK','Start'){ if(Click-Any $b){ L "batch clicked $b"; break } }; Start-Sleep 5; Snap "$full\k_batch_c.png"; Start-Sleep 6; Snap "$full\k_batch_d.png"; Ctrls 'batch d' }
+if(Tasks-Item 'Add batch download'){ Start-Sleep 2.5; $ws.SendKeys('http://127.0.0.1:8140/files/img-(*).jpg'); Start-Sleep 1; Cur-Click 661 477; $ws.SendKeys('^a'); $ws.SendKeys('1'); Cur-Click 790 477; $ws.SendKeys('^a'); $ws.SendKeys('5'); Start-Sleep 1.5; Snap "$full\k_batch_a.png"; $null = Click-In 'Batch download' 'OK'; Start-Sleep 3; Snap "$full\k_batch_b.png"; Ctrls 'batch b'; foreach($b in 'Start Download','Download Later','OK','Start'){ if(Click-Any $b){ L "batch clicked $b"; break } }; Start-Sleep 5; Snap "$full\k_batch_c.png"; Start-Sleep 6; Snap "$full\k_batch_d.png"; Ctrls 'batch d' }
 Rec-Stop
 # link grabber
 Rec-Start "$full\scene_14_linkgrabber.mp4" 60
@@ -96,7 +97,7 @@ Rec-Stop
 foreach($k in 1..3){ $null = Click-Any 'Cancel' }
 # RSS
 Rec-Start "$full\scene_18_rss.mp4" 60
-if(Tasks-Item 'RSS feeds...'){ Start-Sleep 2.5; $ws.SendKeys('http://127.0.0.1:8140/feed.xml'); Start-Sleep 1.5; Snap "$full\k_rss_a.png"; if(Click-Any 'Add feed'){ Start-Sleep 4; Snap "$full\k_rss_b.png"; Ctrls 'rss b' }; $null = Click-Any 'Download rules'; Start-Sleep 2; Snap "$full\k_rss_c.png"; Ctrls 'rss c' }
+if(Tasks-Item 'RSS feeds...'){ Start-Sleep 2.5; $okE = Type-Edit 'RSS' 'http://127.0.0.1:8140/feed.xml'; L "rss edit $okE"; Start-Sleep 1.5; Snap "$full\k_rss_a.png"; if(Click-Any 'Add feed'){ Start-Sleep 4; Snap "$full\k_rss_b.png"; Ctrls 'rss b' }; $null = Click-Any 'Download rules'; Start-Sleep 2; Snap "$full\k_rss_c.png"; Ctrls 'rss c' }
 Rec-Stop
 $null = Click-In 'RSS feeds' 'Close'; Start-Sleep 1
 # video from a page
@@ -110,3 +111,5 @@ Rec-Start "$full\scene_20_droptarget.mp4" 60
 if(Tasks-Item 'Show drop target'){ Start-Sleep 3; Snap "$full\k_drop_a.png"; Ctrls 'drop' }
 Rec-Stop
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
+
+# r
