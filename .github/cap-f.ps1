@@ -76,7 +76,7 @@ Add-Url 'http://127.0.0.1:8140/broken/missing-file.pdf'
 Start-Sleep 2; Snap "$full\scene_05_broken_a.png"; L (Dump-Ui 'broken a' | Out-String)
 $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 4; Snap "$full\scene_05_broken_b.png"; L (Dump-Ui 'broken b' | Out-String)
 Start-Sleep 3; Snap "$full\scene_05_broken_c.png"; Rec-Stop
-$ws.SendKeys('{ESC}'); Start-Sleep 1; foreach($b in 'OK','Close','Cancel'){ $null = Click-Any $b }
+$ws.SendKeys('{ESC}'); Start-Sleep 1; $null = Click-Prog 'Cancel'; Start-Sleep 1; [CapU]::MoveWindow($script:p.MainWindowHandle,60,40,1500,900,$true) | Out-Null
 # scene 05c pause / resume
 Rec-Start "$full\scene_05_pause.mp4" 60
 Add-Url 'http://127.0.0.1:8140/slow/sample-video.mp4?kbps=700'
