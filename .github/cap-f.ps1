@@ -1,0 +1,87 @@
+param([string]$Setup,[string]$Out='capture')
+. "$PSScriptRoot\cap.ps1"
+New-Item -ItemType Directory -Force $Out | Out-Null
+$full=(Resolve-Path $Out).Path
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+$ws = New-Object -ComObject WScript.Shell
+function L($m){ $m | Tee-Object -Append "$full\take.log" }
+L "build sha256 $((Get-FileHash $Setup).Hash)"
+$srv='C:\capsrv'; Remove-Item $srv -Recurse -Force -ErrorAction SilentlyContinue; Make-Media $srv
+Start-Process python -ArgumentList "$PSScriptRoot\cap-srv.py",$srv -WindowStyle Hidden
+Start-Process pwsh -ArgumentList '-NoProfile','-File',"$PSScriptRoot\cap-cursor.ps1" -WindowStyle Hidden
+Start-Sleep -Seconds 3; Hide-Term
+L (Prep-Desktop | Out-String)
+Start-Process $Setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+$app = Join-Path $env:LOCALAPPDATA 'Programs\SDM'
+$env:SDM_DATA_DIR = Join-Path $env:RUNNER_TEMP 'data-cap'
+$dl = Join-Path $env:USERPROFILE 'Downloads'
+function Start-Sdm { $script:p = Start-Process "$app\sdm.exe" -PassThru; Start-Sleep -Seconds 8; Hide-Term; [CapU]::MoveWindow($script:p.MainWindowHandle,60,40,1500,900,$true) | Out-Null; Start-Sleep 1 }
+
+# file associations so Open works without chooser dialogs
+New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Force | Out-Null
+New-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Name HideFirstRunExperience -Value 1 -PropertyType DWord -Force | Out-Null
+$cls='HKCU:\Software\Classes'
+function Assoc($ext,$cmd){ $pid2="SDMOpen"+$ext.TrimStart('.'); New-Item "$cls\$pid2\shell\open\command" -Force | Out-Null; Set-ItemProperty "$cls\$pid2\shell\open\command" -Name '(default)' -Value $cmd; New-Item "$cls\$ext" -Force | Out-Null; Set-ItemProperty "$cls\$ext" -Name '(default)' -Value $pid2 }
+$edge=(Get-ChildItem 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe','C:\Program Files\Microsoft\Edge\Application\msedge.exe' -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+$lo='C:\Program Files\LibreOffice\program\soffice.exe'; $paint="$env:WINDIR\System32\mspaint.exe"; $wmp='C:\Program Files\Windows Media Player\wmplayer.exe'
+L "tools present: edge=$edge lo=$(Test-Path $lo) paint=$(Test-Path $paint) wmp=$(Test-Path $wmp)"
+if($edge){ Assoc '.pdf' "`"$edge`" --no-first-run `"%1`"" }
+if(Test-Path $paint){ Assoc '.jpg' "`"$paint`" `"%1`""; Assoc '.jpeg' "`"$paint`" `"%1`"" } elseif($edge){ Assoc '.jpg' "`"$edge`" --no-first-run `"%1`"" }
+if(Test-Path $lo){ Assoc '.docx' "`"$lo`" --nologo --norestore `"%1`""; Assoc '.xlsx' "`"$lo`" --nologo --norestore `"%1`"" }
+if(Test-Path $wmp){ Assoc '.mp3' "`"$wmp`" `"%1`""; Assoc '.mp4' "`"$wmp`" `"%1`"" }
+New-Item 'HKCU:\Software\Microsoft\MediaPlayer\Preferences' -Force | Out-Null
+foreach($n in 'AcceptedEULA','FirstRun','AcceptedPrivacyStatement','DisableLicenseRefresh'){ New-ItemProperty 'HKCU:\Software\Microsoft\MediaPlayer\Preferences' -Name $n -Value $(if($n -eq 'FirstRun'){0}else{1}) -PropertyType DWord -Force | Out-Null }
+New-Item 'HKCU:\Software\Microsoft\MediaPlayer\Setup\UserOptions' -Force | Out-Null
+New-ItemProperty 'HKCU:\Software\Microsoft\MediaPlayer\Setup\UserOptions' -Name DesktopShortcut -Value 'no' -PropertyType String -Force | Out-Null
+function Win-Exists($t){ $root=[System.Windows.Automation.AutomationElement]::RootElement; return [bool]($root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$t)))) }
+function Kill-Sys { for($k=0;$k -lt 3;$k++){ if(Win-Exists 'System Properties'){ $null = Click-In 'System Properties' 'OK'; Start-Sleep 1 } } }
+function Dismiss-First { Kill-Sys; $null = Click-In 'Get ready for video downloads' 'Not now'; Start-Sleep 1.5; $null = Click-In 'Add SDM to your browser' 'Close'; Start-Sleep 1.5 }
+function Pick-App($names){ foreach($n in $names){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $e=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); if($e){ $r=$e.Current.BoundingRectangle; L "pick $n at $($r.X),$($r.Y) $($r.Width)x$($r.Height)"; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep 1.2; foreach($b in 'Just once','Once'){ $e2=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$b))); if($e2){ $r2=$e2.Current.BoundingRectangle; Cur-Click ([int]($r2.X+$r2.Width/2)) ([int]($r2.Y+$r2.Height/2)); L "clicked $b"; return $true } }; return $true } } }; L 'chooser app not found'; return $false }
+function Click-In($winName,$name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$winName)))){ $e=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } } }; return $false }
+# first launch: set 150% via View > Interface size
+Start-Sdm; Start-Sleep 3; Dismiss-First
+Kill-Sys
+[CapU]::MoveWindow($script:p.MainWindowHandle,60,40,1500,900,$true) | Out-Null; Start-Sleep 2
+$ws.SendKeys('{ESC}'); Kill-Sys; Snap "$full\base_150.png"
+
+function Close-Explorers { try { $sh=New-Object -ComObject Shell.Application; foreach($w in @($sh.Windows())){ try { $w.Quit() } catch {} } } catch {}; Get-Process explorer | ? { $_.MainWindowTitle } | % { $_.CloseMainWindow() | Out-Null } }
+function Cycle([string]$tag,[string]$file,[int]$mb){
+  $kbps=[Math]::Max(5,[int]((Get-Item "C:\capsrv\$file").Length/1KB/10)); Set-Clipboard -Value "http://127.0.0.1:8140/slow/${file}?kbps=${kbps}"
+  Kill-Sys; $null = Click-In 'Add SDM to your browser' 'Close'
+  Rec-Start "$full\scene_05_$tag.mp4" 60
+  Cur-Move 700 500 400; Start-Sleep 1
+  for($try=0;$try -lt 3 -and -not (Win-Exists 'Download File Info');$try++){ if(-not (Win-Exists 'Enter new address to download')){ Cur-Click 100 122; for($w=0;$w -lt 8 -and -not (Win-Exists 'Enter new address to download');$w++){ Start-Sleep 0.5 } }; Start-Sleep 1; Snap "$full\scene_05_${tag}_address.png"; $null = Click-In 'Enter new address to download' 'OK'; for($w=0;$w -lt 10 -and -not (Win-Exists 'Download File Info');$w++){ Start-Sleep 0.5 } }; Start-Sleep 1; Snap "$full\scene_05_${tag}_popup.png"; if(-not (Win-Exists 'Download File Info')){ Snap "$full\scene_05_${tag}_NOPOPUP.png"; L (Dump-Ui 'nopopup' | Out-String); Cur-Click 100 122; Start-Sleep 2.5 }; Snap "$full\scene_05_${tag}_popup.png"
+  if($tag -eq 'audio'){ L (Dump-App $script:p.Id 'popup audio' | Out-String) }
+  $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 3
+  Snap "$full\scene_05_${tag}_progress.png"
+  if($tag -eq 'audio'){ L (Dump-Ui 'progress' | Out-String); L (Dump-App $script:p.Id 'progress audio' | Out-String) }
+  $t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 45){ Start-Sleep 1; $t++ }
+  L "$tag complete dialog after ${t}s"; Start-Sleep 2; Snap "$full\scene_05_${tag}_done.png"
+  if($tag -eq 'audio'){ L (Dump-Ui 'complete' | Out-String) }
+  if($tag -in 'audio','video','pdf','image','docx','xlsx'){ $null = Click-In 'Download complete' 'Open'; Remove-Item "$env:APPDATA\LibreOffice\4\user\backup" -Recurse -Force -ErrorAction SilentlyContinue; Start-Sleep 3; $apps=@{pdf=@('x');image=@('x');docx=@('x');xlsx=@('x')}[$tag]; if($apps){ Cur-Click 852 411; Start-Sleep 1.5; Snap "$full\scene_05_${tag}_chooser2.png"; Cur-Click 1061 822 }; Start-Sleep $(if($tag -in 'docx','xlsx'){18}else{6}); if($tag -in 'pdf','docx','xlsx'){ $ws.SendKeys('#{UP}'); Start-Sleep 2 }; Snap "$full\scene_05_${tag}_opened.png"; L (Dump-Ui "opened $tag" | Out-String); Start-Sleep 2; $ws.SendKeys('{ESC}'); Get-Process soffice,soffice.bin,msedge,wmplayer,Microsoft.Media.Player,Video.UI,PhotosApp,Microsoft.Photos,mspaint,mpc-hc* -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; if(-not (Win-Exists 'Download complete')){ L 'complete dialog gone after open' } }
+  $null = Click-In 'Download complete' 'Open Folder'; Start-Sleep 4.5; Snap "$full\scene_05_${tag}_folder.png"
+  Close-Explorers; Start-Sleep 1
+  $null = Click-In 'Download complete' 'Close'; Start-Sleep 2
+  Rec-Stop
+  Get-ChildItem $dl -Recurse -File | % { L "  file: $($_.FullName.Substring($dl.Length)) $($_.Length)" }
+}
+
+function Click-Any($name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $e=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } }; return $false }
+function Add-Url($url){ Set-Clipboard -Value $url; Kill-Sys; for($try=0;$try -lt 3 -and -not (Win-Exists 'Download File Info');$try++){ if(-not (Win-Exists 'Enter new address to download')){ Cur-Click 100 122; for($w=0;$w -lt 8 -and -not (Win-Exists 'Enter new address to download');$w++){ Start-Sleep 0.5 } }; Start-Sleep 1; $null = Click-In 'Enter new address to download' 'OK'; for($w=0;$w -lt 10 -and -not (Win-Exists 'Download File Info');$w++){ Start-Sleep 0.5 } } }
+# scene 05b broken link
+Rec-Start "$full\scene_05_broken.mp4" 60
+Cur-Move 700 500 400; Start-Sleep 1
+Add-Url 'http://127.0.0.1:8140/broken/missing-file.pdf'
+Start-Sleep 2; Snap "$full\scene_05_broken_a.png"; L (Dump-Ui 'broken a' | Out-String)
+$null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 4; Snap "$full\scene_05_broken_b.png"; L (Dump-Ui 'broken b' | Out-String)
+Start-Sleep 3; Snap "$full\scene_05_broken_c.png"; Rec-Stop
+$ws.SendKeys('{ESC}'); Start-Sleep 1; foreach($b in 'OK','Close','Cancel'){ $null = Click-Any $b }
+# scene 05c pause / resume
+Rec-Start "$full\scene_05_pause.mp4" 60
+Add-Url 'http://127.0.0.1:8140/slow/sample-video.mp4?kbps=3000'
+$null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 5; Snap "$full\scene_05_pause_a.png"; L (Dump-Ui 'pause a' | Out-String)
+$ok = Click-Any 'Pause'; L "pause click $ok"; Start-Sleep 4; Snap "$full\scene_05_pause_b.png"
+$ok = Click-Any 'Resume'; L "resume click $ok"; Start-Sleep 5; Snap "$full\scene_05_pause_c.png"; L (Dump-Ui 'pause c' | Out-String)
+$t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 60){ Start-Sleep 1; $t++ }; Snap "$full\scene_05_pause_d.png"
+Rec-Stop
+Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
