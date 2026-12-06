@@ -33,7 +33,7 @@ function Cycle([string]$tag,[string]$file,[int]$mb){
   Kill-Sys; $null = Click-In 'Add SDM to your browser' 'Close'
   Rec-Start "$full\scene_05_$tag.mp4" 60
   Cur-Move 700 500 400; Start-Sleep 1
-  $null = UIAClickName 'Add URL'; Start-Sleep 2.5; if(-not (Win-Exists 'Download File Info')){ Snap "$full\scene_05_${tag}_NOPOPUP.png"; L (Dump-Ui 'nopopup' | Out-String); $null = UIAClickName 'Add URL'; Start-Sleep 2.5 }; Snap "$full\scene_05_${tag}_popup.png"
+  for($try=0;$try -lt 4 -and -not (Win-Exists 'Download File Info');$try++){ try { $ws.AppActivate($script:p.Id) | Out-Null } catch {}; Start-Sleep 1; Cur-Click 700 55; $ws.SendKeys('{ESC}'); Start-Sleep 0.5; $null = UIAClickName 'Add URL'; Start-Sleep 2.5 }; if(-not (Win-Exists 'Download File Info')){ Snap "$full\scene_05_${tag}_NOPOPUP.png"; L (Dump-Ui 'nopopup' | Out-String); $null = UIAClickName 'Add URL'; Start-Sleep 2.5 }; Snap "$full\scene_05_${tag}_popup.png"
   if($tag -eq 'audio'){ L (Dump-App $script:p.Id 'popup audio' | Out-String) }
   $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 3
   Snap "$full\scene_05_${tag}_progress.png"
