@@ -102,8 +102,11 @@ Rec-Stop
 $null = Click-In 'RSS feeds' 'Close'; Start-Sleep 1
 # video from a page
 Rec-Start "$full\scene_12_videopage.mp4" 60
-Set-Clipboard -Value 'http://127.0.0.1:8140/page'
-if(Tasks-Item 'Download video from a page...'){ Start-Sleep 3; Snap "$full\k_vp_a.png"; Ctrls 'vp a'; foreach($b in 'Look up','Lookup','Find videos','Analyze'){ if(Click-Any $b){ L "vp clicked $b"; break } }; Start-Sleep 6; Snap "$full\k_vp_b.png"; Ctrls 'vp b' }
+$vi=0
+foreach($vu in 'https://archive.org/details/BigBuckBunny_124','https://www.youtube.com/watch?v=aqz-KE-bpKQ','https://vimeo.com/1084537'){
+  $vi++; Set-Clipboard -Value $vu
+  if(Tasks-Item 'Download video from a page...'){ Start-Sleep 3; Snap "$full\k_vp${vi}_a.png"; foreach($b in 'Look up','Lookup','Find videos','Analyze'){ if(Click-Any $b){ L "vp$vi clicked $b ($vu)"; break } }; Start-Sleep 12; Snap "$full\k_vp${vi}_b.png"; Start-Sleep 12; Snap "$full\k_vp${vi}_c.png"; Ctrls "vp$vi"; $null = Click-In 'Download video' 'Cancel'; $null = Click-Any 'Cancel'; $ws.SendKeys('{ESC}'); Start-Sleep 2 }
+}
 Rec-Stop
 $null = Click-Any 'Cancel'; Start-Sleep 1
 # drop target
