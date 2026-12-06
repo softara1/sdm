@@ -1,6 +1,6 @@
 # capture helper (capture agent). Recording with ffmpeg gdigrab, visible cursor, eased cursor travel.
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing,UIAutomationClient,UIAutomationTypes
-Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class CapU { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e); [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int ht,bool r); [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; } }'
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class CapU { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int ht,bool r); [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; } }'
 $script:rec = $null
 function Cap-Screen { $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; "$($b.Width)x$($b.Height)" }
 function Rec-Start($file,[int]$fps=30){
@@ -25,3 +25,5 @@ function Cur-Move($x,$y,[int]$ms=700){
 }
 function Cur-Click($x,$y){ Cur-Move $x $y; Start-Sleep -Milliseconds 250; [CapU]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 80; [CapU]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 400 }
 function Snap($path){ $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save($path); $g.Dispose(); $im.Dispose() }
+
+function UIAClickName($name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $e=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true }; return $false }

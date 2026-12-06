@@ -36,9 +36,13 @@ jobs:
           $env:SDM_DATA_DIR = Join-Path $env:RUNNER_TEMP 'data-proof'
           $full = (Resolve-Path capture).Path
           Rec-Start "$full\proof_30s.mp4" 60
+          Start-Process pwsh -ArgumentList '-NoProfile','-File','.github\cap-cursor.ps1' -WindowStyle Hidden
+          Get-Process WindowsTerminal,OpenConsole -ErrorAction SilentlyContinue | ForEach-Object { if ($_.MainWindowHandle -ne 0) { [CapU]::ShowWindow($_.MainWindowHandle,6) | Out-Null } }
           $p = Start-Process "$app\sdm.exe" -PassThru; Start-Sleep -Seconds 8
           [CapU]::MoveWindow($p.MainWindowHandle,34,26,930,502,$true) | Out-Null
           Cur-Move 300 300 600; Cur-Move 66 105 800; Cur-Move 400 200 800; Cur-Move 700 120 800; Cur-Move 120 250 800
+          $nn=UIAClickName 'Not now'
+          Cur-Click 66 105
           Start-Sleep -Seconds 3
           Snap "$full\proof_still.png"
           Start-Sleep -Seconds 8
