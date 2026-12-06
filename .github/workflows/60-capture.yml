@@ -18,7 +18,7 @@ jobs:
         with:
           name: installer-rs
           path: inst
-          run-id: 47610678848
+          run-id: 47622025645
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Scenes 01-02
         shell: pwsh
@@ -43,7 +43,7 @@ jobs:
         with:
           name: installer-rs
           path: inst
-          run-id: 47610678848
+          run-id: 47622025645
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Scenes 03-04
         shell: pwsh
@@ -68,7 +68,7 @@ jobs:
         with:
           name: installer-rs
           path: inst
-          run-id: ${{ (contains(github.event.head_commit.message, '[n]') || contains(github.event.head_commit.message, '[o]')) && 47622025645 || 47610678848 }}
+          run-id: 47622025645
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Scene 05 file types
         shell: pwsh

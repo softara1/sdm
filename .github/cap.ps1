@@ -76,3 +76,23 @@ function Prep-Desktop([int]$w=1920,[int]$h=1080){
   [CapU]::SetCursorPos(900,500) | Out-Null
 }
 function Cur-RClick($x,$y){ Cur-Move $x $y; Start-Sleep -Milliseconds 250; [CapU]::mouse_event(8,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 80; [CapU]::mouse_event(16,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 600 }
+function Install-Final($setup){
+  Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+  $root=[System.Windows.Automation.AutomationElement]::RootElement
+  $pn=[System.Windows.Automation.AutomationElement]::NameProperty
+  $app = Join-Path $env:LOCALAPPDATA 'Programs\SDM\sdm.exe'
+  Start-Process $setup; Start-Sleep 5
+  for($i=0;$i -lt 40;$i++){
+    foreach($pair in @(@('Select Setup Install Mode','Install for me only (recommended)'),@('Select Setup Language','OK'),@('Setup - Sudan Download Manager 1.0.0','Next'),@('Setup - Sudan Download Manager 1.0.0','Install'),@('Setup - Sudan Download Manager 1.0.0','Finish'))){
+      foreach($w in $root.FindAll('Children',(New-Object System.Windows.Automation.PropertyCondition($pn,$pair[0])))){
+        $b=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition($pn,$pair[1])))
+        if($b){ try { $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); "install click $($pair[1])"; Start-Sleep 2 } catch {} }
+      }
+    }
+    if((Test-Path $app) -and -not (Get-Process | ? { $_.MainWindowTitle -like 'Setup - Sudan*' })){ Start-Sleep 3; break }
+    Start-Sleep 2
+  }
+  Get-Process sdm,SDM-setup -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep 2
+  "installed: $(Test-Path $app)"
+}

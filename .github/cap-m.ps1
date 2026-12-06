@@ -11,7 +11,7 @@ Start-Process python -ArgumentList "$PSScriptRoot\cap-srv.py",$srv -WindowStyle 
 Start-Process pwsh -ArgumentList '-NoProfile','-File',"$PSScriptRoot\cap-cursor.ps1" -WindowStyle Hidden
 Start-Sleep -Seconds 3; Hide-Term
 L (Prep-Desktop | Out-String)
-Start-Process $Setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+Install-Final $Setup | % { L $_ }
 $app = Join-Path $env:LOCALAPPDATA 'Programs\SDM'
 $env:SDM_DATA_DIR = Join-Path $env:RUNNER_TEMP 'data-cap'
 $dl = Join-Path $env:USERPROFILE 'Downloads'
