@@ -62,3 +62,16 @@ function Make-Media($dir){
   if(-not (Test-Path "$dir\linux-sample.iso")){ $b=New-Object byte[] (30MB); (New-Object System.Random 3).NextBytes($b); [IO.File]::WriteAllBytes("$dir\linux-sample.iso",$b) }
   Get-ChildItem $dir -File | % { "media: $($_.Name) $($_.Length)" }
 }
+
+function Prep-Desktop([int]$w=1920,[int]$h=1080){
+  "set $w x $h -> $([R2]::Set($w,$h))"; Start-Sleep 2
+  # no version/test-mode watermark text, solid dark-blue background, auto-hide taskbar, no desktop icons
+  Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name PaintDesktopVersion -Value 0 -ErrorAction SilentlyContinue
+  Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name WallPaper -Value '' -ErrorAction SilentlyContinue
+  Set-ItemProperty 'HKCU:\Control Panel\Colors' -Name Background -Value '24 52 88' -ErrorAction SilentlyContinue
+  Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name HideIcons -Value 1 -ErrorAction SilentlyContinue
+  $k='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3'; try { $v=(Get-ItemProperty $k).Settings; $v[8]=3; Set-ItemProperty $k -Name Settings -Value $v } catch { "taskbar autohide failed: $_" }
+  Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue; Start-Sleep 4
+  if(-not (Get-Process explorer -ErrorAction SilentlyContinue)){ Start-Process explorer.exe; Start-Sleep 4 }
+  [CapU]::SetCursorPos(900,500) | Out-Null
+}
