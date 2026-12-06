@@ -41,7 +41,8 @@ function Click-In($winName,$name){ $root=[System.Windows.Automation.AutomationEl
 # first launch: set 150% via View > Interface size
 # off-camera pre-pass: choose default apps once so no chooser shows in footage
 $pp="$env:TEMP\pre"; New-Item $pp -ItemType Directory -Force | Out-Null
-function Pre-Assoc($file,$names){ Set-Content "$pp\$file" 'x'; Start-Process "$pp\$file"; Start-Sleep 5; $r1=Pick-App $names; Start-Sleep 1; $r2=Pick-App @('Always'); L "pre $file app=$r1 always=$r2"; Start-Sleep 8; Get-Process soffice,soffice.bin,msedge,mspaint -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2 }
+function Pre-Click($n){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $e=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); if($e){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } }; return $false }
+function Pre-Assoc($file,$names){ Set-Content "$pp\$file" 'x'; Start-Process "$pp\$file"; Start-Sleep 5; $r1=Pre-Click $names[0]; Start-Sleep 1; $r2=Pre-Click 'Always'; L "pre $file app=$r1 always=$r2"; Start-Sleep 8; Get-Process soffice,soffice.bin,msedge,mspaint -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2 }
 Pre-Assoc 'a.pdf' @('Microsoft Edge'); Pre-Assoc 'a.jpg' @('Paint'); Pre-Assoc 'a.docx' @('LibreOffice Writer'); Pre-Assoc 'a.xlsx' @('LibreOffice Calc')
 Start-Sdm; Start-Sleep 3; Dismiss-First
 Kill-Sys
