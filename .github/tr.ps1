@@ -49,15 +49,19 @@ public class Btn {
 }
 '@
 Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+# UIA calls fail with "Unrecognized error" when a window or menu vanishes mid-scan (a download
+# finishing closes its progress window). Retry a few times, then answer empty.
+function UIAFindAll($el,$scope,$cond){ for($i=0;$i -lt 4;$i++){ try { return @($el.FindAll($scope,$cond)) } catch { Start-Sleep -Milliseconds 700 } }; Log "ui: FindAll retried out"; @() }
+function UIAFindFirst($el,$scope,$cond){ for($i=0;$i -lt 4;$i++){ try { return $el.FindFirst($scope,$cond) } catch { Start-Sleep -Milliseconds 700 } }; $null }
 function Press-Ui($win,$name){
   try {
     $root=[System.Windows.Automation.AutomationElement]::RootElement
-    $b=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name)))
+    $b=(UIAFindFirst $root 'Descendants' (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name)))
     if(-not $b){
       Log "ui: no element $name; top windows:"
-      foreach($e in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ Log ("ui: top '"+$e.Current.Name+"' class "+$e.Current.ClassName+" pid "+$e.Current.ProcessId) }
-      $pw=$root.FindFirst('Children',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty,$script:p.Id)))
-      if($pw){ $n=0; foreach($e in $pw.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($n++ -lt 60){ Log ("ui: "+$e.Current.ControlType.ProgrammaticName+" '"+$e.Current.Name+"'") } } }
+      foreach($e in (UIAFindAll $root 'Children' ([System.Windows.Automation.Condition]::TrueCondition))){ Log ("ui: top '"+$e.Current.Name+"' class "+$e.Current.ClassName+" pid "+$e.Current.ProcessId) }
+      $pw=(UIAFindFirst $root 'Children' (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty,$script:p.Id)))
+      if($pw){ $n=0; foreach($e in (UIAFindAll $pw 'Descendants' ([System.Windows.Automation.Condition]::TrueCondition))){ if($n++ -lt 60){ Log ("ui: "+$e.Current.ControlType.ProgrammaticName+" '"+$e.Current.Name+"'") } } }
       return $false
     }
     try { $pat=$b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern); if($pat){ Log "ui: invoking $name"; $pat.Invoke(); Start-Sleep -Milliseconds 500; return $true } } catch {}
@@ -68,7 +72,7 @@ function Press-Ui($win,$name){
 function Tx($x){ if ($lang -eq 'ar') { 998-$x } else { $x } }
 function Fix { Get-Process firefox,chrome,msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; try { $script:p.Refresh(); [WinApi]::MoveWindow($script:p.MainWindowHandle,34,26,930,502,$true) | Out-Null } catch {}; Start-Sleep -Milliseconds 800 }
 function Tb($x,$y){ Fix; Click (Tx $x) $y; Start-Sleep -Seconds 3; return $true }
-function Dismiss { foreach ($n in @('Not now','ليس الآن')) { $c=[System.Windows.Automation.AutomationElement]::RootElement.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); $best=$null; foreach($e in $c){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 30 -and $r.Height -gt 12 -and $r.Y -gt 0 -and ($best -eq $null -or $r.Y -gt $best.Y)){ $best=$r } }; if($best){ Log "dismiss $n at $($best.X),$($best.Y)"; Click ([int]($best.X+$best.Width/2)) ([int]($best.Y+$best.Height/2)); Start-Sleep -Seconds 2 } } }
+function Dismiss { foreach ($n in @('Not now','ليس الآن')) { $c=(UIAFindAll ([System.Windows.Automation.AutomationElement]::RootElement) 'Descendants' (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); $best=$null; foreach($e in $c){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 30 -and $r.Height -gt 12 -and $r.Y -gt 0 -and ($best -eq $null -or $r.Y -gt $best.Y)){ $best=$r } }; if($best){ Log "dismiss $n at $($best.X),$($best.Y)"; Click ([int]($best.X+$best.Width/2)) ([int]($best.Y+$best.Height/2)); Start-Sleep -Seconds 2 } } }
 function ApplyLang {
   Start-App; Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3
   foreach ($f in Get-ChildItem $data -Recurse -File -Filter *.json) { $t = Get-Content $f.FullName -Raw
@@ -116,13 +120,13 @@ public class PW {
 function ProgRects { $o=@(); foreach($s in [PW]::Find($script:p.Id)){ $a=$s.Split(','); $o += [pscustomobject]@{h=[long]$a[0];x=[int]$a[1];y=[int]$a[2];r=[int]$a[3];b=[int]$a[4]} }; $o }
 function DumpP($t){ ProgRects | % { Log ("$t prog at "+$_.x+","+$_.y+" .. "+$_.r+","+$_.b) } }
 function Cascade { $i=0; foreach($w in @(ProgRects)){ [PW]::MoveWindow($w.h, (40+$i*130), (40+$i*70), ($w.r-$w.x), ($w.b-$w.y), $true) | Out-Null; $i++ }; Start-Sleep -Milliseconds 800 }
-function Close-Dlg($title,$btn){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -eq $title){ $b=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$btn))); if($b){ $r=$b.Current.BoundingRectangle; Log "closing '$title' via $btn"; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep -Seconds 2; return $true } } }; $false }
-function Wins { $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($e in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ProcessId -eq $script:p.Id){ $r=$e.Current.BoundingRectangle; $o += [pscustomobject]@{name=$e.Current.Name;x=$r.X;y=$r.Y;w=$r.Width;h=$r.Height;off=$e.Current.IsOffscreen} } }; $o }
+function Close-Dlg($title,$btn){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in (UIAFindAll $root 'Children' ([System.Windows.Automation.Condition]::TrueCondition))){ if($w.Current.Name -eq $title){ $b=(UIAFindFirst $w 'Descendants' (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$btn))); if($b){ $r=$b.Current.BoundingRectangle; Log "closing '$title' via $btn"; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep -Seconds 2; return $true } } }; $false }
+function Wins { $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($e in (UIAFindAll $root 'Children' ([System.Windows.Automation.Condition]::TrueCondition))){ if($e.Current.ProcessId -eq $script:p.Id){ $r=$e.Current.BoundingRectangle; $o += [pscustomobject]@{name=$e.Current.Name;x=$r.X;y=$r.Y;w=$r.Width;h=$r.Height;off=$e.Current.IsOffscreen} } }; $o }
 function ProgWins { Wins | ? { $_.name -notmatch '^Sudan Download Manager|^منزّل' -and $_.w -gt 250 -and -not $_.off } }
 function Dump($t){ Wins | % { Log ("$t win '"+$_.name+"' "+[int]$_.x+","+[int]$_.y+" "+[int]$_.w+"x"+[int]$_.h+" off="+$_.off) } }
 function FindTray {
   $root=[System.Windows.Automation.AutomationElement]::RootElement
-  foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){
+  foreach($e in (UIAFindAll $root 'Descendants' ([System.Windows.Automation.Condition]::TrueCondition))){
     if($e.Current.ControlType.ProgrammaticName -match 'Button'){
       $r=$e.Current.BoundingRectangle
       if($r.Y -gt 600 -and $e.Current.Name -match 'Sudan|SDM|منزّل' -and $e.Current.Name -notmatch 'running windows'){ Log "tray icon candidate: '$($e.Current.Name)' at $([int]$r.X),$([int]$r.Y)"; return $e }
@@ -131,22 +135,22 @@ function FindTray {
   $null }
 function TrayDump {
   $root=[System.Windows.Automation.AutomationElement]::RootElement
-  $n=0; foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){
+  $n=0; foreach($e in (UIAFindAll $root 'Descendants' ([System.Windows.Automation.Condition]::TrueCondition))){
     if($e.Current.ControlType.ProgrammaticName -match 'Button'){ $r=$e.Current.BoundingRectangle
       if($r.Y -gt 600 -and $n++ -lt 60){ Log ("traydump '"+$e.Current.Name+"' class "+$e.Current.ClassName+" "+[int]$r.X+","+[int]$r.Y+" "+[int]$r.Width+"x"+[int]$r.Height) } } } }
 function OpenTrayMenu($shot){
   $b = FindTray
   if (-not $b) { # open the hidden-icons chevron
     $root=[System.Windows.Automation.AutomationElement]::RootElement
-    $ch=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'Show Hidden Icons')))
+    $ch=(UIAFindFirst $root 'Descendants' (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'Show Hidden Icons')))
     if($ch){ $r=$ch.Current.BoundingRectangle; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep -Seconds 2; $b = FindTray }
   }
   if ($b) { $r=$b.Current.BoundingRectangle; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep -Seconds 2; Full $shot; MenuDump; return $true }
   Full "$shot-notfound"; TrayDump; return $false
 }
-function MenuDump { $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.ClassName -match '#32768|Popup|Menu'){ Log ("menu popup: '"+$w.Current.Name+"' class "+$w.Current.ClassName); foreach($e in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ Log ("  popup item "+$e.Current.ControlType.ProgrammaticName+" '"+$e.Current.Name+"'") } } } }
-function PressMenu($pattern){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'MenuItem' -and $e.Current.Name -match $pattern){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Log "menu item '$($e.Current.Name)'"; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } } }; $false }
-function ListMenu { $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'MenuItem'){ Log ("menu entry: '"+$e.Current.Name+"'") } } }
+function MenuDump { $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in (UIAFindAll $root 'Children' ([System.Windows.Automation.Condition]::TrueCondition))){ if($w.Current.ClassName -match '#32768|Popup|Menu'){ Log ("menu popup: '"+$w.Current.Name+"' class "+$w.Current.ClassName); foreach($e in (UIAFindAll $w 'Descendants' ([System.Windows.Automation.Condition]::TrueCondition))){ Log ("  popup item "+$e.Current.ControlType.ProgrammaticName+" '"+$e.Current.Name+"'") } } } }
+function PressMenu($pattern){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($e in (UIAFindAll $root 'Descendants' ([System.Windows.Automation.Condition]::TrueCondition))){ if($e.Current.ControlType.ProgrammaticName -match 'MenuItem' -and $e.Current.Name -match $pattern){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Log "menu item '$($e.Current.Name)'"; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } } }; $false }
+function ListMenu { $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($e in (UIAFindAll $root 'Descendants' ([System.Windows.Automation.Condition]::TrueCondition))){ if($e.Current.ControlType.ProgrammaticName -match 'MenuItem'){ Log ("menu entry: '"+$e.Current.Name+"'") } } }
 Dismiss
 # three downloads, each with its progress window; windows are cascaded aside so the toolbar stays clickable
 foreach ($n in 1..3) {
