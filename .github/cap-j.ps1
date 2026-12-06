@@ -80,17 +80,26 @@ function Tab-Tour($tag,$tabs,$secs){ foreach($t in $tabs){ if(Click-Any $t){ Sta
 function Ctrls($tag){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $names=@(); foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.ProcessId -eq $script:p.Id -and $w.Current.Name -ne 'Sudan Download Manager 1.0.0'){ foreach($e in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.Name){ $names += "$($e.Current.ControlType.ProgrammaticName -replace 'ControlType\.',''):$($e.Current.Name)" } } ; L "WIN $tag : $($w.Current.Name)" } }; L "CTRL $tag : $(($names | Select-Object -First 70) -join ' | ')" }
 function Fast-Dl($file){ Add-Url "http://127.0.0.1:8140/files/$file"; $null = Click-In 'Download File Info' 'Start Download'; Strays; $t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 40){ Start-Sleep 1; $t++ }; $null = Click-In 'Download complete' 'Close'; Start-Sleep 1.5 }
 
+
 Cur-Move 700 500 400; Start-Sleep 1
-function Three { foreach($u in 'sample-video.mp4?kbps=500','linux-sample.iso?kbps=300','relaxing-tone.mp3?kbps=200'){ Add-Url "http://127.0.0.1:8140/slow/$u"; $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 3; $null = Click-Prog 'Hide to the notification area'; Start-Sleep 1.5; Strays } }
-# English first
-Three
-Cur-Move 1890 1050 300; Start-Sleep 2; Snap "$full\banner_en_progress.png"
-# switch to Arabic
+function Dup-Cancel { for($k=0;$k -lt 3;$k++){ if(Win-Exists 'Duplicate download link'){ $null = Click-In 'Duplicate download link' 'Cancel'; Start-Sleep 1 } } }
+function Three { foreach($u in 'sample-video.mp4?kbps=60','linux-sample.iso?kbps=45','relaxing-tone.mp3?kbps=30'){ Add-Url "http://127.0.0.1:8140/slow/$u"; $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 2.5; Dup-Cancel; $null = Click-Prog 'Hide to the notification area'; Start-Sleep 1.5; Dup-Cancel } }
+# switch to Arabic first
 Cur-Click 234 81; Start-Sleep 1; $null = Click-Any 'Language...'; Start-Sleep 3; Snap "$full\banner_lang.png"
-$ws.SendKeys('Arabic'); Start-Sleep 2; Snap "$full\banner_lang2.png"; $null = Click-Any 'OK'; Start-Sleep 4; Snap "$full\banner_ar_a.png"; L (Dump-Ui 'after lang' | Out-String)
-Start-Sleep 5
-[CapU]::MoveWindow($script:p.MainWindowHandle,60,40,1500,900,$true) | Out-Null; Start-Sleep 2
-Cur-Move 1890 1050 300; Snap "$full\banner_ar_b.png"
-Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
+$ws.SendKeys('Arabic'); Start-Sleep 2; Snap "$full\banner_lang2.png"
+$ws.SendKeys('{DOWN}'); Start-Sleep 1; Snap "$full\banner_lang3.png"
+$null = Click-Any 'OK'; Start-Sleep 5; Snap "$full\banner_ar_a.png"; L (Dump-Ui 'after lang' | Out-String)
+Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
 Start-Sdm; Start-Sleep 3; Kill-Sys; Dismiss-First; Cur-Move 1890 1050 300; Start-Sleep 2; Snap "$full\banner_ar_restart.png"
+Three
+Cur-Move 1890 1050 300; Start-Sleep 3; Snap "$full\banner_ar_progress.png"
+Start-Sleep 20; Snap "$full\banner_ar_progress2.png"
+Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
+Start-Sdm; Start-Sleep 3; Kill-Sys; Dismiss-First
+Cur-Click 234 81; Start-Sleep 1; $null = Click-Any 'Language...'; Start-Sleep 3; $ws.SendKeys('English'); Start-Sleep 2; $ws.SendKeys('{DOWN}'); $null = Click-Any 'OK'; Start-Sleep 4
+Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
+Start-Sdm; Start-Sleep 3; Kill-Sys; Dismiss-First
+Three
+Cur-Move 1890 1050 300; Start-Sleep 3; Snap "$full\banner_en_progress.png"
+Start-Sleep 15; Snap "$full\banner_en_progress2.png"
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
