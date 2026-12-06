@@ -72,11 +72,11 @@ function Strays { Start-Sleep 2; $n2=0; while((Win-Exists 'Enter new address to 
 function Click-Prog($name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -match '^\d+%'){ $e=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } else { L "no $name in $($w.Current.Name)"; foreach($d in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($d.Current.Name -and $d.Current.ControlType.ProgrammaticName -match 'Button'){ L "  btn $($d.Current.Name)" } } } } }; return $false }
 # scene 05c pause / resume
 Rec-Start "$full\scene_05_pause.mp4" 60
-Add-Url 'http://127.0.0.1:8140/slow/sample-video.mp4?kbps=1100'
+Add-Url 'http://127.0.0.1:8140/slow/sample-video.mp4?kbps=150'
 $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 3; Snap "$full\scene_05_pause_a.png"; L (Dump-Ui 'pause a' | Out-String)
 function Prog-Has($name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -match '^\d+%'){ if($w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name)))){ return $true } } }; return $false }
-for($k=0;$k -lt 4 -and -not (Prog-Has 'Resume');$k++){ $ok = Click-Prog 'Pause'; if(-not $ok){ $ok = Click-Any 'Pause' }; L "pause click $ok try $k"; Start-Sleep 2.5 }; Start-Sleep 2; Snap "$full\scene_05_pause_b.png"
-$ok = Click-Prog 'Resume'; if(-not $ok){ $ok = Click-Any 'Resume' }; L "resume click $ok"; Start-Sleep 5; Snap "$full\scene_05_pause_c.png"; L (Dump-Ui 'pause c' | Out-String)
+Cur-Click 442 259; Start-Sleep 4; Snap "$full\scene_05_pause_b.png"; L 'pause by coordinates'
+Cur-Click 442 259; Start-Sleep 5; Snap "$full\scene_05_pause_c.png"; L (Dump-Ui 'pause c' | Out-String)
 $t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 60){ Start-Sleep 1; $t++ }; Snap "$full\scene_05_pause_d.png"
 Rec-Stop
 $null = Click-In 'Download complete' 'Close'; Start-Sleep 2

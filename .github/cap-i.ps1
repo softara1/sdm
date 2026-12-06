@@ -85,7 +85,7 @@ Snap "$full\i_list.png"
 # categories + find
 Rec-Start "$full\scene_16_categories.mp4" 60
 foreach($c in 'Documents','Compressed','Music','Video','Programs','Unfinished','Finished','Queues','All Downloads'){ if(Click-Any $c){ Start-Sleep 1.8; Snap "$full\i_cat_$($c -replace ' ','').png" } else { L "cat $c not found" } }
-Cur-Click 177 81; Start-Sleep 1; $null = Click-Any 'Find'; Start-Sleep 2; Snap "$full\i_find.png"; Ctrls 'find'; $ws.SendKeys('sample'); Start-Sleep 1.5; Snap "$full\i_find2.png"; $ws.SendKeys('{ENTER}'); Start-Sleep 2; Snap "$full\i_find3.png"; $ws.SendKeys('{ESC}'); Start-Sleep 1
+Cur-Click 177 81; Start-Sleep 1; $null = Click-Any 'Find'; Start-Sleep 2; Snap "$full\i_find.png"; Ctrls 'find'; $ws.SendKeys('sample'); Start-Sleep 1.5; Snap "$full\i_find2.png"; $ws.SendKeys('{ENTER}'); Start-Sleep 2; Snap "$full\i_find3.png"; $null = Click-Any 'Cancel'; Start-Sleep 1
 Rec-Stop
 # tasks items
 $items=@('Add batch download','Link grabber...','RSS feeds...','Show drop target','Download video from a page...','Torrent settings...','Add magnet link...','Open torrent file...')
@@ -93,3 +93,5 @@ foreach($it in $items){ $tag=($it -replace '[^A-Za-z]',''); Rec-Start "$full\sce
 foreach($sub in 'Export','Import'){ Cur-Click 89 81; Start-Sleep 1; $null = Click-Any $sub; Start-Sleep 1.5; Snap "$full\i_$sub.png"; L (((MenuRects) | % { $_[0] }) -join ' | '); $ws.SendKeys('{ESC}{ESC}'); Start-Sleep 1 }
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
 # r
+
+# r2
