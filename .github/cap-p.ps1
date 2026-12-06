@@ -47,8 +47,7 @@ Kill-Sys
 $ws.SendKeys('{ESC}'); Kill-Sys; Snap "$full\base_150.png"
 function Click-Any($name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $e=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } }; return $false }
 Start-Sleep 1
+[CapU]::MoveWindow($script:p.MainWindowHandle,20,20,1880,1040,$true) | Out-Null; Start-Sleep 3
 Snap "$full\z_main.png"
-$ws.SendKeys('{ESC}')
-foreach($pt in @(@(1124,156),@(1100,150),@(1150,160))){ Cur-Click $pt[0] $pt[1]; Start-Sleep 3; Snap "$full\z_opt_$($pt[0]).png"; if(Win-Exists 'Options'){ L 'options open'; break } }
-Cur-Click 234 60; Start-Sleep 1; Snap "$full\z_menu.png"
+foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'MenuItem'){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ L "bar: $($e.Current.Name) at $([int]$r.X),$([int]$r.Y) $([int]$r.Width)x$([int]$r.Height)" } } }
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
