@@ -88,3 +88,4 @@ Start-Sleep 2; Snap "$full\scene_05_broken_a.png"; L (Dump-Ui 'broken a' | Out-S
 $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 4; Snap "$full\scene_05_broken_b.png"; L (Dump-Ui 'broken b' | Out-String)
 Start-Sleep 3; Snap "$full\scene_05_broken_c.png"; Rec-Stop
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
+# f rerun
