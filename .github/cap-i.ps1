@@ -92,3 +92,4 @@ $items=@('Add batch download','Link grabber...','RSS feeds...','Show drop target
 foreach($it in $items){ $tag=($it -replace '[^A-Za-z]',''); Rec-Start "$full\scene_i_$tag.mp4" 60; Cur-Click 89 81; Start-Sleep 1; if(Click-Any $it){ Start-Sleep 3; Snap "$full\i_$tag.png"; Ctrls $tag; Start-Sleep 2; if($tag -eq 'RSSfeeds'){ $null = Click-In 'RSS feeds' 'Close' } else { $null = Click-Any 'Cancel' } } else { L "item $it not found" }; Rec-Stop; $ws.SendKeys('{ESC}'); Start-Sleep 1; $ws.SendKeys('{ESC}'); Start-Sleep 1; Kill-Sys }
 foreach($sub in 'Export','Import'){ Cur-Click 89 81; Start-Sleep 1; $null = Click-Any $sub; Start-Sleep 1.5; Snap "$full\i_$sub.png"; L (((MenuRects) | % { $_[0] }) -join ' | '); $ws.SendKeys('{ESC}{ESC}'); Start-Sleep 1 }
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
+# r
