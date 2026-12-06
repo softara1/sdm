@@ -95,7 +95,7 @@ $ws.SendKeys('{ESC}'); Start-Sleep 1
 Rec-Stop
 foreach($cand in 'Properties','File properties','Checksum','Calculate checksum','Verify checksum','Extract','Open File Properties'){
   Cur-RClick 400 205; Start-Sleep 1
-  if(Click-Any $cand){ Start-Sleep 3; Snap "$full\m_ctx_$($cand -replace ' ','').png"; Ctrls $cand; $ws.SendKeys('{ESC}'); Start-Sleep 1; $null = Click-Any 'Close'; $null = Click-Any 'Cancel'; Start-Sleep 1 } else { L "ctx item $cand not found"; $ws.SendKeys('{ESC}'); Start-Sleep 1 }
+  if(Click-Any $cand){ Start-Sleep 3; Snap "$full\m_ctx_$($cand -replace ' ','').png"; Ctrls $cand; $ws.SendKeys('{ESC}'); Start-Sleep 1; $null = Click-Any 'Cancel'; Start-Sleep 1 } else { L "ctx item $cand not found"; $ws.SendKeys('{ESC}'); Start-Sleep 1 }
 }
 
 foreach($pair in @(@('Verify checksum...',205),@('Extract',238))){
@@ -103,7 +103,7 @@ foreach($pair in @(@('Verify checksum...',205),@('Extract',238))){
   Rec-Start "$full\scene_19_$tag.mp4" 60
   Cur-RClick 400 $pair[1]; Start-Sleep 1; $hit=@(MenuRects) | ? { $_[0] -like "$($pair[0].TrimEnd('.'))*" } | Select-Object -First 1
   if($hit){ Cur-Click $hit[1] $hit[2]; Start-Sleep 3; Snap "$full\m19_${tag}_a.png"; Ctrls $tag; L (Dump-Ui $tag | Out-String); Start-Sleep 3; Snap "$full\m19_${tag}_b.png" } else { L "no $($pair[0])"; Snap "$full\m19_${tag}_none.png" }
-  Rec-Stop; $ws.SendKeys('{ESC}'); $null = Click-Any 'Close'; $null = Click-Any 'Cancel'; Start-Sleep 1
+  Rec-Stop; $ws.SendKeys('{ESC}'); $null = Click-Any 'Cancel'; Start-Sleep 1
 }
 # export / import
 foreach($sub in 'Export','Import'){

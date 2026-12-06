@@ -89,10 +89,12 @@ python -m pip install libtorrent 2>&1 | Select-Object -Last 2 | % { L $_ }
 Start-Process python -ArgumentList "$PSScriptRoot\cap-seed.py",$sd,300000 -WindowStyle Hidden -RedirectStandardOutput "$full\seed.log" -RedirectStandardError "$full\seed.err"
 for($i=0;$i -lt 60 -and -not (Test-Path "$sd\open-sample-pack.torrent");$i++){ Start-Sleep 2 }
 Start-Sleep 5; L ("seed log: " + (Get-Content "$full\seed.log","$full\seed.err" -ErrorAction SilentlyContinue -Raw)); L "torrent exists: $(Test-Path "$sd\open-sample-pack.torrent")"
+try { $pg=(Invoke-WebRequest 'https://cdimage.debian.org/debian-cd/current/amd64/bt-cd/' -UseBasicParsing).Links | ? { $_.href -like '*netinst.iso.torrent' } | Select-Object -First 1; if($pg){ Invoke-WebRequest ('https://cdimage.debian.org/debian-cd/current/amd64/bt-cd/'+$pg.href) -OutFile "$sd\debian.torrent" -UseBasicParsing; L "debian torrent: $($pg.href) $((Get-Item "$sd\debian.torrent").Length)" } } catch { L "debian torrent fetch failed: $_" }
+$tor = if(Test-Path "$sd\debian.torrent"){ "$sd\debian.torrent" } else { "$sd\open-sample-pack.torrent" }
 Hide-Term
 Rec-Start "$full\scene_08_torrent.mp4" 60
 Cur-Click 89 81; Start-Sleep 1
-Start-Sleep 2; if((Click-Any 'Open torrent file...') -or $true){ if(-not (Win-Exists 'Open torrent file')){ Cur-Click 163 126; Start-Sleep 2 }; Start-Sleep 3; Snap "$full\l_open_a.png"; Ctrls 'open torrent'; Set-Clipboard -Value "$sd\open-sample-pack.torrent"; $ws.SendKeys('^v'); Start-Sleep 1; Snap "$full\l_open_b.png"; $ws.SendKeys('{ENTER}'); Start-Sleep 4; Snap "$full\l_open_c.png"; Ctrls 'torrent dialog'; L (Dump-Ui 'torrent dlg' | Out-String)
+Start-Sleep 2; if((Click-Any 'Open torrent file...') -or $true){ if(-not (Win-Exists 'Open torrent file')){ Cur-Click 163 126; Start-Sleep 2 }; Start-Sleep 3; Snap "$full\l_open_a.png"; Ctrls 'open torrent'; Set-Clipboard -Value $tor; $ws.SendKeys('^v'); Start-Sleep 1; Snap "$full\l_open_b.png"; $ws.SendKeys('{ENTER}'); Start-Sleep 4; Snap "$full\l_open_c.png"; Ctrls 'torrent dialog'; L (Dump-Ui 'torrent dlg' | Out-String)
   if(Click-In 'Add torrent' 'Download Now'){ L 'torrent clicked Download Now (Add torrent)' } else { L 'Add torrent Download Now not found' }
   Start-Sleep 4; Snap "$full\l_open_d.png"; Ctrls 'after start' }
 for($k=1;$k -le 8;$k++){ Start-Sleep 10; Snap "$full\l_prog_$k.png" }
