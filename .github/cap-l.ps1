@@ -101,3 +101,4 @@ for($k=1;$k -le 8;$k++){ Start-Sleep 10; Snap "$full\l_prog_$k.png" }
 Rec-Stop
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
 # r2
+# l rerun
