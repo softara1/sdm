@@ -68,6 +68,7 @@ function Cycle([string]$tag,[string]$file,[int]$mb){
 
 function Click-Any($name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $e=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } }; return $false }
 function Add-Url($url){ Set-Clipboard -Value $url; Kill-Sys; for($try=0;$try -lt 3 -and -not (Win-Exists 'Download File Info');$try++){ if(-not (Win-Exists 'Enter new address to download')){ Cur-Click 100 122; for($w=0;$w -lt 8 -and -not (Win-Exists 'Enter new address to download');$w++){ Start-Sleep 0.5 } }; Start-Sleep 1; $null = Click-In 'Enter new address to download' 'OK'; for($w=0;$w -lt 10 -and -not (Win-Exists 'Download File Info');$w++){ Start-Sleep 0.5 } } }
+function Click-Prog($name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -match '^\d+%'){ $e=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } else { L "no $name in $($w.Current.Name)"; foreach($d in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($d.Current.Name -and $d.Current.ControlType.ProgrammaticName -match 'Button'){ L "  btn $($d.Current.Name)" } } } } }; return $false }
 # scene 05b broken link
 Rec-Start "$full\scene_05_broken.mp4" 60
 Cur-Move 700 500 400; Start-Sleep 1
@@ -78,10 +79,10 @@ Start-Sleep 3; Snap "$full\scene_05_broken_c.png"; Rec-Stop
 $ws.SendKeys('{ESC}'); Start-Sleep 1; foreach($b in 'OK','Close','Cancel'){ $null = Click-Any $b }
 # scene 05c pause / resume
 Rec-Start "$full\scene_05_pause.mp4" 60
-Add-Url 'http://127.0.0.1:8140/slow/sample-video.mp4?kbps=3000'
-$null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 5; Snap "$full\scene_05_pause_a.png"; L (Dump-Ui 'pause a' | Out-String)
-$ok = Click-Any 'Pause'; L "pause click $ok"; Start-Sleep 4; Snap "$full\scene_05_pause_b.png"
-$ok = Click-Any 'Resume'; L "resume click $ok"; Start-Sleep 5; Snap "$full\scene_05_pause_c.png"; L (Dump-Ui 'pause c' | Out-String)
+Add-Url 'http://127.0.0.1:8140/slow/sample-video.mp4?kbps=700'
+$null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 6; Snap "$full\scene_05_pause_a.png"; L (Dump-Ui 'pause a' | Out-String)
+$ok = Click-Prog 'Pause'; L "pause click $ok"; Start-Sleep 4; Snap "$full\scene_05_pause_b.png"
+$ok = Click-Prog 'Resume'; L "resume click $ok"; Start-Sleep 5; Snap "$full\scene_05_pause_c.png"; L (Dump-Ui 'pause c' | Out-String)
 $t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 60){ Start-Sleep 1; $t++ }; Snap "$full\scene_05_pause_d.png"
 Rec-Stop
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
