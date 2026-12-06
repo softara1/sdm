@@ -107,3 +107,4 @@ Cur-Click 234 81; Start-Sleep 1; $null = Click-Any 'Language...'; Start-Sleep 3;
 Rec-Stop
 $ws.SendKeys('{ESC}')
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
+# h rerun
