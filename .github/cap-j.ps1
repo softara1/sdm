@@ -83,8 +83,9 @@ function Fast-Dl($file){ Add-Url "http://127.0.0.1:8140/files/$file"; $null = Cl
 
 Cur-Move 700 500 400; Start-Sleep 1
 function Dup-Cancel { for($k=0;$k -lt 3;$k++){ if(Win-Exists 'Duplicate download link'){ $null = Click-In 'Duplicate download link' 'Cancel'; Start-Sleep 1 } } }
-function Three { foreach($u in 'sample-video.mp4?kbps=12','linux-sample.iso?kbps=9','relaxing-tone.mp3?kbps=7'){ Add-Url "http://127.0.0.1:8140/slow/$u"; $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 2.5; Dup-Cancel; $null = Click-Prog 'Hide to the notification area'; Start-Sleep 1.5; Dup-Cancel } }
+function Three { foreach($u in 'sample-video.mp4?kbps=10','sample-video2.mp4?kbps=8','sample-video3.mp4?kbps=6'){ Add-Url "http://127.0.0.1:8140/slow/$u"; $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 2.5; Dup-Cancel; $null = Click-Prog 'Hide to the notification area'; Start-Sleep 1.5; Dup-Cancel } }
 Dismiss-First
+Copy-Item C:\capsrv\sample-video.mp4 C:\capsrv\sample-video2.mp4; Copy-Item C:\capsrv\sample-video.mp4 C:\capsrv\sample-video3.mp4
 Three
 Cur-Move 1890 1050 300; Start-Sleep 3; Snap "$full\banner_en_progress.png"
 Start-Sleep 12; Snap "$full\banner_en_progress2.png"
