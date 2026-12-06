@@ -5289,7 +5289,7 @@ impl App {
                     self.updates = Some(crate::help::Updates::check(&self.rt, ctx));
                 }
             }
-            Cmd::About => self.about = Some(crate::help::About),
+            Cmd::About => self.about = Some(crate::help::About::new()),
             Cmd::Support => crate::help::support(),
             Cmd::TellFriend => {
                 if self.tell_friend.is_none() {
@@ -7940,10 +7940,16 @@ impl App {
                 Outcome::Closed => self.extension = None,
             }
         }
-        if let Some(d) = &mut self.about
-            && !matches!(d.show(ctx), Outcome::Open)
-        {
-            self.about = None;
+        if let Some(d) = &mut self.about {
+            match d.show(ctx) {
+                Outcome::Open => {}
+                // About's Check for updates: close it and open the check.
+                Outcome::Done(true) => {
+                    self.about = None;
+                    self.run(Cmd::CheckUpdates, None, ctx);
+                }
+                _ => self.about = None,
+            }
         }
         let mut weekly = self.settings.update_check;
         let mut close_for_update = false;

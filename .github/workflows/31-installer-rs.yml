@@ -1,5 +1,5 @@
 name: installer-rs
-# rev: v4-about-plain-version
+# rev: v5-about-tray-removals
 # Builds SDM's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # for the record.
 on:
@@ -199,6 +199,96 @@ jobs:
           name: installer-rs
           path: capture/
           retention-days: 7
+  # Upgrade-in-place proof (the owner's question): the previous release's installer goes in,
+  # a download is seeded in its list, the app is left RUNNING, and this build's installer goes
+  # over it. Everything the user keeps must survive: the list, the settings, the associations,
+  # the shortcuts, the extension. Any miss fails the job.
+  upgrade-proof:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    needs: installer
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-rs
+          path: new
+      - name: Previous installer (v4, run 47610678848)
+        uses: actions/download-artifact@v4
+        with:
+          name: installer-rs
+          path: old
+          run-id: 47610678848
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Upgrade proof
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture | Out-Null
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing,UIAutomationClient,UIAutomationTypes
+          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class U0 { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e); [DllImport("user32.dll")] public static extern bool MoveWindow(System.IntPtr h,int x,int y,int w,int ht,bool r); }'
+          function Click($x,$y){ [U0]::SetCursorPos($x,$y) | Out-Null; Start-Sleep -Milliseconds 300; [U0]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [U0]::mouse_event(4,0,0,0,[UIntPtr]::Zero) }
+          function Snap($n){ Start-Sleep -Milliseconds 700; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture\upgrade-$n.png"); $g.Dispose(); $im.Dispose() }
+          $ok = @()
+          function Res($n,$good,$d){ $script:ok += "$(if($good){'PASS'}else{'FAIL'}) $n $d"; if(-not $good){ $script:bad = $true } }
+          $script:bad = $false
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\SDM'
+          $data = Join-Path $env:APPDATA 'sdm'
+
+          '== install the OLD build (v4) ==' | Add-Content capture\upgrade-proof.txt
+          Start-Process (Resolve-Path old\SDM-setup.exe) -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          Res 'old installer ran' (Test-Path "$app\sdm.exe") ''
+          $h1 = (Get-FileHash "$app\sdm.exe").Hash
+          "old exe sha256: $h1" | Add-Content capture\upgrade-proof.txt
+
+          '== seed: one download in the list, then leave SDM running ==' | Add-Content capture\upgrade-proof.txt
+          $p = Start-Process "$app\sdm.exe" -PassThru; Start-Sleep -Seconds 10
+          # a first-start dialog, if any, is dismissed
+          $root = [System.Windows.Automation.AutomationElement]::RootElement
+          foreach($n in @('Not now')){ $c=$root.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); foreach($e in $c){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 30){ Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep -Seconds 2 } } }
+          [U0]::MoveWindow($p.MainWindowHandle,34,26,930,502,$true) | Out-Null; Start-Sleep -Milliseconds 800
+          Set-Clipboard -Value 'http://127.0.0.1:9/seed-old.bin'
+          Click 66 105; Start-Sleep -Seconds 3
+          (New-Object -ComObject WScript.Shell).SendKeys('{ENTER}'); Start-Sleep -Seconds 5
+          $b = $root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'Start Download')))
+          if($b){ try { $pat=$b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern); $pat.Invoke() } catch { $r=$b.Current.BoundingRectangle; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)) } }
+          Start-Sleep -Seconds 5
+          Snap '01-seeded'
+          $dj = Join-Path $data 'downloads.json'
+          Res 'seed download recorded' ((Test-Path $dj) -and ((Get-Content $dj -Raw) -match 'seed-old')) (Get-ChildItem $data -ErrorAction SilentlyContinue | Out-String)
+          $seed = if (Test-Path $dj) { (Get-FileHash $dj).Hash } else { '' }
+          "downloads.json after seed: $seed" | Add-Content capture\upgrade-proof.txt
+
+          '== install the NEW build over it, SDM still running ==' | Add-Content capture\upgrade-proof.txt
+          $runningBefore = -not $p.HasExited
+          "sdm running at upgrade time: $runningBefore" | Add-Content capture\upgrade-proof.txt
+          Start-Process (Resolve-Path new\SDM-setup.exe) -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          Res 'new installer ran over the old install' (Test-Path "$app\sdm.exe") ''
+          $h2 = (Get-FileHash "$app\sdm.exe").Hash
+          "new exe sha256: $h2" | Add-Content capture\upgrade-proof.txt
+          Res 'the exe was replaced by the new build' ($h1 -ne $h2) ''
+          Res 'user data survived (download list kept)' ((Test-Path $dj) -and ((Get-Content $dj -Raw) -match 'seed-old')) ''
+          Res 'torrent association kept' ((Test-Path 'HKCU:\SOFTWARE\Classes\SDM.torrent') -or (Test-Path 'HKLM:\SOFTWARE\Classes\SDM.torrent')) ''
+          $mag = (Get-ItemProperty 'HKCU:\SOFTWARE\Classes\magnet' -ErrorAction SilentlyContinue).'URL Protocol'; if(-not $mag){ $mag = (Get-ItemProperty 'HKLM:\SOFTWARE\Classes\magnet' -ErrorAction SilentlyContinue).'URL Protocol' }
+          Res 'magnet association kept' ($null -ne $mag) ''
+          $lnk = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Sudan Download Manager.lnk'
+          Res 'start menu shortcut kept' (Test-Path $lnk) $lnk
+          Res 'browser extension files kept' ((Test-Path "$app\extension\chromium\manifest.json") -and (Test-Path "$app\extension\sdm-firefox.xpi")) ''
+
+          '== the upgraded app runs ==' | Add-Content capture\upgrade-proof.txt
+          Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2
+          $p2 = Start-Process "$app\sdm.exe" -PassThru; Start-Sleep -Seconds 10
+          Res 'upgraded SDM starts' (-not $p2.HasExited) ''
+          Snap '02-after-upgrade'
+          Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+
+          $ok | Add-Content capture\upgrade-proof.txt
+          if ($script:bad) { throw 'upgrade proof failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upgrade-proof
+          path: capture/
+          retention-days: 7
+
 # build 10 softara
 # build 11
 # sdm

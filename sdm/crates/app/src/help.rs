@@ -20,6 +20,10 @@ pub const FORUM: &str = "https://softara.yoo7.com/";
 const LATEST: &str = "https://api.github.com/repos/softara1/sdm/releases/latest";
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const COMMIT: &str = env!("SDM_COMMIT");
+/// The build's own date (DD/MM/YYYY, stamped at compile time, build.rs), shown in About.
+pub const BUILD_DATE: &str = env!("SDM_BUILD_DATE");
+/// Awad Alsudani's blog: About's footer link on his name.
+pub const BLOG: &str = "https://almoatn.blogspot.com/";
 /// While SDM runs, the automatic check comes again this often (it also checks at every start).
 pub const CHECK_EVERY: i64 = 24 * 3600;
 /// The check at start waits this long (the window, the list and the downloads first).
@@ -764,137 +768,267 @@ fn link_texts(line: &str) -> String {
 // ---------------------------------------------------------------------------------------------
 // About
 
-pub struct About;
+/// Help → About SDM: the window's design, as the owner approved it (a mock he saw first): a
+/// deep-green banner with the logo on a white disc, the version with its build number and
+/// date, a green Check for updates, the GPL line, the buttons row, Source code, and the
+/// two-credit footer (each name itself a link, no address shown) over a Sudanese tricolor
+/// edge. No seal, no waves: he asked for both out (and out of the installer too).
+pub struct About {
+    /// Check for updates was pressed: the window closes and the app opens the check.
+    check: bool,
+}
 
 impl About {
-    pub fn show(&mut self, ctx: &egui::Context) -> Outcome<()> {
-        // A long translation pushes the links and OK down; the window grows with them.
+    pub fn new() -> Self {
+        Self { check: false }
+    }
+
+    pub fn show(&mut self, ctx: &egui::Context) -> Outcome<bool> {
+        const W: f32 = 440.0;
+        const H: f32 = 344.0;
+        const HEADER: f32 = 152.0;
         let extra = crate::dialogs::grow_extra(ctx, "about");
-        window(
+        let mut check = false;
+        let mut close = false;
+        let out: Outcome<()> = window(
             ctx,
             "about",
             "About SDM",
-            [420.0, 236.0 + extra],
+            [W, H + extra],
             false,
             winui::BG(),
             |ui, o| {
                 let p = ui.painter().clone();
-                let ink = winui::TEXT();
-                winui::stamp(
-                    ui,
-                    egui::Rect::from_min_size(
-                        pos2(o.x + 420.0 - 150.0, o.y + 40.0),
-                        egui::vec2(130.0, 130.0),
-                    ),
-                    26,
+                let cx = o.x + W / 2.0;
+                let white = egui::Color32::WHITE;
+                // The banner: deep green, darker to the bottom.
+                winui::fill_shaded(
+                    &p,
+                    winui::r(o, 0.0, 0.0, W, HEADER),
+                    0.0,
+                    &[
+                        (0.0, egui::Color32::from_rgb(0x11, 0x6b, 0x26)),
+                        (1.0, egui::Color32::from_rgb(0x07, 0x3d, 0x12)),
+                    ],
                 );
+                // The logo on a white disc.
+                let disc = pos2(cx, o.y + 54.0);
+                p.circle_filled(disc, 32.0, white);
                 egui::Image::from_bytes(
                     "bytes://mdm-48.png",
                     include_bytes!("../assets/icons/app/mdm-48.png"),
                 )
-                .paint_at(ui, winui::r(o, 16.0, 16.0, 48.0, 48.0));
-                winui::text(
-                    &p,
-                    o.x + 80.0,
-                    o.y + 28.0,
+                .paint_at(ui, egui::Rect::from_center_size(disc, vec2(48.0, 48.0)));
+                // The name, then the version with the build number and the build's date.
+                p.text(
+                    pos2(cx, o.y + 108.0),
+                    egui::Align2::CENTER_CENTER,
                     crate::i18n::t("Sudan Download Manager"),
-                    ink,
+                    winui::tahoma_title(),
+                    white,
                 );
                 let version = crate::i18n::fmt(
-                    crate::i18n::t("Version {version}"),
-                    &[("version", VERSION)],
+                    crate::i18n::t("Version {version} Build {build} ({date})"),
+                    &[("version", VERSION), ("build", "1"), ("date", BUILD_DATE)],
                 );
                 // Copyable: bug reports ask for it.
-                let rect = winui::text(&p, o.x + 80.0, o.y + 46.0, &version, winui::MUTED());
-                winui::copyable(ui, rect, "about-version", &version, false);
-                let lines = winui::paragraph(
-                    &p,
-                    o.x + 80.0,
-                    o.y + 72.0,
-                    crate::i18n::t(
-                        "The download manager you already know, rebuilt to be faster. Free and open source under the GNU GPL, version 3 or later. Videos are found by yt-dlp; torrents run on librqbit.",
-                    ),
-                    ink,
-                    o.x + 404.0,
-                    13.0,
+                let vrect = egui::Rect::from_center_size(
+                    pos2(cx, o.y + 132.0),
+                    vec2(winui::text_width(&p, &version) + 4.0, 16.0),
                 );
-                // The links in a row, 18 px apart; one that would pass the paragraph's right
-                // edge (a long translation) starts the next row.
-                let (mut x, mut y) = (o.x + 80.0, o.y + 72.0 + 13.0 * lines as f32 + 14.0);
-                let mut place = |label: &str| {
-                    let w = winui::text_width(&p, crate::i18n::t(label));
-                    if x > o.x + 80.0 && x + w > o.x + 404.0 {
-                        (x, y) = (o.x + 80.0, y + 16.0);
-                    }
-                    let at = (x, y);
-                    x += w + 18.0;
-                    at
+                p.text(
+                    pos2(cx, o.y + 132.0),
+                    egui::Align2::CENTER_CENTER,
+                    &version,
+                    winui::tahoma(),
+                    egui::Color32::from_rgb(0xdc, 0xef, 0xe1),
+                );
+                winui::copyable(ui, vrect, "about-version", &version, false);
+                // Check for updates: the one green button, centred under the banner.
+                let label = crate::i18n::t("Check for updates");
+                let bw = winui::text_width(&p, &label) + 40.0;
+                let brect = winui::r(o, (W - bw) / 2.0, HEADER + 16.0, bw, 26.0);
+                let resp = ui.interact(brect, ui.id().with("about-check"), egui::Sense::click());
+                let fill = if resp.hovered() {
+                    egui::Color32::from_rgb(0x13, 0x7d, 0x2d)
+                } else {
+                    egui::Color32::from_rgb(0x0e, 0x66, 0x22)
                 };
-                let (home, source, credits) = (
-                    place("Home page"),
-                    place("Source code"),
-                    place("Licenses and credits"),
+                p.rect_filled(brect, 4.0, fill);
+                p.text(
+                    brect.center(),
+                    egui::Align2::CENTER_CENTER,
+                    &label,
+                    winui::tahoma_bold(),
+                    white,
                 );
-                if winui::link(ui, &p, home.0, home.1, "Home page", "home") {
-                    open_page("");
+                if resp.clicked() {
+                    check = true;
                 }
-                if winui::link(ui, &p, source.0, source.1, "Source code", "source") {
+                // The GPL line.
+                p.text(
+                    pos2(cx, o.y + HEADER + 62.0),
+                    egui::Align2::CENTER_CENTER,
+                    crate::i18n::t("Free and open source software, GNU GPL v3"),
+                    winui::tahoma(),
+                    winui::MUTED(),
+                );
+                // The buttons row, centred; a long translation wraps: three over two.
+                let row: [&str; 5] = ["OK", "License", "Acknowledgments", "Home page", "Support SDM"];
+                let widths: Vec<f32> = row
+                    .iter()
+                    .map(|&l| (winui::text_width(&p, crate::i18n::t(l)) + 22.0).max(52.0))
+                    .collect();
+                let gap = 8.0;
+                let total: f32 = widths.iter().sum::<f32>() + gap * 4.0;
+                let one_row = total <= W - 24.0;
+                let rows: [&[usize]; 2] = if one_row {
+                    [&[0, 1, 2, 3, 4], &[]]
+                } else {
+                    [&[0, 1, 2], &[3, 4]]
+                };
+                let mut clicked = 255usize;
+                for (r, ids) in rows.iter().enumerate() {
+                    if ids.is_empty() {
+                        continue;
+                    }
+                    let rw: f32 =
+                        ids.iter().map(|&i| widths[i]).sum::<f32>() + gap * (ids.len() - 1) as f32;
+                    let mut x = cx - rw / 2.0;
+                    let y = o.y + HEADER + 82.0 + 27.0 * r as f32;
+                    for &i in ids.iter() {
+                        let kind = if i == 0 {
+                            ButtonKind::Default
+                        } else {
+                            ButtonKind::Normal
+                        };
+                        if winui::button(
+                            ui,
+                            winui::r(o, x - o.x, y - o.y, widths[i], 21.0),
+                            crate::i18n::t(row[i]),
+                            kind,
+                            false,
+                            None,
+                        )
+                        .clicked()
+                        {
+                            clicked = i;
+                        }
+                        x += widths[i] + gap;
+                    }
+                }
+                let row_end_y = o.y + HEADER + 82.0 + if one_row { 0.0 } else { 27.0 };
+                match clicked {
+                    0 => close = true,
+                    // License: the GPL text shipped next to the program; the repository's else.
+                    1 => {
+                        let local = std::env::current_exe()
+                            .ok()
+                            .and_then(|e| e.parent().map(|d| d.join("LICENSE.txt")))
+                            .filter(|f| f.exists());
+                        match local {
+                            Some(f) => crate::launch::open(f),
+                            None => crate::launch::open(format!("{REPO}/blob/main/sdm/LICENSE")),
+                        }
+                    }
+                    // Acknowledgments: the notices shipped next to the program.
+                    2 => {
+                        let local = std::env::current_exe()
+                            .ok()
+                            .and_then(|e| e.parent().map(|d| d.join("ATTRIBUTION.txt")))
+                            .filter(|f| f.exists());
+                        match local {
+                            Some(f) => crate::launch::open(f),
+                            None => {
+                                crate::launch::open(format!("{REPO}/blob/main/sdm/ATTRIBUTION.md"))
+                            }
+                        }
+                    }
+                    3 => open_page(""),
+                    4 => support(),
+                    _ => {}
+                }
+                // Source code: the one plain link under the buttons.
+                let sy = row_end_y + 34.0;
+                let sw = winui::text_width(&p, crate::i18n::t("Source code"));
+                if winui::link(ui, &p, cx - sw / 2.0, sy, "Source code", "source") {
                     crate::launch::open(REPO);
                 }
-                if winui::link(
-                    ui,
-                    &p,
-                    credits.0,
-                    credits.1,
-                    "Licenses and credits",
-                    "credits",
-                ) {
-                    // The notices shipped next to the program; the repository's copy if absent.
-                    let local = std::env::current_exe()
-                        .ok()
-                        .and_then(|e| e.parent().map(|d| d.join("ATTRIBUTION.txt")))
-                        .filter(|f| f.exists());
-                    match local {
-                        Some(f) => crate::launch::open(f),
-                        None => crate::launch::open(format!("{REPO}/blob/main/sdm/ATTRIBUTION.md")),
+                // The footer: every name itself the link, no address shown. Reading order:
+                // the right-to-left languages read it from the right.
+                let fy = sy + 30.0;
+                let copy = crate::i18n::t("Copyright ©").to_owned();
+                let team = crate::i18n::t("Softara Team").to_owned();
+                let author = crate::i18n::t("Awad Alsudani").to_owned();
+                let pieces: [(&str, u8); 3] = [(&copy, 0), (&team, 1), (&author, 2)];
+                // Between the pieces, in logical order: a space after the word, a dot then.
+                let seps: [&str; 2] = ["  ", " · "];
+                let order: [usize; 3] = if winui::rtl() { [2, 1, 0] } else { [0, 1, 2] };
+                let widths3: Vec<f32> = order
+                    .iter()
+                    .map(|&i| winui::text_width(&p, pieces[i].0))
+                    .collect();
+                let sep_ws: Vec<f32> = (0..2)
+                    .map(|n| {
+                        let a = order[n];
+                        let b = order[n + 1];
+                        winui::text_width(&p, seps[a.min(b)])
+                    })
+                    .collect();
+                let total: f32 = widths3.iter().sum::<f32>() + sep_ws.iter().sum::<f32>();
+                let mut fx = cx - total / 2.0;
+                for (n, &i) in order.iter().enumerate() {
+                    let (text, id) = pieces[i];
+                    match id {
+                        0 => {
+                            winui::text(&p, fx, fy, text, winui::MUTED());
+                        }
+                        1 => {
+                            if winui::link(ui, &p, fx, fy, text, "team") {
+                                crate::launch::open(FORUM);
+                            }
+                        }
+                        _ => {
+                            if winui::link(ui, &p, fx, fy, text, "author") {
+                                crate::launch::open(BLOG);
+                            }
+                        }
+                    }
+                    fx += widths3[n];
+                    if n < 2 {
+                        let a = order[n];
+                        let b = order[n + 1];
+                        winui::text(&p, fx, fy, seps[a.min(b)], winui::MUTED());
+                        fx += sep_ws[n];
                     }
                 }
-                // Its own row under them: the owner's Ko-fi page (Help → Support SDM).
-                y += 22.0;
-                if winui::link(
-                    ui,
-                    &p,
-                    o.x + 80.0,
-                    y,
-                    "Support SDM",
-                    "support",
-                ) {
-                    support();
+                // The Sudanese tricolor along the bottom edge.
+                let ty = o.y + H + extra - 14.0;
+                for (off, h, c) in [
+                    (0.0, 4.0, egui::Color32::from_rgb(0xd2, 0x10, 0x34)),
+                    (4.0, 3.0, egui::Color32::from_rgb(0xf5, 0xf5, 0xf5)),
+                    (7.0, 4.0, egui::Color32::BLACK),
+                    (11.0, 3.0, egui::Color32::from_rgb(0x00, 0x72, 0x29)),
+                ] {
+                    p.rect_filled(winui::r(o, 0.0, ty - o.y + off, W, h), 0.0, c);
                 }
-                // The one visible credit: the team's name, itself the link. The program SDM is
-                // based on is credited in Licenses and credits and the shipped legal files.
-                y += 24.0;
-                if winui::link(ui, &p, o.x + 80.0, y, "SDM by the Softara team", "forum") {
-                    crate::launch::open(FORUM);
-                }
-                // The last row ends above OK (at 204 when it fits as planned).
-                crate::dialogs::grow_px(ui.ctx(), "about", y + 12.0 - (o.y + 194.0));
-                let ok = winui::button(
-                    ui,
-                    r(o, 336.0, 204.0 + extra, 73.0, 21.0),
-                    "OK",
-                    ButtonKind::Default,
-                    false,
-                    None,
-                )
-                .clicked();
-                if ok || winui::escape_pressed(ui) || winui::enter_pressed(ui) {
+                crate::dialogs::grow_px(ui.ctx(), "about", fy + 10.0 - ty);
+                if close || winui::escape_pressed(ui) || winui::enter_pressed(ui) {
                     Outcome::Closed
                 } else {
                     Outcome::Open
                 }
             },
-        )
+        );
+        if check || self.check {
+            self.check = true;
+            Outcome::Done(true)
+        } else {
+            match out {
+                Outcome::Open => Outcome::Open,
+                _ => Outcome::Done(false),
+            }
+        }
     }
 }
 

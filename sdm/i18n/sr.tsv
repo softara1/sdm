@@ -5031,7 +5031,7 @@
 #. text in the Help menu's windows (About, updates, shortcuts, Tell a friend)
 #. {version} = a version number (keep the braces as they are)
 #, machine
-	Version {version}	Верзија {version}
+	Version {version} Build {build} ({date})	Version {version} Build {build} ({date})
 #. text in the download list (sizes, speeds, status)
 #. category name: video files
 #, machine
@@ -6606,3 +6606,15 @@ unit	{n} MB	{n} МБ
 #, machine
 unit	{n} MB/sec	{n} МБ/сек
 	Support SDM	Подржите SDM
+#. About: About, under the banner: the license line
+	Free and open source software, GNU GPL v3	Free and open source software, GNU GPL v3
+#. About: About's buttons row: opens the GPL text shipped next to the program
+	License	License
+#. About: About's buttons row: opens the credits and notices shipped next to the program
+	Acknowledgments	Acknowledgments
+#. About: About's footer, before the team's name
+	Copyright ©	Copyright ©
+#. About: About's footer: the team's name, itself the forum link
+	Softara Team	Softara Team
+#. About: About's footer: the author's name, itself his blog's link
+	Awad Alsudani	Awad Alsudani

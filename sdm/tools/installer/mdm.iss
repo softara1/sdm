@@ -104,7 +104,6 @@ Name: "startup"; Description: "{cm:TaskStartup}"
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:TaskGroupOther}"; Flags: unchecked
 
 [Files]
-Source: "art\stamp-wiz.bmp"; DestDir: "{tmp}"; Flags: dontcopy
 Source: "{#Bin}\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
 Source: "{#Bin}\{#HostExe}"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
 Source: "{#Bin}\sdm-cli.exe"; DestDir: "{app}"; Flags: ignoreversion {#SignFlag}
@@ -169,51 +168,6 @@ begin
   ShellExec('open', 'https://softara.yoo7.com', '', '', SW_SHOWNORMAL, ewNoWait, Code);
 end;
 
-{ The author's seal, faint, at the bottom right of every page of the wizard (behind the text). }
-procedure AddStamps;
-var
-  I: Integer;
-  Img: TBitmapImage;
-  Pg: TNewNotebookPage;
-  Host: TWinControl;
-  Names: array[0..1] of TWinControl;
-begin
-  ExtractTemporaryFile('stamp-wiz.bmp');
-  Names[0] := WizardForm.WelcomePage;
-  Names[1] := WizardForm.FinishedPage;
-  for I := 0 to 1 do
-  begin
-    Host := Names[I];
-    Img := TBitmapImage.Create(WizardForm);
-    Img.Parent := Host;
-    Img.Bitmap.LoadFromFile(ExpandConstant('{tmp}\stamp-wiz.bmp'));
-    Img.Stretch := True;
-    Img.Width := ScaleX(100);
-    Img.Height := ScaleY(100);
-    { Bottom right of the white area, below the text (a label hides what is behind it). }
-    if I = 0 then
-      Img.Left := WizardForm.WelcomeLabel2.Left + WizardForm.WelcomeLabel2.Width - Img.Width
-    else
-      Img.Left := WizardForm.FinishedLabel.Left + WizardForm.FinishedLabel.Width - Img.Width;
-    Img.Top := WizardForm.ClientHeight - ScaleY(60) - Img.Height;
-    Img.BringToFront;
-  end;
-  for I := 0 to WizardForm.InnerNotebook.PageCount - 1 do
-  begin
-    Pg := WizardForm.InnerNotebook.Pages[I];
-    Img := TBitmapImage.Create(WizardForm);
-    Img.Parent := Pg;
-    Img.Bitmap.LoadFromFile(ExpandConstant('{tmp}\stamp-wiz.bmp'));
-    Img.Stretch := True;
-    Img.Width := ScaleX(100);
-    Img.Height := ScaleY(100);
-    Img.Left := Pg.Width - Img.Width - ScaleX(4);
-    Img.Top := Pg.Height - Img.Height - ScaleY(4);
-    Img.Anchors := [akRight, akBottom];
-    Img.SendToBack;
-  end;
-end;
-
 procedure InitializeWizard();
 var
   By: TNewStaticText;
@@ -229,7 +183,6 @@ begin
   By.Left := ScaleX(20);
   By.Top := WizardForm.CancelButton.Top + (WizardForm.CancelButton.Height - By.Height) div 2;
   By.OnClick := @CreditLinkClick;
-  AddStamps;
 end;
 const
   RunningMutex = 'SDM.Running';
