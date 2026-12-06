@@ -109,3 +109,4 @@ $ws.SendKeys('{ESC}')
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
 # h rerun
 # h2
+# w2h
