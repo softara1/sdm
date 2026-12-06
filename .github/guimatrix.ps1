@@ -64,7 +64,7 @@ function Press-Ui($win,$name){
     Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true
   } catch { Log "ui error: $_"; return $false }
 }
-function Dismiss { foreach ($n in @('Not now','ليس الآن','Close','إغلاق')) { $c=[System.Windows.Automation.AutomationElement]::RootElement.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); $best=$null; foreach($e in $c){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 30 -and $r.Height -gt 12 -and $r.Y -gt 0 -and ($best -eq $null -or $r.Y -gt $best.Y)){ $best=$r } }; if($best){ Log "dismiss $n at $($best.X),$($best.Y)"; Click ([int]($best.X+$best.Width/2)) ([int]($best.Y+$best.Height/2)); Start-Sleep -Seconds 2 } } }
+function Dismiss { foreach ($n in @('Not now','ليس الآن')) { $c=[System.Windows.Automation.AutomationElement]::RootElement.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); $best=$null; foreach($e in $c){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 30 -and $r.Height -gt 12 -and $r.Y -gt 0 -and ($best -eq $null -or $r.Y -gt $best.Y)){ $best=$r } }; if($best){ Log "dismiss $n at $($best.X),$($best.Y)"; Click ([int]($best.X+$best.Width/2)) ([int]($best.Y+$best.Height/2)); Start-Sleep -Seconds 2 } } }
 function ApplyLang {
   Start-App; Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 3
   foreach ($f in Get-ChildItem $data -Recurse -File -Filter *.json) { $t = Get-Content $f.FullName -Raw
@@ -86,7 +86,7 @@ $res = @()
 function Res($n,$ok,$d){ $script:res += [pscustomobject]@{test=$n;result=$(if($ok){'PASS'}else{'FAIL'});detail="$d"}; Log "$(if($ok){'PASS'}else{'FAIL'}) $n $d" }
 function StatusJson { $o = & $Cli status 2>&1 | Out-String; try { $o | ConvertFrom-Json } catch { $null } }
 ResetApp; Start-App
-Full 'gm-00-first'; Dismiss; Dismiss; Full 'gm-00b-after-dismiss'
+Full 'gm-00-first'; Dismiss; Full 'gm-00b-after-dismiss'
 $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
 & $Cli api on 2>&1 | Out-File "$Out\$Pre-api-on.txt"; Start-Sleep -Seconds 2
 Full "gm-01-empty"
@@ -133,7 +133,7 @@ Res 'Delete removes the downloads and their files' (-not ($left | ? { $_.Name -m
 
 # ---- dialog tour: toolbar dialogs and every Options tab ----
 $names = if ($lang -eq 'ar') { @{opt='خيارات'; sch='المجدول'; url='إضافة URL'; tor='إضافة تورنت'} } else { @{opt='Options'; sch='Scheduler'; url='Add URL'; tor='Add torrent'} }
-Start-App; Dismiss; Dismiss; Full 'gm-00b-after-dismiss'
+Start-App; Dismiss; Full 'gm-00b-after-dismiss'
 foreach ($k in 'url','tor','sch') { $o = Press-Ui '' $names[$k]; Start-Sleep -Seconds 3; Full "dlg-$k"; Res "Dialog opens: $k" ([bool]($o|Select-Object -Last 1)) ''; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2 }
 $o = Press-Ui '' $names['opt']; Start-Sleep -Seconds 3; Full "opt-00"
 Res 'Options dialog opens' ([bool]($o|Select-Object -Last 1)) ''
