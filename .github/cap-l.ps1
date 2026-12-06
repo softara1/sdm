@@ -102,3 +102,4 @@ Rec-Stop
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
 # r2
 # l rerun
+# w2l
