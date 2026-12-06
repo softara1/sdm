@@ -94,6 +94,7 @@ Start-Sleep 5; Snap "$full\n_wiz_end.png"
 Rec-Stop
 Get-Process | ? { $_.ProcessName -like '*setup*' -or $_.ProcessName -like 'sdm' } | Stop-Process -Force -ErrorAction SilentlyContinue
 L "installed: $(Test-Path (Join-Path $app 'sdm.exe'))"
+$k='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3'; try { $v=(Get-ItemProperty $k).Settings; $v[8]=2; Set-ItemProperty $k -Name Settings -Value $v; Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue; Start-Sleep 5; if(-not (Get-Process explorer -ErrorAction SilentlyContinue)){ Start-Process explorer.exe; Start-Sleep 5 }; L 'taskbar autohide off' } catch { L "taskbar setting failed: $_" }
 Start-Sdm; Start-Sleep 3; Kill-Sys; Dismiss-First
 Fast-Dl 'report-sample.pdf'
 foreach($u in 'sample-video.mp4?kbps=10'){ Add-Url "http://127.0.0.1:8140/slow/$u"; $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 3; $null = Click-Prog 'Hide to the notification area'; Start-Sleep 2 }
@@ -102,7 +103,7 @@ $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 2
 Rec-Start "$full\scene_20_tray.mp4" 60
 Snap "$full\o_main.png"
 [CapU]::ShowWindow($script:p.MainWindowHandle,6) | Out-Null; Start-Sleep 2
-Cur-Move 960 1079 400; Start-Sleep 2.5; Snap "$full\o_taskbar.png"; Cur-Move 1500 1070 400; Start-Sleep 1
+Cur-Move 960 1000 400; Start-Sleep 1; Snap "$full\o_taskbar.png"; Cur-Move 1500 1070 400; Start-Sleep 1
 Cur-Move 1740 1056 500; Start-Sleep 2; Snap "$full\o_hover.png"
 Cur-RClick 1740 1056; Start-Sleep 2; Snap "$full\o_menu_a.png"; L (Dump-Ui 'tray menu' | Out-String)
 $its=@(MenuRects); L ("tray items: " + (($its | % { $_[0] + '@' + $_[1] + ',' + $_[2] }) -join ' | '))
