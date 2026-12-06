@@ -72,14 +72,21 @@ Start-Sleep -Seconds 5; DismissDialogs; Shot 'idm-02-three-downloads'; Dump 'A'
 Log "progress windows: $(@(ProgWins).Count)"
 # tray icon: search the notification area toolbar only (never the taskbar buttons)
 function FindTray {
-  foreach($cls in 'TrayNotifyWnd','NotifyIconOverflowWindow'){
-    $c=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty,$cls)))
-    if($c){ foreach($e in $c.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.Name -match 'Internet Download Manager' -and $e.Current.ControlType.ProgrammaticName -match 'Button'){ Log "tray icon in $cls : '$($e.Current.Name)'"; return $e } } } }
+  foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){
+    if($e.Current.ControlType.ProgrammaticName -match 'Button'){
+      $r=$e.Current.BoundingRectangle
+      if($r.Y -gt 600 -and $e.Current.Name -match 'Internet Download Manager' -and $e.Current.Name -notmatch 'running windows'){ Log "tray icon candidate: '$($e.Current.Name)' at $([int]$r.X),$([int]$r.Y)"; return $e }
+    }
+  }
   $null }
 function TrayDump {
-  foreach($cls in 'TrayNotifyWnd','NotifyIconOverflowWindow','Shell_TrayWnd'){
-    $c=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty,$cls)))
-    if($c){ $n=0; foreach($e in $c.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'Button' -and $n++ -lt 40){ $r=$e.Current.BoundingRectangle; Log ("traydump $cls '"+$e.Current.Name+"' class "+$e.Current.ClassName+" "+[int]$r.X+","+[int]$r.Y+" "+[int]$r.Width+"x"+[int]$r.Height) } } } } }
+  $n=0; foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){
+    if($e.Current.ControlType.ProgrammaticName -match 'Button'){ $r=$e.Current.BoundingRectangle
+      if($r.Y -gt 600 -and $n++ -lt 60){ Log ("traydump '"+$e.Current.Name+"' class "+$e.Current.ClassName+" "+[int]$r.X+","+[int]$r.Y+" "+[int]$r.Width+"x"+[int]$r.Height) } } } }
+function TrayDump {
+  $n=0; foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){
+    if($e.Current.ControlType.ProgrammaticName -match 'Button'){ $r=$e.Current.BoundingRectangle
+      if($r.Y -gt 600 -and $n++ -lt 60){ Log ("traydump '"+$e.Current.Name+"' class "+$e.Current.ClassName+" "+[int]$r.X+","+[int]$r.Y+" "+[int]$r.Width+"x"+[int]$r.Height) } } } }
 function TrayButton {
   $b=FindTray
   if(-not $b){ $ch=$null

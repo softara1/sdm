@@ -41,7 +41,7 @@ class H(http.server.BaseHTTPRequestHandler):
         if p == '/cd': return self.send_file(os.path.join(ROOT, 'small.bin'), disp='attachment; filename="from-header.dat"')
         if p == '/cd-ar': return self.send_file(os.path.join(ROOT, 'small.bin'), disp="attachment; filename*=UTF-8''%D9%85%D9%84%D9%81%20%D8%B9%D8%B1%D8%A8%D9%8A.bin")
         if p == '/slow/big.bin': return self.send_file(os.path.join(ROOT, 'big.bin'), slow=0.02)
-        if p == '/vslow/big.bin': return self.send_file(os.path.join(ROOT, 'big.bin'), slow=1.0)
+        if p.startswith('/vslow/'): return self.send_file(os.path.join(ROOT, 'big.bin'), slow=1.0)
         if p.startswith('/files/'):
             f = os.path.join(ROOT, p[7:])
             if os.path.isfile(f): return self.send_file(f)
