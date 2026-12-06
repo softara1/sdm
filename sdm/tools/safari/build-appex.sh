@@ -41,5 +41,8 @@ cp "$helper" "$appex/Contents/MacOS/sdm-nmhost"
 # Inside the sandbox the extension has: the helper takes it on (com.apple.security.inherit).
 codesign --force --sign "$identity" ${opts[@]+"${opts[@]}"} \
   --entitlements "$here/helper.entitlements" "$appex/Contents/MacOS/sdm-nmhost"
+# Inside out: the extension's own program first (an Intel one cross-built on an Apple Silicon
+# runner came out "not signed at all" without this), then the bundle with its entitlements.
+codesign --force --sign "$identity" ${opts[@]+"${opts[@]}"} "$appex/Contents/MacOS/SDMExtension"
 codesign --force --sign "$identity" ${opts[@]+"${opts[@]}"} \
   --entitlements "$here/extension.entitlements" "$appex"

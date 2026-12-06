@@ -110,3 +110,4 @@ jobs:
 # retry: mac-build was cancelled before it started
 # macos-14 label unsupported, using macos-latest
 # mac-build: pipefail, upload only the dmg files (the first upload hung on the whole dist folder)
+# retry: sign the appex program first
