@@ -38,6 +38,10 @@ function Cur-Move($x,$y,[int]$ms=700){
   $n=[Math]::Max(8,[int]($ms/16)); $x0=$p.X; $y0=$p.Y
   for($i=1;$i -le $n;$i++){ $t=$i/$n; $e=$t*$t*(3-2*$t); [CapU]::SetCursorPos([int]($x0+($x-$x0)*$e),[int]($y0+($y-$y0)*$e)) | Out-Null; Start-Sleep -Milliseconds 16 }
 }
+
+$script:ArMap=@{}
+if($env:CAP_LANG -eq 'ar'){ foreach($ln in [IO.File]::ReadAllLines((Join-Path $PSScriptRoot '..\sdm\i18n\ar.tsv'),[Text.Encoding]::UTF8)){ if($ln.StartsWith('#') -or $ln.StartsWith('@')){continue}; $f=$ln.Split("`t"); if($f.Count -ge 3 -and $f[1] -and $f[2]){ $script:ArMap[$f[1]]=$f[2] } } }
+function Tr($n){ if($env:CAP_LANG -eq 'ar' -and $n -and $script:ArMap.ContainsKey($n)){ return $script:ArMap[$n] }; return $n }
 function Cur-Click($x,$y){ if($env:CAP_LANG -eq 'ar' -and $y -le 160){ $x = 1920 - $x }; Cur-Move $x $y; Start-Sleep -Milliseconds 250; [CapU]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 80; [CapU]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 400 }
 function Snap($path){ $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save($path); $g.Dispose(); $im.Dispose() }
 
@@ -147,3 +151,4 @@ function Pick-Lang {
 # z2 c docx2 1796597538
 # z2 o3 1796598293
 # ar test 1796598969
+# ar2 1796600111
