@@ -99,15 +99,18 @@ function Install-Final($setup){
 function Pick-Lang {
   $root=[System.Windows.Automation.AutomationElement]::RootElement
   $pn=[System.Windows.Automation.AutomationElement]::NameProperty
-  for($t=0;$t -lt 6;$t++){
-    $w=$root.FindFirst('Children',(New-Object System.Windows.Automation.PropertyCondition($pn,'Choose a language')))
-    if(-not $w){ Start-Sleep 1; continue }
-    $ed=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Edit)))
-    if($ed){ try { $ed.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).SetValue('English') } catch {} ; Start-Sleep 1 }
-    $li=$null; foreach($e in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.Name -like 'English*' -and $e.Current.ControlType.ProgrammaticName -match 'ListItem|Button|Text|Custom'){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ $li=$e; break } } }
-    if($li){ $r=$li.Current.BoundingRectangle; "lang pick: $($li.Current.Name) at $([int]$r.X),$([int]$r.Y)"; Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep 2 } else { "lang: no English item"; $n=0; foreach($e in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.Name -and $n -lt 40){ $n++; "  el $($e.Current.ControlType.ProgrammaticName):$($e.Current.Name)" } } }
-    $w2=$root.FindFirst('Children',(New-Object System.Windows.Automation.PropertyCondition($pn,'Choose a language')))
-    if($w2){ foreach($bn in 'OK','Select','Continue','Apply','Done'){ $b=$w2.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition($pn,$bn))); if($b){ $r=$b.Current.BoundingRectangle; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); "lang btn $bn"; Start-Sleep 2; break } } } }
+  $ct=[System.Windows.Automation.AutomationElement]::ControlTypeProperty
+  for($t=0;$t -lt 8;$t++){
+    $li=$null
+    $cond=New-Object System.Windows.Automation.PropertyCondition($ct,[System.Windows.Automation.ControlType]::ListItem)
+    foreach($e in $root.FindAll('Descendants',$cond)){ $nm=($e.Current.Name -replace '[\u2066-\u2069]',''); if($nm -eq 'English'){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0 -and $r.Y -gt 0){ $li=$e; break } } }
+    if(-not $li){ Start-Sleep 1; continue }
+    $r=$li.Current.BoundingRectangle; "lang pick: English at $([int]$r.X),$([int]$r.Y)"
+    Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep 1.5
+    $p=$li; $win=$null
+    for($i=0;$i -lt 8;$i++){ $p=[System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($p); if(-not $p){break}; if($p.Current.ControlType -eq [System.Windows.Automation.ControlType]::Window){ $win=$p; break } }
+    $scope=$root; if($win){ $scope=$win }
+    foreach($bn in 'OK','Select','Continue','Apply','Done'){ $b=$scope.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition($pn,$bn))); if($b){ $r=$b.Current.BoundingRectangle; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); "lang btn $bn"; Start-Sleep 2; break } } }
     break
   }
 }
