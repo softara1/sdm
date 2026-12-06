@@ -94,7 +94,7 @@ $tor = if(Test-Path "$sd\debian.torrent"){ "$sd\debian.torrent" } else { "$sd\op
 Hide-Term
 Rec-Start "$full\scene_08_torrent.mp4" 60
 Cur-Click 70 71; Start-Sleep 1
-Start-Sleep 2; if((Click-Any 'Open torrent file...') -or $true){ if(-not (Win-Exists 'Open torrent file')){ Cur-Click 232 150; Start-Sleep 2 }; Start-Sleep 3; Snap "$full\l_open_a.png"; Ctrls 'open torrent'; Set-Clipboard -Value $tor; $ws.SendKeys('^v'); Start-Sleep 1; Snap "$full\l_open_b.png"; $ws.SendKeys('{ENTER}'); Start-Sleep 4; Snap "$full\l_open_c.png"; Ctrls 'torrent dialog'; L (Dump-Ui 'torrent dlg' | Out-String)
+Start-Sleep 2; if((Click-Any 'Open torrent file...') -or $true){ if(-not (Win-Exists 'Open torrent file')){ Cur-Click 232 150; Start-Sleep 2 }; Start-Sleep 3; Snap "$full\l_open_a.png"; Ctrls 'open torrent'; Set-Clipboard -Value $tor; Cur-Click 463 472; Start-Sleep 1; $ws.SendKeys("^v"); Start-Sleep 1; Snap "$full\l_open_b.png"; $ws.SendKeys('{ENTER}'); Start-Sleep 4; Snap "$full\l_open_c.png"; Ctrls 'torrent dialog'; L (Dump-Ui 'torrent dlg' | Out-String)
   if(Click-In 'Add torrent' 'Download Now'){ L 'torrent clicked Download Now (Add torrent)' } else { L 'Add torrent Download Now not found' }
   Start-Sleep 4; Snap "$full\l_open_d.png"; Ctrls 'after start' }
 for($k=1;$k -le 8;$k++){ Start-Sleep 10; Snap "$full\l_prog_$k.png" }
