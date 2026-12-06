@@ -39,26 +39,16 @@ function Dismiss-First { Pick-Lang | % { L $_ }; Kill-Sys; $null = Click-In 'Get
 function Pick-App($names){ foreach($n in $names){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $e=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); if($e){ $r=$e.Current.BoundingRectangle; L "pick $n at $($r.X),$($r.Y) $($r.Width)x$($r.Height)"; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep 1.2; foreach($b in 'Just once','Once'){ $e2=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$b))); if($e2){ $r2=$e2.Current.BoundingRectangle; Cur-Click ([int]($r2.X+$r2.Width/2)) ([int]($r2.Y+$r2.Height/2)); L "clicked $b"; return $true } }; return $true } } }; L 'chooser app not found'; return $false }
 function Click-In($winName,$name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$winName)))){ $e=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } } }; return $false }
 # first launch: set 150% via View > Interface size
+$env:SDM_ZOOM='2'
+function Start-Sdm { $script:p = Start-Process "$app\sdm.exe" -PassThru; Start-Sleep -Seconds 8; Hide-Term; [CapU]::MoveWindow($script:p.MainWindowHandle,20,20,1880,1040,$true) | Out-Null; Start-Sleep 1 }
 Start-Sdm; Start-Sleep 3; Dismiss-First
 Kill-Sys
 [CapU]::MoveWindow($script:p.MainWindowHandle,60,40,1500,900,$true) | Out-Null; Start-Sleep 2
 $ws.SendKeys('{ESC}'); Kill-Sys; Snap "$full\base_150.png"
 function Click-Any($name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $e=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } }; return $false }
 Start-Sleep 1
-# dump View menu
-Cur-Click 234 81; Start-Sleep 1.2; Snap "$full\p_view.png"
-$root=[System.Windows.Automation.AutomationElement]::RootElement
-foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'MenuItem'){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ L "menu: $($e.Current.Name) at $([int]$r.X),$([int]$r.Y) $([int]$r.Width)x$([int]$r.Height)" } } }
-foreach($nm in 'Interface size','Interface Size','Zoom','Scale'){ if(Click-Any $nm){ L "clicked $nm"; Start-Sleep 1.2; break } }
-Snap "$full\p_view2.png"
-foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'MenuItem'){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ L "menu2: $($e.Current.Name) at $([int]$r.X),$([int]$r.Y)" } } }
-$sel=$false
-foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.Name -eq '200%'){ $r=$e.Current.BoundingRectangle; L "found 200% $($e.Current.ControlType.ProgrammaticName) at $([int]$r.X),$([int]$r.Y) $([int]$r.Width)x$([int]$r.Height)"; if($r.Width -gt 0 -and -not $sel){ try { $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); L 'invoked 200%'; $sel=$true } catch { Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); L 'clicked 200% by mouse'; $sel=$true } } } }
-Start-Sleep 3; Snap "$full\p_after200.png"
-$ws.SendKeys('{ESC}'); Start-Sleep 1
-$ws.SendKeys('^{ADD}'); Start-Sleep 2; Snap "$full\p_ctrlplus1.png"; $ws.SendKeys('^{ADD}'); Start-Sleep 2; $ws.SendKeys('^{ADD}'); Start-Sleep 2; $ws.SendKeys('^{ADD}'); Start-Sleep 3; Snap "$full\p_ctrlplus4.png"
-[CapU]::MoveWindow($script:p.MainWindowHandle,20,20,1880,1040,$true) | Out-Null; Start-Sleep 2
-Snap "$full\p_main200.png"
-Cur-Click 89 81; Start-Sleep 1; Snap "$full\p_tasks200.png"
+Snap "$full\z_main.png"
 $ws.SendKeys('{ESC}')
+foreach($pt in @(@(1124,156),@(1100,150),@(1150,160))){ Cur-Click $pt[0] $pt[1]; Start-Sleep 3; Snap "$full\z_opt_$($pt[0]).png"; if(Win-Exists 'Options'){ L 'options open'; break } }
+Cur-Click 234 60; Start-Sleep 1; Snap "$full\z_menu.png"
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
