@@ -100,7 +100,7 @@ function Add1($url,$n){
   $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 4
   $ok = [bool](Press-Ui 'Download File Info' 'Start Download' | Select-Object -Last 1)
   if (-not $ok) { $ws.SendKeys('{ENTER}') }
-  Start-Sleep -Seconds 3
+  Start-Sleep -Seconds 4; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
 }
 # typed files
 $types = @{ 'a.zip'='Compressed'; 'b.pdf'='Documents'; 'c.mp3'='Music'; 'd.exe'='Programs'; 'e.mp4'='Video'; 'f.docx'='Documents'; 'g.7z'='Compressed' }
@@ -126,7 +126,7 @@ function MenuPick($top,$name,$shot){ Fix; Click (Tx $top) 67; Start-Sleep -Secon
 $names = if ($lang -eq 'ar') { @{} } else { @{ batch='Add batch download'; grab='Link grabber'; tsettings='Torrent settings...'; speed='Speed Limiter'; findm='Find' } }
 if ($lang -eq 'en') {
   $r = MenuPick 55 'Add batch download' 'fm-batch';       Res 'Batch download dialog opens' $r 'screenshot fm-batch'
-  $r = MenuPick 55 'Link grabber' 'fm-linkgrab';          Res 'Link grabber opens' $r 'screenshot fm-linkgrab'
+  $r = MenuPick 55 'Link grabber...' 'fm-linkgrab';          Res 'Link grabber opens' $r 'screenshot fm-linkgrab'
   $r = MenuPick 55 'Download video from a page...' 'fm-videopage'; Res 'Video-from-page dialog opens' $r 'screenshot fm-videopage'
   $r = MenuPick 55 'Torrent settings...' 'fm-torsettings'; Res 'Torrent settings opens' $r 'screenshot fm-torsettings'
   $r = MenuPick 55 'RSS feeds...' 'fm-rss'; Res 'RSS feeds opens' $r 'screenshot fm-rss'
