@@ -100,10 +100,20 @@ Rec-Start "$full\scene_18_rss.mp4" 60
 if(Tasks-Item 'RSS feeds...'){ Start-Sleep 2.5; $okE = Type-Edit 'RSS' 'http://127.0.0.1:8140/feed.xml'; L "rss edit $okE"; Start-Sleep 1.5; Snap "$full\k_rss_a.png"; if(Click-Any 'Add feed'){ Start-Sleep 4; Snap "$full\k_rss_b.png"; Ctrls 'rss b' }; $null = Click-Any 'Download rules'; Start-Sleep 2; Snap "$full\k_rss_c.png"; Ctrls 'rss c' }
 Rec-Stop
 $null = Click-In 'RSS feeds' 'Close'; Start-Sleep 1
+# video helpers: accept the real first-run prompt
+Fast-Dl 'report-sample.pdf'
+Rec-Start "$full\scene_12a_helpers.mp4" 60
+for($w=0;$w -lt 10 -and -not (Win-Exists 'Get ready for video downloads');$w++){ Start-Sleep 1 }
+Snap "$full\k_helpers_a.png"
+$yy = Click-In 'Get ready for video downloads' 'Yes, download them (recommended)'; L "helpers yes: $yy"
+for($w=0;$w -lt 20;$w++){ Start-Sleep 3; if($w -in 1,4,8){ Snap "$full\k_helpers_w$w.png" } ; if(-not (Win-Exists 'Get ready for video downloads')){ break } }
+Start-Sleep 4; Snap "$full\k_helpers_done.png"
+Rec-Stop
+$null = Click-In 'Add SDM to your browser' 'Close'; Start-Sleep 1
 # video from a page
 Rec-Start "$full\scene_12_videopage.mp4" 60
 $vi=0
-foreach($vu in 'https://archive.org/details/BigBuckBunny_124','https://www.youtube.com/watch?v=aqz-KE-bpKQ','https://vimeo.com/1084537'){
+foreach($vu in 'http://127.0.0.1:8140/page','https://archive.org/details/BigBuckBunny_124','https://www.youtube.com/watch?v=aqz-KE-bpKQ','https://vimeo.com/1084537'){
   $vi++; Set-Clipboard -Value $vu
   if(Tasks-Item 'Download video from a page...'){ Start-Sleep 3; Snap "$full\k_vp${vi}_a.png"; foreach($b in 'Look up','Lookup','Find videos','Analyze'){ if(Click-Any $b){ L "vp$vi clicked $b ($vu)"; break } }; Start-Sleep 12; Snap "$full\k_vp${vi}_b.png"; Start-Sleep 12; Snap "$full\k_vp${vi}_c.png"; Ctrls "vp$vi"; $null = Click-In 'Download video' 'Cancel'; $null = Click-Any 'Cancel'; $ws.SendKeys('{ESC}'); Start-Sleep 2 }
 }
