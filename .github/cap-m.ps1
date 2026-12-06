@@ -121,3 +121,4 @@ $ws.SendKeys('%{F4}'); Start-Sleep 3; Snap "$full\m_tray_b.png"
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
 # r2
 # r3
+# r4
