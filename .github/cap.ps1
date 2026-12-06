@@ -38,7 +38,7 @@ function Cur-Move($x,$y,[int]$ms=700){
   $n=[Math]::Max(8,[int]($ms/16)); $x0=$p.X; $y0=$p.Y
   for($i=1;$i -le $n;$i++){ $t=$i/$n; $e=$t*$t*(3-2*$t); [CapU]::SetCursorPos([int]($x0+($x-$x0)*$e),[int]($y0+($y-$y0)*$e)) | Out-Null; Start-Sleep -Milliseconds 16 }
 }
-function Cur-Click($x,$y){ Cur-Move $x $y; Start-Sleep -Milliseconds 250; [CapU]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 80; [CapU]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 400 }
+function Cur-Click($x,$y){ if($env:CAP_LANG -eq 'ar' -and $y -le 160){ $x = 1920 - $x }; Cur-Move $x $y; Start-Sleep -Milliseconds 250; [CapU]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 80; [CapU]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 400 }
 function Snap($path){ $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save($path); $g.Dispose(); $im.Dispose() }
 
 function UIAClickName($name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $e=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true }; return $false }
@@ -104,9 +104,9 @@ function Pick-Lang {
   for($t=0;$t -lt 8;$t++){
     $li=$null
     $cond=New-Object System.Windows.Automation.PropertyCondition($ct,[System.Windows.Automation.ControlType]::ListItem)
-    foreach($e in $root.FindAll('Descendants',$cond)){ $nm=($e.Current.Name -replace '[\u2066-\u2069]',''); if($nm -eq 'English'){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0 -and $r.Y -gt 0){ $li=$e; break } } }
+    foreach($e in $root.FindAll('Descendants',$cond)){ $nm=($e.Current.Name -replace '[\u2066-\u2069]',''); if((($env:CAP_LANG -ne 'ar') -and ($nm -eq 'English')) -or (($env:CAP_LANG -eq 'ar') -and ($nm -like ('*'+"$([char]0x0627)$([char]0x0644)$([char]0x0639)$([char]0x0631)$([char]0x0628)$([char]0x064A)$([char]0x0629)"+'*') -or $nm -like '*Arabic*'))){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0 -and $r.Y -gt 0){ $li=$e; break } } }
     if(-not $li){ Start-Sleep 1; continue }
-    $r=$li.Current.BoundingRectangle; "lang pick: English at $([int]$r.X),$([int]$r.Y)"
+    $r=$li.Current.BoundingRectangle; "lang pick: $nm at $([int]$r.X),$([int]$r.Y)"
     Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep 1.5
     $p=$li; $win=$null
     for($i=0;$i -lt 8;$i++){ $p=[System.Windows.Automation.TreeWalker]::ControlViewWalker.GetParent($p); if(-not $p){break}; if($p.Current.ControlType -eq [System.Windows.Automation.ControlType]::Window){ $win=$p; break } }
@@ -146,3 +146,4 @@ function Pick-Lang {
 # z2 o2 1796597518
 # z2 c docx2 1796597538
 # z2 o3 1796598293
+# ar test 1796598969
