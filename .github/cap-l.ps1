@@ -92,7 +92,7 @@ Start-Sleep 5; L ("seed log: " + (Get-Content "$full\seed.log","$full\seed.err" 
 Hide-Term
 Rec-Start "$full\scene_08_torrent.mp4" 60
 Cur-Click 89 81; Start-Sleep 1
-if(Click-Any 'Open torrent file...'){ Start-Sleep 3; Snap "$full\l_open_a.png"; Ctrls 'open torrent'; Set-Clipboard -Value "$sd\open-sample-pack.torrent"; $ws.SendKeys('^v'); Start-Sleep 1; Snap "$full\l_open_b.png"; $ws.SendKeys('{ENTER}'); Start-Sleep 4; Snap "$full\l_open_c.png"; Ctrls 'torrent dialog'; L (Dump-Ui 'torrent dlg' | Out-String)
+Start-Sleep 2; if((Click-Any 'Open torrent file...') -or $true){ if(-not (Win-Exists 'Open torrent file')){ Cur-Click 163 126; Start-Sleep 2 }; Start-Sleep 3; Snap "$full\l_open_a.png"; Ctrls 'open torrent'; Set-Clipboard -Value "$sd\open-sample-pack.torrent"; $ws.SendKeys('^v'); Start-Sleep 1; Snap "$full\l_open_b.png"; $ws.SendKeys('{ENTER}'); Start-Sleep 4; Snap "$full\l_open_c.png"; Ctrls 'torrent dialog'; L (Dump-Ui 'torrent dlg' | Out-String)
   if(Click-In 'Add torrent' 'Download Now'){ L 'torrent clicked Download Now (Add torrent)' } else { L 'Add torrent Download Now not found' }
   Start-Sleep 4; Snap "$full\l_open_d.png"; Ctrls 'after start' }
 for($k=1;$k -le 8;$k++){ Start-Sleep 10; Snap "$full\l_prog_$k.png" }

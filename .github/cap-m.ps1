@@ -86,7 +86,7 @@ function Tasks-Item($it){ Cur-Click 89 81; Start-Sleep 1; return (Click-Any $it)
 Cur-Move 700 500 400; Start-Sleep 1
 Hide-Term
 foreach($f in 'report-sample.pdf','photo-sample.jpg','archive-sample.zip','data-backup.7z'){ Fast-Dl $f }
-Start-Sleep 2; Strays; Snap "$full\m_list.png"
+Start-Sleep 2; Strays; for($k=0;$k -lt 3;$k++){ $null = Click-In 'Enter new address to download' 'Cancel'; Start-Sleep 1 }; Snap "$full\m_list.png"
 # row context menu
 Rec-Start "$full\scene_17_context.mp4" 60
 Cur-RClick 400 205; Start-Sleep 1; Snap "$full\m_ctx_a.png"; $cm=@(MenuRects); L ("CTX: " + (($cm | % { $_[0] + '@' + $_[1] + ',' + $_[2] }) -join ' | '))
@@ -96,6 +96,12 @@ Rec-Stop
 foreach($cand in 'Properties','File properties','Checksum','Calculate checksum','Verify checksum','Extract','Open File Properties'){
   Cur-RClick 400 205; Start-Sleep 1
   if(Click-Any $cand){ Start-Sleep 3; Snap "$full\m_ctx_$($cand -replace ' ','').png"; Ctrls $cand; $ws.SendKeys('{ESC}'); Start-Sleep 1; $null = Click-Any 'Close'; $null = Click-Any 'Cancel'; Start-Sleep 1 } else { L "ctx item $cand not found"; $ws.SendKeys('{ESC}'); Start-Sleep 1 }
+}
+
+foreach($pair in @(@('Verify checksum...',205),@('Extract',235))){
+  Rec-Start "$full\scene_19_$($pair[0] -replace '[^A-Za-z]','').mp4" 60
+  Cur-RClick 400 $pair[1]; Start-Sleep 1; if(Click-Any $pair[0]){ Start-Sleep 3; Snap "$full\m19_$($pair[0] -replace '[^A-Za-z]','')_a.png"; Ctrls $pair[0]; L (Dump-Ui $pair[0] | Out-String); Start-Sleep 3; Snap "$full\m19_$($pair[0] -replace '[^A-Za-z]','')_b.png" } else { L "no $($pair[0])" }
+  Rec-Stop; $ws.SendKeys('{ESC}'); $null = Click-Any 'Close'; $null = Click-Any 'Cancel'; Start-Sleep 1
 }
 # export / import
 foreach($sub in 'Export','Import'){
