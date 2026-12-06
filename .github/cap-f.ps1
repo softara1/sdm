@@ -73,7 +73,7 @@ function Click-Prog($name){ $root=[System.Windows.Automation.AutomationElement]:
 # scene 05c pause / resume
 Rec-Start "$full\scene_05_pause.mp4" 60
 Add-Url 'http://127.0.0.1:8140/slow/sample-video.mp4?kbps=1100'
-$null = Click-In 'Download File Info' 'Start Download'; Strays; Start-Sleep 4; Snap "$full\scene_05_pause_a.png"; L (Dump-Ui 'pause a' | Out-String)
+$null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 3; Snap "$full\scene_05_pause_a.png"; L (Dump-Ui 'pause a' | Out-String)
 function Prog-Has($name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -match '^\d+%'){ if($w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name)))){ return $true } } }; return $false }
 for($k=0;$k -lt 4 -and -not (Prog-Has 'Resume');$k++){ $ok = Click-Prog 'Pause'; if(-not $ok){ $ok = Click-Any 'Pause' }; L "pause click $ok try $k"; Start-Sleep 2.5 }; Start-Sleep 2; Snap "$full\scene_05_pause_b.png"
 $ok = Click-Prog 'Resume'; if(-not $ok){ $ok = Click-Any 'Resume' }; L "resume click $ok"; Start-Sleep 5; Snap "$full\scene_05_pause_c.png"; L (Dump-Ui 'pause c' | Out-String)

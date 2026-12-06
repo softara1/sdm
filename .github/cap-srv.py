@@ -9,6 +9,17 @@ class H(http.server.BaseHTTPRequestHandler):
         u = urllib.parse.urlparse(self.path); p = urllib.parse.unquote(u.path); q = urllib.parse.parse_qs(u.query)
         if p == '/broken': self.send_response(404); self.send_header('Content-Length','0'); self.end_headers(); return
         if p == '/perm': self.send_response(403); self.send_header('Content-Length','0'); self.end_headers(); return
+        import re
+        if p == '/page' or p == '/page.html':
+            links = ''.join('<li><a href="/files/%s">%s</a></li>' % (n,n) for n in ('report-sample.pdf','photo-sample.jpg','archive-sample.zip','data-backup.7z','sheet-sample.xlsx','slides-sample.docx','relaxing-tone.mp3'))
+            body = ('<html><head><title>SDM sample page</title></head><body style="font:20px sans-serif"><h1>Sample files</h1><ul>%s</ul><video controls width="640" src="/files/sample-video.mp4"></video></body></html>' % links).encode()
+            self.send_response(200); self.send_header('Content-Type','text/html'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
+        if p == '/feed.xml':
+            items = ''.join('<item><title>%s</title><link>http://127.0.0.1:8140/files/%s</link><guid>%s</guid><enclosure url="http://127.0.0.1:8140/files/%s" length="1" type="application/octet-stream"/></item>' % (n,n,n,n) for n in ('report-sample.pdf','photo-sample.jpg','archive-sample.zip'))
+            body = ('<?xml version="1.0"?><rss version="2.0"><channel><title>SDM sample feed</title><link>http://127.0.0.1:8140/</link><description>demo</description>%s</channel></rss>' % items).encode()
+            self.send_response(200); self.send_header('Content-Type','application/rss+xml'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
+        m = re.match(r'^/files/(img|photo)-(\d+)\.jpg$', p)
+        if m: p = '/files/photo-sample.jpg'
         slow = p.startswith('/slow/')
         name = p.split('/',2)[2] if (slow or p.startswith('/files/')) else None
         f = os.path.join(ROOT, name) if name else None
