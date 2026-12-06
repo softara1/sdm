@@ -17,7 +17,21 @@ function Rec-Stop {
   if($script:rec -and -not $script:rec.HasExited){ Start-Sleep -Seconds 1; $script:rec.StandardInput.WriteLine('q'); $script:rec.StandardInput.Flush(); $script:rec.WaitForExit(30000) | Out-Null }
   if($script:recErr){ try { ($script:recErr.Result -split "`n" | Select-Object -Last 6) -join "`n" | Set-Content "$($script:recFile).log" } catch {} }
 }
-Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class Res { [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Ansi)] public struct DM { [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string n; public short a,b,c,d; public int f; public short o,col,dup,yr,tt,sc; [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string fn; public short lg; public int bpp,w,h,fl,freq,i1,i2,i3,i4,i5; } [DllImport("user32.dll")] public static extern bool EnumDisplaySettings(string d,int m,ref DM dm); [DllImport("user32.dll")] public static extern int ChangeDisplaySettings(ref DM dm,int f); public static string Modes(){ var dm=new DM(); dm.c=(short)Marshal.SizeOf(typeof(DM)); var r=new System.Collections.Generic.HashSet<string>(); int i=0; while(EnumDisplaySettings(null,i++,ref dm)) r.Add(dm.w+"x"+dm.h); return string.Join(",",r);} public static int Set(int w,int h){ var dm=new DM(); dm.c=(short)Marshal.SizeOf(typeof(DM)); EnumDisplaySettings(null,-1,ref dm); dm.w=w; dm.h=h; dm.f=0x80000|0x100000; return ChangeDisplaySettings(ref dm,0);} }'
+Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices; using System.Collections.Generic;
+public class R2 {
+ [StructLayout(LayoutKind.Sequential, CharSet=CharSet.Unicode)] public struct DM {
+  [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string dmDeviceName;
+  public ushort dmSpecVersion, dmDriverVersion, dmSize, dmDriverExtra; public uint dmFields; public int dmPositionX, dmPositionY; public uint dmDisplayOrientation, dmDisplayFixedOutput;
+  public short dmColor, dmDuplex, dmYResolution, dmTTOption, dmCollate;
+  [MarshalAs(UnmanagedType.ByValTStr, SizeConst=32)] public string dmFormName;
+  public ushort dmLogPixels; public uint dmBitsPerPel, dmPelsWidth, dmPelsHeight, dmDisplayFlags, dmDisplayFrequency, dmICMMethod, dmICMIntent, dmMediaType, dmDitherType, dmReserved1, dmReserved2, dmPanningWidth, dmPanningHeight; }
+ [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern bool EnumDisplaySettings(string d,int m,ref DM dm);
+ [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int ChangeDisplaySettingsEx(string d, ref DM dm, IntPtr h, int f, IntPtr l);
+ public static string Modes(){ var dm=new DM(); dm.dmSize=(ushort)Marshal.SizeOf(typeof(DM)); var s=new SortedSet<string>(); int i=0; while(EnumDisplaySettings(null,i++,ref dm)) s.Add(dm.dmPelsWidth+"x"+dm.dmPelsHeight); return string.Join(",",s); }
+ public static int Set(int w,int h){ var dm=new DM(); dm.dmSize=(ushort)Marshal.SizeOf(typeof(DM)); EnumDisplaySettings(null,-1,ref dm); dm.dmPelsWidth=(uint)w; dm.dmPelsHeight=(uint)h; dm.dmFields=0x80000|0x100000; return ChangeDisplaySettingsEx(null, ref dm, IntPtr.Zero, 1, IntPtr.Zero); }
+}
+'@
 function Cur-Move($x,$y,[int]$ms=700){
   $p=New-Object CapU+POINT; [CapU]::GetCursorPos([ref]$p) | Out-Null
   $n=[Math]::Max(8,[int]($ms/16)); $x0=$p.X; $y0=$p.Y
@@ -36,4 +50,17 @@ function Make-Media($dir){
   ffmpeg -v error -y -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=90" -f lavfi -i "sine=frequency=330:duration=90" -c:v libx264 -b:v 6M -c:a aac -shortest "$dir\sample-video.mp4"
   $rng = New-Object System.Random 5; $b = New-Object byte[] 1MB
   foreach($x in @(@('archive-sample.zip',20),@('data-backup.7z',18),@('linux-sample.iso',40),@('installer-sample.exe',25),@('report-sample.pdf',12),@('slides-sample.docx',8),@('sheet-sample.xlsx',8),@('photo-sample.jpg',9),@('big-file.bin',60))){ $fs=[IO.File]::OpenWrite("$dir\$($x[0])"); 1..$x[1] | % { $rng.NextBytes($b); $fs.Write($b,0,$b.Length) }; $fs.Close() }
+}
+
+function Prep-Desktop([int]$w=1920,[int]$h=1080){
+  "set $w x $h -> $([R2]::Set($w,$h))"; Start-Sleep 2
+  # no version/test-mode watermark text, solid dark-blue background, auto-hide taskbar, no desktop icons
+  Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name PaintDesktopVersion -Value 0 -ErrorAction SilentlyContinue
+  Set-ItemProperty 'HKCU:\Control Panel\Desktop' -Name WallPaper -Value '' -ErrorAction SilentlyContinue
+  Set-ItemProperty 'HKCU:\Control Panel\Colors' -Name Background -Value '24 52 88' -ErrorAction SilentlyContinue
+  Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced' -Name HideIcons -Value 1 -ErrorAction SilentlyContinue
+  $k='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3'; try { $v=(Get-ItemProperty $k).Settings; $v[8]=3; Set-ItemProperty $k -Name Settings -Value $v } catch { "taskbar autohide failed: $_" }
+  Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue; Start-Sleep 4
+  if(-not (Get-Process explorer -ErrorAction SilentlyContinue)){ Start-Process explorer.exe; Start-Sleep 4 }
+  [CapU]::SetCursorPos(900,500) | Out-Null
 }
