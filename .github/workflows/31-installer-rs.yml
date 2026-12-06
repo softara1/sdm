@@ -302,3 +302,4 @@ jobs:
 # r4
 # upgrade-proof: URL Protocol is an empty string, -not eats it
 # upgrade-proof: log the over-install
+# upgrade-proof repeat 2: is the over-install result stable
