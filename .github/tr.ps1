@@ -99,10 +99,15 @@ function ProgWins { Wins | ? { $_.name -notmatch '^Sudan Download Manager|^من�
 function Dump($t){ Wins | % { Log ("$t win '"+$_.name+"' "+[int]$_.x+","+[int]$_.y+" "+[int]$_.w+"x"+[int]$_.h+" off="+$_.off) } }
 function FindTray {
   $root=[System.Windows.Automation.AutomationElement]::RootElement
-  foreach($cls in 'Shell_TrayWnd','NotifyIconOverflowWindow'){
-    $c=$root.FindFirst('Children',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty,$cls)))
+  foreach($cls in 'TrayNotifyWnd','NotifyIconOverflowWindow'){
+    $c=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty,$cls)))
     if($c){ foreach($e in $c.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.Name -match 'Sudan|SDM|منزّل' -and $e.Current.ControlType.ProgrammaticName -match 'Button'){ Log "tray candidate in $cls : '$($e.Current.Name)'"; return $e } } } }
   $null }
+function TrayDump {
+  $root=[System.Windows.Automation.AutomationElement]::RootElement
+  foreach($cls in 'TrayNotifyWnd','NotifyIconOverflowWindow'){
+    $c=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty,$cls)))
+    if($c){ foreach($e in $c.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ $r=$e.Current.BoundingRectangle; Log ("traydump $cls "+$e.Current.ControlType.ProgrammaticName+" '"+$e.Current.Name+"' "+[int]$r.X+","+[int]$r.Y+" "+[int]$r.Width+"x"+[int]$r.Height) } } } }
 function OpenTrayMenu($shot){
   $b = FindTray
   if (-not $b) { # open the hidden-icons chevron
@@ -110,14 +115,15 @@ function OpenTrayMenu($shot){
     $ch=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'Show Hidden Icons')))
     if($ch){ $r=$ch.Current.BoundingRectangle; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep -Seconds 2; $b = FindTray }
   }
-  if ($b) { $r=$b.Current.BoundingRectangle; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep -Seconds 2; Full $shot; return $true }
-  Full "$shot-notfound"; return $false
+  if ($b) { $r=$b.Current.BoundingRectangle; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep -Seconds 2; Full $shot; MenuDump; return $true }
+  Full "$shot-notfound"; TrayDump; return $false
 }
+function MenuDump { $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.ClassName -match '#32768|Popup|Menu'){ Log ("menu popup: '"+$w.Current.Name+"' class "+$w.Current.ClassName); foreach($e in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ Log ("  popup item "+$e.Current.ControlType.ProgrammaticName+" '"+$e.Current.Name+"'") } } } }
 function PressMenu($pattern){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'MenuItem' -and $e.Current.Name -match $pattern){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Log "menu item '$($e.Current.Name)'"; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } } }; $false }
 function ListMenu { $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'MenuItem'){ Log ("menu entry: '"+$e.Current.Name+"'") } } }
 Dismiss
 # three downloads, each with its progress window
-foreach ($n in 1..3) { Set-Clipboard -Value "http://127.0.0.1:8130/slow/big.bin?t=$n"; Fix; Click (Tx 66) 105; Start-Sleep -Seconds 3; $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 4; $null = Press-Ui 'Download File Info' 'Start Download'; Start-Sleep -Seconds 4 }
+foreach ($n in 1..3) { Set-Clipboard -Value "http://127.0.0.1:8130/vslow/big.bin?t=$n"; Fix; Click (Tx 66) 105; Start-Sleep -Seconds 3; $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 4; $null = Press-Ui 'Download File Info' 'Start Download'; Start-Sleep -Seconds 4; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2 }
 Full 'tr-01-three-progress-windows'; Dump 'A'
 $pw = @(ProgWins); Res 'Progress windows are open for the downloads' ($pw.Count -ge 1) "$($pw.Count) window(s)"
 # the arrow button (hide to the notification area): leftmost of the four caption buttons

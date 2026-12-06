@@ -27,7 +27,7 @@ class H(http.server.BaseHTTPRequestHandler):
         buf=b'x'*16384; sent=0
         try:
             while sent<n:
-                self.wfile.write(buf); sent+=len(buf); time.sleep(0.1)
+                self.wfile.write(buf); sent+=len(buf); time.sleep(0.25)
         except Exception: pass
     def do_HEAD(self):
         LOG.write('HEAD %s range=%s\n'%(self.path,self.headers.get('Range')))
@@ -76,10 +76,16 @@ function FindTray {
     $c=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty,$cls)))
     if($c){ foreach($e in $c.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.Name -match 'Internet Download Manager' -and $e.Current.ControlType.ProgrammaticName -match 'Button'){ Log "tray icon in $cls : '$($e.Current.Name)'"; return $e } } } }
   $null }
+function TrayDump {
+  foreach($cls in 'TrayNotifyWnd','NotifyIconOverflowWindow','Shell_TrayWnd'){
+    $c=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty,$cls)))
+    if($c){ $n=0; foreach($e in $c.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'Button' -and $n++ -lt 40){ $r=$e.Current.BoundingRectangle; Log ("traydump $cls '"+$e.Current.Name+"' class "+$e.Current.ClassName+" "+[int]$r.X+","+[int]$r.Y+" "+[int]$r.Width+"x"+[int]$r.Height) } } } } }
 function TrayButton {
   $b=FindTray
-  if(-not $b){ $ch=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'Show Hidden Icons')))
-    if($ch){ $r=$ch.Current.BoundingRectangle; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep -Seconds 2; $b=FindTray } }
+  if(-not $b){ $ch=$null
+    foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'Button' -and $e.Current.Name -match 'Hidden|Chevron'){ $ch=$e; break } }
+    if($ch){ $r=$ch.Current.BoundingRectangle; Log "chevron: '$($ch.Current.Name)'"; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep -Seconds 2; $b=FindTray } }
+  if(-not $b){ TrayDump }
   $b }
 function ListMenu($tag){ foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'MenuItem'){ Log ("$tag menu entry: '"+$e.Current.Name+"'") } } }
 function TrayClick($shotname,$right){
