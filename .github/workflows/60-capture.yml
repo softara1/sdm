@@ -59,7 +59,7 @@ jobs:
           retention-days: 5
 
   scenes-c:
-    if: contains(github.event.head_commit.message, '[c]') || contains(github.event.head_commit.message, '[f]') || contains(github.event.head_commit.message, '[g]') || contains(github.event.head_commit.message, '[h]') || contains(github.event.head_commit.message, '[i]') || contains(github.event.head_commit.message, '[j]') || contains(github.event.head_commit.message, '[k]') || contains(github.event.head_commit.message, '[l]') || contains(github.event.head_commit.message, '[m]')
+    if: contains(github.event.head_commit.message, '[c]') || contains(github.event.head_commit.message, '[f]') || contains(github.event.head_commit.message, '[g]') || contains(github.event.head_commit.message, '[h]') || contains(github.event.head_commit.message, '[i]') || contains(github.event.head_commit.message, '[j]') || contains(github.event.head_commit.message, '[k]') || contains(github.event.head_commit.message, '[l]') || contains(github.event.head_commit.message, '[m]') || contains(github.event.head_commit.message, '[n]')
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -68,14 +68,14 @@ jobs:
         with:
           name: installer-rs
           path: inst
-          run-id: 47610678848
+          run-id: ${{ contains(github.event.head_commit.message, '[n]') && 47622025645 || 47610678848 }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Scene 05 file types
         shell: pwsh
         run: |
           choco install ffmpeg libreoffice-fresh -y --no-progress | Select-Object -Last 4
           $env:PATH += ";C:\ProgramData\chocolatey\bin"
-          .\.github\cap-${{ contains(github.event.head_commit.message, '[l]') && 'l' || (contains(github.event.head_commit.message, '[m]') && 'm' || contains(github.event.head_commit.message, '[e]') && 'e') || (contains(github.event.head_commit.message, '[k]') && 'k' || (contains(github.event.head_commit.message, '[j]') && 'j' || (contains(github.event.head_commit.message, '[i]') && 'i' || (contains(github.event.head_commit.message, '[h]') && 'h' || (contains(github.event.head_commit.message, '[g]') && 'g' || (contains(github.event.head_commit.message, '[f]') && 'f' || 'd')))))) }}.ps1 -Setup (Resolve-Path inst\SDM-setup.exe).Path
+          .\.github\cap-${{ contains(github.event.head_commit.message, '[n]') && 'n' || contains(github.event.head_commit.message, '[l]') && 'l' || (contains(github.event.head_commit.message, '[m]') && 'm' || contains(github.event.head_commit.message, '[e]') && 'e') || (contains(github.event.head_commit.message, '[k]') && 'k' || (contains(github.event.head_commit.message, '[j]') && 'j' || (contains(github.event.head_commit.message, '[i]') && 'i' || (contains(github.event.head_commit.message, '[h]') && 'h' || (contains(github.event.head_commit.message, '[g]') && 'g' || (contains(github.event.head_commit.message, '[f]') && 'f' || 'd')))))) }}.ps1 -Setup (Resolve-Path inst\SDM-setup.exe).Path
       - uses: actions/upload-artifact@v4
         if: always()
         with:
