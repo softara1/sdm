@@ -101,7 +101,7 @@ foreach($cand in 'Properties','File properties','Checksum','Calculate checksum',
 foreach($pair in @(@('Verify checksum...',205),@('Extract',238))){
   $tag=($pair[0] -replace '[^A-Za-z]','')
   Rec-Start "$full\scene_19_$tag.mp4" 60
-  Cur-RClick 400 $pair[1]; Start-Sleep 1; $hit=@(MenuRects) | ? { $_[0] -like "$($pair[0].TrimEnd('.'))*" } | Select-Object -First 1
+  $ws.SendKeys('{ESC}'); Start-Sleep 1; Cur-Click 900 600; Start-Sleep 1; Cur-RClick 400 $pair[1]; Start-Sleep 1.5; Snap "$full\m19_${tag}_menu.png"; $hit=@(MenuRects) | ? { $_[0] -like "$($pair[0].TrimEnd('.'))*" } | Select-Object -First 1; if(-not $hit){ $off=if($tag -eq 'Extract'){248}else{226}; $hit=@('x',493,($pair[1]+$off)); L "coord fallback $tag $($hit[2])" }
   if($hit){ Cur-Click $hit[1] $hit[2]; Start-Sleep 3; Snap "$full\m19_${tag}_a.png"; Ctrls $tag; L (Dump-Ui $tag | Out-String); Start-Sleep 3; Snap "$full\m19_${tag}_b.png" } else { L "no $($pair[0])"; Snap "$full\m19_${tag}_none.png" }
   Rec-Stop; $ws.SendKeys('{ESC}'); $null = Click-Any 'Cancel'; Start-Sleep 1
 }
@@ -123,3 +123,4 @@ Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
 # r3
 # r4
 # r5
+# r6
