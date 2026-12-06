@@ -15,7 +15,7 @@ Install-Final $Setup | % { L $_ }
 $app = Join-Path $env:LOCALAPPDATA 'Programs\SDM'
 $env:SDM_DATA_DIR = Join-Path $env:RUNNER_TEMP 'data-cap'
 $dl = Join-Path $env:USERPROFILE 'Downloads'
-function Start-Sdm { $script:p = Start-Process "$app\sdm.exe" -PassThru; Start-Sleep -Seconds 8; Hide-Term; [CapU]::MoveWindow($script:p.MainWindowHandle,60,40,1500,900,$true) | Out-Null; Start-Sleep 1 }
+function Start-Sdm { $script:p = Start-Process "$app\sdm.exe" -PassThru; Start-Sleep -Seconds 8; Hide-Term; [CapU]::MoveWindow($script:p.MainWindowHandle,20,20,1880,1040,$true) | Out-Null; Start-Sleep 1 }
 
 # file associations so Open works without chooser dialogs
 New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Force | Out-Null
@@ -41,7 +41,7 @@ function Click-In($winName,$name){ $root=[System.Windows.Automation.AutomationEl
 # first launch: set 150% via View > Interface size
 Start-Sdm; Start-Sleep 3; Dismiss-First
 Kill-Sys
-[CapU]::MoveWindow($script:p.MainWindowHandle,60,40,1500,900,$true) | Out-Null; Start-Sleep 2
+[CapU]::MoveWindow($script:p.MainWindowHandle,20,20,1880,1040,$true) | Out-Null; Start-Sleep 2
 $ws.SendKeys('{ESC}'); Kill-Sys; Snap "$full\base_150.png"
 
 function Close-Explorers { try { $sh=New-Object -ComObject Shell.Application; foreach($w in @($sh.Windows())){ try { $w.Quit() } catch {} } } catch {}; Get-Process explorer | ? { $_.MainWindowTitle } | % { $_.CloseMainWindow() | Out-Null } }
@@ -50,7 +50,7 @@ function Cycle([string]$tag,[string]$file,[int]$mb){
   Kill-Sys; $null = Click-In 'Add SDM to your browser' 'Close'
   Rec-Start "$full\scene_05_$tag.mp4" 60
   Cur-Move 700 500 400; Start-Sleep 1
-  for($try=0;$try -lt 3 -and -not (Win-Exists 'Download File Info');$try++){ if(-not (Win-Exists 'Enter new address to download')){ Cur-Click 100 122; for($w=0;$w -lt 8 -and -not (Win-Exists 'Enter new address to download');$w++){ Start-Sleep 0.5 } }; Start-Sleep 1; Snap "$full\scene_05_${tag}_address.png"; $null = Click-In 'Enter new address to download' 'OK'; for($w=0;$w -lt 10 -and -not (Win-Exists 'Download File Info');$w++){ Start-Sleep 0.5 } }; Start-Sleep 1; Snap "$full\scene_05_${tag}_popup.png"; if(-not (Win-Exists 'Download File Info')){ Snap "$full\scene_05_${tag}_NOPOPUP.png"; L (Dump-Ui 'nopopup' | Out-String); Cur-Click 100 122; Start-Sleep 2.5 }; Snap "$full\scene_05_${tag}_popup.png"
+  for($try=0;$try -lt 3 -and -not (Win-Exists 'Download File Info');$try++){ if(-not (Win-Exists 'Enter new address to download')){ Cur-Click 94 150; for($w=0;$w -lt 8 -and -not (Win-Exists 'Enter new address to download');$w++){ Start-Sleep 0.5 } }; Start-Sleep 1; Snap "$full\scene_05_${tag}_address.png"; $null = Click-In 'Enter new address to download' 'OK'; for($w=0;$w -lt 10 -and -not (Win-Exists 'Download File Info');$w++){ Start-Sleep 0.5 } }; Start-Sleep 1; Snap "$full\scene_05_${tag}_popup.png"; if(-not (Win-Exists 'Download File Info')){ Snap "$full\scene_05_${tag}_NOPOPUP.png"; L (Dump-Ui 'nopopup' | Out-String); Cur-Click 94 150; Start-Sleep 2.5 }; Snap "$full\scene_05_${tag}_popup.png"
   if($tag -eq 'audio'){ L (Dump-App $script:p.Id 'popup audio' | Out-String) }
   $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 3
   Snap "$full\scene_05_${tag}_progress.png"

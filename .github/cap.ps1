@@ -1,4 +1,5 @@
 # capture helper (capture agent). Recording with ffmpeg gdigrab, visible cursor, eased cursor travel.
+$env:SDM_ZOOM="2"
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing,UIAutomationClient,UIAutomationTypes
 Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class CapU { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern bool GetCursorPos(out POINT p); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e); [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr h,int c); [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int ht,bool r); [StructLayout(LayoutKind.Sequential)] public struct POINT { public int X; public int Y; } }'
 $script:rec = $null

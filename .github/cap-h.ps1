@@ -15,7 +15,7 @@ Install-Final $Setup | % { L $_ }
 $app = Join-Path $env:LOCALAPPDATA 'Programs\SDM'
 $env:SDM_DATA_DIR = Join-Path $env:RUNNER_TEMP 'data-cap'
 $dl = Join-Path $env:USERPROFILE 'Downloads'
-function Start-Sdm { $script:p = Start-Process "$app\sdm.exe" -PassThru; Start-Sleep -Seconds 8; Hide-Term; [CapU]::MoveWindow($script:p.MainWindowHandle,60,40,1500,900,$true) | Out-Null; Start-Sleep 1 }
+function Start-Sdm { $script:p = Start-Process "$app\sdm.exe" -PassThru; Start-Sleep -Seconds 8; Hide-Term; [CapU]::MoveWindow($script:p.MainWindowHandle,20,20,1880,1040,$true) | Out-Null; Start-Sleep 1 }
 
 # file associations so Open works without chooser dialogs
 New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Force | Out-Null
@@ -41,7 +41,7 @@ function Click-In($winName,$name){ $root=[System.Windows.Automation.AutomationEl
 # first launch: set 150% via View > Interface size
 Start-Sdm; Start-Sleep 3; Dismiss-First
 Kill-Sys
-[CapU]::MoveWindow($script:p.MainWindowHandle,60,40,1500,900,$true) | Out-Null; Start-Sleep 2
+[CapU]::MoveWindow($script:p.MainWindowHandle,20,20,1880,1040,$true) | Out-Null; Start-Sleep 2
 $ws.SendKeys('{ESC}'); Kill-Sys; Snap "$full\base_150.png"
 
 function Close-Explorers { try { $sh=New-Object -ComObject Shell.Application; foreach($w in @($sh.Windows())){ try { $w.Quit() } catch {} } } catch {}; Get-Process explorer | ? { $_.MainWindowTitle } | % { $_.CloseMainWindow() | Out-Null } }
@@ -50,7 +50,7 @@ function Cycle([string]$tag,[string]$file,[int]$mb){
   Kill-Sys; $null = Click-In 'Add SDM to your browser' 'Close'
   Rec-Start "$full\scene_05_$tag.mp4" 60
   Cur-Move 700 500 400; Start-Sleep 1
-  for($try=0;$try -lt 3 -and -not (Win-Exists 'Download File Info');$try++){ if(-not (Win-Exists 'Enter new address to download')){ Cur-Click 100 122; for($w=0;$w -lt 8 -and -not (Win-Exists 'Enter new address to download');$w++){ Start-Sleep 0.5 } }; Start-Sleep 1; Snap "$full\scene_05_${tag}_address.png"; $null = Click-In 'Enter new address to download' 'OK'; for($w=0;$w -lt 10 -and -not (Win-Exists 'Download File Info');$w++){ Start-Sleep 0.5 } }; Start-Sleep 1; Snap "$full\scene_05_${tag}_popup.png"; if(-not (Win-Exists 'Download File Info')){ Snap "$full\scene_05_${tag}_NOPOPUP.png"; L (Dump-Ui 'nopopup' | Out-String); Cur-Click 100 122; Start-Sleep 2.5 }; Snap "$full\scene_05_${tag}_popup.png"
+  for($try=0;$try -lt 3 -and -not (Win-Exists 'Download File Info');$try++){ if(-not (Win-Exists 'Enter new address to download')){ Cur-Click 94 150; for($w=0;$w -lt 8 -and -not (Win-Exists 'Enter new address to download');$w++){ Start-Sleep 0.5 } }; Start-Sleep 1; Snap "$full\scene_05_${tag}_address.png"; $null = Click-In 'Enter new address to download' 'OK'; for($w=0;$w -lt 10 -and -not (Win-Exists 'Download File Info');$w++){ Start-Sleep 0.5 } }; Start-Sleep 1; Snap "$full\scene_05_${tag}_popup.png"; if(-not (Win-Exists 'Download File Info')){ Snap "$full\scene_05_${tag}_NOPOPUP.png"; L (Dump-Ui 'nopopup' | Out-String); Cur-Click 94 150; Start-Sleep 2.5 }; Snap "$full\scene_05_${tag}_popup.png"
   if($tag -eq 'audio'){ L (Dump-App $script:p.Id 'popup audio' | Out-String) }
   $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 3
   Snap "$full\scene_05_${tag}_progress.png"
@@ -67,7 +67,7 @@ function Cycle([string]$tag,[string]$file,[int]$mb){
 }
 
 function Click-Any($name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $e=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } }; return $false }
-function Add-Url($url){ Kill-Sys; Set-Clipboard -Value ' '; Start-Sleep 1; for($try=0;$try -lt 3 -and -not (Win-Exists 'Download File Info');$try++){ if(-not (Win-Exists 'Enter new address to download')){ Cur-Click 100 122; for($w=0;$w -lt 8 -and -not (Win-Exists 'Enter new address to download');$w++){ Start-Sleep 0.5 } }; Start-Sleep 1; Set-Clipboard -Value $url; $ws.SendKeys('^a'); $ws.SendKeys('^v'); Start-Sleep 1; $null = Click-In 'Enter new address to download' 'OK'; for($w=0;$w -lt 10 -and -not (Win-Exists 'Download File Info');$w++){ Start-Sleep 0.5 } } }
+function Add-Url($url){ Kill-Sys; Set-Clipboard -Value ' '; Start-Sleep 1; for($try=0;$try -lt 3 -and -not (Win-Exists 'Download File Info');$try++){ if(-not (Win-Exists 'Enter new address to download')){ Cur-Click 94 150; for($w=0;$w -lt 8 -and -not (Win-Exists 'Enter new address to download');$w++){ Start-Sleep 0.5 } }; Start-Sleep 1; Set-Clipboard -Value $url; $ws.SendKeys('^a'); $ws.SendKeys('^v'); Start-Sleep 1; $null = Click-In 'Enter new address to download' 'OK'; for($w=0;$w -lt 10 -and -not (Win-Exists 'Download File Info');$w++){ Start-Sleep 0.5 } } }
 function Strays { Start-Sleep 2; $n=0; while((Win-Exists 'Download File Info') -and $n -lt 3){ $null = Click-In 'Download File Info' 'Cancel'; Start-Sleep 1; $n++ }; if($n){ L "cancelled $n stray dialogs" } }
 function Click-Prog($name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -match '^\d+%'){ $e=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } else { L "no $name in $($w.Current.Name)"; foreach($d in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($d.Current.Name -and $d.Current.ControlType.ProgrammaticName -match 'Button'){ L "  btn $($d.Current.Name)" } } } } }; return $false }
 
@@ -81,12 +81,12 @@ Rec-Start "$full\scene_03_menus.mp4" 60
 Menu-Tour 'tasks' 89 81; Menu-Tour 'file' 126 81; Menu-Tour 'downloads' 177 81; Menu-Tour 'view' 234 81; Menu-Tour 'help' 273 81
 Rec-Stop
 Rec-Start "$full\scene_26_options.mp4" 60
-Cur-Click 612 124; Start-Sleep 3; Snap "$full\h_options_open.png"
+Cur-Click 1121 150; Start-Sleep 3; Snap "$full\h_options_open.png"
 Tab-Tour 'opt' @('General','Connection','Downloads','Save to','File types','Archives','Regional','Sounds','Accounts','Sites Logins','Proxy / Socks','Remote') 3
 Rec-Stop
 $null = Click-Any 'OK'; Start-Sleep 1
 Rec-Start "$full\scene_15_scheduler.mp4" 60
-Cur-Click 678 124; Start-Sleep 3; Snap "$full\h_sched_open.png"
+Cur-Click 1253 150; Start-Sleep 3; Snap "$full\h_sched_open.png"
 Tab-Tour 'sch' @('Schedule','Files in the queue') 3
 $null = Click-Any 'Synchronization queue'; Start-Sleep 2.5; Snap "$full\h_sched_sync.png"
 $null = Click-Any 'Download limits'; Start-Sleep 2.5; Snap "$full\h_sched_limits.png"
@@ -94,16 +94,16 @@ $null = Click-Any 'Main download queue'; Start-Sleep 2; Snap "$full\h_sched_main
 Rec-Stop
 $null = Click-Any 'Close'; Start-Sleep 1
 Rec-Start "$full\scene_15_limiter.mp4" 60
-Cur-Click 177 81; Start-Sleep 1; $null = Click-Any 'Speed Limiter'; Start-Sleep 1.5; Snap "$full\h_limiter_menu.png"; $its=MenuRects; foreach($it in $its){ L "limiter item $($it[0])" }; $ws.SendKeys('{ESC}{ESC}'); Start-Sleep 1
+Cur-Click 249 71; Start-Sleep 1; $null = Click-Any 'Speed Limiter'; Start-Sleep 1.5; Snap "$full\h_limiter_menu.png"; $its=MenuRects; foreach($it in $its){ L "limiter item $($it[0])" }; $ws.SendKeys('{ESC}{ESC}'); Start-Sleep 1
 Rec-Stop
 Rec-Start "$full\scene_25_help.mp4" 60
-foreach($h in 'Keyboard shortcuts','Tutorials','About SDM'){ Cur-Click 273 81; Start-Sleep 1; $null = Click-Any $h; Start-Sleep 3; Snap "$full\h_help_$($h -replace '[^A-Za-z]','').png"; L (Dump-Ui "help $h" | Out-String); $ws.SendKeys('{ESC}'); Start-Sleep 1.5; Kill-Sys }
+foreach($h in 'Keyboard shortcuts','Tutorials','About SDM'){ Cur-Click 438 71; Start-Sleep 1; $null = Click-Any $h; Start-Sleep 3; Snap "$full\h_help_$($h -replace '[^A-Za-z]','').png"; L (Dump-Ui "help $h" | Out-String); $ws.SendKeys('{ESC}'); Start-Sleep 1.5; Kill-Sys }
 Rec-Stop
 Rec-Start "$full\scene_24_themes.mp4" 60
-Cur-Click 234 81; Start-Sleep 1; $null = Click-Any 'Always dark'; Start-Sleep 3; Snap "$full\h_dark_on.png"
-Cur-Click 234 81; Start-Sleep 1; $null = Click-Any 'Theme'; Start-Sleep 1.5; Snap "$full\h_theme_sub.png"; L (((MenuRects) | % { $_[0] }) -join ' | '); $ws.SendKeys('{ESC}{ESC}'); Start-Sleep 1
-Cur-Click 234 81; Start-Sleep 1; $null = Click-Any 'Always dark'; Start-Sleep 3; Snap "$full\h_dark_off.png"
-Cur-Click 234 81; Start-Sleep 1; $null = Click-Any 'Language...'; Start-Sleep 3; Snap "$full\h_language.png"; L (Dump-Ui 'language' | Out-String); Tabs 'language'
+Cur-Click 360 71; Start-Sleep 1; $null = Click-Any 'Always dark'; Start-Sleep 3; Snap "$full\h_dark_on.png"
+Cur-Click 360 71; Start-Sleep 1; $null = Click-Any 'Theme'; Start-Sleep 1.5; Snap "$full\h_theme_sub.png"; L (((MenuRects) | % { $_[0] }) -join ' | '); $ws.SendKeys('{ESC}{ESC}'); Start-Sleep 1
+Cur-Click 360 71; Start-Sleep 1; $null = Click-Any 'Always dark'; Start-Sleep 3; Snap "$full\h_dark_off.png"
+Cur-Click 360 71; Start-Sleep 1; $null = Click-Any 'Language...'; Start-Sleep 3; Snap "$full\h_language.png"; L (Dump-Ui 'language' | Out-String); Tabs 'language'
 Rec-Stop
 $ws.SendKeys('{ESC}')
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
