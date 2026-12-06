@@ -84,22 +84,20 @@ function Fast-Dl($file){ Add-Url "http://127.0.0.1:8140/files/$file"; $null = Cl
 Cur-Move 700 500 400; Start-Sleep 1
 function Dup-Cancel { for($k=0;$k -lt 3;$k++){ if(Win-Exists 'Duplicate download link'){ $null = Click-In 'Duplicate download link' 'Cancel'; Start-Sleep 1 } } }
 function Three { foreach($u in 'sample-video.mp4?kbps=12','linux-sample.iso?kbps=9','relaxing-tone.mp3?kbps=7'){ Add-Url "http://127.0.0.1:8140/slow/$u"; $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 2.5; Dup-Cancel; $null = Click-Prog 'Hide to the notification area'; Start-Sleep 1.5; Dup-Cancel } }
-# switch to Arabic first
-Cur-Click 234 81; Start-Sleep 1.5; Cur-Click 283 355; Start-Sleep 3; Snap "$full\banner_lang.png"
-$ws.SendKeys('Arabic'); Start-Sleep 2; Snap "$full\banner_lang2.png"
-$ws.SendKeys('{DOWN}'); Start-Sleep 1; Snap "$full\banner_lang3.png"
-$ws.SendKeys('{ENTER}'); Start-Sleep 5; Snap "$full\banner_ar_a.png"; L (Dump-Ui 'after lang' | Out-String)
-Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
-Start-Sdm; Start-Sleep 3; Kill-Sys; Dismiss-First; Cur-Move 1890 1050 300; Start-Sleep 2; Snap "$full\banner_ar_restart.png"
-Three
-Cur-Move 1890 1050 300; Start-Sleep 3; Snap "$full\banner_ar_progress.png"
-Start-Sleep 20; Snap "$full\banner_ar_progress2.png"
-Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
-Start-Sdm; Start-Sleep 3; Kill-Sys; Dismiss-First
-Cur-Click 234 81; Start-Sleep 1.5; Cur-Click 283 355; Start-Sleep 3; $ws.SendKeys('English'); Start-Sleep 2; $ws.SendKeys('{DOWN}'); $ws.SendKeys('{ENTER}'); Start-Sleep 4
-Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
-Start-Sdm; Start-Sleep 3; Kill-Sys; Dismiss-First
+Dismiss-First
 Three
 Cur-Move 1890 1050 300; Start-Sleep 3; Snap "$full\banner_en_progress.png"
-Start-Sleep 15; Snap "$full\banner_en_progress2.png"
+Start-Sleep 12; Snap "$full\banner_en_progress2.png"
+Cur-Click 234 81; Start-Sleep 1.5; Cur-Click 283 355; Start-Sleep 3; Snap "$full\banner_lang.png"
+$ws.SendKeys('Arabic'); Start-Sleep 2; $ws.SendKeys('{DOWN}'); Start-Sleep 1
+$ws.SendKeys('{ENTER}'); Start-Sleep 5; Snap "$full\banner_ar_a.png"
+Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2
+Start-Sdm; Start-Sleep 3; Kill-Sys
+for($k=0;$k -lt 3;$k++){ $ws.SendKeys('{ESC}'); Start-Sleep 1.5 }
+Cur-Move 1890 1050 300; Start-Sleep 2; Snap "$full\banner_ar_restart.png"
+$ws.SendKeys('^a'); Start-Sleep 1; Cur-Click 1370 124; Start-Sleep 4
+for($k=0;$k -lt 3;$k++){ $ws.SendKeys('{ESC}'); Start-Sleep 1 }
+Cur-Move 1890 1050 300; Start-Sleep 3; Snap "$full\banner_ar_progress.png"
+Start-Sleep 12; Snap "$full\banner_ar_progress2.png"
+Start-Sleep 10; Snap "$full\banner_ar_progress3.png"
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
