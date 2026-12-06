@@ -114,3 +114,4 @@ Cur-Click 1650 1060; Start-Sleep 2; Snap "$full\n_tray_e.png"
 Start-Sleep 2
 Rec-Stop
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
+# w2n
