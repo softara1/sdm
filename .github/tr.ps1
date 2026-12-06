@@ -60,6 +60,7 @@ function Press-Ui($win,$name){
       if($pw){ $n=0; foreach($e in $pw.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($n++ -lt 60){ Log ("ui: "+$e.Current.ControlType.ProgrammaticName+" '"+$e.Current.Name+"'") } } }
       return $false
     }
+    try { $pat=$b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern); if($pat){ Log "ui: invoking $name"; $pat.Invoke(); Start-Sleep -Milliseconds 500; return $true } } catch {}
     $r=$b.Current.BoundingRectangle; Log "ui: button at $($r.X),$($r.Y) $($r.Width)x$($r.Height)"
     Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true
   } catch { Log "ui error: $_"; return $false }
@@ -94,6 +95,28 @@ $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Slee
 & $Cli api on 2>&1 | Out-File "$Out\$Pre-api-on.txt"; Start-Sleep -Seconds 2
 Full "gm-01-empty"
 # ---- tray: hide to the notification area, list menu, restore one, restore all ----
+Add-Type -TypeDefinition @'
+using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
+public class PW {
+  public delegate bool EP(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] static extern bool EnumWindows(EP f, IntPtr l);
+  [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out R r);
+  [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h,int x,int y,int w,int ht,bool r);
+  public struct R { public int Left, Top, Right, Bottom; }
+  public static List<string> Find(uint pid) {
+    var list = new List<string>();
+    EnumWindows((h,l)=>{ uint p; GetWindowThreadProcessId(h, out p); if(p==pid && IsWindowVisible(h)){ var s=new StringBuilder(256); GetWindowText(h,s,256); if(s.ToString().Contains("%")){ R r; GetWindowRect(h,out r); list.Add(h.ToString()+","+r.Left+","+r.Top+","+r.Right+","+r.Bottom); } } return true; }, IntPtr.Zero);
+    return list;
+  }
+}
+'@
+function ProgRects { $o=@(); foreach($s in [PW]::Find($script:p.Id)){ $a=$s.Split(','); $o += [pscustomobject]@{h=[long]$a[0];x=[int]$a[1];y=[int]$a[2];r=[int]$a[3];b=[int]$a[4]} }; $o }
+function DumpP($t){ ProgRects | % { Log ("$t prog at "+$_.x+","+$_.y+" .. "+$_.r+","+$_.b) } }
+function Cascade { $i=0; foreach($w in @(ProgRects)){ [PW]::MoveWindow($w.h, (40+$i*130), (40+$i*70), ($w.r-$w.x), ($w.b-$w.y), $true) | Out-Null; $i++ }; Start-Sleep -Milliseconds 800 }
+function Close-Dlg($title,$btn){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -eq $title){ $b=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$btn))); if($b){ $r=$b.Current.BoundingRectangle; Log "closing '$title' via $btn"; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep -Seconds 2; return $true } } }; $false }
 function Wins { $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($e in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ProcessId -eq $script:p.Id){ $r=$e.Current.BoundingRectangle; $o += [pscustomobject]@{name=$e.Current.Name;x=$r.X;y=$r.Y;w=$r.Width;h=$r.Height;off=$e.Current.IsOffscreen} } }; $o }
 function ProgWins { Wins | ? { $_.name -notmatch '^Sudan Download Manager|^منزّل' -and $_.w -gt 250 -and -not $_.off } }
 function Dump($t){ Wins | % { Log ("$t win '"+$_.name+"' "+[int]$_.x+","+[int]$_.y+" "+[int]$_.w+"x"+[int]$_.h+" off="+$_.off) } }
@@ -125,14 +148,22 @@ function MenuDump { $root=[System.Windows.Automation.AutomationElement]::RootEle
 function PressMenu($pattern){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'MenuItem' -and $e.Current.Name -match $pattern){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Log "menu item '$($e.Current.Name)'"; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } } }; $false }
 function ListMenu { $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'MenuItem'){ Log ("menu entry: '"+$e.Current.Name+"'") } } }
 Dismiss
-# three downloads, each with its progress window
-foreach ($n in 1..3) { Set-Clipboard -Value "http://127.0.0.1:8130/vslow/file$n.bin"; Fix; Click (Tx 66) 105; Start-Sleep -Seconds 3; $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 4; $null = Press-Ui 'Download File Info' 'Start Download'; Start-Sleep -Seconds 4; Dump "add$n" }
-Full 'tr-01-three-progress-windows'; Dump 'A'
-$pw = @(ProgWins); Res 'Progress windows are open for the downloads' ($pw.Count -ge 1) "$($pw.Count) window(s)"
+# three downloads, each with its progress window; windows are cascaded aside so the toolbar stays clickable
+foreach ($n in 1..3) {
+  Cascade
+  Set-Clipboard -Value "http://127.0.0.1:8130/vslow/file$n.bin"; Fix; Click (Tx 66) 105; Start-Sleep -Seconds 3; $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 4
+  $null = Press-Ui 'Download File Info' 'Start Download'; Start-Sleep -Seconds 4
+  $null = Close-Dlg 'Duplicate download link' 'Cancel'
+  $null = Close-Dlg 'Download File Info' 'Cancel'
+  DumpP "add$n"
+}
+Cascade
+Full 'tr-01-three-progress-windows'; Dump 'A'; DumpP 'A'
+$pw = @(ProgRects); Res 'Progress windows are open for the downloads' ($pw.Count -ge 3) "$($pw.Count) window(s)"
 # the arrow button (hide to the notification area): leftmost of the four caption buttons
-foreach ($w in $pw) { $mx=[int]($w.x + $w.w - 46*4 + 23); $my=[int]($w.y+15); Click $mx $my; Start-Sleep -Seconds 2 }
-Full 'tr-02-after-hide'; Dump 'B'
-$left = @(ProgWins); Res 'Arrow button hides the progress windows' ($left.Count -lt $pw.Count) "before $($pw.Count) after $($left.Count)"
+foreach ($w in $pw) { $mx=[int]($w.r - 163); $my=[int]($w.y+15); Click $mx $my; Start-Sleep -Seconds 2 }
+Full 'tr-02-after-hide'; Dump 'B'; DumpP 'B'
+$left = @(ProgRects); Res 'Arrow button hides the progress windows' ($left.Count -lt $pw.Count) "before $($pw.Count) after $($left.Count)"
 $ok = OpenTrayMenu 'tr-03-tray-menu'; Res 'Tray icon is findable (visible in the notification area or overflow)' $ok ''
 ListMenu
 Full 'tr-03b-tray-menu'
