@@ -113,3 +113,4 @@ Rec-Stop
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
 
 # r
+# k rerun
