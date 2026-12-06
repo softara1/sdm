@@ -78,3 +78,4 @@ Cycle 'xlsx' 'sheet-sample.xlsx' 8
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
 # retake
 # r2
+# w2c
