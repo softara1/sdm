@@ -68,13 +68,17 @@ jobs:
       - name: Build both dmg files
         working-directory: sdm
         run: |
-          bash tools/installer/build-macos.sh 2>&1 | tail -60
+          set -o pipefail
+          bash tools/installer/build-macos.sh 2>&1 | tail -80
+          rm -rf target/dist/stage-macos
           ls -l target/dist
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: mac-dist
-          path: sdm/target/dist/
+          path: |
+            sdm/target/dist/*.dmg
+            sdm/target/dist/SHA256SUMS-macos.txt
           retention-days: 7
 
   mac-test:
@@ -105,3 +109,4 @@ jobs:
           retention-days: 7
 # retry: mac-build was cancelled before it started
 # macos-14 label unsupported, using macos-latest
+# mac-build: pipefail, upload only the dmg files (the first upload hung on the whole dist folder)
