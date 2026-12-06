@@ -59,7 +59,7 @@ jobs:
           retention-days: 5
 
   scenes-c:
-    if: contains(github.event.head_commit.message, '[c]') || contains(github.event.head_commit.message, '[f]') || contains(github.event.head_commit.message, '[g]') || contains(github.event.head_commit.message, '[h]')
+    if: contains(github.event.head_commit.message, '[c]') || contains(github.event.head_commit.message, '[f]') || contains(github.event.head_commit.message, '[g]') || contains(github.event.head_commit.message, '[h]') || contains(github.event.head_commit.message, '[i]')
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
@@ -75,7 +75,7 @@ jobs:
         run: |
           choco install ffmpeg libreoffice-fresh -y --no-progress | Select-Object -Last 4
           $env:PATH += ";C:\ProgramData\chocolatey\bin"
-          .\.github\cap-${{ contains(github.event.head_commit.message, '[e]') && 'e' || (contains(github.event.head_commit.message, '[h]') && 'h' || (contains(github.event.head_commit.message, '[g]') && 'g' || (contains(github.event.head_commit.message, '[f]') && 'f' || 'd'))) }}.ps1 -Setup (Resolve-Path inst\SDM-setup.exe).Path
+          .\.github\cap-${{ contains(github.event.head_commit.message, '[e]') && 'e' || (contains(github.event.head_commit.message, '[i]') && 'i' || (contains(github.event.head_commit.message, '[h]') && 'h' || (contains(github.event.head_commit.message, '[g]') && 'g' || (contains(github.event.head_commit.message, '[f]') && 'f' || 'd')))) }}.ps1 -Setup (Resolve-Path inst\SDM-setup.exe).Path
       - uses: actions/upload-artifact@v4
         if: always()
         with:
