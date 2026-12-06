@@ -584,6 +584,9 @@ pub struct App {
     /// a real exit under way (closing the window otherwise only hides it, as IDM does).
     tray: Option<crate::tray::Tray>,
     tray_limiter: Option<bool>,
+    tray_born: Option<std::time::Instant>,
+    tray_promote_at: Option<std::time::Instant>,
+    tray_promoted: bool,
     hidden: bool,
     /// Hidden to the tray: when to hand the window's memory back to the system next (#72), and
     /// how many times it was since the window hid.
@@ -1141,6 +1144,9 @@ impl App {
             clip_reading: None,
             tray: None,
             tray_limiter: None,
+            tray_born: None,
+            tray_promote_at: None,
+            tray_promoted: false,
             // Started with the session (#226): hidden from the first frame.
             hidden: start == crate::Start::Session,
             trim_when_hidden: (start == crate::Start::Session)
@@ -3003,7 +3009,23 @@ impl App {
             self.tray_limiter = Some(self.settings.speed_limit_on);
             if self.tray.is_some() {
                 tracing::info!("tray icon shown");
+                self.tray_born = Some(std::time::Instant::now());
             }
+        }
+        // Windows 11 hides a new icon in the overflow: ask the shell to show it by the clock.
+        // Its settings key appears a moment after the icon; tried every two seconds for a minute.
+        #[cfg(windows)]
+        if let Some(born) = self.tray_born
+            && !self.tray_promoted
+            && born.elapsed().as_secs() < 60
+            && self.tray_promote_at.is_none_or(|t| t.elapsed().as_secs() >= 2)
+        {
+            self.tray_promote_at = Some(std::time::Instant::now());
+            if crate::win32::promote_tray_icon() {
+                tracing::info!("tray icon promoted to the visible area");
+                self.tray_promoted = true;
+            }
+            ctx.request_repaint_after(std::time::Duration::from_secs(2));
         }
         if let Some(t) = &self.tray
             && self.tray_limiter != Some(self.settings.speed_limit_on)
@@ -3021,11 +3043,17 @@ impl App {
             };
             t.set_tooltip(&tip);
             // "Downloads in progress": each running download, to show its progress window (#63).
-            let running: Vec<(u64, String)> = self
+            let running: Vec<(u64, String, Option<u8>)> = self
                 .items
                 .iter()
                 .filter(|i| i.live.is_some())
-                .map(|i| (i.id, i.file_name.clone()))
+                .map(|i| {
+                    let pct = i
+                        .size
+                        .filter(|s| *s > 0)
+                        .map(|s| ((i.downloaded.min(s) as u128 * 100) / s as u128) as u8);
+                    (i.id, i.file_name.clone(), pct)
+                })
                 .collect();
             t.set_downloads(&running);
         }
@@ -3050,6 +3078,21 @@ impl App {
                 TrayCmd::Exit => Cmd::Exit,
                 TrayCmd::ShowDownload(id) => {
                     self.open_item(id);
+                    continue;
+                }
+                TrayCmd::RestoreAll => {
+                    // Every progress window hidden in the tray comes back; windows open
+                    // behind come to the front.
+                    let ids: Vec<u64> = self.progress.iter().map(|p| p.id).collect();
+                    for p in self.progress.iter_mut() {
+                        p.hidden = false;
+                    }
+                    for id in ids {
+                        dialogs::raise(
+                            &self.ui_ctx,
+                            egui::ViewportId::from_hash_of(("progress", id)),
+                        );
+                    }
                     continue;
                 }
             };

@@ -93,40 +93,52 @@ Full 'gm-00-first'; Dismiss; Full 'gm-00b-after-dismiss'
 $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
 & $Cli api on 2>&1 | Out-File "$Out\$Pre-api-on.txt"; Start-Sleep -Seconds 2
 Full "gm-01-empty"
-# ---- progress window: minimize and restore ----
-function TopWin($pattern){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($e in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.Name -match $pattern -and $e.Current.ProcessId -eq $script:p.Id){ return $e } }; $null }
-function Listing($tag){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($e in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ $r=$e.Current.BoundingRectangle; Log ("$tag top '"+$e.Current.Name+"' pid "+$e.Current.ProcessId+" rect "+[int]$r.X+","+[int]$r.Y+" "+[int]$r.Width+"x"+[int]$r.Height+" off="+$e.Current.IsOffscreen) } }
-Set-Clipboard -Value 'http://127.0.0.1:8130/slow/big.bin'
-Fix; Click (Tx 66) 105; Start-Sleep -Seconds 3; $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 4
-$null = Press-Ui 'Download File Info' 'Start Download'; Start-Sleep -Seconds 4
-Full 'pr-01-progress-window'; Listing 'A'
-$w = TopWin 'Download|%|big'
-Res 'A progress window is open' ([bool]$w) ($(if($w){$w.Current.Name}else{'none'}))
-if ($w) {
-  $r = $w.Current.BoundingRectangle; Log "progress rect $($r.X),$($r.Y) $($r.Width)x$($r.Height)"
-  # Minimize button: second from the right in the drawn title bar (46 px each at 100%)
-  $mx = [int]($r.X + $r.Width - 46*3 + 23); $my = [int]($r.Y + 15)
-  Click $mx $my; Start-Sleep -Seconds 3; Full 'pr-02-after-minimize'; Listing 'B'
-  $w2 = TopWin 'Download|%|big'
-  Res 'Minimize button minimizes the progress window' ($w2 -and $w2.Current.IsOffscreen -or -not $w2) ''
-  # taskbar entries
-  $tb=[System.Windows.Automation.AutomationElement]::RootElement.FindFirst('Children',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty,'Shell_TrayWnd')))
-  $btns=@(); if($tb){ foreach($e in $tb.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'Button'){ $btns += $e; Log ("taskbar button '"+$e.Current.Name+"'") } } }
-  $tbtn = $btns | ? { $_.Current.Name -match 'Sudan|SDM|Download|big|منزّل' } | Select-Object -First 1
-  Res 'A taskbar entry exists for the minimized window' ([bool]$tbtn) ($(if($tbtn){$tbtn.Current.Name}else{'none'}))
-  if ($tbtn) { $tr=$tbtn.Current.BoundingRectangle; Click ([int]($tr.X+$tr.Width/2)) ([int]($tr.Y+$tr.Height/2)); Start-Sleep -Seconds 2; Full 'pr-03-taskbar-click'
-    $tr2 = $tbtn.Current.BoundingRectangle; Listing 'C' }
-  $w3 = TopWin 'Download|%|big'
-  Res 'Window is back after the taskbar click' ([bool]$w3 -and -not $w3.Current.IsOffscreen) ''
+# ---- tray: hide to the notification area, list menu, restore one, restore all ----
+function Wins { $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($e in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ProcessId -eq $script:p.Id){ $r=$e.Current.BoundingRectangle; $o += [pscustomobject]@{name=$e.Current.Name;x=$r.X;y=$r.Y;w=$r.Width;h=$r.Height;off=$e.Current.IsOffscreen} } }; $o }
+function ProgWins { Wins | ? { $_.name -notmatch '^Sudan Download Manager|^منزّل' -and $_.w -gt 250 -and -not $_.off } }
+function Dump($t){ Wins | % { Log ("$t win '"+$_.name+"' "+[int]$_.x+","+[int]$_.y+" "+[int]$_.w+"x"+[int]$_.h+" off="+$_.off) } }
+function FindTray {
+  $root=[System.Windows.Automation.AutomationElement]::RootElement
+  foreach($cls in 'Shell_TrayWnd','NotifyIconOverflowWindow'){
+    $c=$root.FindFirst('Children',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ClassNameProperty,$cls)))
+    if($c){ foreach($e in $c.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.Name -match 'Sudan|SDM|منزّل' -and $e.Current.ControlType.ProgrammaticName -match 'Button'){ Log "tray candidate in $cls : '$($e.Current.Name)'"; return $e } } } }
+  $null }
+function OpenTrayMenu($shot){
+  $b = FindTray
+  if (-not $b) { # open the hidden-icons chevron
+    $root=[System.Windows.Automation.AutomationElement]::RootElement
+    $ch=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'Show Hidden Icons')))
+    if($ch){ $r=$ch.Current.BoundingRectangle; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep -Seconds 2; $b = FindTray }
+  }
+  if ($b) { $r=$b.Current.BoundingRectangle; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep -Seconds 2; Full $shot; return $true }
+  Full "$shot-notfound"; return $false
 }
-# Esc hides the window (download continues): the row's double-click must bring it back
-$ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; Full 'pr-04-after-esc'; Listing 'D'
-$w4 = TopWin 'Download|%|big'; Log "after esc present=$([bool]$w4)"
-Fix; Click (Tx 300) 190; Start-Sleep -Milliseconds 300; Click (Tx 300) 190; Start-Sleep -Seconds 3; Full 'pr-05-after-rowdouble'; Listing 'E'
-$w5 = TopWin 'Download|%|big'
-Res 'Double-click on the row brings the progress window back' ([bool]$w5 -and -not $w5.Current.IsOffscreen) ''
+function PressMenu($pattern){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'MenuItem' -and $e.Current.Name -match $pattern){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Log "menu item '$($e.Current.Name)'"; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } } }; $false }
+function ListMenu { $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'MenuItem'){ Log ("menu entry: '"+$e.Current.Name+"'") } } }
+Dismiss
+# three downloads, each with its progress window
+foreach ($n in 1..3) { Set-Clipboard -Value "http://127.0.0.1:8130/slow/big.bin?t=$n"; Fix; Click (Tx 66) 105; Start-Sleep -Seconds 3; $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 4; $null = Press-Ui 'Download File Info' 'Start Download'; Start-Sleep -Seconds 4 }
+Full 'tr-01-three-progress-windows'; Dump 'A'
+$pw = @(ProgWins); Res 'Progress windows are open for the downloads' ($pw.Count -ge 1) "$($pw.Count) window(s)"
+# the arrow button (hide to the notification area): leftmost of the four caption buttons
+foreach ($w in $pw) { $mx=[int]($w.x + $w.w - 46*4 + 23); $my=[int]($w.y+15); Click $mx $my; Start-Sleep -Seconds 2 }
+Full 'tr-02-after-hide'; Dump 'B'
+$left = @(ProgWins); Res 'Arrow button hides the progress windows' ($left.Count -lt $pw.Count) "before $($pw.Count) after $($left.Count)"
+$ok = OpenTrayMenu 'tr-03-tray-menu'; Res 'Tray icon is findable (visible in the notification area or overflow)' $ok ''
+ListMenu
+Full 'tr-03b-tray-menu'
+$r1 = PressMenu '^[0-9]+%'; Start-Sleep -Seconds 3; Full 'tr-04-restore-one'; Dump 'C'
+Res 'Clicking a download entry restores its window' ($r1 -and @(ProgWins).Count -ge 1) "windows now: $(@(ProgWins).Count)"
+# hide again, then Restore all
+foreach ($w in @(ProgWins)) { $mx=[int]($w.x + $w.w - 46*4 + 23); $my=[int]($w.y+15); Click $mx $my; Start-Sleep -Seconds 2 }
+Full 'tr-05-hidden-again'
+$ok2 = OpenTrayMenu 'tr-06-tray-menu-2'
+$r2 = PressMenu 'Restore all|استعادة كل'; Start-Sleep -Seconds 3; Full 'tr-07-restore-all'; Dump 'D'
+Res 'Restore all download windows brings every window back' ($r2 -and @(ProgWins).Count -ge $pw.Count) "windows now: $(@(ProgWins).Count) of $($pw.Count)"
+$reg = Get-ChildItem 'HKCU:\Control Panel\NotifyIconSettings' -ErrorAction SilentlyContinue | % { $p=Get-ItemProperty $_.PSPath; "$($p.ExecutablePath) promoted=$($p.IsPromoted)" } | ? { $_ -match 'sdm' }
+Log "notify settings: $reg"; Res 'Tray icon was promoted to the visible area (Windows 11 NotifyIconSettings)' ([bool]($reg -match 'promoted=1')) "$reg"
 Stop-Process -Id $py.Id -Force -ErrorAction SilentlyContinue
 KillApp
-$res | ConvertTo-Json | Out-File "$Out\$Pre-pr.json"
-($res | % { "| $($_.test) | $($_.result) | $($_.detail -replace '\|','/') |" }) -join "`n" | Out-File "$Out\$Pre-pr.md"
-$script:log | Out-File "$Out\$Pre-pr-log.txt"
+$res | ConvertTo-Json | Out-File "$Out\$Pre-tr.json"
+($res | % { "| $($_.test) | $($_.result) | $($_.detail -replace '\|','/') |" }) -join "`n" | Out-File "$Out\$Pre-tr.md"
+$script:log | Out-File "$Out\$Pre-tr-log.txt"

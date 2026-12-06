@@ -26,6 +26,8 @@ pub enum TrayCmd {
     Exit,
     /// "Downloads in progress" → a download: its progress window, shown again (#63).
     ShowDownload(u64),
+    /// "Restore all download windows": every hidden progress window, shown again.
+    RestoreAll,
 }
 
 /// Whether a tray shows SDM's icon at all, so hiding a window there can be undone. Windows and
@@ -53,8 +55,13 @@ pub struct Tray {
     tip: std::cell::RefCell<(String, Option<std::time::Instant>)>,
     rx: Receiver<TrayCmd>,
     /// "Downloads in progress": one entry per running download, rebuilt when they change.
+    #[allow(dead_code)]
     downloads: Submenu,
     shown_downloads: std::cell::RefCell<Vec<(u64, String)>>,
+    /// The menu itself, and the running downloads listed in it (inline, below "Open SDM"), each
+    /// with the text it shows now ("37%  name").
+    menu: Menu,
+    inline: std::cell::RefCell<Vec<(u64, MenuItem, String)>>,
     download_ids: Arc<Mutex<Vec<(MenuId, u64)>>>,
     /// Every entry with its English text, to translate again when the language changes.
     labels: Vec<(Entry, &'static str)>,
@@ -124,12 +131,15 @@ impl Tray {
         );
         menu.append(&PredefinedMenuItem::separator()).ok();
         let mark = crate::i18n::mark;
+        // The running downloads are listed here (one entry each, "37%  name"), then this item.
+        // i18n: tray menu: shows every progress window that was hidden in the notification area
+        add(&menu, mark("Restore all download windows"), TrayCmd::RestoreAll);
+        menu.append(&PredefinedMenuItem::separator()).ok();
         add(&menu, mark("Add new download"), TrayCmd::AddUrl);
         add(&menu, mark("Add batch download"), TrayCmd::Batch);
         // i18n: tray menu: a submenu of the downloads now running; choosing one shows its progress window
         let downloads_label = mark("Downloads in progress");
         let downloads = Submenu::new(crate::i18n::t(downloads_label), false);
-        menu.append(&downloads).ok();
         menu.append(&PredefinedMenuItem::separator()).ok();
         let limiter_label = mark("Speed Limiter");
         let limiter_menu = Submenu::new(crate::i18n::t(limiter_label), true);
@@ -161,8 +171,8 @@ impl Tray {
 
         let icon = tray_icon::Icon::from_rgba(rgba, size, size).ok()?;
         let tray = TrayIconBuilder::new()
-            .with_menu(Box::new(menu))
-            .with_menu_on_left_click(false)
+            .with_menu(Box::new(menu.clone()))
+            .with_menu_on_left_click(true)
             .with_tooltip(crate::main_title())
             .with_icon(icon)
             .build()
@@ -172,9 +182,9 @@ impl Tray {
         let wake = |tx: &Sender<TrayCmd>, ctx: &egui::Context| (tx.clone(), ctx.clone());
         let (icon_tx, icon_ctx) = wake(&tx, ctx);
         TrayIconEvent::set_event_handler(Some(move |e: TrayIconEvent| {
-            if let TrayIconEvent::Click {
+            // A left click opens the menu (the list of downloads); a double-click opens SDM.
+            if let TrayIconEvent::DoubleClick {
                 button: MouseButton::Left,
-                button_state: MouseButtonState::Up,
                 ..
             } = e
             {
@@ -217,6 +227,8 @@ impl Tray {
             rx,
             downloads,
             shown_downloads: Default::default(),
+            menu,
+            inline: Default::default(),
             download_ids,
             labels,
             #[cfg(any(target_os = "windows", target_os = "macos"))]
@@ -262,26 +274,47 @@ impl Tray {
         }
     }
 
-    /// "Downloads in progress": the running downloads (id, name), the menu rebuilt only when they
-    /// change; greyed when none runs.
-    pub fn set_downloads(&self, running: &[(u64, String)]) {
-        if *self.shown_downloads.borrow() == running {
+    /// The running downloads (id, name, percent), listed in the menu below "Open SDM", one entry
+    /// each ("37%  name"). The list is rebuilt when the set changes; a percent that moves only
+    /// changes the entry's text, so an open menu doesn't flicker.
+    pub fn set_downloads(&self, running: &[(u64, String, Option<u8>)]) {
+        let label = |name: &str, pct: Option<u8>| match pct {
+            Some(p) => format!("{p}%  {}", short(name)),
+            None => short(name),
+        };
+        let same_set = {
+            let cur = self.inline.borrow();
+            cur.len() == running.len() && cur.iter().zip(running).all(|(c, r)| c.0 == r.0)
+        };
+        if same_set {
+            let mut cur = self.inline.borrow_mut();
+            for (c, r) in cur.iter_mut().zip(running) {
+                let text = label(&r.1, r.2);
+                if c.2 != text {
+                    c.1.set_text(&text);
+                    c.2 = text;
+                }
+            }
             return;
         }
-        for _ in 0..self.downloads.items().len() {
-            let _ = self.downloads.remove_at(0);
+        for (_, item, _) in self.inline.borrow_mut().drain(..) {
+            let _ = self.menu.remove(&item);
         }
         let mut ids = Vec::with_capacity(running.len());
-        for (id, name) in running {
-            let item = MenuItem::new(short(name), true, None);
+        let mut listed = Vec::with_capacity(running.len());
+        for (i, (id, name, pct)) in running.iter().enumerate() {
+            let text = label(name, *pct);
+            let item = MenuItem::new(&text, true, None);
             ids.push((item.id().clone(), *id));
-            self.downloads.append(&item).ok();
+            // After "Open SDM" and its separator.
+            self.menu.insert(&item, 2 + i).ok();
+            listed.push((*id, item, text));
         }
         if let Ok(mut d) = self.download_ids.lock() {
             *d = ids;
         }
-        self.downloads.set_enabled(!running.is_empty());
-        *self.shown_downloads.borrow_mut() = running.to_vec();
+        *self.inline.borrow_mut() = listed;
+        *self.shown_downloads.borrow_mut() = running.iter().map(|r| (r.0, r.1.clone())).collect();
     }
 
     /// Keep the Speed Limiter checks in step with the app.

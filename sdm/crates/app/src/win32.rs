@@ -4732,3 +4732,69 @@ mod classic_text_tests {
         assert!(g.glyph(&req("a", &other, 12.0), false).is_none());
     }
 }
+
+/// Windows 11 puts a new notification-area icon in the hidden overflow until the user drags it
+/// out. The shell keeps one settings key per icon under `Control Panel\NotifyIconSettings` (made
+/// a moment after the icon appears); setting `IsPromoted` there shows the icon next to the clock.
+/// True once this program's key was found and set (nothing to do on Windows 10: no such keys).
+pub fn promote_tray_icon() -> bool {
+    use windows_sys::Win32::System::Registry::{
+        HKEY, HKEY_CURRENT_USER, KEY_QUERY_VALUE, KEY_SET_VALUE, REG_DWORD, RegCloseKey,
+        RegOpenKeyExW, RegQueryValueExW, RegSetValueExW,
+    };
+    let Ok(exe) = std::env::current_exe() else {
+        return false;
+    };
+    let exe = exe.to_string_lossy().to_lowercase();
+    let base = r"Control Panel\NotifyIconSettings";
+    let mut done = false;
+    for sub in reg_subkeys(HKEY_CURRENT_USER, base) {
+        let path: Vec<u16> = format!(r"{base}\{sub}").encode_utf16().chain(Some(0)).collect();
+        let mut h: HKEY = std::ptr::null_mut();
+        // SAFETY: opens the icon's key for reading and writing values into `h`, closed below.
+        if unsafe {
+            RegOpenKeyExW(
+                HKEY_CURRENT_USER,
+                path.as_ptr(),
+                0,
+                KEY_QUERY_VALUE | KEY_SET_VALUE,
+                &mut h,
+            )
+        } != 0
+        {
+            continue;
+        }
+        let name: Vec<u16> = "ExecutablePath".encode_utf16().chain(Some(0)).collect();
+        let mut buf = [0u16; 520];
+        let mut len = (buf.len() * 2) as u32;
+        // SAFETY: the value's bytes into `buf`, whose size in bytes is in `len`.
+        let rc = unsafe {
+            RegQueryValueExW(
+                h,
+                name.as_ptr(),
+                std::ptr::null(),
+                std::ptr::null_mut(),
+                buf.as_mut_ptr() as *mut u8,
+                &mut len,
+            )
+        };
+        if rc == 0 {
+            let n = (len as usize / 2).min(buf.len());
+            let value = String::from_utf16_lossy(&buf[..n])
+                .trim_end_matches('\0')
+                .to_lowercase();
+            if value == exe {
+                let flag: Vec<u16> = "IsPromoted".encode_utf16().chain(Some(0)).collect();
+                let one: u32 = 1;
+                // SAFETY: writes a four-byte DWORD value under the key opened above.
+                let set = unsafe {
+                    RegSetValueExW(h, flag.as_ptr(), 0, REG_DWORD, &one as *const u32 as *const u8, 4)
+                };
+                done |= set == 0;
+            }
+        }
+        // SAFETY: `h` was opened above.
+        unsafe { RegCloseKey(h) };
+    }
+    done
+}

@@ -38,10 +38,9 @@ fn caption_buttons(tray: bool) -> Vec<(CaptionButton, bool)> {
         (CaptionButton::Maximize, false),
         (CaptionButton::Minimize, true),
     ];
-    // No "hide to the notification area" button (a real-PC report: on Windows 11 the tray icon
-    // sits in the hidden overflow, and a window hidden there had no way back). Minimize keeps a
-    // taskbar entry, and Alt+Space still has the hide item for those who want it.
-    let _ = tray;
+    if tray {
+        b.push((CaptionButton::ToTray, true));
+    }
     b
 }
 
