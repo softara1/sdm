@@ -34,11 +34,13 @@ foreach($n in 'AcceptedEULA','FirstRun','AcceptedPrivacyStatement','DisableLicen
 New-Item 'HKCU:\Software\Microsoft\MediaPlayer\Setup\UserOptions' -Force | Out-Null
 New-ItemProperty 'HKCU:\Software\Microsoft\MediaPlayer\Setup\UserOptions' -Name DesktopShortcut -Value 'no' -PropertyType String -Force | Out-Null
 function Win-Exists($t){ $root=[System.Windows.Automation.AutomationElement]::RootElement; return [bool]($root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$t)))) }
-function Kill-Sys { for($k=0;$k -lt 3;$k++){ if(Win-Exists 'System Properties'){ $null = Click-In 'System Properties' 'OK'; Start-Sleep 1 } } }
+function Kill-Sys { Get-Process | ? { $_.MainWindowTitle -like 'System Properties*' } | Stop-Process -Force -ErrorAction SilentlyContinue; for($k=0;$k -lt 3;$k++){ if(Win-Exists 'System Properties'){ $null = Click-In 'System Properties' 'OK'; Start-Sleep 1 } } }
 function Dismiss-First { Pick-Lang | % { L $_ }; Kill-Sys; $null = Click-In 'Get ready for video downloads' 'Not now'; Start-Sleep 1.5; $null = Click-In 'Add SDM to your browser' 'Close'; Start-Sleep 1.5 }
 function Pick-App($names){ foreach($n in $names){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $e=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); if($e){ $r=$e.Current.BoundingRectangle; L "pick $n at $($r.X),$($r.Y) $($r.Width)x$($r.Height)"; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep 1.2; foreach($b in 'Just once','Once'){ $e2=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$b))); if($e2){ $r2=$e2.Current.BoundingRectangle; Cur-Click ([int]($r2.X+$r2.Width/2)) ([int]($r2.Y+$r2.Height/2)); L "clicked $b"; return $true } }; return $true } } }; L 'chooser app not found'; return $false }
 function Click-In($winName,$name){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$winName)))){ $e=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } } }; return $false }
 # first launch: set 150% via View > Interface size
+function Seed-LO { $d="$env:APPDATA\LibreOffice\4\user"; New-Item $d -ItemType Directory -Force | Out-Null; $x='<?xml version="1.0" encoding="UTF-8"?><oor:items xmlns:oor="http://openoffice.org/2001/registry" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><item oor:path="/org.openoffice.Office.Common/Misc"><prop oor:name="FirstRun" oor:op="fuse"><value>false</value></prop></item><item oor:path="/org.openoffice.Office.Common/Misc"><prop oor:name="ShowTipOfTheDay" oor:op="fuse"><value>false</value></prop></item><item oor:path="/org.openoffice.Setup/Office"><prop oor:name="ooSetupInstCompleted" oor:op="fuse"><value>true</value></prop></item><item oor:path="/org.openoffice.Office.Common/Help/StartCenter"><prop oor:name="ShowTipOfTheDay" oor:op="fuse"><value>false</value></prop></item></oor:items>'; Set-Content "$d\registrymodifications.xcu" $x -Encoding UTF8 }
+Seed-LO
 # off-camera pre-pass: choose default apps once so no chooser shows in footage
 $pp="$env:TEMP\pre"; New-Item $pp -ItemType Directory -Force | Out-Null
 function Pre-Click($n){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $e=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); if($e){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } }; return $false }
@@ -63,23 +65,23 @@ function Cycle([string]$tag,[string]$file,[int]$mb){
   $t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 45){ Start-Sleep 1; $t++ }
   L "$tag complete dialog after ${t}s"; Start-Sleep 2; Snap "$full\scene_05_${tag}_done.png"
   if($tag -eq 'audio'){ L (Dump-Ui 'complete' | Out-String) }
-  if($tag -in 'video','pdf','image','docx','xlsx'){ $null = Click-In 'Download complete' 'Open'; Remove-Item "$env:APPDATA\LibreOffice\4\user\backup" -Recurse -Force -ErrorAction SilentlyContinue; Start-Sleep 3; $apps=@{pdf=@('x');image=@('x');docx=@('x');xlsx=@('x')}[$tag]; Start-Sleep $(if($tag -in 'docx','xlsx'){18}else{6}); if($tag -in 'pdf','docx','xlsx'){ $ws.SendKeys('#{UP}'); Start-Sleep 2 }; if($tag -in 'docx','xlsx'){ $ws.SendKeys('{ESC}'); Start-Sleep 2 }; Snap "$full\scene_05_${tag}_opened.png"; L (Dump-Ui "opened $tag" | Out-String); Start-Sleep 2; $ws.SendKeys('{ESC}'); Get-Process soffice,soffice.bin,msedge,wmplayer,Microsoft.Media.Player,Video.UI,PhotosApp,Microsoft.Photos,mspaint,mpc-hc* -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; Remove-Item "$env:APPDATA\LibreOffice" -Recurse -Force -ErrorAction SilentlyContinue; if(-not (Win-Exists 'Download complete')){ L 'complete dialog gone after open' } }
+  if($tag -in 'video','pdf','image','docx','xlsx'){ $null = Click-In 'Download complete' 'Open'; Remove-Item "$env:APPDATA\LibreOffice\4\user\backup" -Recurse -Force -ErrorAction SilentlyContinue; Start-Sleep 3; $apps=@{pdf=@('x');image=@('x');docx=@('x');xlsx=@('x')}[$tag]; Start-Sleep $(if($tag -in 'docx','xlsx'){18}else{6}); if($tag -in 'pdf','docx','xlsx'){ $ws.SendKeys('#{UP}'); Start-Sleep 2 }; if($tag -in 'docx','xlsx'){ $ws.SendKeys('{ESC}'); Start-Sleep 2 }; Snap "$full\scene_05_${tag}_opened.png"; L (Dump-Ui "opened $tag" | Out-String); Start-Sleep 2; $ws.SendKeys('{ESC}'); Get-Process soffice,soffice.bin,msedge,wmplayer,Microsoft.Media.Player,Video.UI,PhotosApp,Microsoft.Photos,mspaint,mpc-hc* -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; Remove-Item "$env:APPDATA\LibreOffice" -Recurse -Force -ErrorAction SilentlyContinue; Seed-LO; if(-not (Win-Exists 'Download complete')){ L 'complete dialog gone after open' } }
   $null = Click-In 'Download complete' 'Open Folder'; Start-Sleep 4.5; Snap "$full\scene_05_${tag}_folder.png"
   Close-Explorers; Start-Sleep 1
   $null = Click-In 'Download complete' 'Close'; Start-Sleep 2
   Rec-Stop
   Get-ChildItem $dl -Recurse -File | % { L "  file: $($_.FullName.Substring($dl.Length)) $($_.Length)" }
 }
-Cycle 'audio' 'relaxing-tone.mp3' 5
-#Cycle 'video' 'sample-video.mp4' 14
-#Cycle 'pdf' 'report-sample.pdf' 12
-Cycle 'zip' 'archive-sample.zip' 20
-Cycle '7z' 'data-backup.7z' 18
-Cycle 'exe' 'installer-sample.exe' 25
-Cycle 'iso' 'linux-sample.iso' 40
-Cycle 'image' 'photo-sample.jpg' 9
+#Cycle 'audio' 'relaxing-tone.mp3' 5
+##Cycle 'video' 'sample-video.mp4' 14
+##Cycle 'pdf' 'report-sample.pdf' 12
+#Cycle 'zip' 'archive-sample.zip' 20
+#Cycle '7z' 'data-backup.7z' 18
+#Cycle 'exe' 'installer-sample.exe' 25
+#Cycle 'iso' 'linux-sample.iso' 40
+#Cycle 'image' 'photo-sample.jpg' 9
 Cycle 'docx' 'slides-sample.docx' 8
-Cycle 'xlsx' 'sheet-sample.xlsx' 8
+#Cycle 'xlsx' 'sheet-sample.xlsx' 8
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
 # retake
 # r2
