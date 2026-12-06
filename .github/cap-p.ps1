@@ -52,8 +52,11 @@ foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]:
 foreach($nm in 'Interface size','Interface Size','Zoom','Scale'){ if(Click-Any $nm){ L "clicked $nm"; Start-Sleep 1.2; break } }
 Snap "$full\p_view2.png"
 foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.ControlType.ProgrammaticName -match 'MenuItem'){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ L "menu2: $($e.Current.Name) at $([int]$r.X),$([int]$r.Y)" } } }
-foreach($nm in '200%','200 %','Extra large','200'){ if(Click-Any $nm){ L "clicked $nm"; Start-Sleep 3; break } }
+$sel=$false
+foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ if($e.Current.Name -eq '200%'){ $r=$e.Current.BoundingRectangle; L "found 200% $($e.Current.ControlType.ProgrammaticName) at $([int]$r.X),$([int]$r.Y) $([int]$r.Width)x$([int]$r.Height)"; if($r.Width -gt 0 -and -not $sel){ try { $e.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); L 'invoked 200%'; $sel=$true } catch { Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); L 'clicked 200% by mouse'; $sel=$true } } } }
+Start-Sleep 3; Snap "$full\p_after200.png"
 $ws.SendKeys('{ESC}'); Start-Sleep 1
+$ws.SendKeys('^{ADD}'); Start-Sleep 2; Snap "$full\p_ctrlplus1.png"; $ws.SendKeys('^{ADD}'); Start-Sleep 2; $ws.SendKeys('^{ADD}'); Start-Sleep 2; $ws.SendKeys('^{ADD}'); Start-Sleep 3; Snap "$full\p_ctrlplus4.png"
 [CapU]::MoveWindow($script:p.MainWindowHandle,20,20,1880,1040,$true) | Out-Null; Start-Sleep 2
 Snap "$full\p_main200.png"
 Cur-Click 89 81; Start-Sleep 1; Snap "$full\p_tasks200.png"
