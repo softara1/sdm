@@ -153,3 +153,5 @@ user_pref("browser.download.folderList", 1);
 Stop-Process -Id $script:p.Id -Force -ErrorAction SilentlyContinue
 Stop-Process -Id $py.Id -Force -ErrorAction SilentlyContinue
 KillApp
+
+# rev: trigger extcatch for the video-capture proof run (2026-12-06)
