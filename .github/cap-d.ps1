@@ -76,3 +76,4 @@ Cycle 'image' 'photo-sample.jpg' 9
 Cycle 'docx' 'slides-sample.docx' 8
 Cycle 'xlsx' 'sheet-sample.xlsx' 8
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
+# retake
