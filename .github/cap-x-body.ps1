@@ -12,22 +12,21 @@ function Menu-Top($n){ $root=[System.Windows.Automation.AutomationElement]::Root
 function Menu-Click($name){ foreach($it in (MenuRects)){ if($it[0] -eq $name){ Cur-Click $it[1] $it[2]; return $true } }; return $false }
 function View-Open { $v=Menu-Top 4; Cur-Click $v[0] $v[1]; Start-Sleep 1.2 }
 # ---- x1 pause / resume ----
-Rec-Start "$full\scene_x1_pause.mp4" 60
-Cur-Move 700 500 400; Start-Sleep 1
 Add-Url 'http://127.0.0.1:8140/slow/sample-video.mp4?kbps=150'
-$null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 2; Strays; Start-Sleep 5
+$null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 2; $null = Click-In 'Enter new address to download' 'Cancel'; Strays; Start-Sleep 1
+Rec-Start "$full\scene_x1_pause.mp4" 60
+Cur-Move 700 500 400; Start-Sleep 5
 Snap "$full\x1_pause_a.png"; Prog-Dump 'a'; Start-Sleep 1
 $r=Click-Prog 'Pause'; L "pause clicked: $r"; Start-Sleep 1.5; Snap "$full\x1_pause_b.png"; Prog-Dump 'b'; Start-Sleep 4; Snap "$full\x1_pause_c.png"
 $r=Click-Prog 'Resume'; L "resume clicked: $r"; Start-Sleep 1.5; Snap "$full\x1_pause_d.png"; Prog-Dump 'd'; Start-Sleep 4; Snap "$full\x1_pause_e.png"
 $t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 120){ Start-Sleep 2; $t+=2 }; Start-Sleep 2; Snap "$full\x1_pause_f.png"
 Rec-Stop
-$null = Click-In 'Download complete' 'Close'; Start-Sleep 2
+$null = Click-In 'Download complete' 'Close'; Start-Sleep 2; $null = Click-In 'Enter new address to download' 'Cancel'; Strays
 # ---- x3 about ----
 Rec-Start "$full\scene_x3_about.mp4" 60
 Cur-Move 700 500 400; Start-Sleep 1
 $hm=Menu-Top 5; Cur-Click $hm[0] $hm[1]; Start-Sleep 1.5; Snap "$full\x3_about_menu.png"
-$r=$false; foreach($it in (MenuRects)){ if($it[0] -eq 'About SDM'){ Cur-Click $it[1] $it[2]; $r=$true; break } }; L "about clicked: $r"; Start-Sleep 3; Snap "$full\x3_about_a.png"; Ctrls 'about'
-if(Names-Like2 'About SDM'){ L 'About name still present' }
+$r=$false; foreach($it in (MenuRects)){ if($it[0] -like '*About SDM*'){ Cur-Click $it[1] $it[2]; $r=$true; break } }; L "about clicked: $r"; Start-Sleep 2; foreach($it in (MenuRects)){ if($it[0] -like '*About SDM*'){ L 'menu still open: Enter'; $ws.SendKeys('{ENTER}'); break } }; Start-Sleep 3; Snap "$full\x3_about_a.png"; Ctrls 'about'
 Start-Sleep 3; Snap "$full\x3_about_b.png"
 Rec-Stop
 $ws.SendKeys('{ESC}'); Start-Sleep 1; Snap "$full\x3_about_c.png"

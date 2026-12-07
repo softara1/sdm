@@ -155,7 +155,7 @@ $pill = if($env:CAP_LANG -eq 'ar'){ @(1095,214) } else { @(1062,214) }
 Video-Scene 'v1' 'v2_mp4' 'MP4' $pill[0] $pill[1] $true
 Video-Scene 'v1' 'v3_mp3' 'MP3 192' $pill[0] $pill[1] $false
 $pill2 = if($env:CAP_LANG -eq 'ar'){ @(795,214) } else { @(762,214) }
-$yd=Join-Path $env:SDM_DATA_DIR 'tools\yt-dlp.exe'; L "yd exists $(Test-Path $yd)"
-if(Test-Path $yd){ foreach($fmt in @('b[height<=1080]','b','bv*+ba/b')){ L "YTDLP fmt $fmt"; & $yd -f $fmt --no-warnings -P "$env:TEMP\ydtest" -o '%(title)s.%(ext)s' 'http://127.0.0.1:8140/v2' 2>&1 | Select-Object -Last 12 | % { L "  yd| $_" } } }
+$yd=(Get-ChildItem $env:SDM_DATA_DIR -Recurse -Filter yt-dlp.exe -ErrorAction SilentlyContinue | Select-Object -First 1).FullName; L "yd exists $(Test-Path $yd)"
+if($yd){ foreach($fmt in @('b[height<=1080]','b','bv*+ba/b')){ L "YTDLP fmt $fmt"; & $yd -f $fmt --no-warnings -P "$env:TEMP\ydtest" -o '%(title)s.%(ext)s' 'http://127.0.0.1:8140/v2' 2>&1 | Select-Object -Last 12 | % { L "  yd| $_" } } }
 Video-Scene 'v2' 'v4_playlist' $null $pill2[0] $pill2[1] $true
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
