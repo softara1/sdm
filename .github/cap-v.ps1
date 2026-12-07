@@ -116,18 +116,9 @@ function Chrome-Open($url){ Get-Process chrome -ErrorAction SilentlyContinue | S
   Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--test-type","--disable-infobars","--disable-gpu","--no-proxy-server","--remote-debugging-port=9222","--disable-features=DisableLoadExtensionCommandLineSwitch,Translate","--force-renderer-accessibility","--load-extension=$app\extension\chromium","--window-position=0,0","--window-size=1920,1040","--lang=$(if($env:CAP_LANG -eq 'ar'){'ar'}else{'en-US'})",$url) }
 function Names-Like($pat){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ try{ $n=$e.Current.Name; if($n -match $pat){ $r=$e.Current.BoundingRectangle; $o += "$($e.Current.ControlType.ProgrammaticName):$n@$([int]$r.X),$([int]$r.Y) $([int]$r.Width)x$([int]$r.Height)" } }catch{} }; return ($o | select -First 25) -join ' | ' }
 
-# diag: why is the page blank?
-foreach($t in @(@('noext','http://127.0.0.1:8123/video.html',0),@('file','file:///C:/capweb/video.html',1),@('localhost','http://localhost:8123/video.html',1))){
-  Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; $ud="$env:RUNNER_TEMP\ud-d"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
-  $args2=@("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--test-type","--disable-infobars","--remote-debugging-port=9222","--window-position=0,0","--window-size=1920,1040"); if($t[2]){ $args2 += "--load-extension=$app\extension\chromium" }; $args2 += $t[1]
-  Start-Process $chrome -ArgumentList $args2; Start-Sleep 10
-  try { L ("diag $($t[0]) tabs: " + ((Invoke-RestMethod 'http://127.0.0.1:9222/json') | ? type -eq 'page' | % { "'$($_.title)' $($_.url)" }) -join ' ; ') } catch { L "diag $($t[0]) debug: $_" }
-  Snap "$full\diag_$($t[0]).png"
-}
-Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force
 function Video-Scene($page,$tag,$bx,$by){
   Rec-Start "$full\scene_${tag}.mp4" 200
-  Chrome-Open "http://127.0.0.1:8123/$page"
+  Chrome-Open "http://127.0.0.1:8140/$page"
   Start-Sleep 12
   try { L ("tabs: " + ((Invoke-RestMethod 'http://127.0.0.1:9222/json') | % { "$($_.type) '$($_.title)' $($_.url)" }) -join ' ; ') } catch { L "debug port: $_" }
   Cur-Move 700 400 500; Start-Sleep 1; Cur-Move 760 420 300; Start-Sleep 1; Snap "$full\${tag}_a.png"
@@ -140,7 +131,8 @@ function Video-Scene($page,$tag,$bx,$by){
   Start-Sleep 20; Snap "$full\${tag}_dlg1.png"; Ctrl-Dump "$tag dlg"
   Rec-Stop
 }
-Video-Scene 'video.html' 'v2_page' 1055 214
+Copy-Item C:\capsrv\sample-video.mp4 C:\capsrv\sample-video2.mp4 -Force
+Video-Scene 'v1' 'v2_page' 1055 214
 Start-Sleep 2; Snap "$full\v2_end.png"
 Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
