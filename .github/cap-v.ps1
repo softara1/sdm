@@ -142,9 +142,9 @@ function Video-Scene($page,$tag,$pick,$bx,$by,$folder){
   Get-ChildItem $dl -Recurse -File | % { L "  file: $($_.FullName.Substring($dl.Length)) $($_.Length)" }
 }
 Copy-Item C:\capsrv\sample-video.mp4 C:\capsrv\sample-video2.mp4 -Force
-$pill = if($env:CAP_LANG -eq 'ar'){ @(858,214) } else { @(1062,214) }
+$pill = if($env:CAP_LANG -eq 'ar'){ @(1095,214) } else { @(1062,214) }
 Video-Scene 'v1' 'v2_mp4' 'MP4' $pill[0] $pill[1] $true
 Video-Scene 'v1' 'v3_mp3' 'MP3 192' $pill[0] $pill[1] $false
-$pill2 = if($env:CAP_LANG -eq 'ar'){ @(1658,214) } else { @(762,214) }
+$pill2 = if($env:CAP_LANG -eq 'ar'){ @(795,214) } else { @(762,214) }
 Video-Scene 'v2' 'v4_playlist' $null $pill2[0] $pill2[1] $true
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
