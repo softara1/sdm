@@ -54,6 +54,7 @@ Rec-Stop
 Close-Explorers
 
 # ---- x4 themes and dark mode ----
+View-Open; Cur-Click 460 468; Start-Sleep 1.2; Snap "$full\x4_isize_menu.png"; Cur-Click 812 644; Start-Sleep 2; Snap "$full\x4_isize_done.png"; $ws.SendKeys('{ESC}'); Start-Sleep 1
 $ws.SendKeys('{ESC}'); Start-Sleep 1
 Rec-Start "$full\scene_x4_themes.mp4" 60
 Cur-Move 700 500 400; Start-Sleep 1; Snap "$full\x4_a.png"
