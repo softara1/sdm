@@ -89,7 +89,7 @@ for($w=0;$w -lt 20 -and -not (Win-Exists 'Get ready for video downloads');$w++){
 Start-Sleep 2; Snap "$full\v1_helpers_a.png"
 Cur-Move 900 540 500; Start-Sleep 1
 $yy = Click-In 'Get ready for video downloads' 'Yes, download them (recommended)'; L "helpers yes: $yy"
-for($w=0;$w -lt 60;$w++){ Start-Sleep 2; if($w -in 1,4,8){ Snap "$full\v1_helpers_w$w.png" } ; if((Names-Like2 'Ready:')){ break }; if((Names-Like2 'could not be')){ L 'helper error, try again'; $null = Click-In 'Get ready for video downloads' 'Try again' } }
+for($w=0;$w -lt 60;$w++){ Start-Sleep 2; if($w -in 1,4,8){ Snap "$full\v1_helpers_w$w.png" } ; if((Get-ChildItem "$env:SDM_DATA_DIR\tools" -Recurse -Filter ffmpeg.exe -ErrorAction SilentlyContinue) -and (Get-ChildItem "$env:SDM_DATA_DIR\tools" -Recurse -Filter yt-dlp.exe -ErrorAction SilentlyContinue)){ Start-Sleep 3; break }; if((Names-Like2 'could not be')){ L 'helper error, try again'; $null = Click-In 'Get ready for video downloads' 'Try again' } }
 L "helpers waited $($w*2)s"
 Start-Sleep 3; Snap "$full\v1_helpers_done.png"; $null = Click-In 'Get ready for video downloads' 'Close'; Start-Sleep 2
 L ("helper files: " + ((Get-ChildItem $env:LOCALAPPDATA,$env:APPDATA,$env:SDM_DATA_DIR -Recurse -File -ErrorAction SilentlyContinue | ? { $_.Name -match '^(yt-dlp|ffmpeg)' -and $_.FullName -notmatch 'Chocolatey' } | % { "$($_.FullName) $($_.Length)" }) -join ' | '))
