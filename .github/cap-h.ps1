@@ -82,7 +82,7 @@ Menu-Tour 'tasks' 89 81; Menu-Tour 'file' 126 81; Menu-Tour 'downloads' 177 81; 
 Rec-Stop
 Rec-Start "$full\scene_26_options.mp4" 60
 Cur-Click 1121 150; Start-Sleep 3; Snap "$full\h_options_open.png"
-$root=[System.Windows.Automation.AutomationElement]::RootElement; $tabs=@(); try{ foreach($e in $root.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::TabItem)))){ try{ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0 -and $r.Y -gt 100 -and $r.Y -lt 700){ $tabs += ,@($e.Current.Name,[int]($r.X+$r.Width/2),[int]($r.Y+$r.Height/2)) } }catch{} } }catch{}
+$root=[System.Windows.Automation.AutomationElement]::RootElement; $tabs=@(); try{ foreach($e in $root.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::TabItem)))){ try{ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0 -and $r.Y -gt 20 -and $r.Y -lt 500){ $tabs += ,@($e.Current.Name,[int]($r.X+$r.Width/2),[int]($r.Y+$r.Height/2)) } }catch{} } }catch{}
 L ("options tabs: " + (($tabs | % { "$($_[0])@$($_[1]),$($_[2])" }) -join ' | '))
 $k=0; foreach($t in $tabs){ $k++; Cur-Move $t[1] $t[2] 500; Start-Sleep 0.4; [CapU]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 120; [CapU]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep 3; Snap "$full\h_opt_$k.png" }
 Rec-Stop
