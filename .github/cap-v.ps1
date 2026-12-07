@@ -127,11 +127,12 @@ function Video-Scene($page,$tag,$pick,$bx,$by,$folder){
   Cur-Click $bx $by; Start-Sleep 2
   for($w=0;$w -lt 20 -and -not (Win-Exists 'Download video from a page');$w++){ Start-Sleep 1 }
   L "$tag dialog shown: $(Win-Exists 'Download video from a page')"
-  for($w=0;$w -lt 60 -and -not (Names-Like2 'size unknown');$w++){ Start-Sleep 1 }
-  L "$tag list after ${w}s"; Start-Sleep 2; Snap "$full\${tag}_list.png"; Ctrl-Dump "$tag list"
+  for($w=0;$w -lt 60 -and -not (Names-Like2 'MP3 VBR|Two videos \(2\)');$w++){ Start-Sleep 1 }
+  L "$tag list after ${w}s"; Start-Sleep 3; Snap "$full\${tag}_list.png"; Ctrl-Dump "$tag list"
   Start-Sleep 1.5
   if($pick){ $row=@{'MP4'=0;'MP3 VBR'=1;'MP3 320'=2;'MP3 256'=3;'MP3 192'=4;'MP3 128'=5}[$pick]; Cur-Click 900 (352+34*$row); L "$tag pick $pick row $row"; Start-Sleep 1.5; Snap "$full\${tag}_picked.png" }
   $null = Click-In 'Download video from a page' 'Download Now'; Start-Sleep 3; Snap "$full\${tag}_dl_a.png"
+  if($tag -eq 'v4_playlist'){ Start-Sleep 25; Get-ChildItem $env:SDM_DATA_DIR -Recurse -File -Include *.log,*.txt -ErrorAction SilentlyContinue | % { L "LOGFILE $($_.FullName)"; Get-Content $_.FullName -Tail 40 | % { L "  | $_" } }; Snap "$full\${tag}_err.png" }
   $t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 120){ Start-Sleep 2; $t+=2 }; L "$tag complete after ${t}s: $(Win-Exists 'Download complete')"; Start-Sleep 2; Snap "$full\${tag}_dl_done.png"
   if(Win-Exists 'Download complete'){ Cur-Move 960 600 300; Start-Sleep 1
     if($folder){ $r1=Click-In 'Download complete' 'Open folder'; if(-not $r1){ $r1=Click-In 'Download complete' 'Open Folder' }; L "$tag open folder: $r1"; Start-Sleep 4.5; Snap "$full\${tag}_folder.png"; Close-Explorers; Start-Sleep 1 }
