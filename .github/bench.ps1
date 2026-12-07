@@ -1,0 +1,166 @@
+# SDM download-manager benchmark per BENCH_SPEC.md. Loopback only; same VM for every tool.
+param([string]$Out='capture')
+$ErrorActionPreference = 'Continue'
+New-Item -ItemType Directory -Force $Out | Out-Null
+$root = 'C:\bench'
+Remove-Item $root -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force "$root\srv","$root\ref","$root\dl" | Out-Null
+$env:SDM_DATA_DIR = "$root\sdmdata"; New-Item -ItemType Directory -Force $env:SDM_DATA_DIR | Out-Null
+$base = 'http://127.0.0.1:8140'
+$tests = @(@('big',240), @('small',60), @('flaky',900))
+$expected = @{}
+$refSize = @{}
+$rows = @()
+function Row($tool,$test,$run,$seconds,$ok,$shaOk,$notes) {
+  $script:rows += [pscustomobject]@{tool=$tool;test=$test;run=$run;seconds=$seconds;ok=$ok;sha_ok=$shaOk;notes="$notes"}
+  "$tool | $test | run $run | $seconds s | ok=$ok sha=$shaOk | $notes"
+}
+function Epoch { [double](Get-Date -UFormat %s) }
+
+# --- server ---
+$py = Start-Process python -ArgumentList '.github\bench-server.py','8140' -WorkingDirectory "$root\srv" -PassThru -WindowStyle Hidden
+Start-Sleep -Seconds 3
+$reqlog = "$root\srv\req.log"
+
+# --- expected hashes (reference copies, not timed) ---
+foreach ($t in $tests) {
+  & curl.exe -sS -o "$root\ref\$($t[0])" "$base/$($t[0])"
+  $expected[$t[0]] = (Get-FileHash "$root\ref\$($t[0])" -Algorithm SHA256).Hash.ToLower()
+  $refSize[$t[0]] = (Get-Item "$root\ref\$($t[0])").Length
+  "ref $($t[0]) sha256 $($expected[$t[0]]) size $($refSize[$t[0]])"
+}
+if ($expected['small'] -ne 'c58ffb74399bfcea70d9b333d6cbf8cefd3d483cc8cc675b0c57f18128a448a7') { "WARN small hash differs from the spec" }
+
+# --- tools setup ---
+Invoke-WebRequest 'https://github.com/softara1/sdm/releases/download/v1.0.0/SDM-setup.exe' -OutFile "$root\SDM-setup.exe"
+$setupSha = (Get-FileHash "$root\SDM-setup.exe" -Algorithm SHA256).Hash.ToLower()
+Start-Process "$root\SDM-setup.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+$sdmExe = "$env:LOCALAPPDATA\Programs\SDM\sdm.exe"
+$sdmCli = "$env:LOCALAPPDATA\Programs\SDM\sdm-cli.exe"
+$sdmVer = (Get-Item $sdmExe).VersionInfo.ProductVersion
+"sdm version $sdmVer, installer sha256 $setupSha"
+choco install aria2 -y --no-progress 2>&1 | Select-Object -Last 2
+$ariaVer = (& aria2c --version | Select-Object -First 1)
+$curlVer = (& curl.exe --version | Select-Object -First 1)
+$edgeExe = 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe'
+$edgeVer = (Get-Item $edgeExe).VersionInfo.ProductVersion
+choco install internet-download-manager -y --no-progress 2>&1 | Select-Object -Last 3
+$idm = Get-ChildItem 'C:\Program Files (x86)\Internet Download Manager','C:\Program Files\Internet Download Manager' -Filter IDMan.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+$idmVer = if ($idm) { (Get-Item $idm.FullName).VersionInfo.ProductVersion } else { $null }
+"idm: $($idm.FullName) $idmVer"
+
+@(
+ "date (UTC): $([DateTime]::UtcNow.ToString('u'))"
+ "os image: $env:ImageOS ($env:RUNNER_ARCH)"
+ "sdm: $sdmVer (release v1.0.0, installer sha256 $setupSha)"
+ "curl: $curlVer"
+ "aria2: $ariaVer"
+ "edge: $edgeVer"
+ "idm: $idmVer"
+) | Out-File "$Out\env.txt"
+
+# --- wait helper ---
+# With $needExit the process itself is the completion signal (sdm, curl, aria2: the file may be
+# preallocated, so size alone proves nothing). Otherwise (edge, idm: process stays up) completion
+# is a full-size file that stops growing. Also records the first byte written.
+function Wait-Download {
+  param($proc, [string[]]$paths, [int64]$size, [int]$timeoutSec, [bool]$needExit)
+  $t0 = Epoch; $firstByte = $null; $stable = 0
+  while ((Epoch) - $t0 -lt $timeoutSec) {
+    $len = 0
+    foreach ($p in $paths) { if (Test-Path $p) { $len += (Get-Item $p).Length } }
+    if (-not $firstByte -and $len -gt 0) { $firstByte = Epoch }
+    if ($proc -and $proc.HasExited) {
+      Start-Sleep -Milliseconds 500
+      $len = 0; foreach ($p in $paths) { if (Test-Path $p) { $len += (Get-Item $p).Length } }
+      return @{done=($len -ge $size); t0=$t0; firstByte=$firstByte; tEnd=(Epoch)}
+    }
+    if (-not $needExit -and $len -ge $size) {
+      $stable += 1
+      if ($stable -ge 5) { return @{done=$true; t0=$t0; firstByte=($firstByte ? $firstByte : (Epoch)); tEnd=(Epoch)} }
+    } else { $stable = 0 }
+    Start-Sleep -Milliseconds 100
+  }
+  return @{done=$false; t0=$t0; firstByte=$firstByte; tEnd=(Epoch)}
+}
+
+# --- one timed run ---
+function Run-Once {
+  param($tool,$testName,$run,$timeoutSec,[scriptblock]$start,[string[]]$watchPaths,[string]$finalFile,[bool]$needExit,[bool]$counted=$true)
+  $file = Split-Path $finalFile -Leaf
+  $dest = Split-Path $finalFile
+  New-Item -ItemType Directory -Force $dest | Out-Null
+  Remove-Item $reqlog -Force -ErrorAction SilentlyContinue
+  $t0 = Epoch
+  $proc = & $start $dest $file
+  $w = Wait-Download $proc $watchPaths $refSize[$testName] $timeoutSec $needExit
+  $shaOk = $false
+  if (Test-Path $finalFile) { $shaOk = ((Get-FileHash $finalFile -Algorithm SHA256).Hash.ToLower() -eq $expected[$testName]) }
+  $ok = $w.done -and $shaOk
+  $sec = $null; if ($ok) { $sec = [math]::Round($w.tEnd - $t0, 2) }
+  $reqs = 0; $firstReq = $null
+  if (Test-Path $reqlog) {
+    $lines = Get-Content $reqlog
+    $reqs = $lines.Count
+    if ($reqs -gt 0) { $firstReq = [double]($lines[0].Split(' ')[0]) }
+  }
+  $note = "requests=$reqs"
+  if (-not $ok) { $note += ($w.done ? '; completed but hash mismatch' : '; gave up or timed out') }
+  if ($counted) {
+    Row $tool $testName $run $sec $ok $shaOk $note
+    if ($firstReq) { Row $tool 'start_delay_req' $run ([math]::Round($firstReq - $t0, 2)) $true $true $note }
+    if ($w.firstByte) { Row $tool 'start_delay_byte' $run ([math]::Round($w.firstByte - $t0, 2)) $true $true $note }
+  }
+  Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(IDMan|msedge)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 1
+}
+
+$toolDefs = @(
+  @{ name='sdm'; needExit=$true; start={ param($d,$f) Start-Process $sdmCli -ArgumentList 'get',"$base/$f",'-o',$d -PassThru -WindowStyle Hidden -RedirectStandardOutput "$d\out.txt" -RedirectStandardError "$d\err.txt" } },
+  @{ name='curl'; needExit=$true; start={ param($d,$f) Start-Process curl.exe -ArgumentList '-sS','-o',"$d\$f","$base/$f" -PassThru -WindowStyle Hidden -RedirectStandardError "$d\err.txt" } },
+  @{ name='aria2'; needExit=$true; start={ param($d,$f) Start-Process aria2c -ArgumentList '-x16','-s16','--file-allocation=none','--max-tries=50','--summary-interval=0','-d',$d,'-o',$f,"$base/$f" -PassThru -WindowStyle Hidden -RedirectStandardOutput "$d\out.txt" -RedirectStandardError "$d\err.txt" } },
+  @{ name='edge'; needExit=$false; start={ param($d,$f)
+      $ud = "$d\ud"; New-Item -ItemType Directory -Force "$ud\Default" | Out-Null
+      $pref = @{download=@{default_directory=$d; prompt_for_download=$false}} | ConvertTo-Json -Compress -Depth 4
+      [IO.File]::WriteAllText("$ud\Default\Preferences", $pref)
+      Start-Process $edgeExe -ArgumentList '--headless=new',"--user-data-dir=$ud",'--no-first-run','--disable-gpu',"$base/$f" -PassThru -WindowStyle Hidden } },
+  @{ name='idm'; needExit=$false; start={ param($d,$f) if ($idm) { Start-Process $idm.FullName -ArgumentList '/d',"$base/$f",'/n','/q','/p',$d,'/f',$f -PassThru } } }
+)
+
+foreach ($tool in $toolDefs) {
+  if ($tool.name -eq 'idm' -and -not $idm) { Row 'idm' 'big' 0 $null $false $false 'IDM trial did not install; row left out per spec'; continue }
+  foreach ($t in $tests) {
+    $file = $t[0]
+    # warmup (not counted): settles first-run dialogs, JIT, IDM registration nags
+    Run-Once $tool.name $file 0 $t[1] $tool.start @("$root\dl\$($tool.name)\$file\warm\$file") "$root\dl\$($tool.name)\$file\warm\$file" $tool.needExit $false
+    for ($r = 1; $r -le 5; $r++) {
+      $d = "$root\dl\$($tool.name)\$file\r$r"
+      $watch = @("$d\$file")
+      if ($tool.name -eq 'edge') { $watch += "$d\$file.crdownload" }
+      if ($tool.name -eq 'aria2') { $watch += "$d\$file.aria2" }
+      Run-Once $tool.name $file $r $t[1] $tool.start $watch "$d\$file" $tool.needExit
+    }
+  }
+}
+
+# --- price rows (from official pages, not measured) ---
+Row 'sdm' 'price' 0 $null $true $true 'free and open source, GPLv3 (release v1.0.0)'
+Row 'curl' 'price' 0 $null $true $true 'free, bundled with Windows'
+Row 'aria2' 'price' 0 $null $true $true 'free and open source, GPLv2'
+Row 'edge' 'price' 0 $null $true $true 'free, bundled with Windows'
+Row 'idm' 'price' 0 $null $true $true '$24.95 lifetime or $11.95/year for 1 PC (internetdownloadmanager.com/buy_idm.html, checked 2026-12-07); 30-day trial used here'
+
+# --- results + medians ---
+$rows | ConvertTo-Json -Depth 4 | Out-File "$Out\results.json" -Encoding utf8
+$med = @()
+foreach ($g in ($rows | Where-Object { $_.ok -and $_.seconds -ne $null } | Group-Object tool,test)) {
+  $s = $g.Group.seconds | Sort-Object
+  $m = if ($s.Count % 2) { $s[[int]($s.Count/2)] } else { ($s[$s.Count/2 - 1] + $s[$s.Count/2]) / 2 }
+  $med += [pscustomobject]@{tool=$g.Group[0].tool; test=$g.Group[0].test; n=$s.Count; median=$m; min=$s[0]; max=$s[-1]}
+}
+$med | ConvertTo-Json -Depth 4 | Out-File "$Out\medians.json" -Encoding utf8
+$med | Format-Table | Out-File "$Out\medians.txt" -Encoding utf8
+Copy-Item $reqlog "$Out\req-last.log" -ErrorAction SilentlyContinue
+Get-Content "$Out\env.txt"
+$global:LASTEXITCODE = 0
+exit 0
