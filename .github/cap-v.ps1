@@ -39,7 +39,7 @@ function Dismiss-First { Pick-Lang | % { L $_ }; Kill-Sys; $null = Click-In 'Get
 function Pick-App($names){ foreach($n in $names){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $e=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); if($e){ $r=$e.Current.BoundingRectangle; L "pick $n at $($r.X),$($r.Y) $($r.Width)x$($r.Height)"; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep 1.2; foreach($b in 'Just once','Once'){ $e2=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$b))); if($e2){ $r2=$e2.Current.BoundingRectangle; Cur-Click ([int]($r2.X+$r2.Width/2)) ([int]($r2.Y+$r2.Height/2)); L "clicked $b"; return $true } }; return $true } } }; L 'chooser app not found'; return $false }
 function Click-In($winName,$name){ $winName=Tr $winName; $name=Tr $name; $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$winName)))){ $e=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } } }; return $false }
 # first launch: set 150% via View > Interface size
-Start-Sdm; Start-Sleep 3; Dismiss-First
+Start-Sdm; Start-Sleep 3; Pick-Lang | % { L $_ }; Kill-Sys
 Kill-Sys
 [CapU]::MoveWindow($script:p.MainWindowHandle,20,20,1880,1040,$true) | Out-Null; Start-Sleep 2
 $ws.SendKeys('{ESC}'); Kill-Sys; Snap "$full\base_150.png"
@@ -86,7 +86,6 @@ function Tasks-Item($it){ Cur-Click 70 71; Start-Sleep 1; Ctrls "tasksmenu $it";
 Cur-Move 700 500 400; Start-Sleep 1
 # ---- video capture scenes (v) ----
 $cardflag = $env:CAP_LANG
-Fast-Dl 'sheet-sample.xlsx'
 Rec-Start "$full\scene_v1_helpers.mp4" 120
 for($w=0;$w -lt 10 -and -not (Win-Exists 'Get ready for video downloads');$w++){ Start-Sleep 1 }
 Snap "$full\v1_helpers_a.png"
@@ -104,6 +103,7 @@ Copy-Item "$PSScriptRoot\test\*" $web -Force; Copy-Item "$web\clip.mp4" "$web\cl
 'import http.server, os, sys
 os.chdir(sys.argv[1]); http.server.ThreadingHTTPServer(("127.0.0.1",8123),http.server.SimpleHTTPRequestHandler).serve_forever()' | Set-Content "$env:RUNNER_TEMP\srv8123.py" -Encoding ascii
 Start-Process python -ArgumentList "$env:RUNNER_TEMP\srv8123.py",$web -WindowStyle Hidden; Start-Sleep 3
+try { $wr=Invoke-WebRequest 'http://127.0.0.1:8123/video.html' -UseBasicParsing; L "web: $($wr.StatusCode) len $($wr.Content.Length)" } catch { L "web failed: $_" }
 L ("ext dir: " + ((Get-ChildItem $app -Recurse -Filter manifest.json -ErrorAction SilentlyContinue | % { $_.FullName }) -join ' | ') + " | host: " + (Test-Path "$app\sdm-nmhost.exe"))
 & "$app\sdm-nmhost.exe" --register 2>&1 | % { L "register: $_" }
 # Chrome for Testing
