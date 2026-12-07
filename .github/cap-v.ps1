@@ -38,12 +38,7 @@ function Kill-Sys { Get-Process SystemProperties* -ErrorAction SilentlyContinue 
 function Dismiss-First { Pick-Lang | % { L $_ }; Kill-Sys; $null = Click-In 'Get ready for video downloads' 'Not now'; Start-Sleep 1.5; $null = Click-In 'Add SDM to your browser' 'Close'; Start-Sleep 1.5 }
 function Pick-App($names){ foreach($n in $names){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $e=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); if($e){ $r=$e.Current.BoundingRectangle; L "pick $n at $($r.X),$($r.Y) $($r.Width)x$($r.Height)"; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep 1.2; foreach($b in 'Just once','Once'){ $e2=$root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$b))); if($e2){ $r2=$e2.Current.BoundingRectangle; Cur-Click ([int]($r2.X+$r2.Width/2)) ([int]($r2.Y+$r2.Height/2)); L "clicked $b"; return $true } }; return $true } } }; L 'chooser app not found'; return $false }
 function Click-In($winName,$name){ $winName=Tr $winName; $name=Tr $name; $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$winName)))){ $e=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))); if($e){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 0){ Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } } }; return $false }
-# first launch: set 150% via View > Interface size
-Start-Sdm; Start-Sleep 3; Pick-Lang | % { L $_ }; Kill-Sys
-Kill-Sys
-[CapU]::MoveWindow($script:p.MainWindowHandle,20,20,1880,1040,$true) | Out-Null; Start-Sleep 2
-$ws.SendKeys('{ESC}'); Kill-Sys; Snap "$full\base_150.png"
-
+Start-Sleep 1
 function Close-Explorers { try { $sh=New-Object -ComObject Shell.Application; foreach($w in @($sh.Windows())){ try { $w.Quit() } catch {} } } catch {}; Get-Process explorer | ? { $_.MainWindowTitle } | % { $_.CloseMainWindow() | Out-Null } }
 function Cycle([string]$tag,[string]$file,[int]$mb){
   $kbps=[Math]::Max(5,[int]((Get-Item "C:\capsrv\$file").Length/1KB/10)); Set-Clipboard -Value "http://127.0.0.1:8140/slow/${file}?kbps=${kbps}"
@@ -84,42 +79,57 @@ function Ctrls($tag){ $root=[System.Windows.Automation.AutomationElement]::RootE
 function Type-Edit($win,$text){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -like "*$win*"){ $e=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Edit))); if($e){ $r=$e.Current.BoundingRectangle; Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep 0.5; $ws.SendKeys($text); return $true } } }; return $false }
 function Tasks-Item($it){ Cur-Click 70 71; Start-Sleep 1; Ctrls "tasksmenu $it"; $r=Click-Any $it; L "Tasks-Item $it : $r"; return $r }
 Cur-Move 700 500 400; Start-Sleep 1
-# ---- video capture scenes (v) ----
-$cardflag = $env:CAP_LANG
-Rec-Start "$full\scene_v1_helpers.mp4" 120
-for($w=0;$w -lt 10 -and -not (Win-Exists 'Get ready for video downloads');$w++){ Start-Sleep 1 }
-Snap "$full\v1_helpers_a.png"
+function Ctrl-Dump($tag){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.ProcessId -eq $script:p.Id -and $w.Current.Name -match 'ideo|\u0641\u064a\u062f\u064a\u0648|Download|\u062a\u0646\u0632\u064a\u0644'){ foreach($e in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ try{ $n=$e.Current.Name; if($n){ $r=$e.Current.BoundingRectangle; $o += "$($e.Current.ControlType.ProgrammaticName -replace 'ControlType.',''):$n@$([int]$r.X),$([int]$r.Y)" } }catch{} } } }; L "dump $tag : $(($o | select -First 60) -join ' | ')" }
+# ---- scene v1: first start, language, helpers panel, real install ----
+Remove-Item $env:SDM_DATA_DIR -Recurse -Force -ErrorAction SilentlyContinue
+Rec-Start "$full\scene_v1_helpers.mp4" 240
+Start-Sdm; Start-Sleep 2; Pick-Lang | % { L $_ }; Kill-Sys
+for($w=0;$w -lt 20 -and -not (Win-Exists 'Get ready for video downloads');$w++){ Start-Sleep 1 }
+Start-Sleep 2; Snap "$full\v1_helpers_a.png"
+Cur-Move 900 540 500; Start-Sleep 1
 $yy = Click-In 'Get ready for video downloads' 'Yes, download them (recommended)'; L "helpers yes: $yy"
-for($w=0;$w -lt 40;$w++){ Start-Sleep 3; if($w -in 1,4,8,12){ Snap "$full\v1_helpers_w$w.png" } ; if(-not (Win-Exists 'Get ready for video downloads')){ break } }
-Start-Sleep 5; Snap "$full\v1_helpers_done.png"
+for($w=0;$w -lt 60;$w++){ Start-Sleep 3; if($w -in 1,4,8,12){ Snap "$full\v1_helpers_w$w.png" } ; if(-not (Win-Exists 'Get ready for video downloads')){ break }; $d=$null; try{ $d=(Dump-Ui 'helpers' | Out-String) }catch{}; if($d -and $d -match 'Close|Done'){ } }
+L "helpers waited $($w*3)s"
+Start-Sleep 3; Snap "$full\v1_helpers_done.png"
+L ("helper files: " + ((Get-ChildItem $env:LOCALAPPDATA,$env:APPDATA,$env:SDM_DATA_DIR -Recurse -File -ErrorAction SilentlyContinue | ? { $_.Name -match '^(yt-dlp|ffmpeg)' -and $_.FullName -notmatch 'Chocolatey' } | % { "$($_.FullName) $($_.Length)" }) -join ' | '))
+Start-Sleep 2
+for($w=0;$w -lt 5 -and -not (Win-Exists 'Add SDM to your browser');$w++){ Start-Sleep 1 }
+Snap "$full\v1_browser_dialog.png"; Start-Sleep 3
 Rec-Stop
-L ("helper files: " + ((Get-ChildItem $env:SDM_DATA_DIR -Recurse -File -ErrorAction SilentlyContinue | ? { $_.Name -match 'yt-dlp|ffmpeg' } | % { "$($_.FullName) $($_.Length)" }) -join ' | '))
-L ("helper files appdata: " + ((Get-ChildItem $env:LOCALAPPDATA,$env:APPDATA -Recurse -File -ErrorAction SilentlyContinue | ? { $_.Name -match '^(yt-dlp|ffmpeg)' } | % { "$($_.FullName) $($_.Length)" }) -join ' | '))
 $null = Click-In 'Add SDM to your browser' 'Close'; Start-Sleep 1
-# local pages
+[CapU]::MoveWindow($script:p.MainWindowHandle,20,20,1880,1040,$true) | Out-Null
+# ---- local pages ----
 $web='C:\capweb'; New-Item $web -ItemType Directory -Force | Out-Null
-Copy-Item "$PSScriptRoot\test\*" $web -Force; Copy-Item "$web\clip.mp4" "$web\clip2.mp4" -Force
-'<!doctype html><meta charset=utf-8><title>Two videos</title><body style="margin:40px;font:16px sans-serif;background:#fff"><h2>Two videos</h2><video src="clip.mp4" width="480" height="270" controls></video> <video src="clip2.mp4" width="480" height="270" controls></video>' | Set-Content "$web\playlist.html" -Encoding UTF8
+Copy-Item "$PSScriptRoot\test\clip.mp4" $web -Force; Copy-Item "$web\clip.mp4" "$web\clip2.mp4" -Force
+$st='body{margin:0;background:#fff;font:18px Segoe UI,sans-serif} h2{position:absolute;left:200px;top:30px;margin:0} video{position:absolute;top:100px;background:#000}'
+"<!doctype html><meta charset=utf-8><title>Sample video</title><style>$st</style><h2>Sample video</h2><video src=clip.mp4 style=left:200px width=960 height=540 controls></video>" | Set-Content "$web\video.html" -Encoding utf8
+"<!doctype html><meta charset=utf-8><title>Two videos</title><style>$st</style><h2>Two videos</h2><video src=clip.mp4 style=left:60px width=800 height=450 controls></video><video src=clip2.mp4 style=left:900px width=800 height=450 controls></video>" | Set-Content "$web\playlist.html" -Encoding utf8
 'import http.server, os, sys
 os.chdir(sys.argv[1]); http.server.ThreadingHTTPServer(("127.0.0.1",8123),http.server.SimpleHTTPRequestHandler).serve_forever()' | Set-Content "$env:RUNNER_TEMP\srv8123.py" -Encoding ascii
 Start-Process python -ArgumentList "$env:RUNNER_TEMP\srv8123.py",$web -WindowStyle Hidden; Start-Sleep 3
-try { $wr=Invoke-WebRequest 'http://127.0.0.1:8123/video.html' -UseBasicParsing; L "web: $($wr.StatusCode) len $($wr.Content.Length)" } catch { L "web failed: $_" }
-L ("ext dir: " + ((Get-ChildItem $app -Recurse -Filter manifest.json -ErrorAction SilentlyContinue | % { $_.FullName }) -join ' | ') + " | host: " + (Test-Path "$app\sdm-nmhost.exe"))
 & "$app\sdm-nmhost.exe" --register 2>&1 | % { L "register: $_" }
-# Chrome for Testing
 $chrome=$null
-try { $lk = Invoke-RestMethod 'https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json'; $u = ($lk.channels.Stable.downloads.chrome | ? platform -eq 'win64').url; Invoke-WebRequest $u -OutFile "$env:RUNNER_TEMP\cft.zip"; Expand-Archive "$env:RUNNER_TEMP\cft.zip" "$env:RUNNER_TEMP\cft" -Force; $chrome=(Get-ChildItem "$env:RUNNER_TEMP\cft" -Recurse -Filter chrome.exe | Select-Object -First 1).FullName; L "chrome: $chrome" } catch { L "cft failed: $_" }
+try { $lk = Invoke-RestMethod 'https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json'; $u = ($lk.channels.Stable.downloads.chrome | ? platform -eq 'win64').url; Invoke-WebRequest $u -OutFile "$env:RUNNER_TEMP\cft.zip"; Expand-Archive "$env:RUNNER_TEMP\cft.zip" "$env:RUNNER_TEMP\cft" -Force; $chrome=(Get-ChildItem "$env:RUNNER_TEMP\cft" -Recurse -Filter chrome.exe | Select-Object -First 1).FullName } catch { L "cft failed: $_" }
+L "chrome: $chrome"
 function Chrome-Open($url){ Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2; $ud="$env:RUNNER_TEMP\ud-v"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
-  Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--test-type","--disable-infobars","--disable-features=DisableLoadExtensionCommandLineSwitch,Translate","--force-renderer-accessibility","--load-extension=$app\extension\chromium","--window-position=0,0","--window-size=1920,1040","--lang=$(if($env:CAP_LANG -eq 'ar'){'ar'}else{'en-US'})",$url) }
+  Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--test-type","--disable-infobars","--disable-gpu","--no-proxy-server","--remote-debugging-port=9222","--disable-features=DisableLoadExtensionCommandLineSwitch,Translate","--force-renderer-accessibility","--load-extension=$app\extension\chromium","--window-position=0,0","--window-size=1920,1040","--lang=$(if($env:CAP_LANG -eq 'ar'){'ar'}else{'en-US'})",$url) }
 function Names-Like($pat){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ try{ $n=$e.Current.Name; if($n -match $pat){ $r=$e.Current.BoundingRectangle; $o += "$($e.Current.ControlType.ProgrammaticName):$n@$([int]$r.X),$([int]$r.Y) $([int]$r.Width)x$([int]$r.Height)" } }catch{} }; return ($o | select -First 25) -join ' | ' }
-Rec-Start "$full\scene_v2_extension.mp4" 150
-Chrome-Open 'http://127.0.0.1:8123/video.html'
-Start-Sleep 25
-Cur-Move 700 400 500; Start-Sleep 1
-Snap "$full\v2_page_a.png"
-L ("page names: " + (Names-Like 'ownload|video|Video|SDM|\u062a\u0646\u0632\u064a\u0644'))
-Cur-Move 560 330 400; Start-Sleep 2; Snap "$full\v2_page_hover.png"
-L ("hover names: " + (Names-Like 'ownload|SDM|\u062a\u0646\u0632\u064a\u0644'))
-Rec-Stop
+function Video-Scene($page,$tag,$bx,$by){
+  Rec-Start "$full\scene_${tag}.mp4" 200
+  Chrome-Open "http://127.0.0.1:8123/$page"
+  Start-Sleep 12
+  try { L ("tabs: " + ((Invoke-RestMethod 'http://127.0.0.1:9222/json') | % { "$($_.type) '$($_.title)' $($_.url)" }) -join ' ; ') } catch { L "debug port: $_" }
+  Cur-Move 700 400 500; Start-Sleep 1; Cur-Move 760 420 300; Start-Sleep 1; Snap "$full\${tag}_a.png"
+  L ("pill names: " + (Names-Like 'Download video|Download all|\u062a\u0646\u0632\u064a\u0644'))
+  Cur-Move $bx $by 500; Start-Sleep 1; Snap "$full\${tag}_hover.png"
+  Cur-Click $bx $by; Start-Sleep 2
+  for($w=0;$w -lt 20 -and -not (Win-Exists 'Download video from a page');$w++){ Start-Sleep 1 }
+  L "dialog shown: $(Win-Exists 'Download video from a page')"
+  Start-Sleep 4; Snap "$full\${tag}_dlg0.png"
+  Start-Sleep 20; Snap "$full\${tag}_dlg1.png"; Ctrl-Dump "$tag dlg"
+  Rec-Stop
+}
+Video-Scene 'video.html' 'v2_page' 1055 214
+Start-Sleep 2; Snap "$full\v2_end.png"
 Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
