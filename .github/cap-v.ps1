@@ -117,27 +117,33 @@ function Chrome-Open($url){ Get-Process chrome -ErrorAction SilentlyContinue | S
   Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--test-type","--disable-infobars","--no-sandbox","--remote-debugging-port=9222","--disable-features=DisableLoadExtensionCommandLineSwitch,Translate,ChromeForTestingInfobar","--force-renderer-accessibility","--load-extension=$app\extension\chromium","--window-position=0,0","--window-size=1920,1040","--lang=$(if($env:CAP_LANG -eq 'ar'){'ar'}else{'en-US'})",$url) }
 function Names-Like($pat){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ try{ $n=$e.Current.Name; if($n -match $pat){ $r=$e.Current.BoundingRectangle; $o += "$($e.Current.ControlType.ProgrammaticName):$n@$([int]$r.X),$([int]$r.Y) $([int]$r.Width)x$([int]$r.Height)" } }catch{} }; return ($o | select -First 25) -join ' | ' }
 
-function Video-Scene($page,$tag,$bx,$by){
-  Rec-Start "$full\scene_${tag}.mp4" 200
+function Pick-Item($pat){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -like '*Download video from a page*' -or $w.Current.Name -like "*$(Tr 'Download video from a page')*"){ foreach($e in $w.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::ListItem)))){ if($e.Current.Name -match $pat){ $r=$e.Current.BoundingRectangle; Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); return $true } } } }; return $false }
+function Video-Scene($page,$tag,$pick,$bx,$by,$folder){
+  Rec-Start "$full\scene_${tag}.mp4" 240
   Chrome-Open "http://127.0.0.1:8140/$page"
-  Start-Sleep 12
-  try { L ("tabs: " + ((Invoke-RestMethod 'http://127.0.0.1:9222/json') | % { "$($_.type) '$($_.title)' $($_.url)" }) -join ' ; ') } catch { L "debug port: $_" }
-  Cur-Move 700 400 500; Start-Sleep 1; Cur-Move 760 420 300; Start-Sleep 1; Snap "$full\${tag}_a.png"
-  L ("pill names: " + (Names-Like 'Download video|Download all|\u062a\u0646\u0632\u064a\u0644'))
-  Cur-Move $bx $by 500; Start-Sleep 1; Snap "$full\${tag}_hover.png"
-  Cur-Click $bx $by; Start-Sleep 3
-  if(-not (Win-Exists 'Download video from a page')){ Cur-Move 900 400 300; Start-Sleep 0.5; Cur-Move $bx ($by+56) 400; Start-Sleep 0.8; Snap "$full\${tag}_hover2.png"; Cur-Click $bx ($by+56); Start-Sleep 2 }
+  Start-Sleep 9
+  Cur-Move 700 400 500; Start-Sleep 1; Cur-Move 760 420 300; Start-Sleep 1
+  Cur-Move $bx $by 500; Start-Sleep 1.2; Snap "$full\${tag}_hover.png"
+  Cur-Click $bx $by; Start-Sleep 2
   for($w=0;$w -lt 20 -and -not (Win-Exists 'Download video from a page');$w++){ Start-Sleep 1 }
-  L "dialog shown: $(Win-Exists 'Download video from a page')"
-  Start-Sleep 4; Snap "$full\${tag}_dlg0.png"
-  Start-Sleep 12; Snap "$full\${tag}_dlg1.png"; Ctrl-Dump "$tag dlg1"
-  Start-Sleep 20; Snap "$full\${tag}_dlg2.png"; Ctrl-Dump "$tag dlg2"
-  $null = Click-In 'Download video from a page' 'Download Now'; Start-Sleep 5; Snap "$full\${tag}_dl_a.png"
-  $t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 60){ Start-Sleep 2; $t+=2 }; L "complete after ${t}s: $(Win-Exists 'Download complete')"; Start-Sleep 2; Snap "$full\${tag}_dl_done.png"; Ctrl-Dump "$tag done"
+  L "$tag dialog shown: $(Win-Exists 'Download video from a page')"
+  for($w=0;$w -lt 60 -and -not (Names-Like2 'size unknown');$w++){ Start-Sleep 1 }
+  L "$tag list after ${w}s"; Start-Sleep 2; Snap "$full\${tag}_list.png"; Ctrl-Dump "$tag list"
+  Start-Sleep 1.5
+  if($pick){ L "$tag pick $pick : $(Pick-Item $pick)"; Start-Sleep 1.5; Snap "$full\${tag}_picked.png" }
+  $null = Click-In 'Download video from a page' 'Download Now'; Start-Sleep 3; Snap "$full\${tag}_dl_a.png"
+  $t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 120){ Start-Sleep 2; $t+=2 }; L "$tag complete after ${t}s: $(Win-Exists 'Download complete')"; Start-Sleep 2; Snap "$full\${tag}_dl_done.png"
+  if(Win-Exists 'Download complete'){ Cur-Move 960 600 300; Start-Sleep 1
+    if($folder){ $null = Click-In 'Download complete' 'Open Folder'; Start-Sleep 4.5; Snap "$full\${tag}_folder.png"; Close-Explorers; Start-Sleep 1 }
+    $null = Click-In 'Download complete' 'Close'; Start-Sleep 2 }
+  Start-Sleep 1; Snap "$full\${tag}_end.png"
   Rec-Stop
+  Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force
+  Get-ChildItem $dl -Recurse -File | % { L "  file: $($_.FullName.Substring($dl.Length)) $($_.Length)" }
 }
 Copy-Item C:\capsrv\sample-video.mp4 C:\capsrv\sample-video2.mp4 -Force
-Video-Scene 'v1' 'v2_page' 1062 214
-Start-Sleep 2; Snap "$full\v2_end.png"
-Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force
+$pill = if($env:CAP_LANG -eq 'ar'){ @(858,214) } else { @(1062,214) }
+Video-Scene 'v1' 'v2_mp4' 'MP4' $pill[0] $pill[1] $true
+Video-Scene 'v1' 'v3_mp3' 'MP3 192' $pill[0] $pill[1] $false
+Video-Scene 'v2' 'v4_playlist' $null $pill[0] $pill[1] $true
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
