@@ -54,7 +54,7 @@ function Cycle([string]$tag,[string]$file,[int]$mb){
   L "$tag complete dialog after ${t}s"; Start-Sleep 2; Snap "$full\scene_05_${tag}_done.png"
   if($tag -eq 'audio'){ L (Dump-Ui 'complete' | Out-String) }
   if($tag -in 'audio','video','pdf','image','docx','xlsx'){ $null = Click-In 'Download complete' 'Open'; Remove-Item "$env:APPDATA\LibreOffice\4\user\backup" -Recurse -Force -ErrorAction SilentlyContinue; Start-Sleep 3; $apps=@{pdf=@('x');image=@('x');docx=@('x');xlsx=@('x')}[$tag]; if($apps){ Cur-Click 852 411; Start-Sleep 1.5; Snap "$full\scene_05_${tag}_chooser2.png"; Cur-Click 1061 822 }; Start-Sleep $(if($tag -in 'docx','xlsx'){18}else{6}); if($tag -in 'pdf','docx','xlsx'){ $ws.SendKeys('#{UP}'); Start-Sleep 2 }; Snap "$full\scene_05_${tag}_opened.png"; L (Dump-Ui "opened $tag" | Out-String); Start-Sleep 2; $ws.SendKeys('{ESC}'); Get-Process soffice,soffice.bin,msedge,wmplayer,Microsoft.Media.Player,Video.UI,PhotosApp,Microsoft.Photos,mspaint,mpc-hc* -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; if(-not (Win-Exists 'Download complete')){ L 'complete dialog gone after open' } }
-  $null = Click-In 'Download complete' 'Open Folder'; Start-Sleep 4.5; Snap "$full\scene_05_${tag}_folder.png"
+  $r1=Click-In 'Download complete' 'Open folder'; if(-not $r1){ $r1=Click-In 'Download complete' 'Open Folder' }; L "$tag open folder: $r1"; Start-Sleep 4.5; Snap "$full\scene_05_${tag}_folder.png"
   Close-Explorers; Start-Sleep 1
   $null = Click-In 'Download complete' 'Close'; Start-Sleep 2
   Rec-Stop
@@ -130,11 +130,11 @@ function Video-Scene($page,$tag,$pick,$bx,$by,$folder){
   for($w=0;$w -lt 60 -and -not (Names-Like2 'size unknown');$w++){ Start-Sleep 1 }
   L "$tag list after ${w}s"; Start-Sleep 2; Snap "$full\${tag}_list.png"; Ctrl-Dump "$tag list"
   Start-Sleep 1.5
-  if($pick){ L "$tag pick $pick : $(Pick-Item $pick)"; Start-Sleep 1.5; Snap "$full\${tag}_picked.png" }
+  if($pick){ $row=@{'MP4'=0;'MP3 VBR'=1;'MP3 320'=2;'MP3 256'=3;'MP3 192'=4;'MP3 128'=5}[$pick]; Cur-Click 900 (352+34*$row); L "$tag pick $pick row $row"; Start-Sleep 1.5; Snap "$full\${tag}_picked.png" }
   $null = Click-In 'Download video from a page' 'Download Now'; Start-Sleep 3; Snap "$full\${tag}_dl_a.png"
   $t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 120){ Start-Sleep 2; $t+=2 }; L "$tag complete after ${t}s: $(Win-Exists 'Download complete')"; Start-Sleep 2; Snap "$full\${tag}_dl_done.png"
   if(Win-Exists 'Download complete'){ Cur-Move 960 600 300; Start-Sleep 1
-    if($folder){ $null = Click-In 'Download complete' 'Open Folder'; Start-Sleep 4.5; Snap "$full\${tag}_folder.png"; Close-Explorers; Start-Sleep 1 }
+    if($folder){ $r1=Click-In 'Download complete' 'Open folder'; if(-not $r1){ $r1=Click-In 'Download complete' 'Open Folder' }; L "$tag open folder: $r1"; Start-Sleep 4.5; Snap "$full\${tag}_folder.png"; Close-Explorers; Start-Sleep 1 }
     $null = Click-In 'Download complete' 'Close'; Start-Sleep 2 }
   Start-Sleep 1; Snap "$full\${tag}_end.png"
   Rec-Stop
@@ -145,5 +145,6 @@ Copy-Item C:\capsrv\sample-video.mp4 C:\capsrv\sample-video2.mp4 -Force
 $pill = if($env:CAP_LANG -eq 'ar'){ @(858,214) } else { @(1062,214) }
 Video-Scene 'v1' 'v2_mp4' 'MP4' $pill[0] $pill[1] $true
 Video-Scene 'v1' 'v3_mp3' 'MP3 192' $pill[0] $pill[1] $false
-Video-Scene 'v2' 'v4_playlist' $null $pill[0] $pill[1] $true
+$pill2 = if($env:CAP_LANG -eq 'ar'){ @(1658,214) } else { @(762,214) }
+Video-Scene 'v2' 'v4_playlist' $null $pill2[0] $pill2[1] $true
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
