@@ -1,0 +1,29 @@
+name: fxtest
+# rev: 1
+# Test the AMO-signed SDM Firefox extension (draft-release handoff, deleted after the run) on a
+# clean release Firefox with SDM installed: signature acceptance, about:addons, video button,
+# download capture. Screenshots + logs upload as the private artifact "fxtest"; nothing published.
+on:
+  push:
+    paths:
+      - '.github/workflows/72-fxtest.yml'
+      - '.github/fxtest.ps1'
+      - '.github/test/video.html'
+permissions:
+  contents: write
+jobs:
+  fxtest:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Firefox extension test
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: .\.github\fxtest.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: fxtest
+          path: capture
