@@ -1,5 +1,5 @@
 name: installer-rs
-# rev: v5-about-tray-removals
+# rev: rebuild-v5-for-capture (same tree as run 47622025645)
 # Builds SDM's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # for the record.
 on:
