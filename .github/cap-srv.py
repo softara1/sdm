@@ -11,8 +11,9 @@ class H(http.server.BaseHTTPRequestHandler):
         if p == '/perm': self.send_response(403); self.send_header('Content-Length','0'); self.end_headers(); return
         if p in ('/v1','/v2'):
             st = 'body{margin:0;background:#fff;font:18px Segoe UI,sans-serif} h2{position:absolute;left:200px;top:30px;margin:0} video{position:absolute;top:100px;background:#000}'
-            if p == '/v1': inner = '<h2>Sample video</h2><video src="/files/sample-video.mp4" style="left:200px" width="960" height="540" controls></video>'; t = 'Sample video'
-            else: inner = '<h2>Two videos</h2><video src="/files/sample-video.mp4" style="left:60px" width="800" height="450" controls></video><video src="/files/sample-video2.mp4" style="left:900px" width="800" height="450" controls></video>'; t = 'Two videos'
+            js = '<script>for(const v of document.querySelectorAll("video[data-f]")){fetch(v.dataset.f).then(r=>r.blob()).then(b=>{v.src=URL.createObjectURL(b)})}</script>'
+            if p == '/v1': inner = '<h2>Sample video</h2><video data-f="/files/sample-video.mp4" style="left:200px" width="960" height="540" controls></video><video preload="none" style="display:none"><source src="/files/sample-video.mp4" type="video/mp4"></video>' + js; t = 'Sample video'
+            else: inner = '<h2>Two videos</h2><video data-f="/files/sample-video.mp4" style="left:60px" width="800" height="450" controls></video><video data-f="/files/sample-video2.mp4" style="left:900px" width="800" height="450" controls></video><video preload="none" style="display:none"><source src="/files/sample-video.mp4" type="video/mp4"></video><video preload="none" style="display:none"><source src="/files/sample-video2.mp4" type="video/mp4"></video>' + js; t = 'Two videos'
             body = ('<!doctype html><meta charset=utf-8><title>%s</title><style>%s</style>%s' % (t, st, inner)).encode()
             self.send_response(200); self.send_header('Content-Type','text/html'); self.send_header('Content-Length',str(len(body))); self.end_headers(); self.wfile.write(body); return
         import re
