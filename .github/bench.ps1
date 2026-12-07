@@ -1,5 +1,5 @@
 # SDM download-manager benchmark per BENCH_SPEC.md. Loopback only; same VM for every tool.
-param([string]$Out='capture')
+param([string]$Out='capture',[string]$Tools='')
 $ErrorActionPreference = 'Continue'
 New-Item -ItemType Directory -Force $Out | Out-Null
 $root = 'C:\bench'
@@ -140,6 +140,8 @@ $toolDefs = @(
       Start-Process $edgeExe -ArgumentList '--headless=new',"--user-data-dir=$ud",'--no-first-run','--disable-gpu',"$base/$f" -PassThru -WindowStyle Hidden } },
   @{ name='idm'; needExit=$false; start={ param($d,$f) if ($idm) { Start-Process $idm.FullName -ArgumentList '/d',"$base/$f",'/n','/q','/p',$d,'/f',$f -PassThru } } }
 )
+
+if ($Tools) { $toolDefs = @($toolDefs | Where-Object { ($Tools -split ',') -contains $_.name }) }
 
 # measurement budget starts here; setup time (reference downloads, choco) does not consume it
 $scriptStart = Epoch
