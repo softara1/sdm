@@ -20,6 +20,24 @@ function Row($tool,$test,$run,$seconds,$ok,$shaOk,$notes) {
 function Epoch { [double](Get-Date -UFormat %s) }
 $scriptStart = 0
 
+# --- IDM modal-dialog dismissal (IDM blocks its CLI queue behind first-run/warning dialogs) ---
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing,UIAutomationClient,UIAutomationTypes
+Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class M4 { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e); }'
+function ClickAt($x,$y){ [M4]::SetCursorPos($x,$y) | Out-Null; Start-Sleep -Milliseconds 250; [M4]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [M4]::mouse_event(4,0,0,0,[UIntPtr]::Zero) }
+$script:uiaRoot = [System.Windows.Automation.AutomationElement]::RootElement
+function Shot($n){ try { $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out\$n.png"); $g.Dispose(); $im.Dispose() } catch {} }
+function Dismiss-IdmDialogs {
+  foreach ($e in $script:uiaRoot.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)) {
+    $n = $e.Current.Name; $r = $e.Current.BoundingRectangle
+    if ($e.Current.ClassName -eq '#32770' -and $r.Width -lt 520 -and -not $e.Current.IsOffscreen -and $n -match '\.bin$|integration|registr|IDM') {
+      foreach ($btn in @('Yes','OK','Close','Cancel')) {
+        $b = $e.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$btn)))
+        if ($b) { $br = $b.Current.BoundingRectangle; "dismiss: clicking $btn on '$n'"; ClickAt ([int]($br.X+$br.Width/2)) ([int]($br.Y+$br.Height/2)); Start-Sleep -Milliseconds 800; break }
+      }
+    }
+  }
+}
+
 # --- server (absolute script path: the child's working directory is the server dir) ---
 $serverPy = "$env:GITHUB_WORKSPACE\.github\bench-server.py"
 $py = Start-Process python -ArgumentList $serverPy,'8140' -WorkingDirectory "$root\srv" -PassThru -WindowStyle Hidden -RedirectStandardError "$root\srv-err.txt"
@@ -78,9 +96,10 @@ $idmVer = if ($idm) { (Get-Item $idm.FullName).VersionInfo.ProductVersion } else
 # preallocated, so size alone proves nothing). Otherwise (edge, idm: process stays up) completion
 # is a full-size file that stops growing. Also records the first byte written.
 function Wait-Download {
-  param($proc, [string[]]$paths, [int64]$size, [int]$timeoutSec, [bool]$needExit)
-  $t0 = Epoch; $firstByte = $null; $stable = 0
+  param($proc, [string[]]$paths, [int64]$size, [int]$timeoutSec, [bool]$needExit, [bool]$dismissUi=$false)
+  $t0 = Epoch; $firstByte = $null; $stable = 0; $tick = 0
   while ((Epoch) - $t0 -lt $timeoutSec) {
+    if ($dismissUi -and (++$tick % 20) -eq 0) { Dismiss-IdmDialogs }
     $len = 0
     foreach ($p in $paths) { if (Test-Path $p) { $len += (Get-Item $p).Length } }
     if (-not $firstByte -and $len -gt 0) { $firstByte = Epoch }
@@ -107,7 +126,8 @@ function Run-Once {
   Remove-Item $reqlog -Force -ErrorAction SilentlyContinue
   $t0 = Epoch
   $proc = & $start $dest $file
-  $w = Wait-Download $proc $watchPaths $refSize[$testName] $timeoutSec $needExit
+  $w = Wait-Download $proc $watchPaths $refSize[$testName] $timeoutSec $needExit ($tool -eq 'idm')
+  if ($tool -eq 'idm' -and -not $w.done -and $counted) { Shot "idm-fail-$testName-r$run" }
   $shaOk = $false
   if (Test-Path $finalFile) { $shaOk = ((Get-FileHash $finalFile -Algorithm SHA256).Hash.ToLower() -eq $expected[$testName]) }
   $ok = $w.done -and $shaOk
