@@ -14,8 +14,11 @@ $rows = @()
 function Row($tool,$test,$run,$seconds,$ok,$shaOk,$notes) {
   $script:rows += [pscustomobject]@{tool=$tool;test=$test;run=$run;seconds=$seconds;ok=$ok;sha_ok=$shaOk;notes="$notes"}
   "$tool | $test | run $run | $seconds s | ok=$ok sha=$shaOk | $notes"
+  # flush after every row so a timeout still leaves a usable partial results.json
+  $script:rows | ConvertTo-Json -Depth 4 | Out-File "$Out\results.json" -Encoding utf8
 }
 function Epoch { [double](Get-Date -UFormat %s) }
+$scriptStart = Epoch
 
 # --- server (absolute script path: the child's working directory is the server dir) ---
 $serverPy = "$env:GITHUB_WORKSPACE\.github\bench-server.py"
@@ -117,7 +120,7 @@ function Run-Once {
     if ($firstReq) { Row $tool 'start_delay_req' $run ([math]::Round($firstReq - $t0, 2)) $true $true $note }
     if ($w.firstByte) { Row $tool 'start_delay_byte' $run ([math]::Round($w.firstByte - $t0, 2)) $true $true $note }
   }
-  Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(IDMan|msedge)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
+  Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(IDMan|msedge|sdm-cli|curl|aria2c)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
   Start-Sleep -Seconds 1
 }
 
@@ -140,13 +143,16 @@ foreach ($tool in $toolDefs) {
     # warmup (not counted): settles first-run dialogs, JIT, IDM registration nags
     Run-Once $tool.name $file 0 $t[1] $tool.start @("$root\dl\$($tool.name)\$file\warm\$file") "$root\dl\$($tool.name)\$file\warm\$file" $tool.needExit $false
     for ($r = 1; $r -le 5; $r++) {
+      if ((Epoch) - $scriptStart -gt 8400) { "TIME BUDGET exhausted; stopping early with partial results"; break }
       $d = "$root\dl\$($tool.name)\$file\r$r"
       $watch = @("$d\$file")
       if ($tool.name -eq 'edge') { $watch += "$d\$file.crdownload" }
       if ($tool.name -eq 'aria2') { $watch += "$d\$file.aria2" }
       Run-Once $tool.name $file $r $t[1] $tool.start $watch "$d\$file" $tool.needExit
     }
+    if ((Epoch) - $scriptStart -gt 8400) { break }
   }
+  if ((Epoch) - $scriptStart -gt 8400) { break }
 }
 
 # --- price rows (from official pages, not measured) ---
