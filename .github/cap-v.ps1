@@ -54,7 +54,7 @@ function Cycle([string]$tag,[string]$file,[int]$mb){
   L "$tag complete dialog after ${t}s"; Start-Sleep 2; Snap "$full\scene_05_${tag}_done.png"
   if($tag -eq 'audio'){ L (Dump-Ui 'complete' | Out-String) }
   if($tag -in 'audio','video','pdf','image','docx','xlsx'){ $null = Click-In 'Download complete' 'Open'; Remove-Item "$env:APPDATA\LibreOffice\4\user\backup" -Recurse -Force -ErrorAction SilentlyContinue; Start-Sleep 3; $apps=@{pdf=@('x');image=@('x');docx=@('x');xlsx=@('x')}[$tag]; if($apps){ Cur-Click 852 411; Start-Sleep 1.5; Snap "$full\scene_05_${tag}_chooser2.png"; Cur-Click 1061 822 }; Start-Sleep $(if($tag -in 'docx','xlsx'){18}else{6}); if($tag -in 'pdf','docx','xlsx'){ $ws.SendKeys('#{UP}'); Start-Sleep 2 }; Snap "$full\scene_05_${tag}_opened.png"; L (Dump-Ui "opened $tag" | Out-String); Start-Sleep 2; $ws.SendKeys('{ESC}'); Get-Process soffice,soffice.bin,msedge,wmplayer,Microsoft.Media.Player,Video.UI,PhotosApp,Microsoft.Photos,mspaint,mpc-hc* -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; if(-not (Win-Exists 'Download complete')){ L 'complete dialog gone after open' } }
-  $r1=Click-In 'Download complete' 'Open folder'; if(-not $r1){ $r1=Click-In 'Download complete' 'Open Folder' }; L "$tag open folder: $r1"; Start-Sleep 4.5; Snap "$full\scene_05_${tag}_folder.png"
+  $r1=Click-In 'Download complete' 'Open folder'; if(-not $r1){ $r1=Click-In 'Download complete' 'Open Folder' }; L "$tag open folder: $r1"; Start-Sleep 8; Snap "$full\scene_05_${tag}_folder.png"
   Close-Explorers; Start-Sleep 1
   $null = Click-In 'Download complete' 'Close'; Start-Sleep 2
   Rec-Stop
@@ -142,7 +142,7 @@ function Video-Scene($page,$tag,$pick,$bx,$by,$folder){
   if($tag -eq 'v4_playlist'){ Start-Sleep 25; Get-ChildItem $env:SDM_DATA_DIR -Recurse -File -Include *.log,*.txt -ErrorAction SilentlyContinue | % { L "LOGFILE $($_.FullName)"; Get-Content $_.FullName -Tail 40 | % { L "  | $_" } }; Snap "$full\${tag}_err.png" }
   $t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 120){ Start-Sleep 2; $t+=2 }; L "$tag complete after ${t}s: $(Win-Exists 'Download complete')"; Start-Sleep 2; Snap "$full\${tag}_dl_done.png"
   if(Win-Exists 'Download complete'){ Cur-Move 960 600 300; Start-Sleep 1
-    if($folder){ $r1=Click-In 'Download complete' 'Open folder'; if(-not $r1){ $r1=Click-In 'Download complete' 'Open Folder' }; L "$tag open folder: $r1"; Start-Sleep 4.5; Snap "$full\${tag}_folder.png"; Close-Explorers; Start-Sleep 1 }
+    if($folder){ $r1=Click-In 'Download complete' 'Open folder'; if(-not $r1){ $r1=Click-In 'Download complete' 'Open Folder' }; L "$tag open folder: $r1"; Start-Sleep 8; Snap "$full\${tag}_folder.png"; Close-Explorers; Start-Sleep 1 }
     $null = Click-In 'Download complete' 'Close'; Start-Sleep 2 }
   Start-Sleep 1; Snap "$full\${tag}_end.png"
   Rec-Stop
