@@ -13,6 +13,7 @@ function SnapFg($n){ Start-Sleep -Milliseconds 700; $b=[System.Windows.Forms.Scr
   $r = Fg; $x=[Math]::Max(0,$r.L); $y=[Math]::Max(0,$r.T); $w=[Math]::Min($b.Width,$r.Rt)-$x; $h=[Math]::Min($b.Height,$r.B)-$y
   if ($w -gt 150 -and $h -gt 100) { $c=$im.Clone((New-Object System.Drawing.Rectangle($x,$y,$w,$h)),$im.PixelFormat); $c.Save("$Out\$n.png"); $c.Dispose() } else { $im.Save("$Out\$n-FULL.png") }
   $g.Dispose(); $im.Dispose() }
+function SnapFull($n){ $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out\$n.png"); $g.Dispose(); $im.Dispose() }
 function MoveCursor($x,$y){ [FWX]::SetCursorPos($x,$y) | Out-Null; Start-Sleep -Milliseconds 400 }
 
 $root = 'C:\fxtest'
@@ -29,6 +30,12 @@ Start-Process "$root\SDM-setup.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOX
 $exe = "$env:LOCALAPPDATA\Programs\SDM\sdm.exe"
 if (-not (Test-Path $exe)) { L 'FATAL sdm.exe missing after install'; exit 1 }
 L "sdm installed: $((Get-Item $exe).VersionInfo.ProductVersion), installer sha256 $sha"
+# --- machine inventory: prove IDM is NOT installed on this runner ---
+$sw = @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*','HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*') | ForEach-Object { Get-ItemProperty $_ -ErrorAction SilentlyContinue } | Where-Object DisplayName | Select-Object -ExpandProperty DisplayName -Unique
+$sw | Sort-Object | Out-File "$Out\installed-software.txt"
+$idm = $sw | Where-Object { $_ -match 'Internet Download Manager|IDM' }
+if ($idm) { L "FATAL IDM present on runner: $idm"; exit 1 }
+L 'installed software dumped (installed-software.txt): no Internet Download Manager present
 
 # --- AMO-signed xpi, handed over via a DRAFT (invisible) release; deleted after the run ---
 & gh release download fxtest-handoff --repo softara1/sdm --pattern '*.xpi' --dir $root --clobber 2>&1 | Out-File "$Out\gh-download.txt"
@@ -46,6 +53,7 @@ reg query "HKCU\Software\Mozilla\NativeMessagingHosts" /s 2>&1 | Out-File "$Out\
 reg query "HKCU\Software\Google\Chrome\NativeMessagingHosts" /s 2>&1 | Out-File "$Out\reg-chrome.txt"
 Get-ChildItem "$env:LOCALAPPDATA\*" -Recurse -Filter "com.softara.sdm.host*.json" -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName; Get-Content $_.FullName -Raw } | Out-File "$Out\hostmanifest.txt"
 L 'native host registration dumped (reg-mozilla.txt, reg-chrome.txt, hostmanifest.txt)'
+L "native host exe: $hostExe (exists: $(Test-Path $hostExe))"
 
 # --- CLEAN release Firefox (the one users run), enterprise policy force-install of the SIGNED xpi ---
 $ff = 'C:\Program Files\Mozilla Firefox\firefox.exe'
@@ -110,11 +118,21 @@ Start-Process $ff -ArgumentList @('-profile',$prof,'-no-remote','about:addons')
 Start-Sleep -Seconds 12
 SnapFg 'fx-about-addons'
 
+# --- SDM's own main window (branding proof) ---
+try { $ws.AppActivate($p.Id) | Out-Null } catch {}
+Start-Sleep -Seconds 2
+SnapFg 'fx-sdm-main'
+
 # --- capture: open a direct download; extension should hand it to SDM ---
 $before = (Get-ChildItem $data -Recurse -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum
 Start-Process $ff -ArgumentList @('-profile',$prof,'-no-remote','http://127.0.0.1:8124/catch-me.bin')
 Start-Sleep -Seconds 15
 SnapFg 'fx-after-download-link'
+SnapFull 'fx-capture-desktop'
+$sdmp = Get-Process sdm -ErrorAction SilentlyContinue
+if ($sdmp) { L "sdm process running: id $($sdmp[0].Id), path $($sdmp[0].Path)" } else { L 'WARN no sdm process after capture' }
+if (Get-Process IDMan -ErrorAction SilentlyContinue) { L 'FATAL IDMan (IDM) process running on runner'; exit 1 }
+L 'no IDMan process on runner
 try { $ws.AppActivate($p.Id) | Out-Null } catch {}
 Start-Sleep -Seconds 2
 SnapFg 'fx-sdm-side'
