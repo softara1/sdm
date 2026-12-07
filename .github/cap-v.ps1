@@ -83,14 +83,15 @@ function Ctrl-Dump($tag){ $root=[System.Windows.Automation.AutomationElement]::R
 # ---- scene v1: first start, language, helpers panel, real install ----
 Remove-Item $env:SDM_DATA_DIR -Recurse -Force -ErrorAction SilentlyContinue
 Rec-Start "$full\scene_v1_helpers.mp4" 240
+function Names-Like2($pat){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ try{ if($e.Current.Name -match $pat){ return $true } }catch{} }; return $false }
 Start-Sdm; Start-Sleep 2; Pick-Lang | % { L $_ }; Kill-Sys
 for($w=0;$w -lt 20 -and -not (Win-Exists 'Get ready for video downloads');$w++){ Start-Sleep 1 }
 Start-Sleep 2; Snap "$full\v1_helpers_a.png"
 Cur-Move 900 540 500; Start-Sleep 1
 $yy = Click-In 'Get ready for video downloads' 'Yes, download them (recommended)'; L "helpers yes: $yy"
-for($w=0;$w -lt 60;$w++){ Start-Sleep 3; if($w -in 1,4,8,12){ Snap "$full\v1_helpers_w$w.png" } ; if(-not (Win-Exists 'Get ready for video downloads')){ break }; $d=$null; try{ $d=(Dump-Ui 'helpers' | Out-String) }catch{}; if($d -and $d -match 'Close|Done'){ } }
-L "helpers waited $($w*3)s"
-Start-Sleep 3; Snap "$full\v1_helpers_done.png"
+for($w=0;$w -lt 30;$w++){ Start-Sleep 2; if($w -in 1,4,8){ Snap "$full\v1_helpers_w$w.png" } ; if((Names-Like2 'Ready:')){ break } }
+L "helpers waited $($w*2)s"
+Start-Sleep 3; Snap "$full\v1_helpers_done.png"; $null = Click-In 'Get ready for video downloads' 'Close'; Start-Sleep 2
 L ("helper files: " + ((Get-ChildItem $env:LOCALAPPDATA,$env:APPDATA,$env:SDM_DATA_DIR -Recurse -File -ErrorAction SilentlyContinue | ? { $_.Name -match '^(yt-dlp|ffmpeg)' -and $_.FullName -notmatch 'Chocolatey' } | % { "$($_.FullName) $($_.Length)" }) -join ' | '))
 Start-Sleep 2
 for($w=0;$w -lt 5 -and -not (Win-Exists 'Add SDM to your browser');$w++){ Start-Sleep 1 }
@@ -114,6 +115,16 @@ L "chrome: $chrome"
 function Chrome-Open($url){ Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2; $ud="$env:RUNNER_TEMP\ud-v"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
   Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--test-type","--disable-infobars","--disable-gpu","--no-proxy-server","--remote-debugging-port=9222","--disable-features=DisableLoadExtensionCommandLineSwitch,Translate","--force-renderer-accessibility","--load-extension=$app\extension\chromium","--window-position=0,0","--window-size=1920,1040","--lang=$(if($env:CAP_LANG -eq 'ar'){'ar'}else{'en-US'})",$url) }
 function Names-Like($pat){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ try{ $n=$e.Current.Name; if($n -match $pat){ $r=$e.Current.BoundingRectangle; $o += "$($e.Current.ControlType.ProgrammaticName):$n@$([int]$r.X),$([int]$r.Y) $([int]$r.Width)x$([int]$r.Height)" } }catch{} }; return ($o | select -First 25) -join ' | ' }
+
+# diag: why is the page blank?
+foreach($t in @(@('noext','http://127.0.0.1:8123/video.html',0),@('file','file:///C:/capweb/video.html',1),@('localhost','http://localhost:8123/video.html',1))){
+  Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; $ud="$env:RUNNER_TEMP\ud-d"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
+  $args2=@("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--test-type","--disable-infobars","--remote-debugging-port=9222","--window-position=0,0","--window-size=1920,1040"); if($t[2]){ $args2 += "--load-extension=$app\extension\chromium" }; $args2 += $t[1]
+  Start-Process $chrome -ArgumentList $args2; Start-Sleep 10
+  try { L ("diag $($t[0]) tabs: " + ((Invoke-RestMethod 'http://127.0.0.1:9222/json') | ? type -eq 'page' | % { "'$($_.title)' $($_.url)" }) -join ' ; ') } catch { L "diag $($t[0]) debug: $_" }
+  Snap "$full\diag_$($t[0]).png"
+}
+Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force
 function Video-Scene($page,$tag,$bx,$by){
   Rec-Start "$full\scene_${tag}.mp4" 200
   Chrome-Open "http://127.0.0.1:8123/$page"
