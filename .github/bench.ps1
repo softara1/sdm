@@ -32,8 +32,13 @@ if (-not (Test-Path "$root\probe") -or (Get-Item "$root\probe").Length -eq 0) {
 
 # --- expected hashes (reference copies, not timed) ---
 foreach ($t in $tests) {
-  & curl.exe -sS -o "$root\ref\$($t[0])" "$base/$($t[0])"
-  if (-not (Test-Path "$root\ref\$($t[0])") -or (Get-Item "$root\ref\$($t[0])").Length -eq 0) { "FATAL: reference download of $($t[0]) failed"; exit 1 }
+  # flaky can stall or drop forever: bound each attempt, retry until a full file lands
+  $ok = $false
+  for ($a = 1; $a -le 8 -and -not $ok; $a++) {
+    & curl.exe -sS -m 300 --retry 3 --retry-all-errors -o "$root\ref\$($t[0])" "$base/$($t[0])"
+    $ok = (Test-Path "$root\ref\$($t[0])") -and ($LASTEXITCODE -eq 0) -and ((Get-Item "$root\ref\$($t[0])").Length -gt 0)
+  }
+  if (-not $ok) { "FATAL: reference download of $($t[0]) failed after retries"; exit 1 }
   $expected[$t[0]] = (Get-FileHash "$root\ref\$($t[0])" -Algorithm SHA256).Hash.ToLower()
   $refSize[$t[0]] = (Get-Item "$root\ref\$($t[0])").Length
   "ref $($t[0]) sha256 $($expected[$t[0]]) size $($refSize[$t[0]])"
