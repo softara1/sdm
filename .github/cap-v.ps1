@@ -130,7 +130,13 @@ function Video-Scene($page,$tag,$bx,$by){
   for($w=0;$w -lt 20 -and -not (Win-Exists 'Download video from a page');$w++){ Start-Sleep 1 }
   L "dialog shown: $(Win-Exists 'Download video from a page')"
   Start-Sleep 4; Snap "$full\${tag}_dlg0.png"
-  Start-Sleep 20; Snap "$full\${tag}_dlg1.png"; Ctrl-Dump "$tag dlg"
+  Start-Sleep 12; Snap "$full\${tag}_dlg1.png"; Ctrl-Dump "$tag dlg1"
+  $null = Click-In 'Download video from a page' 'Look up'; Start-Sleep 15; Snap "$full\${tag}_dlg2.png"; Ctrl-Dump "$tag dlg2"
+  $root=[System.Windows.Automation.AutomationElement]::RootElement
+  foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -like '*Download video from a page*'){ $e=$w.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Edit))); if($e){ $r=$e.Current.BoundingRectangle; Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep 0.6; $ws.SendKeys('^a'); Start-Sleep 0.3; $ws.SendKeys("http://127.0.0.1:8140/$page"); Start-Sleep 1 } } }
+  $null = Click-In 'Download video from a page' 'Look up'; Start-Sleep 25; Snap "$full\${tag}_dlg3.png"; Ctrl-Dump "$tag dlg3"
+  $null = Click-In 'Download video from a page' 'Download Now'; Start-Sleep 5; Snap "$full\${tag}_dl_a.png"
+  $t=0; while(-not (Win-Exists 'Download complete') -and $t -lt 60){ Start-Sleep 2; $t+=2 }; L "complete after ${t}s: $(Win-Exists 'Download complete')"; Start-Sleep 2; Snap "$full\${tag}_dl_done.png"; Ctrl-Dump "$tag done"
   Rec-Stop
 }
 Copy-Item C:\capsrv\sample-video.mp4 C:\capsrv\sample-video2.mp4 -Force
