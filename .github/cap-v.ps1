@@ -80,6 +80,7 @@ function Type-Edit($win,$text){ $root=[System.Windows.Automation.AutomationEleme
 function Tasks-Item($it){ Cur-Click 70 71; Start-Sleep 1; Ctrls "tasksmenu $it"; $r=Click-Any $it; L "Tasks-Item $it : $r"; return $r }
 Cur-Move 700 500 400; Start-Sleep 1
 function Ctrl-Dump($tag){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.ProcessId -eq $script:p.Id -and $w.Current.Name -match 'ideo|\u0641\u064a\u062f\u064a\u0648|Download|\u062a\u0646\u0632\u064a\u0644'){ foreach($e in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ try{ $n=$e.Current.Name; if($n){ $r=$e.Current.BoundingRectangle; $o += "$($e.Current.ControlType.ProgrammaticName -replace 'ControlType.',''):$n@$([int]$r.X),$([int]$r.Y)" } }catch{} } } }; L "dump $tag : $(($o | select -First 60) -join ' | ')" }
+if((Get-Content "$PSScriptRoot\cap-mode.txt" -ErrorAction SilentlyContinue) -match 'x'){ . "$PSScriptRoot\cap-x-body.ps1"; return }
 # ---- scene v1: first start, language, helpers panel, real install ----
 Remove-Item $env:SDM_DATA_DIR -Recurse -Force -ErrorAction SilentlyContinue
 Rec-Start "$full\scene_v1_helpers.mp4" 240
