@@ -18,7 +18,7 @@ function Row($tool,$test,$run,$seconds,$ok,$shaOk,$notes) {
   $script:rows | ConvertTo-Json -Depth 4 | Out-File "$Out\results.json" -Encoding utf8
 }
 function Epoch { [double](Get-Date -UFormat %s) }
-$scriptStart = Epoch
+$scriptStart = 0
 
 # --- server (absolute script path: the child's working directory is the server dir) ---
 $serverPy = "$env:GITHUB_WORKSPACE\.github\bench-server.py"
@@ -35,7 +35,7 @@ foreach ($t in $tests) {
   # flaky can stall or drop forever: bound each attempt, retry until a full file lands
   $ok = $false
   for ($a = 1; $a -le 8 -and -not $ok; $a++) {
-    & curl.exe -sS -m 300 --retry 3 --retry-all-errors -o "$root\ref\$($t[0])" "$base/$($t[0])"
+    & curl.exe -sS -C - -m 300 --retry 3 --retry-all-errors -o "$root\ref\$($t[0])" "$base/$($t[0])"
     $ok = (Test-Path "$root\ref\$($t[0])") -and ($LASTEXITCODE -eq 0) -and ((Get-Item "$root\ref\$($t[0])").Length -gt 0)
   }
   if (-not $ok) { "FATAL: reference download of $($t[0]) failed after retries"; exit 1 }
@@ -141,6 +141,8 @@ $toolDefs = @(
   @{ name='idm'; needExit=$false; start={ param($d,$f) if ($idm) { Start-Process $idm.FullName -ArgumentList '/d',"$base/$f",'/n','/q','/p',$d,'/f',$f -PassThru } } }
 )
 
+# measurement budget starts here; setup time (reference downloads, choco) does not consume it
+$scriptStart = Epoch
 foreach ($tool in $toolDefs) {
   if ($tool.name -eq 'idm' -and -not $idm) { Row 'idm' 'big' 0 $null $false $false 'IDM trial did not install; row left out per spec'; continue }
   foreach ($t in $tests) {
