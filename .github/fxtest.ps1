@@ -35,7 +35,7 @@ $sw = @('HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*','HKLM:\SOF
 $sw | Sort-Object | Out-File "$Out\installed-software.txt"
 $idm = $sw | Where-Object { $_ -match 'Internet Download Manager|IDM' }
 if ($idm) { L "FATAL IDM present on runner: $idm"; exit 1 }
-L 'installed software dumped (installed-software.txt): no Internet Download Manager present
+L 'installed software dumped (installed-software.txt): no Internet Download Manager present'
 
 # --- AMO-signed xpi, handed over via a DRAFT (invisible) release; deleted after the run ---
 & gh release download fxtest-handoff --repo softara1/sdm --pattern '*.xpi' --dir $root --clobber 2>&1 | Out-File "$Out\gh-download.txt"
@@ -132,7 +132,7 @@ SnapFull 'fx-capture-desktop'
 $sdmp = Get-Process sdm -ErrorAction SilentlyContinue
 if ($sdmp) { L "sdm process running: id $($sdmp[0].Id), path $($sdmp[0].Path)" } else { L 'WARN no sdm process after capture' }
 if (Get-Process IDMan -ErrorAction SilentlyContinue) { L 'FATAL IDMan (IDM) process running on runner'; exit 1 }
-L 'no IDMan process on runner
+L 'no IDMan process on runner'
 try { $ws.AppActivate($p.Id) | Out-Null } catch {}
 Start-Sleep -Seconds 2
 SnapFg 'fx-sdm-side'
