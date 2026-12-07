@@ -9,7 +9,7 @@ $null = Click-In 'Add SDM to your browser' 'Close'; Start-Sleep 1.5
 function Prog-Dump($tag){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -match '^\d+%|Paused|^\d+'){ $o=@(); foreach($e in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ try{ if($e.Current.Name){ $o+="$($e.Current.ControlType.ProgrammaticName -replace 'ControlType\.',''):$($e.Current.Name)" } }catch{} }; L "PROG $tag [$($w.Current.Name)] : $($o -join ' | ')" } } }
 
 function Menu-Top($n){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($e in $root.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem)))){ try{ $r=$e.Current.BoundingRectangle; if($r.Y -lt 95 -and $r.Y -gt 30 -and $r.Width -gt 0 -and $e.Current.Name -ne 'System'){ $o += ,@([int]($r.X+$r.Width/2),[int]($r.Y+$r.Height/2),$r.X) } }catch{} }; $o=$o | Sort-Object { $_[2] }; $res=$o[$n-2]; if(-not $res){ $res=@(@{5=360;6=438}[$n],71) }; return $res }
-function Menu-Click($name){ $rx='^[^A-Za-z]*'+[regex]::Escape($name)+'[^A-Za-z]*$'; foreach($it in (MenuRects)){ if($it[0] -match $rx){ Cur-Click $it[1] $it[2]; return $true } }; return $false }
+function Menu-Click($name){ $rx='^[^A-Za-z]*'+[regex]::Escape($name)+'[^A-Za-z]*$'; for($a=0;$a -lt 5;$a++){ foreach($it in (MenuRects)){ if($it[0] -match $rx){ Cur-Click $it[1] $it[2]; return $true } }; Start-Sleep 0.8 }; L "menu item not found: $name"; return $false }
 function View-Open { $v=Menu-Top 5; Cur-Click $v[0] $v[1]; Start-Sleep 1.2 }
 # ---- x1 pause / resume ----
 Add-Url 'http://127.0.0.1:8140/slow/sample-video.mp4?kbps=150'
@@ -47,11 +47,12 @@ L "item rect: $item"
 if($item -and $dr){ $ix=[int]($item.X+$item.Width/2); $iy=[int]($item.Y+$item.Height/2); $dx=[int]($dr.X+$dr.Width/2); $dy=[int]($dr.Y+$dr.Height/2)
   Cur-Move $ix $iy 700; Start-Sleep 1; [CapU]::mouse_event(2,0,0,0,[UIntPtr]::Zero); Start-Sleep 0.4
   Cur-Move ($ix+30) ($iy-30) 300; Cur-Move $dx $dy 1200; Start-Sleep 1; Snap "$full\x2_drop_c.png"; [CapU]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep 3; Snap "$full\x2_drop_d.png"; Ctrls 'afterdrop'; Start-Sleep 3; Snap "$full\x2_drop_e.png" }
-Start-Sleep 2; $null = Click-In 'Link grabber' 'Cancel'; Start-Sleep 2; $null = Tasks-Item 'Hide drop target'; Start-Sleep 1.5
+Start-Sleep 2; $null = Click-In 'Link grabber' 'Cancel'; Start-Sleep 2; $null = Tasks-Item 'Show drop target'; Start-Sleep 1.5; $ws.SendKeys('{ESC}'); Start-Sleep 1
 Rec-Stop
 Close-Explorers
 
 # ---- x4 themes and dark mode ----
+$ws.SendKeys('{ESC}'); Start-Sleep 1
 Rec-Start "$full\scene_x4_themes.mp4" 60
 Cur-Move 700 500 400; Start-Sleep 1; Snap "$full\x4_a.png"
 View-Open; Snap "$full\x4_viewmenu.png"; $before=(MenuRects | % { $_[0] }); $r=Menu-Click 'Always dark'; L "dark click $r"; Start-Sleep 3; Snap "$full\x4_dark_on.png"; Start-Sleep 2
