@@ -83,10 +83,14 @@ $fs = [System.IO.File]::Create("$srv\catch-me.bin"); $fs.SetLength(3MB); $fs.Clo
 import http.server, os, sys
 os.chdir(sys.argv[1]); http.server.ThreadingHTTPServer(('127.0.0.1',8124),http.server.SimpleHTTPRequestHandler).serve_forever()
 '@ | Out-File "$root\srv.py" -Encoding ascii
-$py = Start-Process python -ArgumentList "$root\srv.py",$srv -PassThru -WindowStyle Hidden
-Start-Sleep -Seconds 3
-& curl.exe -sS -o "$root\probe" 'http://127.0.0.1:8124/video.html'
-if (-not (Test-Path "$root\probe") -or (Get-Item "$root\probe").Length -eq 0) { L 'FATAL local test server did not answer'; exit 1 }
+$py = Start-Process python -ArgumentList "$root\srv.py",$srv -PassThru -WindowStyle Hidden -RedirectStandardOutput "$root\srv-out.txt" -RedirectStandardError "$root\srv-err.txt"
+$up = $false
+foreach ($i in 1..10) {
+  Start-Sleep -Seconds 3
+  & curl.exe -sS -m 5 -o "$root\probe" 'http://127.0.0.1:8124/video.html' 2>$null
+  if ((Test-Path "$root\probe") -and (Get-Item "$root\probe").Length -gt 0) { $up = $true; break }
+}
+if (-not $up) { L 'FATAL local test server did not answer'; Get-Content "$root\srv-err.txt" -ErrorAction SilentlyContinue; Get-Content "$root\srv-out.txt" -ErrorAction SilentlyContinue; exit 1 }
 
 # --- SDM running, then Firefox on the video page ---
 $p = Start-Process -FilePath $exe -PassThru
