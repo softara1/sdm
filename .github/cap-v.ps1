@@ -131,12 +131,11 @@ function Video-Scene($page,$tag,$pick,$bx,$by,$folder){
   L "$tag list after ${w}s"; Start-Sleep 3; Snap "$full\${tag}_list.png"; Ctrl-Dump "$tag list"
   Start-Sleep 1.5
   if($tag -eq 'v4_playlist'){
-    Cur-Click 1000 727; Start-Sleep 1.5; Snap "$full\${tag}_combo.png"; Ctrl-Dump "$tag combo"
+    if($false){ Cur-Click 1000 727; Start-Sleep 1.5; Snap "$full\${tag}_combo.png"; Ctrl-Dump "$tag combo"
     $root=[System.Windows.Automation.AutomationElement]::RootElement; $hit=$null
     foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ try{ if($e.Current.Name -match '^(Best|Highest|Original)'){ $hit=$e; break } }catch{} }
     if($hit){ $r=$hit.Current.BoundingRectangle; L "combo item $($hit.Current.Name)"; Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep 1.5 } else { L 'combo: no Best item'; $ws.SendKeys('{ESC}'); Start-Sleep 1 }
-    Snap "$full\${tag}_combo2.png"
-  }
+    Snap "$full\${tag}_combo2.png" }
   if($pick){ $row=@{'MP4'=0;'MP3 VBR'=1;'MP3 320'=2;'MP3 256'=3;'MP3 192'=4;'MP3 128'=5}[$pick]; Cur-Click 900 (352+34*$row); L "$tag pick $pick row $row"; Start-Sleep 1.5; Snap "$full\${tag}_picked.png" }
   $null = Click-In 'Download video from a page' 'Download Now'; Start-Sleep 3; Snap "$full\${tag}_dl_a.png"
   if($tag -eq 'v4_playlist'){ Start-Sleep 25; Get-ChildItem $env:SDM_DATA_DIR -Recurse -File -Include *.log,*.txt -ErrorAction SilentlyContinue | % { L "LOGFILE $($_.FullName)"; Get-Content $_.FullName -Tail 40 | % { L "  | $_" } }; Snap "$full\${tag}_err.png" }
@@ -154,5 +153,7 @@ $pill = if($env:CAP_LANG -eq 'ar'){ @(1095,214) } else { @(1062,214) }
 Video-Scene 'v1' 'v2_mp4' 'MP4' $pill[0] $pill[1] $true
 Video-Scene 'v1' 'v3_mp3' 'MP3 192' $pill[0] $pill[1] $false
 $pill2 = if($env:CAP_LANG -eq 'ar'){ @(795,214) } else { @(762,214) }
+$yd=Join-Path $env:SDM_DATA_DIR 'tools\yt-dlp.exe'; L "yd exists $(Test-Path $yd)"
+if(Test-Path $yd){ foreach($fmt in @('b[height<=1080]','b','bv*+ba/b')){ L "YTDLP fmt $fmt"; & $yd -f $fmt --no-warnings -P "$env:TEMP\ydtest" -o '%(title)s.%(ext)s' 'http://127.0.0.1:8140/v2' 2>&1 | Select-Object -Last 12 | % { L "  yd| $_" } } }
 Video-Scene 'v2' 'v4_playlist' $null $pill2[0] $pill2[1] $true
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
