@@ -10,7 +10,7 @@ function Prog-Dump($tag){ $root=[System.Windows.Automation.AutomationElement]::R
 
 function Menu-Top($n){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($e in $root.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem)))){ try{ $r=$e.Current.BoundingRectangle; if($r.Y -lt 95 -and $r.Y -gt 30 -and $r.Width -gt 0 -and $e.Current.Name -ne 'System'){ $o += ,@([int]($r.X+$r.Width/2),[int]($r.Y+$r.Height/2),$r.X) } }catch{} }; $o=$o | Sort-Object { $_[2] }; return $o[$n-2] }
 function Menu-Click($name){ foreach($it in (MenuRects)){ if($it[0] -eq $name){ Cur-Click $it[1] $it[2]; return $true } }; return $false }
-function View-Open { $v=Menu-Top 4; Cur-Click $v[0] $v[1]; Start-Sleep 1.2 }
+function View-Open { $v=Menu-Top 5; Cur-Click $v[0] $v[1]; Start-Sleep 1.2 }
 # ---- x1 pause / resume ----
 Add-Url 'http://127.0.0.1:8140/slow/sample-video.mp4?kbps=150'
 $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 2; $null = Click-In 'Enter new address to download' 'Cancel'; Strays; Start-Sleep 1
@@ -25,7 +25,7 @@ $null = Click-In 'Download complete' 'Close'; Start-Sleep 2; $null = Click-In 'E
 # ---- x3 about ----
 Rec-Start "$full\scene_x3_about.mp4" 60
 Cur-Move 700 500 400; Start-Sleep 1
-$hm=Menu-Top 5; Cur-Click $hm[0] $hm[1]; Start-Sleep 1.5; Snap "$full\x3_about_menu.png"
+$hm=Menu-Top 6; Cur-Click $hm[0] $hm[1]; Start-Sleep 1.5; Snap "$full\x3_about_menu.png"
 $r=$false; foreach($it in (MenuRects)){ if($it[0] -like '*About SDM*'){ Cur-Click $it[1] $it[2]; $r=$true; break } }; L "about clicked: $r"; Start-Sleep 2; foreach($it in (MenuRects)){ if($it[0] -like '*About SDM*'){ L 'menu still open: Enter'; $ws.SendKeys('{ENTER}'); break } }; Start-Sleep 3; Snap "$full\x3_about_a.png"; Ctrls 'about'
 Start-Sleep 3; Snap "$full\x3_about_b.png"
 Rec-Stop
