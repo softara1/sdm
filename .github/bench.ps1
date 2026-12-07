@@ -17,14 +17,20 @@ function Row($tool,$test,$run,$seconds,$ok,$shaOk,$notes) {
 }
 function Epoch { [double](Get-Date -UFormat %s) }
 
-# --- server ---
-$py = Start-Process python -ArgumentList '.github\bench-server.py','8140' -WorkingDirectory "$root\srv" -PassThru -WindowStyle Hidden
+# --- server (absolute script path: the child's working directory is the server dir) ---
+$serverPy = "$env:GITHUB_WORKSPACE\.github\bench-server.py"
+$py = Start-Process python -ArgumentList $serverPy,'8140' -WorkingDirectory "$root\srv" -PassThru -WindowStyle Hidden -RedirectStandardError "$root\srv-err.txt"
 Start-Sleep -Seconds 3
 $reqlog = "$root\srv\req.log"
+& curl.exe -sS -o "$root\probe" "$base/small"
+if (-not (Test-Path "$root\probe") -or (Get-Item "$root\probe").Length -eq 0) {
+  "FATAL: bench server did not answer on $base"; Get-Content "$root\srv-err.txt" -ErrorAction SilentlyContinue; exit 1
+}
 
 # --- expected hashes (reference copies, not timed) ---
 foreach ($t in $tests) {
   & curl.exe -sS -o "$root\ref\$($t[0])" "$base/$($t[0])"
+  if (-not (Test-Path "$root\ref\$($t[0])") -or (Get-Item "$root\ref\$($t[0])").Length -eq 0) { "FATAL: reference download of $($t[0]) failed"; exit 1 }
   $expected[$t[0]] = (Get-FileHash "$root\ref\$($t[0])" -Algorithm SHA256).Hash.ToLower()
   $refSize[$t[0]] = (Get-Item "$root\ref\$($t[0])").Length
   "ref $($t[0]) sha256 $($expected[$t[0]]) size $($refSize[$t[0]])"
