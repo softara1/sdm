@@ -64,12 +64,16 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: installer-rs
-          path: inst
-          run-id: 47622025645
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Get the v5 installer (release asset, hash checked)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          New-Item -ItemType Directory -Force inst | Out-Null
+          gh release download v1.0.0 -R softara1/sdm -p SDM-setup.exe -D inst --clobber
+          $h=(Get-FileHash inst\SDM-setup.exe).Hash
+          Write-Host "installer sha256 $h"
+          if($h -ne '4A80092C7818EB70ACC9812FC3BC09CEE1B80827C41F6F2A55433B9E5B626500'){ throw "installer hash mismatch" }
       - name: Scene 05 file types
         shell: pwsh
         env:
