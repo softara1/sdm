@@ -136,6 +136,7 @@ function Video-Scene($page,$tag,$pick,$bx,$by,$folder){
     foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ try{ if($e.Current.Name -match '^(Best|Highest|Original)'){ $hit=$e; break } }catch{} }
     if($hit){ $r=$hit.Current.BoundingRectangle; L "combo item $($hit.Current.Name)"; Cur-Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep 1.5 } else { L 'combo: no Best item'; $ws.SendKeys('{ESC}'); Start-Sleep 1 }
     Snap "$full\${tag}_combo2.png" }
+  }
   if($pick){ $row=@{'MP4'=0;'MP3 VBR'=1;'MP3 320'=2;'MP3 256'=3;'MP3 192'=4;'MP3 128'=5}[$pick]; Cur-Click 900 (352+34*$row); L "$tag pick $pick row $row"; Start-Sleep 1.5; Snap "$full\${tag}_picked.png" }
   $null = Click-In 'Download video from a page' 'Download Now'; Start-Sleep 3; Snap "$full\${tag}_dl_a.png"
   if($tag -eq 'v4_playlist'){ Start-Sleep 25; Get-ChildItem $env:SDM_DATA_DIR -Recurse -File -Include *.log,*.txt -ErrorAction SilentlyContinue | % { L "LOGFILE $($_.FullName)"; Get-Content $_.FullName -Tail 40 | % { L "  | $_" } }; Snap "$full\${tag}_err.png" }
