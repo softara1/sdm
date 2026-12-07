@@ -8,7 +8,7 @@ $null = Click-In 'Add SDM to your browser' 'Close'; Start-Sleep 1.5
 [CapU]::MoveWindow($script:p.MainWindowHandle,20,20,1880,1040,$true) | Out-Null; Start-Sleep 1
 function Prog-Dump($tag){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -match '^\d+%|Paused|^\d+'){ $o=@(); foreach($e in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ try{ if($e.Current.Name){ $o+="$($e.Current.ControlType.ProgrammaticName -replace 'ControlType\.',''):$($e.Current.Name)" } }catch{} }; L "PROG $tag [$($w.Current.Name)] : $($o -join ' | ')" } } }
 
-function Menu-Top($n){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($e in $root.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem)))){ try{ $r=$e.Current.BoundingRectangle; if($r.Y -lt 95 -and $r.Y -gt 30 -and $r.Width -gt 0 -and $e.Current.Name -ne 'System'){ $o += ,@([int]($r.X+$r.Width/2),[int]($r.Y+$r.Height/2),$r.X) } }catch{} }; $o=$o | Sort-Object { $_[2] }; return $o[$n-2] }
+function Menu-Top($n){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($e in $root.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem)))){ try{ $r=$e.Current.BoundingRectangle; if($r.Y -lt 95 -and $r.Y -gt 30 -and $r.Width -gt 0 -and $e.Current.Name -ne 'System'){ $o += ,@([int]($r.X+$r.Width/2),[int]($r.Y+$r.Height/2),$r.X) } }catch{} }; $o=$o | Sort-Object { $_[2] }; $res=$o[$n-2]; if(-not $res){ $res=@(@{5=360;6=438}[$n],71) }; return $res }
 function Menu-Click($name){ $rx='^[^A-Za-z]*'+[regex]::Escape($name)+'[^A-Za-z]*$'; foreach($it in (MenuRects)){ if($it[0] -match $rx){ Cur-Click $it[1] $it[2]; return $true } }; return $false }
 function View-Open { $v=Menu-Top 5; Cur-Click $v[0] $v[1]; Start-Sleep 1.2 }
 # ---- x1 pause / resume ----
@@ -56,9 +56,9 @@ Rec-Start "$full\scene_x4_themes.mp4" 60
 Cur-Move 700 500 400; Start-Sleep 1; Snap "$full\x4_a.png"
 View-Open; Snap "$full\x4_viewmenu.png"; $before=(MenuRects | % { $_[0] }); $r=Menu-Click 'Always dark'; L "dark click $r"; Start-Sleep 3; Snap "$full\x4_dark_on.png"; Start-Sleep 2
 View-Open; $before=(MenuRects | % { $_[0] }); $r=Menu-Click 'Theme'; Start-Sleep 1.5; Snap "$full\x4_theme_sub.png"
-$all=(MenuRects | % { $_[0] }); $themes=@($all | ? { $before -notcontains $_ -and $_ -notmatch 'Add a theme' }); L ("themes: " + ($themes -join ' | ')); $ws.SendKeys('{ESC}{ESC}'); Start-Sleep 1
-$k=0; foreach($tn in ($themes | Select-Object -First 4)){ $k++; View-Open; $null = Menu-Click 'Theme'; Start-Sleep 1.2; $r=Menu-Click $tn; L "theme $tn : $r"; Start-Sleep 3.5; Snap "$full\x4_theme_$k.png" }
-View-Open; $null = Menu-Click 'Theme'; Start-Sleep 1.2; if($themes.Count -gt 0){ $null = Menu-Click $themes[0] }; Start-Sleep 3
+$themes=@('Native','Metro','Luna','Aero','Aqua','High contrast'); L ("themes: " + ($themes -join ' | ')); $ws.SendKeys('{ESC}'); Start-Sleep 0.6; $ws.SendKeys('{ESC}'); Start-Sleep 1
+$k=0; foreach($tn in $themes){ $k++; View-Open; $null = Menu-Click 'Theme'; Start-Sleep 1.2; $r=Menu-Click $tn; L "theme $tn : $r"; Start-Sleep 3.5; Snap "$full\x4_theme_$k.png" }
+View-Open; $null = Menu-Click 'Theme'; Start-Sleep 1.2; $null = Menu-Click 'Classic'; Start-Sleep 3
 View-Open; $r=Menu-Click 'Always dark'; L "dark off $r"; Start-Sleep 3; Snap "$full\x4_dark_off.png"; Start-Sleep 2
 Rec-Stop
 # ---- x5 language ----
@@ -72,7 +72,7 @@ $hit=$null; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Co
 if($hit){ $rr=$hit.Current.BoundingRectangle; L "lang item $($hit.Current.Name)"; Cur-Click ([int]($rr.X+$rr.Width/2)) ([int]($rr.Y+$rr.Height/2)); Start-Sleep 1.5; Snap "$full\x5_picked.png" } else { L 'no French item' }
 $null = Click-In 'Language' 'OK'; Start-Sleep 4; Snap "$full\x5_french.png"; Start-Sleep 2
 Ctrls 'french'
-View-Open; $its=MenuRects; $last=$its[$its.Count-1]; L "last menu item: $($last[0])"; Cur-Click $last[1] $last[2]; Start-Sleep 3; Snap "$full\x5_list2.png"
+View-Open; $null = Menu-Click 'Language...'; Start-Sleep 3; Snap "$full\x5_list2.png"
 $ws.SendKeys('English'); Start-Sleep 2
 $hit=$null; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -match 'Language|Langue'){ foreach($e in $w.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::ListItem)))){ if($e.Current.Name -match 'English|anglais'){ $hit=$e; break } } } }
 if($hit){ $rr=$hit.Current.BoundingRectangle; L "eng item $($hit.Current.Name)"; Cur-Click ([int]($rr.X+$rr.Width/2)) ([int]($rr.Y+$rr.Height/2)); Start-Sleep 1.5 } else { L 'no English item' }
