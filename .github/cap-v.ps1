@@ -112,6 +112,20 @@ Start-Process python -ArgumentList "$env:RUNNER_TEMP\srv8123.py",$web -WindowSty
 $chrome=$null
 try { $lk = Invoke-RestMethod 'https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json'; $u = ($lk.channels.Stable.downloads.chrome | ? platform -eq 'win64').url; Invoke-WebRequest $u -OutFile "$env:RUNNER_TEMP\cft.zip"; Expand-Archive "$env:RUNNER_TEMP\cft.zip" "$env:RUNNER_TEMP\cft" -Force; $chrome=(Get-ChildItem "$env:RUNNER_TEMP\cft" -Recurse -Filter chrome.exe | Select-Object -First 1).FullName } catch { L "cft failed: $_" }
 L "chrome: $chrome"
+
+# ---- DIAG (temporary): which Chrome flags load http pages
+$base=@("--no-first-run","--no-default-browser-check","--test-type","--remote-debugging-port=9222","--window-position=0,0","--window-size=1920,1040")
+$sets=@(@('plain',@()),@('nosandbox',@('--no-sandbox')),@('privnet',@('--disable-features=NetworkServiceSandbox,BlockInsecurePrivateNetworkRequests,LocalNetworkAccessChecks,PrivateNetworkAccessSendPreflights')),@('direct',@('--proxy-server=direct://','--proxy-bypass-list=*','--disable-quic')),@('inproc',@('--enable-features=NetworkServiceInProcess','--disable-gpu','--disable-software-rasterizer')))
+foreach($t in $sets){
+  Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 2; $ud="$env:RUNNER_TEMP\ud-d"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
+  Start-Process $chrome -ArgumentList (@("--user-data-dir=$ud")+$base+$t[1]+@('http://127.0.0.1:8140/v1')); Start-Sleep 12
+  try { L ("diag $($t[0]) tabs: " + ((Invoke-RestMethod 'http://127.0.0.1:9222/json') | ? type -eq 'page' | % { "'$($_.title)' $($_.url)" }) -join ' ; ') } catch { L "diag $($t[0]) debug: $_" }
+  Snap "$full\diag_$($t[0]).png"
+}
+Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force
+$o = & $chrome --headless=new --disable-gpu --dump-dom http://127.0.0.1:8140/v1 2>&1 | Out-String; L "headless dump: $($o.Substring(0,[Math]::Min(300,$o.Length)))"
+$nc = Test-NetConnection 127.0.0.1 -Port 8140 -WarningAction SilentlyContinue; L "tcp 8140: $($nc.TcpTestSucceeded)"
+exit
 function Chrome-Open($url){ Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2; $ud="$env:RUNNER_TEMP\ud-v"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
   Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--test-type","--disable-infobars","--disable-gpu","--no-proxy-server","--remote-debugging-port=9222","--disable-features=DisableLoadExtensionCommandLineSwitch,Translate","--force-renderer-accessibility","--load-extension=$app\extension\chromium","--window-position=0,0","--window-size=1920,1040","--lang=$(if($env:CAP_LANG -eq 'ar'){'ar'}else{'en-US'})",$url) }
 function Names-Like($pat){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($e in $root.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ try{ $n=$e.Current.Name; if($n -match $pat){ $r=$e.Current.BoundingRectangle; $o += "$($e.Current.ControlType.ProgrammaticName):$n@$([int]$r.X),$([int]$r.Y) $([int]$r.Width)x$([int]$r.Height)" } }catch{} }; return ($o | select -First 25) -join ' | ' }
