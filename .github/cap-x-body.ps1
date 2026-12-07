@@ -7,6 +7,10 @@ for($w=0;$w -lt 6 -and -not (Win-Exists 'Add SDM to your browser');$w++){ Start-
 $null = Click-In 'Add SDM to your browser' 'Close'; Start-Sleep 1.5
 [CapU]::MoveWindow($script:p.MainWindowHandle,20,20,1880,1040,$true) | Out-Null; Start-Sleep 1
 function Prog-Dump($tag){ $root=[System.Windows.Automation.AutomationElement]::RootElement; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -match '^\d+%|Paused|^\d+'){ $o=@(); foreach($e in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)){ try{ if($e.Current.Name){ $o+="$($e.Current.ControlType.ProgrammaticName -replace 'ControlType\.',''):$($e.Current.Name)" } }catch{} }; L "PROG $tag [$($w.Current.Name)] : $($o -join ' | ')" } } }
+
+function Menu-Top($n){ $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@(); foreach($e in $root.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::MenuItem)))){ try{ $r=$e.Current.BoundingRectangle; if($r.Y -lt 95 -and $r.Y -gt 30 -and $r.Width -gt 0 -and $e.Current.Name -ne 'System'){ $o += ,@([int]($r.X+$r.Width/2),[int]($r.Y+$r.Height/2),$r.X) } }catch{} }; $o=$o | Sort-Object { $_[2] }; return $o[$n-2] }
+function Menu-Click($name){ foreach($it in (MenuRects)){ if($it[0] -eq $name){ Cur-Click $it[1] $it[2]; return $true } }; return $false }
+function View-Open { $v=Menu-Top 4; Cur-Click $v[0] $v[1]; Start-Sleep 1.2 }
 # ---- x1 pause / resume ----
 Rec-Start "$full\scene_x1_pause.mp4" 60
 Cur-Move 700 500 400; Start-Sleep 1
@@ -21,8 +25,8 @@ $null = Click-In 'Download complete' 'Close'; Start-Sleep 2
 # ---- x3 about ----
 Rec-Start "$full\scene_x3_about.mp4" 60
 Cur-Move 700 500 400; Start-Sleep 1
-Cur-Click 438 71; Start-Sleep 1.5; Snap "$full\x3_about_menu.png"
-$r=Click-Any 'About SDM'; L "about clicked: $r"; Start-Sleep 3; Snap "$full\x3_about_a.png"; Ctrls 'about'
+$hm=Menu-Top 5; Cur-Click $hm[0] $hm[1]; Start-Sleep 1.5; Snap "$full\x3_about_menu.png"
+$r=$false; foreach($it in (MenuRects)){ if($it[0] -eq 'About SDM'){ Cur-Click $it[1] $it[2]; $r=$true; break } }; L "about clicked: $r"; Start-Sleep 3; Snap "$full\x3_about_a.png"; Ctrls 'about'
 if(Names-Like2 'About SDM'){ L 'About name still present' }
 Start-Sleep 3; Snap "$full\x3_about_b.png"
 Rec-Stop
@@ -46,4 +50,32 @@ if($item -and $dr){ $ix=[int]($item.X+$item.Width/2); $iy=[int]($item.Y+$item.He
   Cur-Move ($ix+30) ($iy-30) 300; Cur-Move $dx $dy 1200; Start-Sleep 1; Snap "$full\x2_drop_c.png"; [CapU]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep 3; Snap "$full\x2_drop_d.png"; Ctrls 'afterdrop'; Start-Sleep 3; Snap "$full\x2_drop_e.png" }
 Rec-Stop
 Close-Explorers
+
+# ---- x4 themes and dark mode ----
+Rec-Start "$full\scene_x4_themes.mp4" 60
+Cur-Move 700 500 400; Start-Sleep 1; Snap "$full\x4_a.png"
+View-Open; Snap "$full\x4_viewmenu.png"; $before=(MenuRects | % { $_[0] }); $r=Menu-Click 'Always dark'; L "dark click $r"; Start-Sleep 3; Snap "$full\x4_dark_on.png"; Start-Sleep 2
+View-Open; $before=(MenuRects | % { $_[0] }); $r=Menu-Click 'Theme'; Start-Sleep 1.5; Snap "$full\x4_theme_sub.png"
+$all=(MenuRects | % { $_[0] }); $themes=@($all | ? { $before -notcontains $_ -and $_ -notmatch 'Add a theme' }); L ("themes: " + ($themes -join ' | ')); $ws.SendKeys('{ESC}{ESC}'); Start-Sleep 1
+$k=0; foreach($tn in ($themes | Select-Object -First 4)){ $k++; View-Open; $null = Menu-Click 'Theme'; Start-Sleep 1.2; $r=Menu-Click $tn; L "theme $tn : $r"; Start-Sleep 3.5; Snap "$full\x4_theme_$k.png" }
+View-Open; $null = Menu-Click 'Theme'; Start-Sleep 1.2; if($themes.Count -gt 0){ $null = Menu-Click $themes[0] }; Start-Sleep 3
+View-Open; $r=Menu-Click 'Always dark'; L "dark off $r"; Start-Sleep 3; Snap "$full\x4_dark_off.png"; Start-Sleep 2
+Rec-Stop
+# ---- x5 language ----
+Rec-Start "$full\scene_x5_language.mp4" 60
+Cur-Move 700 500 400; Start-Sleep 1
+View-Open; $null = Menu-Click 'Language...'; Start-Sleep 3; Snap "$full\x5_list.png"
+$root=[System.Windows.Automation.AutomationElement]::RootElement
+$wd=[BitConverter]::ToUInt32([BitConverter]::GetBytes([int]-360),0); Cur-Move 960 640 500; Start-Sleep 1; try{ [CapU]::mouse_event(0x800,0,0,$wd,[UIntPtr]::Zero) }catch{ L "wheel fail $_" }; Start-Sleep 1.5; try{ [CapU]::mouse_event(0x800,0,0,$wd,[UIntPtr]::Zero) }catch{}; Start-Sleep 1.5; Snap "$full\x5_scrolled.png"
+$ws.SendKeys('French'); Start-Sleep 2; Snap "$full\x5_search.png"
+$hit=$null; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -eq 'Language'){ foreach($e in $w.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::ListItem)))){ if($e.Current.Name -match 'French|Fran'){ $hit=$e; break } } } }
+if($hit){ $rr=$hit.Current.BoundingRectangle; L "lang item $($hit.Current.Name)"; Cur-Click ([int]($rr.X+$rr.Width/2)) ([int]($rr.Y+$rr.Height/2)); Start-Sleep 1.5; Snap "$full\x5_picked.png" } else { L 'no French item' }
+$null = Click-In 'Language' 'OK'; Start-Sleep 4; Snap "$full\x5_french.png"; Start-Sleep 2
+Ctrls 'french'
+View-Open; $its=MenuRects; $last=$its[$its.Count-1]; L "last menu item: $($last[0])"; Cur-Click $last[1] $last[2]; Start-Sleep 3; Snap "$full\x5_list2.png"
+$ws.SendKeys('English'); Start-Sleep 2
+$hit=$null; foreach($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)){ if($w.Current.Name -match 'Language|Langue'){ foreach($e in $w.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::ListItem)))){ if($e.Current.Name -match 'English|anglais'){ $hit=$e; break } } } }
+if($hit){ $rr=$hit.Current.BoundingRectangle; L "eng item $($hit.Current.Name)"; Cur-Click ([int]($rr.X+$rr.Width/2)) ([int]($rr.Y+$rr.Height/2)); Start-Sleep 1.5 } else { L 'no English item' }
+$null = Click-In 'Language' 'OK'; $null = Click-In 'Langue' 'OK'; Start-Sleep 4; Snap "$full\x5_back.png"; Start-Sleep 2
+Rec-Stop
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force
