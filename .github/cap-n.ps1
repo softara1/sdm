@@ -94,7 +94,7 @@ Start-Sleep 5; Snap "$full\n_wiz_end.png"
 Rec-Stop
 Get-Process | ? { $_.ProcessName -like '*setup*' -or $_.ProcessName -like 'sdm' } | Stop-Process -Force -ErrorAction SilentlyContinue
 L "installed: $(Test-Path (Join-Path $app 'sdm.exe'))"; $env:CAP_LANG=$arLang
-Start-Sdm; Start-Sleep 3; Kill-Sys; Dismiss-First
+if($env:CAP_LANG -eq "ar"){ Remove-Item $env:SDM_DATA_DIR -Recurse -Force -ErrorAction SilentlyContinue }; Start-Sdm; Start-Sleep 3; Kill-Sys; Dismiss-First
 # About
 Rec-Start "$full\scene_21_about.mp4" 60
 Cur-Click 438 71; Start-Sleep 1; $null = Click-Any 'About SDM'; Start-Sleep 3; Snap "$full\n_about_a.png"; Ctrls 'about'; Start-Sleep 3; Snap "$full\n_about_b.png"

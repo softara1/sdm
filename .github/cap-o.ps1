@@ -95,7 +95,7 @@ Rec-Stop
 Get-Process | ? { $_.ProcessName -like '*setup*' -or $_.ProcessName -like 'sdm' } | Stop-Process -Force -ErrorAction SilentlyContinue
 L "installed: $(Test-Path (Join-Path $app 'sdm.exe'))"; $env:CAP_LANG=$arLang
 $k='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3'; try { $v=(Get-ItemProperty $k).Settings; $v[8]=2; Set-ItemProperty $k -Name Settings -Value $v; Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue; Start-Sleep 5; if(-not (Get-Process explorer -ErrorAction SilentlyContinue)){ Start-Process explorer.exe; Start-Sleep 5 }; L 'taskbar autohide off' } catch { L "taskbar setting failed: $_" }
-Start-Sdm; Start-Sleep 3; Kill-Sys; Dismiss-First
+if($env:CAP_LANG -eq "ar"){ Remove-Item $env:SDM_DATA_DIR -Recurse -Force -ErrorAction SilentlyContinue }; Start-Sdm; Start-Sleep 3; Kill-Sys; Dismiss-First
 Fast-Dl 'report-sample.pdf'
 foreach($u in 'sample-video.mp4?kbps=10'){ Add-Url "http://127.0.0.1:8140/slow/$u"; $null = Click-In 'Download File Info' 'Start Download'; Start-Sleep 3; $null = Click-Prog 'Hide to the notification area'; Start-Sleep 2 }
 for($k=0;$k -lt 3;$k++){ $null = Click-In 'Enter new address to download' 'Cancel'; $null = Click-In 'Performance Options' 'Cancel'; $null = Click-In 'System Properties' 'OK'; Start-Sleep 1 }
