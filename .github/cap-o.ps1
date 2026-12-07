@@ -83,7 +83,7 @@ $got=(Get-FileHash $Setup).Hash; L "installer sha256 $got match=$($got -eq $want
 if($got -ne $want){ L 'WRONG INSTALLER'; exit 1 }
 Cur-Move 700 500 400; Start-Sleep 1
 Rec-Start "$full\scene_02_wizard.mp4" 60
-Kill-Sys; Start-Process $Setup; Start-Sleep 6; Kill-Sys; Cur-Move 700 700 300; Snap "$full\n_wiz_0.png"; L (Dump-Ui 'wizard' | Out-String)
+$arLang=$env:CAP_LANG; $env:CAP_LANG="en"; Kill-Sys; Start-Process $Setup; Start-Sleep 6; Kill-Sys; Cur-Move 700 700 300; Snap "$full\n_wiz_0.png"; L (Dump-Ui 'wizard' | Out-String)
 for($i=1;$i -le 10;$i++){
   $done=$false; Kill-Sys; if(Win-Exists 'Select Setup Language'){ Snap "$full\n_wiz_lang.png"; $null = Click-In 'Select Setup Language' 'OK'; Start-Sleep 3 }; Start-Sleep 1; L (Dump-Ui "wiz $i" | Out-String); Ctrls "wiz $i"
   foreach($b in 'Install for me only (recommended)','I accept the agreement','I accept the agreement.','&Next >','Next >','Next','Install','&Install','Finish','&Finish','Launch SDM'){ if(Click-Any $b){ L "wiz click $b"; $done=$true; Start-Sleep 3; Snap "$full\n_wiz_$i.png"; break } }
@@ -93,7 +93,7 @@ for($i=1;$i -le 10;$i++){
 Start-Sleep 5; Snap "$full\n_wiz_end.png"
 Rec-Stop
 Get-Process | ? { $_.ProcessName -like '*setup*' -or $_.ProcessName -like 'sdm' } | Stop-Process -Force -ErrorAction SilentlyContinue
-L "installed: $(Test-Path (Join-Path $app 'sdm.exe'))"
+L "installed: $(Test-Path (Join-Path $app 'sdm.exe'))"; $env:CAP_LANG=$arLang
 $k='HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\StuckRects3'; try { $v=(Get-ItemProperty $k).Settings; $v[8]=2; Set-ItemProperty $k -Name Settings -Value $v; Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue; Start-Sleep 5; if(-not (Get-Process explorer -ErrorAction SilentlyContinue)){ Start-Process explorer.exe; Start-Sleep 5 }; L 'taskbar autohide off' } catch { L "taskbar setting failed: $_" }
 Start-Sdm; Start-Sleep 3; Kill-Sys; Dismiss-First
 Fast-Dl 'report-sample.pdf'
