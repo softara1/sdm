@@ -48,12 +48,18 @@ public static class LW {
     rect = fr; return found;
   }
   public static IntPtr FindUntitled(uint pid, out RECT rect) {
-    IntPtr found = IntPtr.Zero; RECT fr = new RECT();
+    // Several untitled windows can be up at once (a menu and an empty layer under
+    // it); the menu is the tallest one.
+    IntPtr found = IntPtr.Zero; RECT fr = new RECT(); int best = 0;
     EnumWindows((h, l) => {
       uint p; GetWindowThreadProcessId(h, out p);
       if (p == pid && IsWindowVisible(h)) {
         var sb = new StringBuilder(512); GetWindowText(h, sb, 512);
-        if (sb.Length == 0) { found = h; GetWindowRect(h, out fr); return false; }
+        if (sb.Length == 0) {
+          RECT r; GetWindowRect(h, out r);
+          int ht = r.B - r.T;
+          if (ht > best) { best = ht; found = h; fr = r; }
+        }
       }
       return true;
     }, IntPtr.Zero);
@@ -191,7 +197,7 @@ if ([LW]::FindUntitled($p.Id, [ref]$mr) -eq [IntPtr]::Zero) { throw "the Help me
 Snap "04-help-menu-open"
 # Browser extension sits under Check for updates; About SDM, Tell a friend and
 # Support SDM come after it, past a separator.
-Click ($mr.L + 60) ($mr.B - 97)
+Click ($mr.L + 60) ($mr.B - 90)
 $pop = Wait-Win $p.Id "Add SDM to your browser" 10
 & $CapOwn -ProcessId $p.Id -Out (Join-Path $Shots "05-popup-from-help-menu.png")
 Log "PASS 2b: Help -> Browser extension opens the offer"
