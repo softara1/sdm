@@ -198,10 +198,21 @@ New-Item -ItemType Directory -Force $data | Out-Null
   }
 } | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $data "downloads.json")
 
-# Edge's first run (welcome, sync prompts) is settled before the app's own click opens it.
+# The browsers' first-run screens are settled before the app's own clicks open them. Edge's
+# "Make Microsoft Edge your own" is silenced by policy (this image shows it even after a
+# --no-first-run prime), and each browser is opened once quiet so a later open goes straight
+# to the page it was given.
+foreach ($root in @("HKLM:\SOFTWARE\Policies\Microsoft\Edge", "HKCU:\SOFTWARE\Policies\Microsoft\Edge")) {
+  try {
+    New-Item -Path $root -Force | Out-Null
+    New-ItemProperty -Path $root -Name "HideFirstRunExperience" -PropertyType DWord -Value 1 -Force | Out-Null
+  } catch { }
+}
 Start-Process "msedge" "--no-first-run --no-default-browser-check about:blank" -ErrorAction SilentlyContinue
-Start-Sleep -Seconds 8
+Start-Process "chrome" "--no-first-run --no-default-browser-check about:blank" -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 10
 Close-Wins @("msedge") "."
+Close-Wins @("chrome") "."
 
 $p = $null
 $psi = New-Object System.Diagnostics.ProcessStartInfo
