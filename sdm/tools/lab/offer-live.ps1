@@ -200,6 +200,32 @@ function UIA-Address([string[]]$procs, [int]$secs) {
   return ""
 }
 
+# The window's tabs, logged; the one matching $nameMatch is selected. True when it was there.
+function UIA-ActivateTab([string[]]$procs, [string]$nameMatch) {
+  $pids = Get-Process -ErrorAction SilentlyContinue | Where-Object { $procs -contains $_.ProcessName.ToLower() } | ForEach-Object { $_.Id }
+  foreach ($procId in $pids) {
+    $cond = New-Object System.Windows.Automation.AndCondition(
+      (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::TabItem)),
+      (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, [int]$procId)))
+    $els = [System.Windows.Automation.AutomationElement]::RootElement.FindAll([System.Windows.Automation.TreeScope]::Descendants, $cond)
+    foreach ($el in $els) {
+      Log "$($procs -join '/') tab: $($el.Current.Name)"
+      if ($el.Current.Name -match $nameMatch) {
+        try {
+          $sel = $el.GetCurrentPattern([System.Windows.Automation.SelectionItemPattern]::Pattern)
+          $sel.Select()
+          return $true
+        } catch {
+          $b = $el.Current.BoundingRectangle
+          Click ([int]($b.X + $b.Width / 2)) ([int]($b.Y + $b.Height / 2))
+          return $true
+        }
+      }
+    }
+  }
+  return $false
+}
+
 # A data folder whose first start asks nothing and checks nothing, with the offer due.
 $data = Join-Path $Work "data"
 New-Item -ItemType Directory -Force $data | Out-Null
@@ -320,9 +346,19 @@ Snap "24-offer-edge-connected"
 Click $bx $cy
 Log "clicked Chrome's Show me how"
 $chromeWin = Wait-BrowserWin @("chrome") "Extensions" 60
+$caddr = UIA-Address @("chrome") 20
+if ((-not $chromeWin) -or ($caddr -notmatch '^chrome://extensions')) {
+  # Chrome can put its own New Tab in front and the page the app gave behind it: the window's
+  # tabs are listed, and an Extensions one is brought to the front before giving up.
+  if (UIA-ActivateTab @("chrome") "Extensions") {
+    Start-Sleep -Seconds 2
+    if (-not $chromeWin) { $chromeWin = Wait-BrowserWin @("chrome") "Extensions" 15 }
+    $caddr = UIA-Address @("chrome") 15
+    Log "after switching to the Extensions tab, the address bar: $caddr"
+  }
+}
 $chromeTitle = if ($chromeWin) { ($chromeWin -split '\|',4)[2] } else { "none" }
 Verdict ($null -ne $chromeWin) "Chrome opens on chrome://extensions (window title: $chromeTitle)"
-$caddr = UIA-Address @("chrome") 20
 Log "Chrome address bar: $caddr"
 Verdict ($caddr -match '^chrome://extensions') "Chrome's address bar shows chrome://extensions ($caddr)"
 $chromeCmd = (Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'chrome://extensions' } | Select-Object -First 1).CommandLine
