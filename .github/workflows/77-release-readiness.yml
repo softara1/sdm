@@ -42,10 +42,13 @@ jobs:
         shell: pwsh
         working-directory: sdm
         run: |
-          Start-Process .\target\dist\SDM-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG=..\capture\install.log' -Wait
+          New-Item -ItemType Directory -Force ..\capture | Out-Null
+          $log = Join-Path (Resolve-Path ..\capture) 'install.log'
+          $proc = Start-Process .\target\dist\SDM-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/LOG=$log" -Wait -PassThru
+          "setup exit code: $($proc.ExitCode)"
           # PrivilegesRequired=lowest: a silent install is per-user, under %LOCALAPPDATA%.
           $exe = @("$env:LOCALAPPDATA\Programs\SDM\sdm.exe", 'C:\Program Files\SDM\sdm.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1
-          if (-not $exe) { Get-Content ..\capture\install.log -Tail 20; throw 'the install failed' }
+          if (-not $exe) { if (Test-Path $log) { Get-Content $log -Tail 30 }; throw 'the install failed' }
           "SDM_EXE=$exe" | Out-File -Append $env:GITHUB_ENV
           Get-Item $exe | Select-Object FullName,Length
       - name: X, Alt+F4, menu Exit quit; the offer shows once
