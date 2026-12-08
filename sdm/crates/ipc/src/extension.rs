@@ -10,7 +10,7 @@ pub const UNPACKED_ID: &str = "pmneafheldfcmgldmoofehmlghhgfnjl";
 pub const STORE_ID: &str = "SDM_STORE_ID_PENDING";
 /// Its IDs in Microsoft Edge Add-ons and Opera add-ons, which give their own; placeholders until
 /// listed there, never served then (`valid_id`).
-pub const OTHER_STORE_IDS: [&str; 2] = ["EDGE_ADDONS_ID_PENDING", "OPERA_ADDONS_ID_PENDING"];
+pub const OTHER_STORE_IDS: [&str; 2] = ["bgpdkmlkdlafombhkbgdghfaonaalaio", "OPERA_ADDONS_ID_PENDING"];
 /// The Firefox add-on's page on addons.mozilla.org (listed: Firefox installs and updates it from
 /// there).
 pub const FIREFOX_PAGE: &str = "";
