@@ -1,0 +1,306 @@
+# The owner's browser-button proof against the real installed SDM on a live desktop
+# (workflow 77-release-readiness). Each button in the "Add SDM to your browser" window is
+# clicked for real, and what happens next is captured: the browser that opens, the address
+# it lands on (read from its address bar, not assumed), the install prompt, the installed
+# state, and SDM's own "Connected" once the extension reaches it. A screenshot per step, a
+# verdict per browser; any failed verdict fails the run.
+#
+#   offer-live.ps1 -Exe "C:\...\SDM\sdm.exe" -Shots <folder>
+param(
+  [Parameter(Mandatory)][string]$Exe,
+  [Parameter(Mandatory)][string]$Shots,
+  [string]$Work = "$env:TEMP\sdm-offer-live"
+)
+$ErrorActionPreference = "Stop"
+New-Item -ItemType Directory -Force $Shots | Out-Null
+if (Test-Path $Work) { Remove-Item -Recurse -Force $Work }
+New-Item -ItemType Directory -Force $Work | Out-Null
+
+Add-Type @"
+using System; using System.Text; using System.Collections.Generic; using System.Runtime.InteropServices;
+public static class LW {
+  public delegate bool P(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(P f, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
+  [DllImport("user32.dll")] public static extern IntPtr SendMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+  // Every visible top-level window: "handle|pid|title|L,T,R,B" per line.
+  public static string All() {
+    var lines = new List<string>();
+    EnumWindows((h, l) => {
+      if (IsWindowVisible(h)) {
+        var sb = new StringBuilder(512); GetWindowText(h, sb, 512);
+        if (sb.Length > 0) {
+          uint p; GetWindowThreadProcessId(h, out p);
+          RECT r; GetWindowRect(h, out r);
+          lines.Add(h.ToInt64() + "|" + p + "|" + sb.ToString().Replace("|", "/") + "|" + r.L + "," + r.T + "," + r.R + "," + r.B);
+        }
+      }
+      return true;
+    }, IntPtr.Zero);
+    return string.Join("\n", lines);
+  }
+  public static IntPtr Find(uint pid, string prefix, out RECT rect) {
+    IntPtr found = IntPtr.Zero; RECT fr = new RECT();
+    EnumWindows((h, l) => {
+      uint p; GetWindowThreadProcessId(h, out p);
+      if (p == pid && IsWindowVisible(h)) {
+        var sb = new StringBuilder(512); GetWindowText(h, sb, 512);
+        if (sb.ToString().StartsWith(prefix)) { found = h; GetWindowRect(h, out fr); return false; }
+      }
+      return true;
+    }, IntPtr.Zero);
+    rect = fr; return found;
+  }
+}
+"@
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+
+function Log([string]$m) { Write-Host ("[{0,6:N1}s] {1}" -f ((Get-Date) - $script:t0).TotalSeconds, $m) }
+$script:t0 = Get-Date
+$script:bad = @()
+function Verdict([bool]$ok, [string]$what) {
+  if ($ok) { Log "OK: $what" } else { Log "FAILED: $what"; $script:bad += $what }
+}
+
+function Snap([string]$name) {
+  Start-Sleep -Milliseconds 600
+  $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+  $im = New-Object System.Drawing.Bitmap($b.Width, $b.Height)
+  $g = [System.Drawing.Graphics]::FromImage($im)
+  $g.CopyFromScreen(0, 0, 0, 0, $im.Size)
+  $im.Save((Join-Path $Shots "$name.png")); $g.Dispose(); $im.Dispose()
+  Log "shot: $name"
+}
+
+function Click([int]$x, [int]$y) {
+  [LW]::SetCursorPos($x, $y) | Out-Null
+  Start-Sleep -Milliseconds 250
+  [LW]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
+  [LW]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
+  Start-Sleep -Milliseconds 500
+}
+
+# A visible window of one of the named processes whose title matches; "handle|pid|title|rect".
+function Wait-BrowserWin([string[]]$procs, [string]$titleMatch, [int]$secs) {
+  $until = (Get-Date).AddSeconds($secs)
+  while ((Get-Date) -lt $until) {
+    foreach ($line in ([LW]::All() -split "`n")) {
+      $parts = $line -split "\|", 4
+      if ($parts.Count -lt 4) { continue }
+      $pname = (Get-Process -Id ([int]$parts[1]) -ErrorAction SilentlyContinue).ProcessName
+      if ($pname -and ($procs -contains $pname.ToLower()) -and $parts[2] -match $titleMatch) {
+        return $line
+      }
+    }
+    Start-Sleep -Milliseconds 700
+  }
+  return $null
+}
+
+# Browsers are killed; Explorer folder windows are closed (their process is the shell).
+function Close-Wins([string[]]$procs, [string]$titleMatch) {
+  foreach ($line in ([LW]::All() -split "`n")) {
+    $parts = $line -split "\|", 4
+    if ($parts.Count -lt 4) { continue }
+    $pname = (Get-Process -Id ([int]$parts[1]) -ErrorAction SilentlyContinue).ProcessName
+    if ($pname -and ($procs -contains $pname.ToLower()) -and $parts[2] -match $titleMatch) {
+      if ($pname -eq "explorer") {
+        [LW]::SendMessage([IntPtr]([long]$parts[0]), 0x10, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+      } else {
+        Stop-Process -Id ([int]$parts[1]) -Force -ErrorAction SilentlyContinue
+      }
+    }
+  }
+}
+
+# The offer window of $procId: its handle and rect.
+function Wait-Win([int]$pid_, [string]$prefix, [int]$secs = 40) {
+  $until = (Get-Date).AddSeconds($secs)
+  while ((Get-Date) -lt $until) {
+    $r = New-Object LW+RECT
+    $h = [LW]::Find($pid_, $prefix, [ref]$r)
+    if ($h -ne [IntPtr]::Zero) { return @($h, $r) }
+    Start-Sleep -Milliseconds 400
+  }
+  throw "no window '$prefix' for $pid_ after ${secs}s"
+}
+
+# A button named $name in any window of the named processes, via UI Automation; clicked. True
+# when found (and clicked), false when it never showed.
+Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+function UIA-Click([string[]]$procs, [string]$name, [int]$secs) {
+  $until = (Get-Date).AddSeconds($secs)
+  while ((Get-Date) -lt $until) {
+    $pids = Get-Process -ErrorAction SilentlyContinue | Where-Object { $procs -contains $_.ProcessName.ToLower() } | ForEach-Object { $_.Id }
+    foreach ($procId in $pids) {
+      $cond = New-Object System.Windows.Automation.AndCondition(
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)),
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, $name)),
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, [int]$procId)))
+      $el = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+      if ($el) {
+        try {
+          $invoke = $el.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern)
+          $invoke.Invoke()
+          Log "UIA: clicked '$name'"
+          return $true
+        } catch {
+          $b = $el.Current.BoundingRectangle
+          Click ([int]($b.X + $b.Width / 2)) ([int]($b.Y + $b.Height / 2))
+          Log "UIA: clicked '$name' at its rectangle"
+          return $true
+        }
+      }
+    }
+    Start-Sleep -Milliseconds 900
+  }
+  return $false
+}
+
+# The text of the address bar of a Chromium browser (the page it is on, read, not assumed).
+function UIA-Address([string[]]$procs, [int]$secs) {
+  $until = (Get-Date).AddSeconds($secs)
+  while ((Get-Date) -lt $until) {
+    $pids = Get-Process -ErrorAction SilentlyContinue | Where-Object { $procs -contains $_.ProcessName.ToLower() } | ForEach-Object { $_.Id }
+    foreach ($procId in $pids) {
+      $cond = New-Object System.Windows.Automation.AndCondition(
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)),
+        (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ProcessIdProperty, [int]$procId)))
+      $el = [System.Windows.Automation.AutomationElement]::RootElement.FindFirst([System.Windows.Automation.TreeScope]::Descendants, $cond)
+      if ($el) {
+        try {
+          $v = $el.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+          if ($v.Current.Value -match '^https?://') { return $v.Current.Value }
+        } catch {}
+      }
+    }
+    Start-Sleep -Milliseconds 900
+  }
+  return ""
+}
+
+# A data folder whose first start asks nothing and checks nothing, with the offer due.
+$data = Join-Path $Work "data"
+New-Item -ItemType Directory -Force $data | Out-Null
+@{
+  next_id = 1; items = @(); version = 2
+  settings = @{
+    language = "en"; language_asked = $true; helpers_asked = $true
+    update_check = $false; drop_target = $false
+    torrent_dht = $false; torrent_lsd = $false; torrent_upnp = $false; torrent_incoming = $false
+  }
+} | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $data "downloads.json")
+
+# Edge's first run (welcome, sync prompts) is settled before the app's own click opens it.
+Start-Process "msedge" "--no-first-run --no-default-browser-check about:blank" -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 8
+Close-Wins @("msedge") "."
+
+$p = $null
+$psi = New-Object System.Diagnostics.ProcessStartInfo
+$psi.FileName = $Exe
+$psi.EnvironmentVariables["SDM_DATA_DIR"] = $data
+$psi.UseShellExecute = $false
+$p = [System.Diagnostics.Process]::Start($psi)
+Log "SDM started ($($p.Id))"
+$offer = Wait-Win $p.Id "Add SDM to your browser"
+$r = $offer[1]
+Snap "20-offer-before-clicks"
+
+# The buttons, measured on this build's fixed window (520 px wide): centered at W-94, the
+# three rows 146 / 171 / 204 px below the window's top (Chrome, Edge, Firefox).
+$bx = $r.L + 426
+$cy = $r.T + 146
+$ey = $r.T + 171
+$fy = $r.T + 204
+
+# ---- (a) Edge: "Add the extension" must open Edge on SDM's Edge Add-ons page.
+[LW]::SetForegroundWindow($offer[0]) | Out-Null
+Click $bx $ey
+Log "clicked Edge's Add the extension"
+$edgeWin = Wait-BrowserWin @("msedge") "SDM|Sudan|Addons" 90
+$edgeTitle = if ($edgeWin) { ($edgeWin -split '\|',4)[2] } else { "none" }
+Verdict ($null -ne $edgeWin) "Edge opens on SDM's Edge Add-ons page (window title: $edgeTitle)"
+$addr = UIA-Address @("msedge") 30
+Log "Edge address bar: $addr"
+Verdict ($addr -match 'microsoftedge\.microsoft\.com/addons/detail/bgpdkmlkdlafombhkbgdghfaonaalaio') "Edge's address bar shows the store page ($addr)"
+Snap "21-edge-store-page"
+$got = UIA-Click @("msedge") "Get" 40
+Verdict $got "the store page's Get button is there and was clicked"
+Start-Sleep -Seconds 3
+Snap "22-edge-get-prompt"
+$added = UIA-Click @("msedge") "Add extension" 25
+Verdict $added "Edge's install prompt shows and its Add extension was clicked"
+Start-Sleep -Seconds 8
+Snap "23-edge-after-add"
+# The extension reaches SDM through the native host; the data folder notes it.
+$seenFile = Join-Path $data "extension-seen"
+$seen = $false
+$until = (Get-Date).AddSeconds(60)
+while ((Get-Date) -lt $until) {
+  if ((Test-Path $seenFile) -and ((Get-Content $seenFile -Raw) -match "Edge")) { $seen = $true; break }
+  Start-Sleep -Seconds 2
+}
+Verdict $seen "SDM heard from Edge's extension (extension-seen lists it)"
+Close-Wins @("msedge") "."
+Start-Sleep -Seconds 2
+[LW]::SetForegroundWindow($offer[0]) | Out-Null
+Start-Sleep -Seconds 2
+Snap "24-offer-edge-connected"
+
+# ---- (b) Chrome: "Show me how" opens the extension's folder, the three steps, and
+# chrome://extensions in Chrome.
+[LW]::SetForegroundWindow($offer[0]) | Out-Null
+Click $bx $cy
+Log "clicked Chrome's Show me how"
+$chromeWin = Wait-BrowserWin @("chrome") "Extensions" 60
+$chromeTitle = if ($chromeWin) { ($chromeWin -split '\|',4)[2] } else { "none" }
+Verdict ($null -ne $chromeWin) "Chrome opens on chrome://extensions (window title: $chromeTitle)"
+$folderWin = Wait-BrowserWin @("explorer") "chromium" 30
+Verdict ($null -ne $folderWin) "Explorer opens the extension's chromium folder"
+$stepsWin = Wait-BrowserWin @("notepad") "STEPS" 30
+Verdict ($null -ne $stepsWin) "the three steps open (STEPS-en.txt)"
+Snap "25-chrome-show-me-how"
+Close-Wins @("chrome") "."
+Close-Wins @("notepad") "STEPS"
+Close-Wins @("explorer") "chromium"
+Start-Sleep -Seconds 2
+
+# ---- (c) Firefox: "Show me how" opens the extension's folder, the steps, and
+# about:debugging in Firefox.
+[LW]::SetForegroundWindow($offer[0]) | Out-Null
+Click $bx $fy
+Log "clicked Firefox's Show me how"
+$ffWin = Wait-BrowserWin @("firefox") "." 90
+$ffTitle = if ($ffWin) { ($ffWin -split '\|',4)[2] } else { "none" }
+Verdict ($null -ne $ffWin) "Firefox opens (window title: $ffTitle)"
+Start-Sleep -Seconds 6
+Snap "26-firefox-show-me-how"
+$folderWin2 = Wait-BrowserWin @("explorer") "extension" 20
+Verdict ($null -ne $folderWin2) "Explorer opens the extension's folder"
+Verdict ($null -ne (Wait-BrowserWin @("notepad") "STEPS" 10)) "the three steps open again"
+Close-Wins @("firefox") "."
+Close-Wins @("notepad") "STEPS"
+Close-Wins @("explorer") "extension"
+
+# Done with the app.
+$psi2 = New-Object System.Diagnostics.ProcessStartInfo
+$psi2.FileName = $Exe; $psi2.Arguments = "/exit"
+$psi2.EnvironmentVariables["SDM_DATA_DIR"] = $data
+$psi2.UseShellExecute = $false
+[System.Diagnostics.Process]::Start($psi2) | Out-Null
+Start-Sleep -Seconds 3
+Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+
+if ($script:bad.Count -gt 0) {
+  Log "FAILED VERDICTS: $($script:bad -join ' | ')"
+  exit 1
+}
+Log "ALL BROWSER-BUTTON CHECKS PASSED"

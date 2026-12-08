@@ -11,6 +11,7 @@ on:
       - '.github/workflows/77-release-readiness.yml'
       - 'sdm/tools/lab/close-live.ps1'
       - 'sdm/tools/lab/upd-alert.ps1'
+      - 'sdm/tools/lab/offer-live.ps1'
       - 'sdm/crates/app/tests/close_without_tray.rs'
 jobs:
   checks:
@@ -60,6 +61,12 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force ..\capture\close | Out-Null
           .\tools\lab\close-live.ps1 -Exe $env:SDM_EXE -Shots ..\capture\close
+      - name: The offer's browser buttons, clicked for real
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          New-Item -ItemType Directory -Force ..\capture\offer | Out-Null
+          .\tools\lab\offer-live.ps1 -Exe $env:SDM_EXE -Shots ..\capture\offer
       - name: The close choice's integration test (off-screen copies)
         shell: pwsh
         working-directory: sdm
@@ -83,7 +90,7 @@ jobs:
           New-Item -ItemType Directory -Force ..\capture\alert | Out-Null
           Invoke-WebRequest https://github.com/softara1/sdm/releases/download/v1.0.0/SDM-setup.exe -OutFile ..\capture\SDM-1.0.0-setup.exe
           Get-Process | Where-Object { $_.ProcessName -match '^(sdm|sdmmanager)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
-          .\tools\lab\upd-alert.ps1 -Setup ..\capture\SDM-1.0.0-setup.exe -Shots ..\capture\alert
+          .\tools\lab\upd-alert.ps1 -Setup ..\capture\SDM-1.0.0-setup.exe -Shots ..\capture\alert -NewExe $env:SDM_EXE
       - uses: actions/upload-artifact@v4
         if: always()
         with:
