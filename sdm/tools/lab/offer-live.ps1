@@ -101,6 +101,8 @@ function Wait-BrowserWin([string[]]$procs, [string]$titleMatch, [int]$secs) {
     }
     Start-Sleep -Milliseconds 700
   }
+  $titles = ([LW]::All() -split "`n") | ForEach-Object { ($_ -split "\|", 4)[2] }
+  Log "no window of $($procs -join '/') matching '$titleMatch' in ${secs}s; windows: $($titles -join ' ;; ')"
   return $null
 }
 
@@ -177,7 +179,7 @@ function UIA-Address([string[]]$procs, [int]$secs) {
       if ($el) {
         try {
           $v = $el.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
-          if ($v.Current.Value -match '^https?://') { return $v.Current.Value }
+          if ($v.Current.Value -match '^(https?|chrome|edge|about):') { return $v.Current.Value }
         } catch {}
       }
     }
@@ -211,8 +213,11 @@ foreach ($root in @("HKLM:\SOFTWARE\Policies\Microsoft\Edge", "HKCU:\SOFTWARE\Po
 Start-Process "msedge" "--no-first-run --no-default-browser-check about:blank" -ErrorAction SilentlyContinue
 Start-Process "chrome" "--no-first-run --no-default-browser-check about:blank" -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 10
-Close-Wins @("msedge") "."
-Close-Wins @("chrome") "."
+# A primed browser stays half-alive in the background (startup boost / background mode), and
+# the app's later open then hands its page to that stale process and lands on a New Tab
+# instead. They are stopped fully, so each click below starts the browser cold with its page.
+Get-Process msedge, chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 2
 
 $p = $null
 $psi = New-Object System.Diagnostics.ProcessStartInfo
@@ -241,7 +246,7 @@ $edgeTitle = if ($edgeWin) { ($edgeWin -split '\|',4)[2] } else { "none" }
 Verdict ($null -ne $edgeWin) "Edge opens on SDM's Edge Add-ons page (window title: $edgeTitle)"
 $addr = UIA-Address @("msedge") 30
 Log "Edge address bar: $addr"
-Verdict ($addr -match 'microsoftedge\.microsoft\.com/addons/detail/bgpdkmlkdlafombhkbgdghfaonaalaio') "Edge's address bar shows the store page ($addr)"
+Verdict ($addr -match 'microsoftedge\.microsoft\.com/addons/detail/.*bgpdkmlkdlafombhkbgdghfaonaalaio') "Edge's address bar shows the store page ($addr)"
 Snap "21-edge-store-page"
 $got = UIA-Click @("msedge") "Get" 40
 Verdict $got "the store page's Get button is there and was clicked"
@@ -274,6 +279,9 @@ Log "clicked Chrome's Show me how"
 $chromeWin = Wait-BrowserWin @("chrome") "Extensions" 60
 $chromeTitle = if ($chromeWin) { ($chromeWin -split '\|',4)[2] } else { "none" }
 Verdict ($null -ne $chromeWin) "Chrome opens on chrome://extensions (window title: $chromeTitle)"
+$caddr = UIA-Address @("chrome") 20
+Log "Chrome address bar: $caddr"
+Verdict ($caddr -match '^chrome://extensions') "Chrome's address bar shows chrome://extensions ($caddr)"
 $folderWin = Wait-BrowserWin @("explorer") "chromium" 30
 Verdict ($null -ne $folderWin) "Explorer opens the extension's chromium folder"
 $stepsWin = Wait-BrowserWin @("notepad") "STEPS" 30
@@ -289,10 +297,12 @@ Start-Sleep -Seconds 2
 [LW]::SetForegroundWindow($offer[0]) | Out-Null
 Click $bx $fy
 Log "clicked Firefox's Show me how"
-$ffWin = Wait-BrowserWin @("firefox") "." 90
+$ffWin = Wait-BrowserWin @("firefox") "Debugging" 90
 $ffTitle = if ($ffWin) { ($ffWin -split '\|',4)[2] } else { "none" }
-Verdict ($null -ne $ffWin) "Firefox opens (window title: $ffTitle)"
-Start-Sleep -Seconds 6
+Verdict ($null -ne $ffWin) "Firefox opens on about:debugging (window title: $ffTitle)"
+$ffAddr = UIA-Address @("firefox") 30
+Log "Firefox address bar: $ffAddr"
+Verdict ($ffAddr -match 'about:debugging') "Firefox's address bar shows about:debugging ($ffAddr)"
 Snap "26-firefox-show-me-how"
 $folderWin2 = Wait-BrowserWin @("explorer") "extension" 20
 Verdict ($null -ne $folderWin2) "Explorer opens the extension's folder"
