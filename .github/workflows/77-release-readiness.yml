@@ -9,6 +9,9 @@ on:
   push:
     paths:
       - '.github/workflows/77-release-readiness.yml'
+      - 'sdm/tools/lab/close-live.ps1'
+      - 'sdm/tools/lab/upd-alert.ps1'
+      - 'sdm/crates/app/tests/close_without_tray.rs'
 jobs:
   checks:
     runs-on: windows-latest
