@@ -51,8 +51,10 @@ function Serve-Once([int]$ms) {
     if (Test-Path $path) {
       $bytes = [System.IO.File]::ReadAllBytes($path)
       $c.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+      Log "feed: GET $($c.Request.Url.AbsolutePath) -> 200"
     } else {
       $c.Response.StatusCode = 404
+      Log "feed: GET $($c.Request.Url.AbsolutePath) -> 404"
     }
     $c.Response.Close()
   }
@@ -121,6 +123,9 @@ if (-not $found) {
   & $CapOwn -ProcessId $p.Id -Out (Join-Path $Shots "FAIL-no-update-window.png") -ErrorAction SilentlyContinue
   Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
   $listener.Stop()
+  $applog = Join-Path $data "logs\sdm.log"
+  if (Test-Path $applog) { Log "app log tail:"; Get-Content $applog -Tail 40 | ForEach-Object { Write-Host "  $_" } }
+  else { Log "no app log at $applog" }
   throw "1.0.0 never raised the updates window for the 1.0.1 feed"
 }
 Start-Sleep -Seconds 2
