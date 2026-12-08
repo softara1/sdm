@@ -6,3 +6,4 @@ Known failing or unreliable CI checks as of v1.0.1 (Dec 8). None come from app c
 - fxtest: needs a draft release with the signed xpi; fails when none exists.
 - installcycle: downloads old v2/v3 installers from expired run artifacts. Repoint to released installers or retire.
 - Brave HKLM/HKCU policy auto-install paths do not load the extension on the runner.
+- cargo test of mdm-app does not compile in this repo: its tests include_str! .github/ISSUE_TEMPLATE/bug.yml and crash.yml, which are not here. The cargotest workflow excludes mdm-app; add the two form files (or gate the tests) to cover it.

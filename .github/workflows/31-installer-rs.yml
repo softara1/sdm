@@ -310,3 +310,4 @@ jobs:
 # upgrade-proof: data-file preservation checks
 # retest v1.0.1 (Edge ID)
 # final v1.0.1 protocol (engine fix + cap)
+# installer: wait for exe unlock

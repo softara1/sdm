@@ -207,6 +207,20 @@ begin
       Sleep(250);
       Waited := Waited + 250;
     end;
+    { The mutex goes at the start of SDM's exit; the process lives on while it saves. Wait
+      until the program file can be renamed (a running exe can't be), or Restart Manager finds
+      SDM still there and a silent setup aborts (seen on a CI upgrade run). }
+    Waited := 0;
+    while FileExists(Exe) and (Waited < 15000) do
+    begin
+      if RenameFile(Exe, Exe + '.chk') then
+      begin
+        RenameFile(Exe + '.chk', Exe);
+        Break;
+      end;
+      Sleep(250);
+      Waited := Waited + 250;
+    end;
   end;
 end;
 

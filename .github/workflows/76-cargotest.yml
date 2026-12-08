@@ -40,7 +40,7 @@ jobs:
         continue-on-error: true
         run: |
           $env:PATH += ";C:\Program Files\NASM"
-          cargo test --workspace --no-default-features --no-fail-fast 2>&1 | Tee-Object ..\capture\cargotest.log | Select-Object -Last 5
+          cargo test --workspace --exclude mdm-app --no-default-features --no-fail-fast 2>&1 | Tee-Object ..\capture\cargotest.log | Select-Object -Last 5
           Select-String -Path ..\capture\cargotest.log -Pattern '^test result:|FAILED|failed|panicked|^error' | ForEach-Object { $_.Line } | Out-File ..\capture\summary.txt
       - uses: actions/upload-artifact@v4
         if: always()
@@ -48,3 +48,4 @@ jobs:
           name: cargotest
           path: capture
 # run 3
+# run 4 (mdm-app excluded: its tests include .github/ISSUE_TEMPLATE forms that are not in this repo)
