@@ -46,6 +46,13 @@ pub fn store_page() -> Option<String> {
         .map(|id| format!("https://chromewebstore.google.com/detail/sudan-download-manager/{id}"))
 }
 
+/// The extension's page in Microsoft Edge Add-ons (Edge installs from its own store, not the
+/// Chrome Web Store), once it is listed: the listing's own address, its ID.
+pub fn edge_page() -> Option<String> {
+    valid_id(OTHER_STORE_IDS[0])
+        .then(|| format!("https://microsoftedge.microsoft.com/addons/detail/{}", OTHER_STORE_IDS[0]))
+}
+
 /// The tutorial that adds the extension: from the stores, and by hand (a build of its own, or
 /// a browser that can't use its store). Its file in docs/: the app opens it on the website, in
 /// the interface language (the app's help::page_url).
@@ -134,6 +141,11 @@ mod tests {
             "{ids:?}"
         );
         assert!(!ids.contains(&STORE_ID) && !ids.contains(&OTHER_STORE_IDS[1]));
+        // Edge's page is its listing: the app offers it on Edge's row.
+        assert_eq!(
+            edge_page().as_deref(),
+            Some("https://microsoftedge.microsoft.com/addons/detail/bgpdkmlkdlafombhkbgdghfaonaalaio")
+        );
     }
 
     #[test]

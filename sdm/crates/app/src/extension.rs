@@ -180,14 +180,17 @@ impl Extension {
         let o = o + egui::vec2(0.0, extra);
 
         // One row per browser: its name, and the button that opens the extension's page in it:
-        // Firefox's on addons.mozilla.org, the Chrome Web Store's for the others (the tutorial
-        // while STORE_ID is a placeholder, as in a build of its own).
+        // Firefox's on addons.mozilla.org, Edge's on Microsoft Edge Add-ons, the Chrome Web
+        // Store's for the others (the tutorial while their store ID is a placeholder, as in a
+        // build of its own).
         let store = mdm_ipc::extension::store_page();
         for (k, (name, program)) in self.browsers.iter().enumerate() {
             let y = BANNER + 16.0 + k as f32 * ROW;
             let page = if is_gecko(name) {
                 (!mdm_ipc::extension::FIREFOX_PAGE.is_empty())
                     .then(|| mdm_ipc::extension::FIREFOX_PAGE.to_owned())
+            } else if name.contains("Edge") {
+                mdm_ipc::extension::edge_page()
             } else {
                 store.clone()
             };
