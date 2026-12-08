@@ -212,13 +212,12 @@ jobs:
         with:
           name: installer-rs
           path: new
-      - name: Previous installer (v4, run 47610678848)
-        uses: actions/download-artifact@v4
-        with:
-          name: installer-rs
-          path: old
-          run-id: 47610678848
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Previous installer (v1.0.0 release)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force old | Out-Null
+          Invoke-WebRequest 'https://github.com/softara1/sdm/releases/download/v1.0.0/SDM-setup.exe' -OutFile old\SDM-setup.exe
+          Get-FileHash old\SDM-setup.exe | Format-List
       - name: Upgrade proof
         shell: pwsh
         run: |
@@ -233,7 +232,7 @@ jobs:
           $app = Join-Path $env:LOCALAPPDATA 'Programs\SDM'
           $data = Join-Path $env:APPDATA 'sdm'
 
-          '== install the OLD build (v4) ==' | Add-Content capture\upgrade-proof.txt
+          '== install the OLD build (v1.0.0) ==' | Add-Content capture\upgrade-proof.txt
           Start-Process (Resolve-Path old\SDM-setup.exe) -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
           Res 'old installer ran' (Test-Path "$app\sdm.exe") ''
           $h1 = (Get-FileHash "$app\sdm.exe").Hash
@@ -270,7 +269,7 @@ jobs:
           Res 'user data survived (download list kept)' ((Test-Path $dj) -and ((Get-Content $dj -Raw) -match 'seed-old')) ''
           $after = @(Get-ChildItem $data -File | ForEach-Object { $_.Name }); $lost = @($before | Where-Object { $after -notcontains $_ }); Res 'every data/settings file kept (none lost)' ($lost.Count -eq 0) ($lost -join ',')
           Res 'marker file untouched' ((Get-Content (Join-Path $data 'marker.txt') -ErrorAction SilentlyContinue) -eq 'settings-marker') ''
-          Res 'installed exe version is the new build' ((Get-Item "$app\sdm.exe").VersionInfo.ProductVersion -eq '1.0.0') ''
+          Res 'installed exe version is the new build' ((Get-Item "$app\sdm.exe").VersionInfo.ProductVersion -eq '1.0.1') ''
           Res 'torrent association kept' ((Test-Path 'HKCU:\SOFTWARE\Classes\SDM.torrent') -or (Test-Path 'HKLM:\SOFTWARE\Classes\SDM.torrent')) ''
           $mag = (Get-ItemProperty 'HKCU:\SOFTWARE\Classes\magnet' -ErrorAction SilentlyContinue).'URL Protocol'; if($null -eq $mag){ $mag = (Get-ItemProperty 'HKLM:\SOFTWARE\Classes\magnet' -ErrorAction SilentlyContinue).'URL Protocol' }
           Res 'magnet association kept' ($null -ne $mag) ''
