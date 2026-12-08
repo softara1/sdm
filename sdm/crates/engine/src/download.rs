@@ -34,6 +34,18 @@ use crate::sites::{self, PageSays, Refusal};
 use crate::sparse;
 use crate::state::{ResumeState, Validators, state_path};
 
+/// Debug trace for connection behaviour (flaky-link investigation): one line per event on stderr
+/// while the environment variable SDM_TRACE is set. Costs one cached lookup otherwise.
+fn trace(msg: impl FnOnce() -> String) {
+    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+    if *ON.get_or_init(|| std::env::var_os("SDM_TRACE").is_some()) {
+        let t = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0.0, |d| d.as_secs_f64());
+        eprintln!("T {t:.3} {}", msg());
+    }
+}
+
 /// Bytes buffered per connection before claiming and writing them.
 const BATCH: usize = 256 * 1024;
 /// Received bytes are written at least this often, so a slow connection shows progress and a
@@ -2783,6 +2795,7 @@ async fn worker(ctx: Arc<Ctx>, id: WorkerId, mut first: Option<Body>) -> Result<
             ctx.shared.conn(id, |c| c.status = ConnStatus::Finished);
             return Ok(());
         };
+        trace(|| format!("c{id} assign {}-{} written {}", a.from, a.to, a.written));
         ctx.shared.conn(id, |c| {
             c.status = ConnStatus::Connecting;
             c.speed = 0;
@@ -2819,6 +2832,11 @@ async fn worker(ctx: Arc<Ctx>, id: WorkerId, mut first: Option<Body>) -> Result<
             Ok(body) => receive(&ctx, id, body, a.from, a.to, overlap, whole).await,
             Err(e) => Err(e),
         };
+        trace(|| match &result {
+            Ok(Some(end)) => format!("c{id} done end {end}"),
+            Ok(None) => format!("c{id} preempted"),
+            Err(e) => format!("c{id} error {e}"),
+        });
         match result {
             Ok(Some(end)) => {
                 failures = 0;
@@ -2912,6 +2930,7 @@ async fn worker(ctx: Arc<Ctx>, id: WorkerId, mut first: Option<Body>) -> Result<
                     .event(format!("Connection {}: {e}; retrying", id + 1));
                 ctx.shared
                     .conn(id, |c| c.status = ConnStatus::Retrying(e.clone()));
+                trace(|| format!("c{id} retry failures {failures} wait {:?}", retry_wait(&ctx.opts, failures, &e)));
                 if let Some(delay) = retry_wait(&ctx.opts, failures, &e) {
                     cancellable(&ctx.cancel, async {
                         tokio::time::sleep(delay).await;
@@ -3101,6 +3120,7 @@ async fn receive(
     let mut on_disk = Duration::ZERO;
     let mut received = 0u64;
     let mut checked = started;
+    let mut last_chunk = started;
     loop {
         let next = tokio::select! {
             _ = ctx.cancel.cancelled() => {
@@ -3112,6 +3132,10 @@ async fn receive(
         };
         let (ended, err) = match next {
             Ok(Some(mut chunk)) => {
+                if last_chunk.elapsed() >= Duration::from_millis(400) {
+                    trace(|| format!("c{id} gap {} ms at {}", last_chunk.elapsed().as_millis(), pos + buf.len() as u64));
+                }
+                last_chunk = std::time::Instant::now();
                 // The response starts `verify` bytes before `from`: they must equal the disk.
                 if verify > 0 {
                     let k = verify.min(chunk.len() as u64);

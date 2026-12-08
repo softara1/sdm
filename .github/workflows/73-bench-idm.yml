@@ -3,7 +3,11 @@ name: bench-idm
 # Second benchmark pass for the tools run 47884045922 missed when the time budget cut in
 # (IDM measured rows; edge/flaky got only 2 of 5 runs). Same server, same script, -Tools filter.
 # Results upload as the private artifact "bench-idm"; nothing is published.
-on: push
+on:
+  push:
+    paths:
+      - '.github/workflows/73-bench-idm.yml'
+      - '.github/bench.ps1'
 permissions:
   contents: read
 jobs:
