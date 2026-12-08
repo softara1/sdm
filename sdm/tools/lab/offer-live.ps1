@@ -261,6 +261,17 @@ foreach ($root in @("HKLM:\SOFTWARE\Policies\Google\Chrome", "HKCU:\SOFTWARE\Pol
 }
 $chromeUserData = Join-Path $env:LOCALAPPDATA "Google\Chrome\User Data"
 New-Item -ItemType Directory -Force $chromeUserData | Out-Null
+try {
+  $chromeExe = (Get-Command chrome -ErrorAction Stop).Source
+  Log "Chrome: $((Get-Item $chromeExe).VersionInfo.ProductVersion) at $chromeExe"
+} catch { Log "chrome not on PATH" }
+foreach ($pol in @("HKLM:\SOFTWARE\Policies\Google\Chrome", "HKCU:\SOFTWARE\Policies\Google\Chrome")) {
+  $vals = Get-ItemProperty $pol -ErrorAction SilentlyContinue
+  if ($vals) { Log "policies at ${pol}: $(($vals.PSObject.Properties | Where-Object { $_.Name -notmatch '^PS' } | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ', ')" }
+}
+foreach ($ip in @("C:\Program Files\Google\Chrome\Application\initial_preferences", "C:\Program Files\Google\Chrome\Application\master_preferences", "C:\Program Files (x86)\Google\Chrome\Application\initial_preferences")) {
+  if (Test-Path $ip) { Log "initial preferences exist: $ip" }
+}
 New-Item -ItemType File -Force (Join-Path $chromeUserData "First Run") | Out-Null
 Start-Process "msedge" "--no-first-run --no-default-browser-check about:blank" -ErrorAction SilentlyContinue
 Start-Process "chrome" "--no-first-run --no-default-browser-check --disable-background-mode about:blank" -ErrorAction SilentlyContinue
@@ -363,6 +374,24 @@ Log "Chrome address bar: $caddr"
 Verdict ($caddr -match '^chrome://extensions') "Chrome's address bar shows chrome://extensions ($caddr)"
 $chromeCmd = (Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'chrome://extensions' } | Select-Object -First 1).CommandLine
 Verdict ($null -ne $chromeCmd) "Chrome was started with chrome://extensions (its own command line carries it)"
+if (-not $chromeWin) {
+  # Is it SDM's launch or this image's Chrome? The same launch, by hand, on the same profile.
+  Log "experiment: chrome chrome://extensions by hand, same profile"
+  Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 3
+  $pref2 = Join-Path $chromeUserData "Default\Preferences"
+  if (Test-Path $pref2) {
+    try {
+      $j2 = Get-Content $pref2 -Raw | ConvertFrom-Json
+      $j2.profile.exit_type = "Normal"
+      ($j2 | ConvertTo-Json -Depth 100 -Compress) | Set-Content -Encoding utf8 $pref2
+    } catch { }
+  }
+  Start-Process "chrome" "chrome://extensions" -ErrorAction SilentlyContinue
+  $manual = Wait-BrowserWin @("chrome") "Extensions" 45
+  Verdict ($null -ne $manual) "experiment: by hand, chrome chrome://extensions opens the Extensions page (window title: $(if ($manual) { ($manual -split '\|',4)[2] } else { 'none' }))"
+  UIA-ActivateTab @("chrome") "." | Out-Null
+}
 $folderWin = Wait-BrowserWin @("explorer") "chromium" 30
 Verdict ($null -ne $folderWin) "Explorer opens the extension's chromium folder"
 $stepsWin = Wait-BrowserWin @("notepad") "STEPS" 30
