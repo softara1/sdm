@@ -270,7 +270,10 @@ foreach ($pol in @("HKLM:\SOFTWARE\Policies\Google\Chrome", "HKCU:\SOFTWARE\Poli
   if ($vals) { Log "policies at ${pol}: $(($vals.PSObject.Properties | Where-Object { $_.Name -notmatch '^PS' } | ForEach-Object { "$($_.Name)=$($_.Value)" }) -join ', ')" }
 }
 foreach ($ip in @("C:\Program Files\Google\Chrome\Application\initial_preferences", "C:\Program Files\Google\Chrome\Application\master_preferences", "C:\Program Files (x86)\Google\Chrome\Application\initial_preferences")) {
-  if (Test-Path $ip) { Log "initial preferences exist: $ip" }
+  if (Test-Path $ip) {
+    Log "initial preferences exist: $ip"
+    Log "initial preferences: $((Get-Content $ip -Raw) -replace '\s+', ' ')"
+  }
 }
 New-Item -ItemType File -Force (Join-Path $chromeUserData "First Run") | Out-Null
 Start-Process "msedge" "--no-first-run --no-default-browser-check about:blank" -ErrorAction SilentlyContinue
