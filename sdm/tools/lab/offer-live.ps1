@@ -229,15 +229,30 @@ $chromeUserData = Join-Path $env:LOCALAPPDATA "Google\Chrome\User Data"
 New-Item -ItemType Directory -Force $chromeUserData | Out-Null
 New-Item -ItemType File -Force (Join-Path $chromeUserData "First Run") | Out-Null
 Start-Process "msedge" "--no-first-run --no-default-browser-check about:blank" -ErrorAction SilentlyContinue
-Start-Process "chrome" "--no-first-run --no-default-browser-check about:blank" -ErrorAction SilentlyContinue
+Start-Process "chrome" "--no-first-run --no-default-browser-check --disable-background-mode about:blank" -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 10
 # Closed gently so their state is written, then whatever lingers in the background is stopped:
 # a half-alive primed browser takes the page the app later opens and shows a New Tab instead.
 Close-WinsGently @("msedge", "chrome")
-$waitUntil = (Get-Date).AddSeconds(15)
+$waitUntil = (Get-Date).AddSeconds(25)
 while ((Get-Date) -lt $waitUntil -and (Get-Process msedge, chrome -ErrorAction SilentlyContinue)) { Start-Sleep -Seconds 1 }
-Get-Process msedge, chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-Start-Sleep -Seconds 2
+$left = Get-Process msedge, chrome -ErrorAction SilentlyContinue
+if ($left) {
+  Log "stopping leftover browsers: $(($left | ForEach-Object ProcessName) -join ',')"
+  $left | Stop-Process -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 2
+}
+# A stopped Chrome would otherwise greet the app's launch with "Restore pages?" and park the
+# page it was given behind a New Tab: its profile is told the last exit was clean.
+$pref = Join-Path $chromeUserData "Default\Preferences"
+if (Test-Path $pref) {
+  try {
+    $j = Get-Content $pref -Raw | ConvertFrom-Json
+    $j.profile.exit_type = "Normal"
+    ($j | ConvertTo-Json -Depth 100 -Compress) | Set-Content -Encoding utf8 $pref
+    Log "Chrome's profile told the last exit was clean"
+  } catch { Log "Chrome's Preferences not patched: $_" }
+}
 
 $p = $null
 $psi = New-Object System.Diagnostics.ProcessStartInfo
