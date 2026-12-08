@@ -173,7 +173,9 @@ Click ($r.L + 21) ($r.T + 40)   # the Tasks menu title
 $mr = New-Object LW+RECT
 if ([LW]::FindUntitled($p.Id, [ref]$mr) -eq [IntPtr]::Zero) { throw "the Tasks menu didn't open" }
 Snap "02-tasks-menu-open"
-Click ($mr.L + 40) ($mr.B - 14)   # Exit, the last item
+$ws.SendKeys("{END}")     # the last item: Exit
+Start-Sleep -Milliseconds 300
+$ws.SendKeys("{ENTER}")
 Wait-Exit $p 15 "Tasks->Exit"
 Log "PASS 4a: the menu's Exit quits"
 
@@ -195,9 +197,11 @@ Click ($r.L + 204) ($r.T + 40)   # the Help menu title
 $mr = New-Object LW+RECT
 if ([LW]::FindUntitled($p.Id, [ref]$mr) -eq [IntPtr]::Zero) { throw "the Help menu didn't open" }
 Snap "04-help-menu-open"
-# Browser extension sits under Check for updates; About SDM, Tell a friend and
-# Support SDM come after it, past a separator.
-Click ($mr.L + 60) ($mr.B - 90)
+# From no highlight, Up wraps to the bottom: Support SDM, Tell a friend, About SDM,
+# then Browser extension (past the separator).
+$ws.SendKeys("{UP 4}")
+Start-Sleep -Milliseconds 300
+$ws.SendKeys("{ENTER}")
 $pop = Wait-Win $p.Id "Add SDM to your browser" 10
 & $CapOwn -ProcessId $p.Id -Out (Join-Path $Shots "05-popup-from-help-menu.png")
 Log "PASS 2b: Help -> Browser extension opens the offer"
