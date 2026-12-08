@@ -58,12 +58,13 @@ function Serve-Once([int]$ms) {
   }
 }
 
-# ---- Install 1.0.0 silently.
+# ---- Install 1.0.0 silently (PrivilegesRequired=lowest: per-user, under %LOCALAPPDATA%).
 Log "installing SDM 1.0.0 from $Setup"
-& $Setup /VERYSILENT /SUPPRESSMSGBOXES /NORESTART | Out-Null
-$Exe = "C:\Program Files\SDM\sdm.exe"
-if (-not (Test-Path $Exe)) { throw "1.0.0 didn't install to $Exe" }
-Log "installed"
+Start-Process $Setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/LOG=$Work\install.log" -Wait
+$Exe = @("$env:LOCALAPPDATA\Programs\SDM\sdm.exe", "C:\Program Files\SDM\sdm.exe") |
+  Where-Object { Test-Path $_ } | Select-Object -First 1
+if (-not $Exe) { Get-Content "$Work\install.log" -Tail 20; throw "1.0.0 didn't install" }
+Log "installed at $Exe"
 
 # ---- Its own data folder: nothing else asks (language, helpers, extension offer off).
 $data = Join-Path $Work "data"

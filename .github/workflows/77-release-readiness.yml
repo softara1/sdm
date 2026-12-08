@@ -42,15 +42,18 @@ jobs:
         shell: pwsh
         working-directory: sdm
         run: |
-          & .\target\dist\SDM-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART | Out-Null
-          if (-not (Test-Path 'C:\Program Files\SDM\sdm.exe')) { throw 'the install failed' }
-          Get-Item 'C:\Program Files\SDM\sdm.exe' | Select-Object FullName,Length
+          Start-Process .\target\dist\SDM-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG=..\capture\install.log' -Wait
+          # PrivilegesRequired=lowest: a silent install is per-user, under %LOCALAPPDATA%.
+          $exe = @("$env:LOCALAPPDATA\Programs\SDM\sdm.exe", 'C:\Program Files\SDM\sdm.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $exe) { Get-Content ..\capture\install.log -Tail 20; throw 'the install failed' }
+          "SDM_EXE=$exe" | Out-File -Append $env:GITHUB_ENV
+          Get-Item $exe | Select-Object FullName,Length
       - name: X, Alt+F4, menu Exit quit; the offer shows once
         shell: pwsh
         working-directory: sdm
         run: |
           New-Item -ItemType Directory -Force ..\capture\close | Out-Null
-          .\tools\lab\close-live.ps1 -Exe 'C:\Program Files\SDM\sdm.exe' -Shots ..\capture\close
+          .\tools\lab\close-live.ps1 -Exe $env:SDM_EXE -Shots ..\capture\close
       - name: The close choice's integration test (off-screen copies)
         shell: pwsh
         working-directory: sdm
