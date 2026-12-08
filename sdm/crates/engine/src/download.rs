@@ -67,6 +67,8 @@ const SHED_RATIO: u64 = 4;
 const SHED_LEFT: Duration = Duration::from_secs(2);
 /// A response that delivers nothing for this long is reconnected (see `receive`).
 const STALL_RECONNECT: Duration = Duration::from_secs(4);
+/// Reconnects in a row that brought no data before a silent server counts as failing.
+const MAX_SILENT_RECONNECTS: u32 = 5;
 /// A download starts with one connection per this many bytes (at most `max_connections`).
 const INITIAL_PIECE: u64 = 64 * 1024;
 /// A pending connection is taken over after this many first-byte times of the probe (and never
@@ -2789,6 +2791,9 @@ async fn worker(ctx: Arc<Ctx>, id: WorkerId, mut first: Option<Body>) -> Result<
     let mut failures = 0u32;
     // Bytes this connection had received at its last failure: progress since resets the budget.
     let mut at_last_failure = 0u64;
+    // Same for reconnects after a shed or a stall (`SlowConnection`).
+    let mut at_last_slow = 0u64;
+    let mut silent_reconnects = 0u32;
     loop {
         if ctx.cancel.is_cancelled() {
             return Err(Error::Cancelled);
@@ -2867,8 +2872,21 @@ async fn worker(ctx: Arc<Ctx>, id: WorkerId, mut first: Option<Body>) -> Result<
                 }
                 // Shed: reconnect at once for the rest of the segment (not a failure).
                 if matches!(e, Error::SlowConnection) {
-                    ctx.shared.event(format!("Connection {}: {e}", id + 1));
-                    continue;
+                    // Reconnecting at once is free while the connection gets data in between;
+                    // a server that stays silent (nothing received since the last reconnect)
+                    // is cut off after MAX_SILENT_RECONNECTS and then fails like any error
+                    // (retry budget, backoff).
+                    let mut got = 0;
+                    ctx.shared.conn(id, |c| got = c.downloaded);
+                    if got > at_last_slow {
+                        silent_reconnects = 0;
+                    }
+                    at_last_slow = got;
+                    silent_reconnects += 1;
+                    if silent_reconnects <= MAX_SILENT_RECONNECTS {
+                        ctx.shared.event(format!("Connection {}: {e}", id + 1));
+                        continue;
+                    }
                 }
                 let (working, receiving) = ctx
                     .shared

@@ -1,0 +1,41 @@
+name: cargotest
+# rev: 1
+# Full cargo test suite of the SDM workspace on the Windows runner (log + summary artifact).
+on:
+  push:
+    paths:
+      - '.github/workflows/76-cargotest.yml'
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sdm/target
+          key: rs-test-${{ runner.os }}-${{ hashFiles('sdm/Cargo.lock') }}
+          restore-keys: rs-test-${{ runner.os }}-
+      - name: Tools
+        shell: pwsh
+        run: |
+          choco install nasm -y --no-progress
+          "C:\Program Files\NASM" | Out-File -Append $env:GITHUB_PATH
+          rustup update stable; rustc --version
+      - name: cargo test
+        shell: pwsh
+        working-directory: sdm
+        continue-on-error: true
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          New-Item -ItemType Directory -Force ..\capture | Out-Null
+          cargo test --workspace --no-default-features --no-fail-fast 2>&1 | Tee-Object ..\capture\cargotest.log | Select-Object -Last 5
+          Select-String -Path ..\capture\cargotest.log -Pattern '^test result:|FAILED|failed|panicked' | ForEach-Object { $_.Line } | Out-File ..\capture\summary.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cargotest
+          path: capture
