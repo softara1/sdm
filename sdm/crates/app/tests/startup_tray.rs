@@ -14,7 +14,7 @@ use std::path::Path;
 use std::process::{Child, Command};
 use std::time::{Duration, Instant};
 
-const APP: &str = env!("CARGO_BIN_EXE_misterdownloadmanager");
+const APP: &str = env!("CARGO_BIN_EXE_sdm");
 /// The main window's title (main.rs MAIN_TITLE).
 const MAIN: &str = concat!("SDM ", env!("CARGO_PKG_VERSION"));
 
