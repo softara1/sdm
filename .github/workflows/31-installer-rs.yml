@@ -309,3 +309,4 @@ jobs:
 # upgrade-proof: log the over-install
 # upgrade-proof repeat 2: is the over-install result stable
 # upgrade-proof: data-file preservation checks
+# retest v1.0.1 (Edge ID)
