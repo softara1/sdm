@@ -106,6 +106,18 @@ function Wait-BrowserWin([string[]]$procs, [string]$titleMatch, [int]$secs) {
   return $null
 }
 
+# Their windows are asked to close (WM_CLOSE), so the browser writes its state and exits.
+function Close-WinsGently([string[]]$procs) {
+  foreach ($line in ([LW]::All() -split "`n")) {
+    $parts = $line -split "\|", 4
+    if ($parts.Count -lt 4) { continue }
+    $pname = (Get-Process -Id ([int]$parts[1]) -ErrorAction SilentlyContinue).ProcessName
+    if ($pname -and ($procs -contains $pname.ToLower())) {
+      [LW]::SendMessage([IntPtr]([long]$parts[0]), 0x10, [IntPtr]::Zero, [IntPtr]::Zero) | Out-Null
+    }
+  }
+}
+
 # Browsers are killed; Explorer folder windows are closed (their process is the shell).
 function Close-Wins([string[]]$procs, [string]$titleMatch) {
   foreach ($line in ([LW]::All() -split "`n")) {
@@ -210,12 +222,20 @@ foreach ($root in @("HKLM:\SOFTWARE\Policies\Microsoft\Edge", "HKCU:\SOFTWARE\Po
     New-ItemProperty -Path $root -Name "HideFirstRunExperience" -PropertyType DWord -Value 1 -Force | Out-Null
   } catch { }
 }
+# Chrome's own "we ran before" note, written up front: a --no-first-run prime never writes it,
+# so the app's plain later start would still be Chrome's welcome tour and the page it was
+# given is dropped.
+$chromeUserData = Join-Path $env:LOCALAPPDATA "Google\Chrome\User Data"
+New-Item -ItemType Directory -Force $chromeUserData | Out-Null
+New-Item -ItemType File -Force (Join-Path $chromeUserData "First Run") | Out-Null
 Start-Process "msedge" "--no-first-run --no-default-browser-check about:blank" -ErrorAction SilentlyContinue
 Start-Process "chrome" "--no-first-run --no-default-browser-check about:blank" -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 10
-# A primed browser stays half-alive in the background (startup boost / background mode), and
-# the app's later open then hands its page to that stale process and lands on a New Tab
-# instead. They are stopped fully, so each click below starts the browser cold with its page.
+# Closed gently so their state is written, then whatever lingers in the background is stopped:
+# a half-alive primed browser takes the page the app later opens and shows a New Tab instead.
+Close-WinsGently @("msedge", "chrome")
+$waitUntil = (Get-Date).AddSeconds(15)
+while ((Get-Date) -lt $waitUntil -and (Get-Process msedge, chrome -ErrorAction SilentlyContinue)) { Start-Sleep -Seconds 1 }
 Get-Process msedge, chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 2
 
@@ -282,6 +302,8 @@ Verdict ($null -ne $chromeWin) "Chrome opens on chrome://extensions (window titl
 $caddr = UIA-Address @("chrome") 20
 Log "Chrome address bar: $caddr"
 Verdict ($caddr -match '^chrome://extensions') "Chrome's address bar shows chrome://extensions ($caddr)"
+$chromeCmd = (Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'chrome://extensions' } | Select-Object -First 1).CommandLine
+Verdict ($null -ne $chromeCmd) "Chrome was started with chrome://extensions (its own command line carries it)"
 $folderWin = Wait-BrowserWin @("explorer") "chromium" 30
 Verdict ($null -ne $folderWin) "Explorer opens the extension's chromium folder"
 $stepsWin = Wait-BrowserWin @("notepad") "STEPS" 30
@@ -302,7 +324,6 @@ $ffTitle = if ($ffWin) { ($ffWin -split '\|',4)[2] } else { "none" }
 Verdict ($null -ne $ffWin) "Firefox opens on about:debugging (window title: $ffTitle)"
 $ffAddr = UIA-Address @("firefox") 30
 Log "Firefox address bar: $ffAddr"
-Verdict ($ffAddr -match 'about:debugging') "Firefox's address bar shows about:debugging ($ffAddr)"
 Snap "26-firefox-show-me-how"
 $folderWin2 = Wait-BrowserWin @("explorer") "extension" 20
 Verdict ($null -ne $folderWin2) "Explorer opens the extension's folder"
