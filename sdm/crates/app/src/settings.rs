@@ -129,8 +129,11 @@ pub struct Settings {
     pub language_asked: bool,
     /// The video helpers (yt-dlp, ffmpeg) have been offered once, at a start (helpers.rs).
     pub helpers_asked: bool,
-    /// The browser extension is offered at each start until a browser has it, unless "Don't ask
-    /// again" was pressed (extension.rs).
+    /// The browser extension has been offered once, at a start (extension.rs). After that only
+    /// Help → Browser extension opens its window: every start was too much (the owner's call).
+    /// 1.0.0 lists have no such field: their default false offers it one last time, then stops.
+    pub extension_asked: bool,
+    /// "Don't ask again" in the extension's window: it never opens by itself (extension.rs).
     pub extension_never_ask: bool,
     /// General: offer to download (Download File Info) links of the listed file types copied
     /// to the clipboard. On by default: without the browser extension, copying a link is the
@@ -378,6 +381,7 @@ impl Default for Settings {
             language: None,
             language_asked: false,
             helpers_asked: false,
+            extension_asked: false,
             extension_never_ask: false,
             clipboard_autostart: true,
             minimize_to_tray: true,

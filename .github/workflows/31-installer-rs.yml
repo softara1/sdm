@@ -1,5 +1,5 @@
 name: installer-rs
-# rev: v6-edge-store-page
+# rev: v7-x-close-and-popup-once
 # Builds SDM's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # for the record.
 on:

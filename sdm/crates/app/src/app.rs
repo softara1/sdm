@@ -56,6 +56,9 @@ enum Cmd {
     CheckUpdates,
     About,
     TellFriend,
+    /// Help → Browser extension: the extension's offer window, on demand (it opens by itself
+    /// once after the install only).
+    BrowserExtension,
     /// Help → Support SDM: the creator's GitHub Sponsors page in the browser.
     Support,
     Exit,
@@ -5291,6 +5294,11 @@ impl App {
                 }
             }
             Cmd::About => self.about = Some(crate::help::About::new()),
+            Cmd::BrowserExtension => {
+                if self.extension.is_none() {
+                    self.extension = Some(crate::extension::Extension::new());
+                }
+            }
             Cmd::Support => crate::help::support(),
             Cmd::TellFriend => {
                 if self.tell_friend.is_none() {
@@ -5827,6 +5835,8 @@ impl App {
                 I("&Report a problem", Cmd::ReportProblem, true, false),
                 Sep,
                 I("Check for &updates...", Cmd::CheckUpdates, true, false),
+                // The window offered once after the install, opened by hand from here.
+                I("&Browser extension...", Cmd::BrowserExtension, true, false),
                 Sep,
                 I("&About SDM", Cmd::About, true, false),
                 I("Tell a &friend", Cmd::TellFriend, true, false),
@@ -7919,14 +7929,19 @@ impl App {
         {
             self.shown_existing = None;
         }
-        // Then the browser extension, once per start until a browser has it (extension.rs).
+        // Then the browser extension, offered once after the install (the owner's call: every
+        // start was too much). Help → Browser extension opens it again; a browser that already
+        // has it, or "Don't ask again", never sees it (worth_asking).
         if self.lang_picker.is_none()
             && self.helpers.is_none()
             && self.settings.language_asked
+            && !self.settings.extension_asked
             && !self.extension_weighed
         {
             self.extension_weighed = true;
             if crate::extension::worth_asking(&self.settings) {
+                self.settings.extension_asked = true;
+                self.dirty = true;
                 self.extension = Some(crate::extension::Extension::new());
             }
         }

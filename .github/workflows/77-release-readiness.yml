@@ -1,0 +1,83 @@
+name: release-readiness
+# rev: v1-x-close-popup-once-update-alert
+# The owner's pre-release checks for v1.0.1, all on a real Windows desktop, all with
+# screenshots: the main window's X (and Alt+F4, and Tasks -> Exit) quits for good; the
+# browser-extension offer shows once after the install and only from Help -> Browser
+# extension after that; the real 1.0.0 raises the update window for a 1.0.1 feed; and the
+# Update now machinery passes its end-to-end scenarios. Nothing here publishes anything.
+on:
+  push:
+    paths:
+      - '.github/workflows/77-release-readiness.yml'
+jobs:
+  checks:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sdm/target
+          key: rs-${{ runner.os }}-${{ hashFiles('sdm/Cargo.lock') }}
+          restore-keys: rs-${{ runner.os }}-
+      - name: Tools
+        shell: pwsh
+        run: |
+          choco install nasm innosetup -y --no-progress
+          "C:\Program Files\NASM" | Out-File -Append $env:GITHUB_PATH
+          rustup update stable; rustc --version
+          python --version
+      - name: Build programs and the installer
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo build --release -p mdm-app -p mdm-nmhost -p mdm-cli -p mdm-mcp --no-default-features 2>&1 | Select-Object -Last 8
+          .\tools\installer\build.ps1 -NoBuild
+          Get-ChildItem target\dist | Select-Object Name,Length
+      - name: Install this build silently
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          & .\target\dist\SDM-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART | Out-Null
+          if (-not (Test-Path 'C:\Program Files\SDM\sdm.exe')) { throw 'the install failed' }
+          Get-Item 'C:\Program Files\SDM\sdm.exe' | Select-Object FullName,Length
+      - name: X, Alt+F4, menu Exit quit; the offer shows once
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          New-Item -ItemType Directory -Force ..\capture\close | Out-Null
+          .\tools\lab\close-live.ps1 -Exe 'C:\Program Files\SDM\sdm.exe' -Shots ..\capture\close
+      - name: The close choice's integration test (off-screen copies)
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          cargo test --release -p mdm-app --test close_without_tray -- --ignored 2>&1 | Select-Object -Last 12
+      - name: Build the Update now test variant
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo build --release -p mdm-app --features test-update -p mdm-labserver 2>&1 | Select-Object -Last 8
+      - name: Update now, end to end (fake releases, throwaway keys)
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          .\tools\lab\update\upd-win.ps1 -Exe target\release\sdm.exe -Server target\release\labserver.exe -Only good,bad-hash,other-key -Shots -ShotDir ..\capture\update
+      - name: The real 1.0.0 raises the update window for 1.0.1
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          New-Item -ItemType Directory -Force ..\capture\alert | Out-Null
+          Invoke-WebRequest https://github.com/softara1/sdm/releases/download/v1.0.0/SDM-setup.exe -OutFile ..\capture\SDM-1.0.0-setup.exe
+          Get-Process | Where-Object { $_.ProcessName -match '^(sdm|sdmmanager)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          .\tools\lab\upd-alert.ps1 -Setup ..\capture\SDM-1.0.0-setup.exe -Shots ..\capture\alert
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: readiness
+          path: capture/
+          retention-days: 7

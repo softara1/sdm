@@ -4735,6 +4735,9 @@ menu	C&ustomize URL List...	ت&خصيص قائمة URL...
 #. & marks the keyboard shortcut letter: keep one & before a letter of the translation
 #. the trailing ... means it opens a window: keep it
 menu	Check for &updates...	التحقق من ال&تحديثات...
+#. Help menu: opens the window that adds SDM's extension to the browser (offered once after
+#. the install, opened by hand from here)
+menu	&Browser extension...	إضافة &المتصفح...
 #. menu command in the main window
 #. View → Theme: SDM's own look, the default (IDM's layout, Windows 11's controls)
 menu	Classic	كلاسيكي
