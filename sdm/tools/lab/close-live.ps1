@@ -206,10 +206,10 @@ $pop = Wait-Win $p.Id "Add SDM to your browser" 10
 & $CapOwn -ProcessId $p.Id -Out (Join-Path $Shots "05-popup-from-help-menu.png")
 Log "PASS 2b: Help -> Browser extension opens the offer"
 $r = $pop[1]
-# Close it: its Close button first, its X as a fallback, up to 3 tries each way.
+# Close it: its Close button first, its X as a fallback, up to 3 tries.
 $closed = $false
-foreach ($pt in @(@($r.R - 40, $r.B - 20), @($r.R - 14, $r.T + 12), @($r.R - 40, $r.B - 20))) {
-  Click $pt[0] $pt[1]
+foreach ($try in 0,1,2) {
+  if ($try -eq 1) { Click ($r.R - 14) ($r.T + 12) } else { Click ($r.R - 40) ($r.B - 20) }
   if (No-Win $p.Id "Add SDM to your browser" 3) { $closed = $true; break }
 }
 if (-not $closed) { Snap "FAIL-offer-open"; throw "the offer didn't close" }
