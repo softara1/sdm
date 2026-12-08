@@ -51,3 +51,4 @@ jobs:
           path: capture
 # retest v1.0.1 (Edge ID)
 # final v1.0.1 protocol (engine fix + cap)
+# final protocol round 2 (installer wait fix)
