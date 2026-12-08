@@ -1,5 +1,5 @@
 name: cargotest
-# rev: 2
+# rev: 3-x-close-key-popup
 # Full cargo test suite of the SDM workspace on the Windows runner (log + summary artifact).
 on:
   push:
