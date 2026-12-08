@@ -121,23 +121,19 @@ mod tests {
         assert_eq!(store_page().is_some(), store_id().is_some());
     }
 
-    /// The store's copy and the app folder's (unpacked) both reach the host: the manifests'
-    /// allowed_origins and the host's own caller check are this list.
+    /// The Edge Add-ons copy and the app folder's (unpacked) both reach the host: the manifests'
+    /// allowed_origins and the host's own caller check are this list. A placeholder (the Chrome
+    /// Web Store's, Opera's) is not served.
     #[test]
     fn store_and_unpacked_both_served() {
-        assert_eq!(STORE_ID, "ejoleppdfgjdndddcjoehopknmlglojp");
+        assert_eq!(OTHER_STORE_IDS[0], "bgpdkmlkdlafombhkbgdghfaonaalaio");
         assert_eq!(UNPACKED_ID, "pmneafheldfcmgldmoofehmlghhgfnjl");
         let ids = chromium_ids();
         assert!(
-            ids.contains(&UNPACKED_ID) && ids.contains(&STORE_ID),
+            ids.contains(&UNPACKED_ID) && ids.contains(&OTHER_STORE_IDS[0]),
             "{ids:?}"
         );
-        assert_eq!(
-            store_page().as_deref(),
-            Some(
-                "https://chromewebstore.google.com/detail/sudan-download-manager/ejoleppdfgjdndddcjoehopknmlglojp"
-            )
-        );
+        assert!(!ids.contains(&STORE_ID) && !ids.contains(&OTHER_STORE_IDS[1]));
     }
 
     #[test]

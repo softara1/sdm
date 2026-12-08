@@ -1089,13 +1089,13 @@ mod tests {
         assert_eq!(bundle_of(std::path::Path::new("/usr/bin/nmhost")), None);
     }
 
-    /// The Chrome Web Store's copy and the app folder's (unpacked) both connect, and both are
+    /// The Edge Add-ons copy and the app folder's (unpacked) both connect, and both are
     /// served: the manifest's allowed_origins and the host's own caller check agree.
     #[test]
     fn store_and_unpacked_extensions_both_allowed() {
         let manifest = chromium_manifest(&this_program().unwrap());
         for id in [
-            "ejoleppdfgjdndddcjoehopknmlglojp",
+            "bgpdkmlkdlafombhkbgdghfaonaalaio",
             "pmneafheldfcmgldmoofehmlghhgfnjl",
         ] {
             let o = format!("chrome-extension://{id}/");
