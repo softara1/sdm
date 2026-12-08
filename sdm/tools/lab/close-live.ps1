@@ -47,6 +47,18 @@ public static class LW {
     }, IntPtr.Zero);
     rect = fr; return found;
   }
+  public static IntPtr FindUntitled(uint pid, out RECT rect) {
+    IntPtr found = IntPtr.Zero; RECT fr = new RECT();
+    EnumWindows((h, l) => {
+      uint p; GetWindowThreadProcessId(h, out p);
+      if (p == pid && IsWindowVisible(h)) {
+        var sb = new StringBuilder(512); GetWindowText(h, sb, 512);
+        if (sb.Length == 0) { found = h; GetWindowRect(h, out fr); return false; }
+      }
+      return true;
+    }, IntPtr.Zero);
+    rect = fr; return found;
+  }
 }
 "@
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
@@ -145,15 +157,17 @@ if (-not (No-Win $p.Id "Add SDM to your browser" 5)) { throw "the offer didn't c
 if ($p.HasExited) { throw "closing the offer quit SDM" }
 Log "the offer closed; SDM runs on"
 
-# ---- Tasks -> Exit quits (the menu's own quit command).
+# ---- Tasks -> Exit quits (the menu's own quit command). Real clicks: Alt+letters
+# reach SDM as plain keys (Alt+T opens the torrent dialog), so click the menu title,
+# then the last item (Exit). Menus are untitled windows.
 $main = Wait-Win $p.Id "Sudan Download Manager"
 [LW]::SetForegroundWindow($main[0]) | Out-Null
-$ws.AppActivate($p.Id) | Out-Null
-Start-Sleep -Milliseconds 500
-$ws.SendKeys("%t")   # Tasks menu
-Start-Sleep -Milliseconds 900
+$r = $main[1]
+Click ($r.L + 21) ($r.T + 40)   # the Tasks menu title
+$mr = New-Object LW+RECT
+if ([LW]::FindUntitled($p.Id, [ref]$mr) -eq [IntPtr]::Zero) { throw "the Tasks menu didn't open" }
 Snap "02-tasks-menu-open"
-$ws.SendKeys("e")    # &Exit
+Click ($mr.L + 40) ($mr.B - 14)   # Exit, the last item
 Wait-Exit $p 15 "Tasks->Exit"
 Log "PASS 4a: the menu's Exit quits"
 
@@ -167,14 +181,17 @@ if (-not (No-Win $p.Id "Add SDM to your browser" 8)) {
 & $CapOwn -ProcessId $p.Id -Out (Join-Path $Shots "03-second-start-no-popup.png")
 Log "PASS 2: no offer at the second start"
 
-# ---- Help -> Browser extension opens it by hand.
+# ---- Help -> Browser extension opens it by hand. Real clicks on the menu.
+$main = Wait-Win $p.Id "Sudan Download Manager"
 [LW]::SetForegroundWindow($main[0]) | Out-Null
-$ws.AppActivate($p.Id) | Out-Null
-Start-Sleep -Milliseconds 500
-$ws.SendKeys("%h")   # Help menu
-Start-Sleep -Milliseconds 900
+$r = $main[1]
+Click ($r.L + 204) ($r.T + 40)   # the Help menu title
+$mr = New-Object LW+RECT
+if ([LW]::FindUntitled($p.Id, [ref]$mr) -eq [IntPtr]::Zero) { throw "the Help menu didn't open" }
 Snap "04-help-menu-open"
-$ws.SendKeys("b")    # &Browser extension...
+# Browser extension sits under Check for updates; About SDM, Tell a friend and
+# Support SDM come after it, past a separator.
+Click ($mr.L + 60) ($mr.B - 97)
 $pop = Wait-Win $p.Id "Add SDM to your browser" 10
 & $CapOwn -ProcessId $p.Id -Out (Join-Path $Shots "05-popup-from-help-menu.png")
 Log "PASS 2b: Help -> Browser extension opens the offer"
