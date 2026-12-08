@@ -1,9 +1,10 @@
-//! The close button follows Options' close-to-tray choice and the icon the shell really shows:
-//! off quits; on hides; on with no visible icon minimizes to the taskbar instead (downloads
-//! continue, and the window stays reachable); with no tray at all it quits, as ever. The real app,
-//! off the screens, with data folders of its own; a tray object whose visibility
-//! SDM_TEST_TRAY_VISIBLE decides, or no tray object. Windows only (WM_CLOSE), so it runs on
-//! request:
+//! The close button follows Options' keep-running choice and the icon the shell really shows:
+//! off (the default) quits; on hides; on with no visible icon minimizes to the taskbar instead
+//! (downloads continue, and the window stays reachable); with no tray at all it quits, as ever.
+//! A 1.0.0 list (close_to_tray on by default there) quits too: the old field is not carried
+//! over. The real app, off the screens, with data folders of its own; a tray object whose
+//! visibility SDM_TEST_TRAY_VISIBLE decides, or no tray object. Windows only (WM_CLOSE), so it
+//! runs on request:
 //! `cargo test -p mdm-app --test close_without_tray -- --ignored`.
 
 #![cfg(windows)]
@@ -97,14 +98,14 @@ fn env_no_tray<'a>(cmd: &'a mut Command, data: &Path) -> &'a mut Command {
     cmd.env("SDM_DATA_DIR", data).env("SDM_OFFSCREEN", "1")
 }
 
-/// A data folder whose first start asks nothing and checks nothing, with the close-to-tray
+/// A data folder whose first start asks nothing and checks nothing, with the keep-running
 /// choice set.
-fn data(dir: &Path, name: &str, close_to_tray: bool) -> PathBuf {
+fn data(dir: &Path, name: &str, keep_running_on_close: bool) -> PathBuf {
     let data = dir.join(name);
     std::fs::create_dir_all(&data).unwrap();
     let settings = serde_json::json!({
         "update_check": false, "helpers_asked": true, "language_asked": true,
-        "extension_never_ask": true, "close_to_tray": close_to_tray,
+        "extension_never_ask": true, "keep_running_on_close": keep_running_on_close,
         "language": "en",
         "torrent_dht": false, "torrent_lsd": false, "torrent_upnp": false,
         "torrent_incoming": false,
@@ -173,6 +174,32 @@ fn closing_follows_the_option_and_the_tray_icon() {
     let status = wait_exit(&mut app, Duration::from_secs(20));
     assert!(status.success(), "{status}");
     assert!(log(&data1).contains("close: quitting"), "{}", log(&data1));
+
+    // A 1.0.0 list: its close_to_tray (on by default there) is not carried over, so its ×
+    // quits too.
+    let data_old = dir.path().join("old-list");
+    std::fs::create_dir_all(&data_old).unwrap();
+    std::fs::write(
+        data_old.join("downloads.json"),
+        serde_json::json!({ "next_id": 1, "items": [], "version": 2, "settings": {
+            "update_check": false, "helpers_asked": true, "language_asked": true,
+            "extension_never_ask": true, "close_to_tray": true, "language": "en",
+            "torrent_dht": false, "torrent_lsd": false, "torrent_upnp": false,
+            "torrent_incoming": false,
+        }})
+        .to_string(),
+    )
+    .unwrap();
+    let mut app = Process(env(&mut Command::new(APP), &data_old, true).spawn().unwrap());
+    wait_for(&mut app, &data_old, "tray icon shown", wait);
+    assert!(close_main(app.id()), "no main window to close");
+    let status = wait_exit(&mut app, Duration::from_secs(20));
+    assert!(status.success(), "{status}");
+    assert!(
+        log(&data_old).contains("close: quitting"),
+        "{}",
+        log(&data_old)
+    );
 
     // The option on and the icon there: closing hides it, and /exit still quits.
     let data2 = data(dir.path(), "on", true);

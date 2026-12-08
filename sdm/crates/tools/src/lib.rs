@@ -25,9 +25,12 @@ use sha2::{Digest, Sha256};
 
 /// yt-dlp's release signing key, from its repository (`public.key`).
 const YTDLP_KEY: &str = include_str!("../keys/yt-dlp.asc");
-/// SDM's release signing key (Ed25519, fingerprint
-/// 5826D399249DE856EA087D802E293C28E8A69D74): release.yml signs each release's SHA256SUMS.txt
-/// with it (the SDM_RELEASE_KEY secret), and SDM updates itself only from a list it signed.
+/// SDM's own release signing key (Ed25519, fingerprint
+/// C84C3AECE6E5CD879B40A9584AAF5BC236D76935), made for SDM 1.0.1 (1.0.0 pinned the upstream
+/// fork's key, whose private half the team never had, so no SDM release could ever be signed
+/// with it). The private half is in the team's vault, never in the repository: each release's
+/// SHA256SUMS.txt is signed with it at release time, and SDM updates itself only from a list
+/// it signed.
 const SDM_KEY: &str = include_str!("../keys/mdm-release.asc");
 /// Where releases come from.
 const RELEASES: &str = "https://api.github.com/repos/yt-dlp/yt-dlp/releases/latest";

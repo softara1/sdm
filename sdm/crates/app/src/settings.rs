@@ -141,9 +141,10 @@ pub struct Settings {
     /// maintainer's choice), for existing lists too. Only where a tray shows SDM's icon.
     pub minimize_to_tray: bool,
     /// General: closing the main window keeps SDM running, hidden in the notification area (else
-    /// closing quits). On by default, for existing lists too, in every copy. Only where a tray
-    /// shows SDM's icon.
-    pub close_to_tray: bool,
+    /// closing quits). OFF by default: the × closes SDM for good, as any window's does, and only a
+    /// user who asks otherwise keeps it running (1.0.0's `close_to_tray` defaulted on and is not
+    /// carried over: its × looked like a minimize). Only where a tray shows SDM's icon.
+    pub keep_running_on_close: bool,
     pub mv2_extensions: bool,
     pub advanced_integration: bool,
     /// General: "Capture downloads from the following browsers" (name, on).
@@ -380,7 +381,7 @@ impl Default for Settings {
             extension_never_ask: false,
             clipboard_autostart: true,
             minimize_to_tray: true,
-            close_to_tray: true,
+            keep_running_on_close: false,
             mv2_extensions: true,
             advanced_integration: true,
             browsers: BROWSERS.iter().map(|b| (b.to_string(), true)).collect(),
@@ -1317,16 +1318,19 @@ pub(crate) mod sealed {
         }
 
         #[test]
-        fn the_close_button_keeps_mdm_running_unless_told_otherwise() {
+        fn the_close_button_quits_unless_told_otherwise() {
             let s: crate::settings::Settings =
                 serde_json::from_value(serde_json::json!({})).unwrap();
-            assert!(
-                s.close_to_tray,
-                "a list from before the option goes on hiding"
-            );
+            assert!(!s.keep_running_on_close, "a fresh list closes for good");
+            // 1.0.0's close_to_tray (default on) is not carried over: its × looked like a
+            // minimize, so the × closes unless the user asks otherwise again.
             let s: crate::settings::Settings =
-                serde_json::from_value(serde_json::json!({ "close_to_tray": false })).unwrap();
-            assert!(!s.close_to_tray);
+                serde_json::from_value(serde_json::json!({ "close_to_tray": true })).unwrap();
+            assert!(!s.keep_running_on_close);
+            let s: crate::settings::Settings =
+                serde_json::from_value(serde_json::json!({ "keep_running_on_close": true }))
+                    .unwrap();
+            assert!(s.keep_running_on_close);
         }
     }
 }

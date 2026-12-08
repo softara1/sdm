@@ -3098,14 +3098,15 @@ impl App {
             };
             self.run(cmd, None, ctx);
         }
-        // Closing hides the window in the tray; downloads and queues go on. With no icon the shell
-        // shows (Windows, macOS: a tray that exists but says it has none) the window goes to the
-        // taskbar or the Dock instead: still reachable, downloads still going. Everywhere else
-        // closing closes, as any window's does: Options' "Keep running when closing the window"
-        // off, no tray at all, or Linux with no tray host (#59: a hidden window couldn't come
-        // back, and one that merely minimized could never be closed).
+        // With Options' "Keep running when closing the window" on, closing hides the window in
+        // the tray; downloads and queues go on. With no icon the shell shows (Windows, macOS: a
+        // tray that exists but says it has none) the window goes to the taskbar or the Dock
+        // instead: still reachable, downloads still going. Everywhere else closing closes, as
+        // any window's does: the option off (the default), no tray at all, or Linux with no
+        // tray host (#59: a hidden window couldn't come back, and one that merely minimized
+        // could never be closed).
         if !self.exiting && ctx.input(|i| i.viewport().close_requested()) {
-            let keep = self.tray.is_some() && self.settings.close_to_tray;
+            let keep = self.tray.is_some() && self.settings.keep_running_on_close;
             if keep && self.tray_shown_now() {
                 tracing::info!("close: hidden to the notification area");
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);

@@ -489,7 +489,7 @@ impl OptionsDialog {
             // SDM's: the × hides the window in the notification area, or quits.
             (
                 210.0,
-                &mut s.close_to_tray,
+                &mut s.keep_running_on_close,
                 // i18n: checkbox: closing keeps SDM running, in the notification area when available or else the taskbar, instead of quitting
                 crate::i18n::mark("Keep running when closing the window"),
             ),
