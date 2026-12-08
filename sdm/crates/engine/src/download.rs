@@ -65,6 +65,8 @@ const FLUSH_HOLD_MAX: usize = 256 << 20;
 const SHED_GRACE: Duration = Duration::from_secs(2);
 const SHED_RATIO: u64 = 4;
 const SHED_LEFT: Duration = Duration::from_secs(2);
+/// A response that delivers nothing for this long is reconnected (see `receive`).
+const STALL_RECONNECT: Duration = Duration::from_secs(4);
 /// A download starts with one connection per this many bytes (at most `max_connections`).
 const INITIAL_PIECE: u64 = 64 * 1024;
 /// A pending connection is taken over after this many first-byte times of the probe (and never
@@ -3128,7 +3130,21 @@ async fn receive(
                 flush(ctx, id, &mut pos, &mut buf).await?;
                 return Err(Error::Cancelled);
             }
-            n = body.chunk() => n,
+            n = async {
+                // A connection that went silent while this server has shown it can deliver
+                // (some connection reached a real speed) is reconnected after STALL_RECONNECT,
+                // not left for the 30 s read timeout: a dropped or stalled slot rarely survives
+                // a new request either way, and waiting wastes this connection's share of the
+                // file (benchmark: three connections idle 12-30 s on a 200 MiB file).
+                if ctx.shared.best_speed.load(Ordering::Relaxed) > 0 {
+                    match tokio::time::timeout(STALL_RECONNECT, body.chunk()).await {
+                        Ok(r) => r,
+                        Err(_) => Err(Error::SlowConnection),
+                    }
+                } else {
+                    body.chunk().await
+                }
+            } => n,
         };
         let (ended, err) = match next {
             Ok(Some(mut chunk)) => {
