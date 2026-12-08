@@ -14,8 +14,8 @@ use std::process::{Child, Command, ExitStatus};
 use std::time::{Duration, Instant};
 
 const APP: &str = env!("CARGO_BIN_EXE_sdm");
-/// The main window's title (main.rs MAIN_TITLE).
-const MAIN: &str = concat!("SDM ", env!("CARGO_PKG_VERSION"));
+/// The main window's title (main.rs main_title, in English: the seeded list's language).
+const MAIN: &str = concat!("Sudan Download Manager ", env!("CARGO_PKG_VERSION"));
 
 /// The app, ended and reaped however the test leaves it (a failed assert too).
 struct Process(Child);

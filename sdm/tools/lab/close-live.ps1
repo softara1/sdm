@@ -146,7 +146,7 @@ if ($p.HasExited) { throw "closing the offer quit SDM" }
 Log "the offer closed; SDM runs on"
 
 # ---- Tasks -> Exit quits (the menu's own quit command).
-$main = Wait-Win $p.Id "SDM "
+$main = Wait-Win $p.Id "Sudan Download Manager"
 [LW]::SetForegroundWindow($main[0]) | Out-Null
 $ws.AppActivate($p.Id) | Out-Null
 Start-Sleep -Milliseconds 500
@@ -159,7 +159,7 @@ Log "PASS 4a: the menu's Exit quits"
 
 # ---- 2. Second start: the offer must NOT show again.
 $p = Launch $data
-$main = Wait-Win $p.Id "SDM "
+$main = Wait-Win $p.Id "Sudan Download Manager"
 if (-not (No-Win $p.Id "Add SDM to your browser" 8)) {
   & $CapOwn -ProcessId $p.Id -Out (Join-Path $Shots "FAIL-popup-again.png")
   throw "the offer showed AGAIN at the second start"
@@ -183,7 +183,7 @@ Click ($r.R - 14) ($r.T + 12)
 if (-not (No-Win $p.Id "Add SDM to your browser" 5)) { throw "the offer didn't close" }
 
 # ---- 3. The main window's X quits for good.
-$main = Wait-Win $p.Id "SDM "
+$main = Wait-Win $p.Id "Sudan Download Manager"
 $r = $main[1]
 Snap "06-before-X"
 Click ($r.R - 14) ($r.T + 12)
@@ -193,7 +193,7 @@ Log "PASS 3: X quits"
 
 # ---- 4b. Alt+F4 quits.
 $p = Launch $data
-$main = Wait-Win $p.Id "SDM "
+$main = Wait-Win $p.Id "Sudan Download Manager"
 [LW]::SetForegroundWindow($main[0]) | Out-Null
 $ws.AppActivate($p.Id) | Out-Null
 Start-Sleep -Milliseconds 500
@@ -207,7 +207,7 @@ Log "PASS 4b: Alt+F4 quits"
 Remove-Item -Recurse -Force $data
 Seed $data @{ keep_running_on_close = $true; extension_asked = $true }
 $p = Launch $data
-$main = Wait-Win $p.Id "SDM "
+$main = Wait-Win $p.Id "Sudan Download Manager"
 $r = $main[1]
 Click ($r.R - 14) ($r.T + 12)
 Start-Sleep -Seconds 2
