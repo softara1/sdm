@@ -20,9 +20,14 @@ function Log([string]$m) { Write-Host ("[{0,6:N1}s] {1}" -f ((Get-Date) - $scrip
 $script:t0 = Get-Date
 
 # ---- The fake "latest release" feed: 1.0.1, as the real release will look.
+# A hosts-file name, not an IP literal: 1.0.0's own DNS path resolves names through
+# getaddrinfo, and a name keeps the feed reachable whatever the DNS setting is.
 $feed = Join-Path $Work "feed"
 New-Item -ItemType Directory -Force $feed | Out-Null
-$base = "http://127.0.0.1:$Port"
+$feedHost = "sdm-feed.test"
+$hosts = "$env:WINDIR\System32\drivers\etc\hosts"
+Add-Content -Encoding ascii $hosts "`n127.0.0.1 $feedHost"
+$base = "http://${feedHost}:$Port"
 $latest = @{
   tag_name = "v1.0.1"
   published_at = "2026-12-08T12:00:00Z"
@@ -36,9 +41,10 @@ $latest = @{
 }
 $latest | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $feed "latest.json")
 
-# ---- Serve it on 127.0.0.1, answered inline between window polls (no jobs, no threads).
+# ---- Serve it locally, answered inline between window polls (no jobs, no threads).
+# The prefix takes any Host header: the feed's name is ours.
 $listener = New-Object System.Net.HttpListener
-$listener.Prefixes.Add("http://127.0.0.1:$Port/")
+$listener.Prefixes.Add("http://+:$Port/")
 $listener.Start()
 function Serve-Once([int]$ms) {
   $until = (Get-Date).AddMilliseconds($ms)
@@ -59,6 +65,13 @@ function Serve-Once([int]$ms) {
     $c.Response.Close()
   }
 }
+
+# ---- The feed must answer: fetch it through the listener before SDM is in the room.
+$wc = New-Object System.Net.WebClient
+$task = $wc.DownloadStringTaskAsync("$base/latest.json")
+while (-not $task.IsCompleted) { Serve-Once 300 }
+if ($task.Result -notmatch 'v1.0.1') { throw "the feed didn't answer its own check" }
+Log "feed answers at $base/latest.json"
 
 # ---- Install 1.0.0 silently (PrivilegesRequired=lowest: per-user, under %LOCALAPPDATA%).
 Log "installing SDM 1.0.0 from $Setup"
