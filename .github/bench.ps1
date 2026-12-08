@@ -29,8 +29,11 @@ function Shot($n){ try { $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds;
 function Dismiss-IdmDialogs {
   foreach ($e in $script:uiaRoot.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)) {
     $n = $e.Current.Name; $r = $e.Current.BoundingRectangle
-    if ($e.Current.ClassName -eq '#32770' -and $r.Width -lt 520 -and -not $e.Current.IsOffscreen -and $n -match '\.bin$|integration|registr|IDM') {
-      foreach ($btn in @('Yes','OK','Close','Cancel')) {
+    if ($e.Current.ClassName -eq '#32770' -and $r.Width -lt 560 -and -not $e.Current.IsOffscreen -and $n -imatch '\.bin$|integration|registr|download manager') {
+      $txt = ''; foreach ($t in $e.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Text)))) { $txt += ' ' + $t.Current.Name }
+      # rename-confirmation dialog (name vs server file type): No keeps the /f name we passed
+      $order = if ($txt -imatch 'file type|matched') { @('No','Yes','OK','Close','Cancel') } else { @('Yes','OK','Close','Cancel') }
+      foreach ($btn in $order) {
         $b = $e.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$btn)))
         if ($b) { $br = $b.Current.BoundingRectangle; "dismiss: clicking $btn on '$n'"; ClickAt ([int]($br.X+$br.Width/2)) ([int]($br.Y+$br.Height/2)); Start-Sleep -Milliseconds 800; break }
       }
