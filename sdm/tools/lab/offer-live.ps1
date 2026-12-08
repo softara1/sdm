@@ -225,6 +225,14 @@ foreach ($root in @("HKLM:\SOFTWARE\Policies\Microsoft\Edge", "HKCU:\SOFTWARE\Po
 # Chrome's own "we ran before" note, written up front: a --no-first-run prime never writes it,
 # so the app's plain later start would still be Chrome's welcome tour and the page it was
 # given is dropped.
+# Nor its "What's New" page: with the sentinel in place a fresh profile reads as an upgrade,
+# and Chrome would open chrome://whats-new instead of the page the app gave it.
+foreach ($root in @("HKLM:\SOFTWARE\Policies\Google\Chrome", "HKCU:\SOFTWARE\Policies\Google\Chrome")) {
+  try {
+    New-Item -Path $root -Force | Out-Null
+    New-ItemProperty -Path $root -Name "PromotionalTabsEnabled" -PropertyType DWord -Value 0 -Force | Out-Null
+  } catch { }
+}
 $chromeUserData = Join-Path $env:LOCALAPPDATA "Google\Chrome\User Data"
 New-Item -ItemType Directory -Force $chromeUserData | Out-Null
 New-Item -ItemType File -Force (Join-Path $chromeUserData "First Run") | Out-Null
