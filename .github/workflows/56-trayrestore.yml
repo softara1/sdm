@@ -1,5 +1,6 @@
 name: trayrestore
 on:
+  workflow_dispatch:
   push:
     paths:
       - '.github/workflows/56-trayrestore.yml'

@@ -1,5 +1,6 @@
 name: videomatrix
 on:
+  workflow_dispatch:
   push:
     paths:
       - '.github/workflows/51-videomatrix.yml'

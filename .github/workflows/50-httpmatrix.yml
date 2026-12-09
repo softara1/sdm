@@ -1,5 +1,6 @@
 name: httpmatrix
 on:
+  workflow_dispatch:
   push:
     paths:
       - '.github/workflows/50-httpmatrix.yml'

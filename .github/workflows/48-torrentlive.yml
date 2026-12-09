@@ -1,5 +1,6 @@
 name: torrentlive
 on:
+  workflow_dispatch:
   push:
     paths:
       - '.github/workflows/48-torrentlive.yml'

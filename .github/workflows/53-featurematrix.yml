@@ -1,5 +1,6 @@
 name: featurematrix
 on:
+  workflow_dispatch:
   push:
     paths:
       - '.github/workflows/53-featurematrix.yml'

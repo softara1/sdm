@@ -1,5 +1,6 @@
 name: installcycle
 on:
+  workflow_dispatch:
   push:
     paths:
       - '.github/workflows/54-installcycle.yml'
