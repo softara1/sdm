@@ -4,6 +4,27 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 function Snap($n){ $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out\$n.png"); $g.Dispose(); $im.Dispose() }
 function L($m){ $m | Tee-Object "$Out\log.txt" -Append }
 
+# Deterministic navigation via the DevTools endpoint: keyboard chords ("^l", "^v")
+# leak their letter into the omnibox on this image (a search for "lchrome://...",
+# then for "v"), and chrome:// startup URLs fall back to New Tab. Drive the tab by
+# wire instead and verify the target's URL before the screenshot.
+function Open-ExtensionsTab(){
+  $deadline = (Get-Date).AddSeconds(40)
+  while ((Get-Date) -lt $deadline) {
+    try {
+      $list = Invoke-RestMethod 'http://127.0.0.1:9222/json/list' -TimeoutSec 3
+      if ($list) {
+        Invoke-RestMethod -Method PUT -Uri 'http://127.0.0.1:9222/json/new?chrome%3A%2F%2Fextensions' -TimeoutSec 5 | Out-Null
+        Start-Sleep 3
+        $list = Invoke-RestMethod 'http://127.0.0.1:9222/json/list' -TimeoutSec 3
+        if ($list | Where-Object { $_.url -eq 'chrome://extensions/' }) { return $true }
+      }
+    } catch { Start-Sleep 2 }
+    Start-Sleep 1
+  }
+  return $false
+}
+
 # The guide's zip, extracted as a user would: the folder with manifest.json at its root.
 $R = (Resolve-Path 'sdm\target\extension').Path
 $W = Join-Path $env:RUNNER_TEMP 'guide'; Remove-Item $W -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $W | Out-Null
@@ -20,23 +41,13 @@ function Run($label,$extra=@()){
   $ud = Join-Path $env:RUNNER_TEMP "gud-$label"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
   # chrome:// pages as a startup URL fall back to the New Tab page, and a second invocation
   # doesn't hand one over either (Chrome 158): drive the address bar, as a user types it.
-  Start-Process $chrome -ArgumentList (@("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--window-position=60,60","--window-size=1200,800") + $extra)
-  Start-Sleep 15
+  Start-Process $chrome -ArgumentList (@("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--remote-debugging-port=9222","--remote-allow-origins=*","--window-position=60,60","--window-size=1200,800") + $extra)
+  Start-Sleep 10
+  $ok = Open-ExtensionsTab
+  L ("extensions tab via devtools for " + $label + ": " + $ok)
   $proc = Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
-  if ($proc) {
-    $ws = New-Object -ComObject WScript.Shell
-    $ws.AppActivate($proc.Id) | Out-Null
-    Start-Sleep -Milliseconds 1200
-    # Paste, not type: a fast "^l" + text leaks the l into the address bar (a search for
-    # "lchrome://extensions" was the result).
-    Set-Clipboard "chrome://extensions"
-    $ws.SendKeys("^l")
-    Start-Sleep -Milliseconds 1000
-    $ws.SendKeys("^v")
-    Start-Sleep -Milliseconds 500
-    $ws.SendKeys("{ENTER}")
-  }
-  Start-Sleep 15
+  if ($proc) { (New-Object -ComObject WScript.Shell).AppActivate($proc.Id) | Out-Null }
+  Start-Sleep 8
   Snap $label
   Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
   return $ud
@@ -51,21 +62,13 @@ $ud = Join-Path $env:RUNNER_TEMP 'gud-02-devmode'
 New-Item -ItemType Directory -Force "$ud\Default" | Out-Null
 '{"extensions":{"ui":{"developer_mode":true}}}' | Set-Content "$ud\Default\Preferences" -Encoding ascii
 Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
-Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--window-position=60,60","--window-size=1200,800")
-Start-Sleep 15
+Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--remote-debugging-port=9222","--remote-allow-origins=*","--window-position=60,60","--window-size=1200,800")
+Start-Sleep 10
+$ok = Open-ExtensionsTab
+L ("extensions tab via devtools for 02: " + $ok)
 $proc = Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
-if ($proc) {
-  $ws = New-Object -ComObject WScript.Shell
-  $ws.AppActivate($proc.Id) | Out-Null
-  Start-Sleep -Milliseconds 1200
-  Set-Clipboard "chrome://extensions"
-  $ws.SendKeys("^l")
-  Start-Sleep -Milliseconds 1000
-  $ws.SendKeys("^v")
-  Start-Sleep -Milliseconds 500
-  $ws.SendKeys("{ENTER}")
-}
-Start-Sleep 15
+if ($proc) { (New-Object -ComObject WScript.Shell).AppActivate($proc.Id) | Out-Null }
+Start-Sleep 8
 Snap '02-developer-mode-on'
 Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
 
