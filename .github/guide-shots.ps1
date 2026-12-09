@@ -18,12 +18,22 @@ L ("Chrome: " + (Get-Item $chrome).VersionInfo.ProductVersion)
 function Run($label,$extra=@()){
   Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
   $ud = Join-Path $env:RUNNER_TEMP "gud-$label"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
-  # chrome:// pages as a startup URL fall back to the New Tab page; opening the URL in a second
-  # invocation lands it as a tab of the running copy.
+  # chrome:// pages as a startup URL fall back to the New Tab page, and a second invocation
+  # doesn't hand one over either (Chrome 158): drive the address bar, as a user types it.
   Start-Process $chrome -ArgumentList (@("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--window-position=60,60","--window-size=1200,800") + $extra)
   Start-Sleep 15
-  Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","chrome://extensions")
-  Start-Sleep 20
+  $proc = Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+  if ($proc) {
+    $ws = New-Object -ComObject WScript.Shell
+    $ws.AppActivate($proc.Id) | Out-Null
+    Start-Sleep -Milliseconds 800
+    $ws.SendKeys("^l")
+    Start-Sleep -Milliseconds 500
+    $ws.SendKeys("chrome://extensions")
+    Start-Sleep -Milliseconds 300
+    $ws.SendKeys("{ENTER}")
+  }
+  Start-Sleep 15
   Snap $label
   Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
   return $ud
@@ -40,8 +50,18 @@ New-Item -ItemType Directory -Force "$ud\Default" | Out-Null
 Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
 Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--window-position=60,60","--window-size=1200,800")
 Start-Sleep 15
-Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","chrome://extensions")
-Start-Sleep 20
+$proc = Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
+if ($proc) {
+  $ws = New-Object -ComObject WScript.Shell
+  $ws.AppActivate($proc.Id) | Out-Null
+  Start-Sleep -Milliseconds 800
+  $ws.SendKeys("^l")
+  Start-Sleep -Milliseconds 500
+  $ws.SendKeys("chrome://extensions")
+  Start-Sleep -Milliseconds 300
+  $ws.SendKeys("{ENTER}")
+}
+Start-Sleep 15
 Snap '02-developer-mode-on'
 Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
 
