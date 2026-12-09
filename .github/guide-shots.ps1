@@ -186,19 +186,12 @@ if ($at) {
     Start-Sleep -Milliseconds 500
     $ws.SendKeys("{ENTER}")
     Start-Sleep 3
-    $btns = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
-      (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))
-    foreach ($b in $btns) { try { L ("button: '" + $b.Current.Name + "'") } catch {} }
-    $picked = $false
-    foreach ($b in $btns) {
-      if ($b.Current.Name -match 'Select Folder') {
-        $r = $b.Current.BoundingRectangle
-        Click ([int]($r.X + $r.Width / 2)) ([int]($r.Y + $r.Height / 2))
-        $picked = $true
-        L 'clicked Select Folder'
-      }
-    }
-    if (-not $picked) { L 'WARN: no Select Folder button after navigating' }
+    # The Select Folder button hides from UIA: click it by its place in the dialog (the
+    # dialog is fixed-layout; the offset is from its own window rect, not the screen).
+    $dr = $root.Current.BoundingRectangle
+    L ("dialog rect: " + $dr)
+    Click ([int]($dr.X + 438)) ([int]($dr.Y + 441))
+    L 'clicked where Select Folder sits'
     Start-Sleep 3
   } else { L 'WARN: no folder-picker window found after Load unpacked' }
 } else { L 'WARN: no "Load unpacked" control in the UIA tree' }
