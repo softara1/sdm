@@ -413,14 +413,16 @@ if (-not $chromeWin) {
     $cftUrl = ($cftJson.channels.Stable.downloads.chrome | Where-Object { $_.platform -eq "win64" }).url
     Log "Chrome for Testing: $cftUrl"
     $zip = Join-Path $Work "cft.zip"
-    & curl.exe -sL $cftUrl -o $zip
+    & curl.exe -sL --max-time 300 $cftUrl -o $zip
     $cftDir = Join-Path $Work "cft"
     New-Item -ItemType Directory -Force $cftDir | Out-Null
     & tar.exe -xf $zip --strip-components=1 -C $cftDir
     $cftExe = Join-Path $cftDir "chrome.exe"
     $cftData = Join-Path $Work "cft-profile"
     Log "clean Chrome: $((Get-Item $cftExe).VersionInfo.ProductVersion) at $cftExe"
-    & $cftExe --user-data-dir=$cftData "about:blank" | Out-Null
+    # chrome.exe's main process stays alive until every window closes; launch it detached
+    # (calling it directly with & blocks the script forever and the step hangs).
+    Start-Process $cftExe -ArgumentList "--user-data-dir=$cftData","about:blank" -ErrorAction SilentlyContinue | Out-Null
     Start-Sleep -Seconds 10
     Close-WinsGently @("chrome")
     $w3 = (Get-Date).AddSeconds(20)
