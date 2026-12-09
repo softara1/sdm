@@ -55,6 +55,13 @@ $latest = @{
   )
 }
 $latest | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $feed "latest.json")
+# Phase 3 runs this build, which IS 1.0.1: a 1.0.1 feed is not newer for it, so its own check
+# needs a next version of its own (1.0.2) or the window rightly stays down.
+$next = @{}
+$latest.GetEnumerator() | ForEach-Object { $next[$_.Key] = $_.Value }
+$next.tag_name = "v1.0.2"
+$next.body = "SDM 1.0.2: a lab release, so the newest build's own check has a newer to find."
+$next | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $feed "latest-next.json")
 
 # ---- Serve it locally, answered inline between window polls (no jobs, no threads).
 # The prefix takes any Host header: the feed's name is ours.
@@ -79,7 +86,7 @@ function Serve-Once([int]$ms) {
         $bytes = [System.IO.File]::ReadAllBytes($path)
         $c.Response.ContentLength64 = $bytes.Length
         $c.Response.OutputStream.Write($bytes, 0, $bytes.Length)
-        if ($c.Request.Url.AbsolutePath -eq '/latest.json') { $script:gets++ }
+        if ($c.Request.Url.AbsolutePath -match '^/latest(-next)?\.json$') { $script:gets++ }
         Log "feed: GET $($c.Request.Url.AbsolutePath) -> 200"
       } else {
         $c.Response.StatusCode = 404
@@ -173,11 +180,11 @@ function Verdict([bool]$ok, [string]$what) {
   if ($ok) { Log "OK: $what" } else { Log "FAILED: $what"; $script:bad += $what }
 }
 
-function Start-Sdm([string]$exePath, [string]$dataDir) {
+function Start-Sdm([string]$exePath, [string]$dataDir, [string]$feedName = "latest.json") {
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName = $exePath
   $psi.EnvironmentVariables["SDM_DATA_DIR"] = $dataDir
-  $psi.EnvironmentVariables["SDM_UPDATE_FEED"] = "$base/latest.json"
+  $psi.EnvironmentVariables["SDM_UPDATE_FEED"] = "$base/$feedName"
   $psi.UseShellExecute = $false
   [System.Diagnostics.Process]::Start($psi)
 }
@@ -236,14 +243,14 @@ if ($NewExe) {
   $data2 = Join-Path $Work "data2"
   Seed $data2 "extension_asked"
   $getsBefore = $script:gets
-  $p2 = Start-Sdm $NewExe $data2
+  $p2 = Start-Sdm $NewExe $data2 "latest-next.json"
   Log "this build started ($($p2.Id)); 30s for its automatic check"
   $auto2 = Wait-UpdatesWin $p2 30
-  Verdict $auto2 "this build raises the updates window on its own when 1.0.1 exists"
+  Verdict $auto2 "this build raises the updates window on its own when a newer release exists"
   Start-Sleep -Seconds 2
   Serve-Once 300
   if ($auto2) {
-    & $CapOwn -ProcessId $p2.Id -Out (Join-Path $Shots "14-update-alert-new-sees-101.png")
+    & $CapOwn -ProcessId $p2.Id -Out (Join-Path $Shots "14-update-alert-new-sees-102.png")
   } else {
     & $CapOwn -ProcessId $p2.Id -Out (Join-Path $Shots "14-no-auto-window-new.png") -ErrorAction SilentlyContinue
     App-Log $data2
