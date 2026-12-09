@@ -42,6 +42,8 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 WizardStyle=modern
+; The user picks the installer's language at the start (Arabic or English), always.
+ShowLanguageDialog=yes
 WizardImageFile={#ArtDir}\wizard-100.bmp,{#ArtDir}\wizard-150.bmp,{#ArtDir}\wizard-200.bmp
 WizardSmallImageFile={#ArtDir}\small-100.bmp,{#ArtDir}\small-150.bmp,{#ArtDir}\small-200.bmp
 SetupIconFile={#Root}\crates\app\assets\icons\app\mdm.ico
@@ -73,9 +75,14 @@ SignedUninstaller=yes
   #define SignFlag ""
 #endif
 
-; Every interface language (i18n/languages.tsv): tools/installer/languages.py writes the list and
-; the translations of the messages below. The wizard starts in Windows' display language.
-#include "languages.iss"
+; The owner's call (2026-12-09): the wizard offers Arabic or English at the start. The
+; generated every-language list (languages.iss, from i18n/languages.tsv via languages.py)
+; stays in the repo; bring back the include to widen the picker again.
+; English's messages are compiler Default.isl + the lang_en.* lines below; Arabic's are the
+; compiler's Arabic.isl plus languages\ar.isl (also languages.py's) and the lang_ar.* lines.
+[Languages]
+Name: "lang_en"; MessagesFile: "compiler:Default.isl"
+Name: "lang_ar"; MessagesFile: "compiler:Languages\Arabic.isl,languages\ar.isl"
 
 [Messages]
 ; The install-mode dialog shows the setup file's name for %1; use the display name instead.

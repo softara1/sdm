@@ -3,9 +3,14 @@ name: installer-rs
 # Builds SDM's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # for the record.
 on:
+  workflow_dispatch:
   push:
     paths:
       - '.github/workflows/31-installer-rs.yml'
+      - 'sdm/tools/installer/mdm.iss'
+      - 'sdm/tools/installer/languages.iss'
+      - 'sdm/tools/installer/languages/**'
+      - 'sdm/tools/installer/ext-steps-*.txt'
 jobs:
   installer:
     runs-on: windows-latest
