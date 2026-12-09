@@ -4,6 +4,41 @@ New-Item -ItemType Directory -Force $Out | Out-Null
 function Snap($n){ $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out\$n.png"); $g.Dispose(); $im.Dispose() }
 function L($m){ $m | Tee-Object "$Out\log.txt" -Append }
 
+Add-Type @"
+using System; using System.Runtime.InteropServices;
+public static class GW {
+  [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
+  [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
+}
+"@
+Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
+function Click([int]$x, [int]$y) {
+  [GW]::SetCursorPos($x, $y) | Out-Null
+  Start-Sleep -Milliseconds 250
+  [GW]::mouse_event(2, 0, 0, 0, [UIntPtr]::Zero)
+  [GW]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
+  Start-Sleep -Milliseconds 500
+}
+# A named control's center in a window's UI Automation tree, or $null.
+function Control-Center([IntPtr]$hwnd, [string]$name) {
+  $root = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
+  $all = $null
+  for ($i = 0; $i -lt 10; $i++) {
+    $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+      [System.Windows.Automation.Condition]::TrueCondition)
+    if ($all.Count -gt 1) { break }
+    Start-Sleep -Milliseconds 300
+  }
+  foreach ($el in $all) {
+    if ($el.Current.Name -eq $name) {
+      $r = $el.Current.BoundingRectangle
+      return @([int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2))
+    }
+  }
+  return $null
+}
+function Chrome-Hwnd(){ Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1 -ExpandProperty MainWindowHandle }
+
 # Deterministic navigation via the DevTools endpoint: keyboard chords ("^l", "^v")
 # leak their letter into the omnibox on this image (a search for "lchrome://...",
 # then for "v"), and chrome:// startup URLs fall back to New Tab. Drive the tab by
@@ -41,7 +76,7 @@ function Run($label,$extra=@()){
   $ud = Join-Path $env:RUNNER_TEMP "gud-$label"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
   # chrome:// pages as a startup URL fall back to the New Tab page, and a second invocation
   # doesn't hand one over either (Chrome 158): drive the address bar, as a user types it.
-  Start-Process $chrome -ArgumentList (@("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--remote-debugging-port=9222","--remote-allow-origins=*","--window-position=60,60","--window-size=1200,800") + $extra)
+  Start-Process $chrome -ArgumentList (@("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--remote-debugging-port=9222","--remote-allow-origins=*","--window-position=10,10","--window-size=1000,700") + $extra)
   Start-Sleep 10
   $ok = Open-ExtensionsTab
   L ("extensions tab via devtools for " + $label + ": " + $ok)
@@ -56,23 +91,48 @@ function Run($label,$extra=@()){
 # 1: the extensions page as the user first sees it (Developer mode off, toggle top right).
 Run '01-extensions-page'
 
-# 2: Developer mode on - the Load unpacked button shows. Seeded in Preferences (the same
-# state the toggle sets), so the page opens exactly as after the user's click.
+# 2+3, one session: Developer mode on by the guide's own click, then Load unpacked and the
+# folder picked in the dialog - the shots then prove the guide's steps, not a switch.
 $ud = Join-Path $env:RUNNER_TEMP 'gud-02-devmode'
-New-Item -ItemType Directory -Force "$ud\Default" | Out-Null
-'{"extensions":{"ui":{"developer_mode":true}}}' | Set-Content "$ud\Default\Preferences" -Encoding ascii
+Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
 Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
-Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--remote-debugging-port=9222","--remote-allow-origins=*","--window-position=60,60","--window-size=1200,800")
+Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--remote-debugging-port=9222","--remote-allow-origins=*","--window-position=10,10","--window-size=1000,700")
 Start-Sleep 10
 $ok = Open-ExtensionsTab
 L ("extensions tab via devtools for 02: " + $ok)
-$proc = Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1
-if ($proc) { (New-Object -ComObject WScript.Shell).AppActivate($proc.Id) | Out-Null }
-Start-Sleep 8
+$hw = Chrome-Hwnd
+if ($hw) { (New-Object -ComObject WScript.Shell).AppActivate((Get-Process chrome | Where-Object { $_.MainWindowHandle -eq $hw }).Id) | Out-Null }
+Start-Sleep 2
+$at = if ($hw) { Control-Center $hw "Developer mode" } else { $null }
+if ($at) {
+  L ("clicking Developer mode at $($at[0]),$($at[1])")
+  Click $at[0] $at[1]
+  Start-Sleep 2
+} else { L 'WARN: no "Developer mode" control in the UIA tree' }
 Snap '02-developer-mode-on'
-Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
 
 # 3: the extension loaded unpacked: the SDM card on the extensions page.
-Run '03-extension-loaded' @('--disable-features=DisableLoadExtensionCommandLineSwitch',"--load-extension=$W\sdm-chromium")
+$at = if ($hw) { Control-Center $hw "Load unpacked" } else { $null }
+if (-not $at -and $hw) { Start-Sleep 2; $at = Control-Center $hw "Load unpacked" }
+if ($at) {
+  L ("clicking Load unpacked at $($at[0]),$($at[1])")
+  Click $at[0] $at[1]
+  Start-Sleep 4
+  # The folder picker: type the extracted folder's path into its field and confirm. Typed
+  # (not pasted): this is a plain dialog edit, not Chrome's omnibox.
+  $ws = New-Object -ComObject WScript.Shell
+  $ws.AppActivate("Select the extension directory") | Out-Null
+  Start-Sleep -Milliseconds 800
+  $ws.SendKeys("$W\sdm-chromium")
+  Start-Sleep -Milliseconds 500
+  $ws.SendKeys("{ENTER}")
+  Start-Sleep 6
+} else { L 'WARN: no "Load unpacked" control in the UIA tree' }
+$ext = try { (Invoke-RestMethod 'http://127.0.0.1:9222/json/list' -TimeoutSec 3 | Where-Object { $_.url -like 'chrome-extension://*' } | Select-Object -First 1).url } catch { $null }
+L ("extension target after Load unpacked: " + ($ext ? $ext : 'NONE'))
+$ok = Open-ExtensionsTab
+Start-Sleep 4
+Snap '03-extension-loaded'
+Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
 
 L 'done'
