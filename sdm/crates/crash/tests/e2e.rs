@@ -7,17 +7,22 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 
 fn crashy() -> PathBuf {
-    // target/<profile>/deps/e2e-… → target/<profile>/examples/crashy
-    let mut p = std::env::current_exe().unwrap();
-    p.pop();
-    p.pop();
-    p.push("examples");
-    p.push(if cfg!(windows) {
-        "crashy.exe"
-    } else {
-        "crashy"
-    });
-    p
+    let name = if cfg!(windows) { "crashy.exe" } else { "crashy" };
+    // Classic layout: target/<profile>/deps/e2e-… → target/<profile>/examples/crashy. Newer cargo
+    // can put the test under target/<profile>/build/<crate>/…/out, so look in every ancestor, and
+    // in the workspace's target dir.
+    let exe = std::env::current_exe().unwrap();
+    let mut roots: Vec<PathBuf> = exe.ancestors().map(|a| a.to_path_buf()).collect();
+    let manifest = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    for profile in ["debug", "release"] {
+        roots.push(manifest.join("../../target").join(profile));
+        roots.push(manifest.join("../../../target").join(profile));
+    }
+    roots
+        .into_iter()
+        .map(|r| r.join("examples").join(name))
+        .find(|p| p.exists())
+        .unwrap_or_else(|| exe.with_file_name(name))
 }
 
 /// Run crashy in `mode` and wait (up to 90 s: reading the dump's symbols takes a while in a
