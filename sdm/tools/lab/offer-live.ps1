@@ -498,19 +498,30 @@ Start-Sleep -Seconds 2
 # about:debugging in Firefox. The offer's handle and spot can be stale after the browser
 # experiments, and a buried window swallows the click: re-find it and retry until a
 # Firefox, Explorer or Notepad window proves the click landed.
+# No leftovers may cover the offer: a Chrome-for-Testing window mid "Restore pages?" can sit
+# on the button and swallow the click (the 1e8f9cb run).
+Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+Close-Wins @("notepad") "STEPS"
+Close-Wins @("explorer") "."
+Start-Sleep -Seconds 3
 $landed = $false
 foreach ($try in 1..3) {
+  $before = ([LW]::All() -split "`n")
   $offerNow = Wait-Win $p.Id "Add SDM to your browser"
   $rn = $offerNow[1]
   [LW]::SetForegroundWindow($offerNow[0]) | Out-Null
   Start-Sleep -Milliseconds 500
   Click ($rn.L + 426) ($rn.T + 204)
-  Start-Sleep -Seconds 4
-  foreach ($line in ([LW]::All() -split "`n")) {
-    $parts = $line -split "\|", 4
-    if ($parts.Count -lt 4) { continue }
-    $pname = (Get-Process -Id ([int]$parts[1]) -ErrorAction SilentlyContinue).ProcessName
-    if ($pname -and (@('firefox','explorer','notepad') -contains $pname.ToLower())) { $landed = $true; break }
+  $wait4 = (Get-Date).AddSeconds(10)
+  while ((Get-Date) -lt $wait4 -and -not $landed) {
+    Start-Sleep -Milliseconds 700
+    foreach ($line in ([LW]::All() -split "`n")) {
+      if ($before -contains $line) { continue }
+      $parts = $line -split "\|", 4
+      if ($parts.Count -lt 4) { continue }
+      $pname = (Get-Process -Id ([int]$parts[1]) -ErrorAction SilentlyContinue).ProcessName
+      if ($pname -and (@('firefox','explorer','notepad') -contains $pname.ToLower())) { $landed = $true; break }
+    }
   }
   if ($landed) { break }
   Log "the Firefox click didn't land; trying again"
