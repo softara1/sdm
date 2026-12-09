@@ -207,16 +207,25 @@ Click $at[0] $at[1]
 # (/VERYSILENT /relaunch=1) over the copy, the new 1.0.2 up by itself. 4 minutes all told.
 $ok102 = $false
 $until = (Get-Date).AddSeconds(240)
+$nextShot = (Get-Date).AddSeconds(30)
+$shotIx = 22
 while ((Get-Date) -lt $until -and -not $ok102) {
   Serve-Once 800
   $h = [AW]::FindTitled("Sudan Download Manager 1.0.2")
   if ($h -ne [IntPtr]::Zero) { $ok102 = $true }
+  if ((Get-Date) -ge $nextShot -and -not $ok102) {
+    # The update window every 30s: progress, or the failure text it shows.
+    if ($p -and -not $p.HasExited) { & $CapOwn -ProcessId $p.Id -Out (Join-Path $Shots ("{0}-update-wait.png" -f $shotIx)) -ErrorAction SilentlyContinue }
+    $script:shotIx += 1
+    $nextShot = (Get-Date).AddSeconds(30)
+  }
 }
+if (-not $ok102 -and $p -and -not $p.HasExited) { & $CapOwn -ProcessId $p.Id -Out (Join-Path $Shots "29-update-timeout.png") -ErrorAction SilentlyContinue }
 Verdict $ok102 "the main window came back as 1.0.2 after Update now"
 if ($ok102) {
   Start-Sleep -Seconds 3; Serve-Once 300
   $p2 = Get-Process sdm -ErrorAction SilentlyContinue | Select-Object -First 1
-  if ($p2) { & $CapOwn -ProcessId $p2.Id -Out (Join-Path $Shots "22-after-upgrade-102.png") -ErrorAction SilentlyContinue }
+  if ($p2) { & $CapOwn -ProcessId $p2.Id -Out (Join-Path $Shots "30-after-upgrade-102.png") -ErrorAction SilentlyContinue }
 }
 $newVer = (Get-Item $Exe).VersionInfo.ProductVersion
 Verdict ($newVer -like '1.0.2*') "the installed sdm.exe is 1.0.2 ($newVer)"

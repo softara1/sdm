@@ -35,7 +35,7 @@ jobs:
           Get-ChildItem cand | Select-Object Name,Length
       - name: The upgrade, filmed
         shell: pwsh
-        run: .\.github\upgradelive.ps1 -OldSetup (Resolve-Path old\SDM-1.0.1-setup.exe).Path -CandDir (Resolve-Path cand).Path -Shots (Resolve-Path .).Path\capture
+        run: .\.github\upgradelive.ps1 -OldSetup (Resolve-Path old\SDM-1.0.1-setup.exe).Path -CandDir (Resolve-Path cand).Path -Shots "$PWD\capture"
       - name: live.mp4 from the frames
         if: always()
         shell: pwsh
