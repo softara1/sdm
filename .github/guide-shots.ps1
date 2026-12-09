@@ -175,19 +175,24 @@ if ($at) {
       (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)))
     L ("folder-picker edits: " + $edits.Count)
     foreach ($e in $edits) { try { L ("edit: '" + $e.Current.Name + "' " + $e.Current.BoundingRectangle) } catch {} }
-    # The folder field: the "Folder:"-named edit, else the bottom-most wide one.
+    # The Folder field is a ComboBox here (its edit part is not in the tree): take the
+    # bottom-most combo, click into its text part, paste, ENTER.
+    $combos = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+      (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::ComboBox)))
+    L ("folder-picker combos: " + $combos.Count)
+    foreach ($c in $combos) { try { L ("combo: '" + $c.Current.Name + "' " + $c.Current.BoundingRectangle) } catch {} }
     $target = $null
-    foreach ($e in $edits) { if ($e.Current.Name -match '^Folder') { $target = $e; break } }
+    foreach ($c in $combos) { if ($c.Current.Name -match '^Folder') { $target = $c; break } }
     if (-not $target) {
-      foreach ($e in $edits) {
-        $r = $e.Current.BoundingRectangle
-        if ($r.Width -gt 150 -and (-not $target -or $r.Y -gt $target.Current.BoundingRectangle.Y)) { $target = $e }
+      foreach ($c in $combos) {
+        $r = $c.Current.BoundingRectangle
+        if ($r.Width -gt 150 -and (-not $target -or $r.Y -gt $target.Current.BoundingRectangle.Y)) { $target = $c }
       }
     }
     if ($target) {
       $r = $target.Current.BoundingRectangle
       Click ([int]($r.X + [Math]::Min(60, $r.Width / 2))) ([int]($r.Y + $r.Height / 2))
-      Start-Sleep -Milliseconds 400
+      Start-Sleep -Milliseconds 600
       $ws = New-Object -ComObject WScript.Shell
       Set-Clipboard "$W\sdm-chromium"
       $ws.SendKeys("^a")
@@ -196,8 +201,7 @@ if ($at) {
       Start-Sleep -Milliseconds 400
       $ws.SendKeys("{ENTER}")
       Start-Sleep 3
-      L 'folder path pasted into the picker and confirmed'
-    } else { L 'WARN: no usable edit in the picker' }
+      L 'folder path pasted into the picker combo and confirmed'
   } else { L 'WARN: no folder-picker window found after Load unpacked' }
 } else { L 'WARN: no "Load unpacked" control in the UIA tree' }
 $ext = try { (Invoke-RestMethod 'http://127.0.0.1:9222/json/list' -TimeoutSec 3 | Where-Object { $_.url -like 'chrome-extension://*' } | Select-Object -First 1).url } catch { $null }
