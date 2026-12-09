@@ -61,24 +61,32 @@ $latest | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $feed 
 $listener = New-Object System.Net.HttpListener
 $listener.Prefixes.Add("http://+:$Port/")
 $listener.Start()
+# One pending GetContextAsync, kept across calls: every pending task stays registered with the
+# listener, and an abandoned one would still swallow the next arriving request, which then is
+# never answered (that is why the app's check read "operation timed out" with zero requests).
+$script:pendingGet = $null
 function Serve-Once([int]$ms) {
   $until = (Get-Date).AddMilliseconds($ms)
   while ((Get-Date) -lt $until) {
     if (-not $listener.IsListening) { return }
-    $task = $listener.GetContextAsync()
-    while (-not $task.Wait(200)) { if ((Get-Date) -ge $until) { return } }
-    $c = $task.Result
+    if ($null -eq $script:pendingGet) { $script:pendingGet = $listener.GetContextAsync() }
+    if (-not $script:pendingGet.Wait(200)) { continue }
+    try { $c = $script:pendingGet.Result } catch { $script:pendingGet = $null; continue }
+    $script:pendingGet = $null
     $path = Join-Path $feed ($c.Request.Url.AbsolutePath.Trim('/').Replace('/', '\'))
-    if (Test-Path $path) {
-      $bytes = [System.IO.File]::ReadAllBytes($path)
-      $c.Response.OutputStream.Write($bytes, 0, $bytes.Length)
-      if ($c.Request.Url.AbsolutePath -eq '/latest.json') { $script:gets++ }
-      Log "feed: GET $($c.Request.Url.AbsolutePath) -> 200"
-    } else {
-      $c.Response.StatusCode = 404
-      Log "feed: GET $($c.Request.Url.AbsolutePath) -> 404"
-    }
-    $c.Response.Close()
+    try {
+      if (Test-Path $path) {
+        $bytes = [System.IO.File]::ReadAllBytes($path)
+        $c.Response.ContentLength64 = $bytes.Length
+        $c.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+        if ($c.Request.Url.AbsolutePath -eq '/latest.json') { $script:gets++ }
+        Log "feed: GET $($c.Request.Url.AbsolutePath) -> 200"
+      } else {
+        $c.Response.StatusCode = 404
+        Log "feed: GET $($c.Request.Url.AbsolutePath) -> 404"
+      }
+      $c.Response.Close()
+    } catch { Log "feed: answering $($c.Request.Url.AbsolutePath) failed: $_" }
   }
 }
 

@@ -495,9 +495,26 @@ Close-Wins @("explorer") "chromium"
 Start-Sleep -Seconds 2
 
 # ---- (c) Firefox: "Show me how" opens the extension's folder, the steps, and
-# about:debugging in Firefox.
-[LW]::SetForegroundWindow($offer[0]) | Out-Null
-Click $bx $fy
+# about:debugging in Firefox. The offer's handle and spot can be stale after the browser
+# experiments, and a buried window swallows the click: re-find it and retry until a
+# Firefox, Explorer or Notepad window proves the click landed.
+$landed = $false
+foreach ($try in 1..3) {
+  $offerNow = Wait-Win $p.Id "Add SDM to your browser"
+  $rn = $offerNow[1]
+  [LW]::SetForegroundWindow($offerNow[0]) | Out-Null
+  Start-Sleep -Milliseconds 500
+  Click ($rn.L + 426) ($rn.T + 204)
+  Start-Sleep -Seconds 4
+  foreach ($line in ([LW]::All() -split "`n")) {
+    $parts = $line -split "\|", 4
+    if ($parts.Count -lt 4) { continue }
+    $pname = (Get-Process -Id ([int]$parts[1]) -ErrorAction SilentlyContinue).ProcessName
+    if ($pname -and (@('firefox','explorer','notepad') -contains $pname.ToLower())) { $landed = $true; break }
+  }
+  if ($landed) { break }
+  Log "the Firefox click didn't land; trying again"
+}
 Log "clicked Firefox's Show me how"
 $ffWin = Wait-BrowserWin @("firefox") "Debugging" 90
 $ffTitle = if ($ffWin) { ($ffWin -split '\|',4)[2] } else { "none" }
