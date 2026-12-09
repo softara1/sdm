@@ -109,6 +109,17 @@ jobs:
           }
           $new = (Get-ChildItem sdm\target\dist -Filter SDM-setup.exe | Select-Object -First 1).FullName
           "new=$new" | Out-File capture/info.txt
+          # The language picker itself, closed and with the full list opened (multilingual
+          # setup is a feature over IDM; Arabic and English are the hand-polished entries).
+          $pk = Start-Process -FilePath $new -PassThru
+          Start-Sleep -Seconds 5
+          $ws.AppActivate($pk.Id) | Out-Null
+          Snap 'picker-1-closed'
+          $ws.SendKeys('%{DOWN}'); Start-Sleep -Milliseconds 900
+          Snap 'picker-2-open'
+          $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 500
+          Get-Process | Where-Object { $_.ProcessName -match 'setup|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
           Steps $new '' 'new-en'
           Steps $new '/LANG=lang_ar' 'new-ar'
           $mog = (Get-Item 'sdm\measure-out\m-J-nile-8bit-bmp.exe' -ErrorAction SilentlyContinue).FullName
