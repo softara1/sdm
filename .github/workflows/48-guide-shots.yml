@@ -1,0 +1,21 @@
+name: guide-shots
+on:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pack
+        shell: pwsh
+        working-directory: sdm
+        run: pwsh tools\extension\pack.ps1 2>&1 | Select-Object -Last 4
+      - name: Shots
+        shell: pwsh
+        run: .\.github\guide-shots.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guide-shots
+          path: capture
