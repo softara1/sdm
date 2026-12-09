@@ -5,6 +5,8 @@ jobs:
   test:
     runs-on: windows-latest
     timeout-minutes: 60
+    permissions:
+      contents: write  # drafts are only listed for tokens with push access
     steps:
       - uses: actions/checkout@v4
       - name: The public 1.0.1 installer
@@ -21,7 +23,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           New-Item -ItemType Directory -Force cand | Out-Null
-          gh release download v1.0.2-candidate-test -R softara1/sdm -D cand --clobber
+          # The candidate is a DRAFT: /releases/tags/<tag> does not resolve drafts, so
+          # `gh release download <tag>` answers "release not found". Resolve the draft by
+          # listing releases and download each asset by its API URL instead.
+          $rel = gh api repos/softara1/sdm/releases --jq '.[] | select(.tag_name == "v1.0.2-candidate-test") | .id' | Select-Object -First 1
+          if (-not $rel) { throw "draft release v1.0.2-candidate-test not found" }
+          $assets = gh api "repos/softara1/sdm/releases/$rel/assets" | ConvertFrom-Json
+          foreach ($a in $assets) {
+            gh api "repos/softara1/sdm/releases/assets/$($a.id)" -H "Accept: application/octet-stream" > "cand\$($a.name)"
+          }
           Get-ChildItem cand | Select-Object Name,Length
       - name: The upgrade, filmed
         shell: pwsh
@@ -32,8 +42,12 @@ jobs:
         run: |
           choco install ffmpeg -y --no-progress | Select-Object -Last 1
           $env:PATH += ";C:\ProgramData\chocolatey\bin"
-          ffmpeg -y -framerate 2 -i 'capture\frames\f-%06d.png' -c:v libx264 -pix_fmt yuv420p -movflags +faststart capture\live.mp4 2>&1 | Select-Object -Last 3
-          Remove-Item capture\frames -Recurse -Force -ErrorAction SilentlyContinue
+          if (Test-Path capture\frames) {
+            ffmpeg -y -framerate 2 -i 'capture\frames\f-%06d.png' -c:v libx264 -pix_fmt yuv420p -movflags +faststart capture\live.mp4 2>&1 | Select-Object -Last 3
+            Remove-Item capture\frames -Recurse -Force -ErrorAction SilentlyContinue
+          } else {
+            "no frames captured (test failed before capture) - skipping live.mp4"
+          }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
