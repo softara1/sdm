@@ -18,8 +18,12 @@ L ("Chrome: " + (Get-Item $chrome).VersionInfo.ProductVersion)
 function Run($label,$extra=@()){
   Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
   $ud = Join-Path $env:RUNNER_TEMP "gud-$label"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
-  Start-Process $chrome -ArgumentList (@("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--window-position=60,60","--window-size=1200,800","chrome://extensions") + $extra)
-  Start-Sleep 30
+  # chrome:// pages as a startup URL fall back to the New Tab page; opening the URL in a second
+  # invocation lands it as a tab of the running copy.
+  Start-Process $chrome -ArgumentList (@("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--window-position=60,60","--window-size=1200,800") + $extra)
+  Start-Sleep 15
+  Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","chrome://extensions")
+  Start-Sleep 20
   Snap $label
   Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
   return $ud
@@ -34,8 +38,10 @@ $ud = Join-Path $env:RUNNER_TEMP 'gud-02-devmode'
 New-Item -ItemType Directory -Force "$ud\Default" | Out-Null
 '{"extensions":{"ui":{"developer_mode":true}}}' | Set-Content "$ud\Default\Preferences" -Encoding ascii
 Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
-Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--window-position=60,60","--window-size=1200,800","chrome://extensions")
-Start-Sleep 30
+Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--window-position=60,60","--window-size=1200,800")
+Start-Sleep 15
+Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","chrome://extensions")
+Start-Sleep 20
 Snap '02-developer-mode-on'
 Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
 
