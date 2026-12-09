@@ -49,13 +49,13 @@ async fn local_matrix() {
         "Setup.exe".into(),
     ));
     cases.push((
-        "query-string address, CD names it".into(),
-        g(&format!("/gen/1K/get?id=5&cd={}", enc("report.pdf"))),
+        "query-string address (?seed=5), CD names it".into(),
+        g(&format!("/gen/1K/get?seed=5&cd={}", enc("report.pdf"))),
         "report.pdf".into(),
     ));
     cases.push((
-        "query-string address, no CD".into(),
-        g("/gen/1K/file.php?id=7"),
+        "query-string address (?seed=7), no CD".into(),
+        g("/gen/1K/file.php?seed=7"),
         "file.php".into(),
     ));
     cases.push((
@@ -108,7 +108,7 @@ async fn local_matrix() {
     ));
     cases.push((
         "signed CDN link (query signature, CD)".into(),
-        g("/gen/1K/9f8e7d6c5b4a?sig=AbC%2Bdef%3D&Expires=1999999999&cd=signed-file.7z"),
+        g("/gen/1K/9f8e7d6c5b4a?seed=9&expires=1999999999999&cd=signed-file.7z"),
         "signed-file.7z".into(),
     ));
     cases.push((
