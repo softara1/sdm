@@ -100,7 +100,7 @@ function AddDl($url,$n){
   if (-not $ok) { $ws.SendKeys('{ENTER}') }
   Start-Sleep -Seconds 4; return $true
 }
-$u1='http://127.0.0.1:8130/slow/big.bin'
+$u1='http://127.0.0.1:8130/slow/big.bin?kbps=40'
 $ok = (AddDl $u1 '02') | Select-Object -Last 1; Full "gm-02-added"
 Res 'Add URL dialog opens from a link and Start Download works' $ok ''
 Start-Sleep -Seconds 8; Full "gm-03-progress"
@@ -126,7 +126,7 @@ if ($items.Count -ge 1) {
   Res 'Remove keeps the file' ([bool](Test-Path $f.FullName)) ''
 }
 # three at once, queue behaviour
-foreach ($n in 'big','second','third') { $null = AddDl "http://127.0.0.1:8130/slow/$n.bin" "10-$n" }
+foreach ($n in 'big','second','third') { $null = AddDl "http://127.0.0.1:8130/slow/$n.bin?kbps=40" "10-$n" }
 Start-Sleep -Seconds 6; Full "gm-11-three"
 $st = StatusJson; $items=@($st.downloads)
 Res 'Three downloads at once all listed' ($items.Count -ge 3) "$($items.Count)"

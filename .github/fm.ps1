@@ -140,7 +140,7 @@ if ($lang -eq 'en') {
   foreach ($m in @(@('help-about',239,'About SDM'),@('help-tell',239,'Tell a friend'),@('help-support',239,'Support SDM'),@('help-shortcuts',239,'Keyboard shortcuts'),@('help-contents',239,'Help contents'),@('help-update',239,'Check for updates...'))) { Fix; Click $m[1] 67; Start-Sleep -Seconds 1; $o = Press-Ui '' $m[2]; Start-Sleep -Seconds 3; Full ("fm-"+$m[0]); Res ("Help item opens: "+$m[2]) ([bool]($o|Select-Object -Last 1)) 'screenshot'; $ws.SendKeys('{ESC}{ESC}'); Start-Sleep -Seconds 1 }
 }
 # queue: three slow downloads, start the main queue through the API-free GUI
-foreach ($n in 1..3) { Add1 "http://127.0.0.1:8130/slow/big.bin?q=$n" "q$n" }
+foreach ($n in 1..3) { Add1 "http://127.0.0.1:8130/slow/big.bin?kbps=40&q=$n" "q$n" }
 Start-Sleep -Seconds 3; Full 'fm-queue-added'
 $st = StatusJson; Res 'Slow downloads show as running or queued' (@($st.downloads | ? { "$($_.status)" -notmatch 'omplete' }).Count -ge 1) "$(@($st.downloads).Count) items"
 Fix; Click (Tx 104) 317; Start-Sleep -Seconds 1; Full 'fm-queues-folder'
