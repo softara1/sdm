@@ -26,11 +26,14 @@ function Run($label,$extra=@()){
   if ($proc) {
     $ws = New-Object -ComObject WScript.Shell
     $ws.AppActivate($proc.Id) | Out-Null
-    Start-Sleep -Milliseconds 800
+    Start-Sleep -Milliseconds 1200
+    # Paste, not type: a fast "^l" + text leaks the l into the address bar (a search for
+    # "lchrome://extensions" was the result).
+    Set-Clipboard "chrome://extensions"
     $ws.SendKeys("^l")
+    Start-Sleep -Milliseconds 1000
+    $ws.SendKeys("^v")
     Start-Sleep -Milliseconds 500
-    $ws.SendKeys("chrome://extensions")
-    Start-Sleep -Milliseconds 300
     $ws.SendKeys("{ENTER}")
   }
   Start-Sleep 15
@@ -54,11 +57,12 @@ $proc = Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.Mai
 if ($proc) {
   $ws = New-Object -ComObject WScript.Shell
   $ws.AppActivate($proc.Id) | Out-Null
-  Start-Sleep -Milliseconds 800
+  Start-Sleep -Milliseconds 1200
+  Set-Clipboard "chrome://extensions"
   $ws.SendKeys("^l")
+  Start-Sleep -Milliseconds 1000
+  $ws.SendKeys("^v")
   Start-Sleep -Milliseconds 500
-  $ws.SendKeys("chrome://extensions")
-  Start-Sleep -Milliseconds 300
   $ws.SendKeys("{ENTER}")
 }
 Start-Sleep 15
