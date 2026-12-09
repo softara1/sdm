@@ -93,6 +93,14 @@ jobs:
           Invoke-WebRequest https://github.com/softara1/sdm/releases/download/v1.0.0/SDM-setup.exe -OutFile ..\capture\SDM-1.0.0-setup.exe
           Get-Process | Where-Object { $_.ProcessName -match '^(sdm|sdmmanager)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
           .\tools\lab\upd-alert.ps1 -Setup ..\capture\SDM-1.0.0-setup.exe -Shots ..\capture\alert -NewExe $env:SDM_EXE
+      - name: The tested installer, kept for the release
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: installer
+          path: sdm/target/dist/SDM-setup.exe
+          retention-days: 7
+          if-no-files-found: error
       - uses: actions/upload-artifact@v4
         if: always()
         with:
