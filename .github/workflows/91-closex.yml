@@ -22,7 +22,7 @@ jobs:
       - name: Tools
         shell: pwsh
         run: |
-          choco install nasm innosetup -y --no-progress
+          choco install nasm innosetup ffmpeg -y --no-progress
           "C:\Program Files\NASM" | Out-File -Append $env:GITHUB_PATH
           rustup update stable; rustc --version
       - name: Build programs and the installer
