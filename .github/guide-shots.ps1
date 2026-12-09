@@ -152,20 +152,20 @@ if ($at) {
   L ("clicking Load unpacked at $($at[0]),$($at[1])")
   Click $at[0] $at[1]
   Start-Sleep 4
-  # The folder picker is a plain Windows dialog owned by the SAME chrome process: list its
-  # windows and take the one that is not the main window.
+  # The folder picker is a plain Windows dialog ("Select the extension directory.") but not
+  # necessarily owned by the SAME chrome process: list every chrome process's windows.
   $dlg = [IntPtr]::Zero
-  $cpid = (Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -eq $hw } | Select-Object -First 1).Id
-  if (-not $cpid) { $cpid = (Get-Process chrome -ErrorAction SilentlyContinue | Select-Object -First 1).Id }
   for ($i = 0; $i -lt 12 -and $dlg -eq [IntPtr]::Zero; $i++) {
-    $wins = [GW]::ListWindows($cpid)
-    L ("chrome windows: " + ($wins -replace '\n', ' ; '))
-    foreach ($line in ($wins -split '\n')) {
-      $parts = $line -split '\|', 2
-      if ($parts.Count -eq 2 -and $parts[0]) {
-        $h = [IntPtr][int64]$parts[0]
-        if ($h -ne $hw -and $parts[1] -notmatch 'New Tab|Extensions') { $dlg = $h; break }
+    foreach ($proc in (Get-Process chrome -ErrorAction SilentlyContinue)) {
+      foreach ($line in ([GW]::ListWindows($proc.Id) -split '\n')) {
+        $parts = $line -split '\|', 2
+        if ($parts.Count -eq 2 -and $parts[0] -and $parts[1] -match 'extension directory') {
+          $dlg = [IntPtr][int64]$parts[0]
+          L ("folder picker: " + $parts[1] + " (" + $parts[0] + ")")
+          break
+        }
       }
+      if ($dlg -ne [IntPtr]::Zero) { break }
     }
     if ($dlg -eq [IntPtr]::Zero) { Start-Sleep 1 }
   }
