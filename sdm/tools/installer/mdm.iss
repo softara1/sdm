@@ -42,8 +42,6 @@ ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 WizardStyle=modern
-; The user picks the installer's language at the start (Arabic or English), always.
-ShowLanguageDialog=yes
 WizardImageFile={#ArtDir}\wizard-100.bmp,{#ArtDir}\wizard-150.bmp,{#ArtDir}\wizard-200.bmp
 WizardSmallImageFile={#ArtDir}\small-100.bmp,{#ArtDir}\small-150.bmp,{#ArtDir}\small-200.bmp
 SetupIconFile={#Root}\crates\app\assets\icons\app\mdm.ico
@@ -76,9 +74,7 @@ SignedUninstaller=yes
 #endif
 
 ; Every interface language (i18n/languages.tsv): tools/installer/languages.py writes the list and
-; the translations of the messages below. The picker shows at the start (ShowLanguageDialog):
-; multilingual setup is a feature over IDM and stays. Arabic and English are the hand-polished
-; translations (languages\ar.isl, the lang_en.* lines below); the rest are machine-translated.
+; the translations of the messages below. The wizard starts in Windows' display language.
 #include "languages.iss"
 
 [Messages]

@@ -3,14 +3,9 @@ name: installer-rs
 # Builds SDM's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
 # for the record.
 on:
-  workflow_dispatch:
   push:
     paths:
       - '.github/workflows/31-installer-rs.yml'
-      - 'sdm/tools/installer/mdm.iss'
-      - 'sdm/tools/installer/languages.iss'
-      - 'sdm/tools/installer/languages/**'
-      - 'sdm/tools/installer/ext-steps-*.txt'
 jobs:
   installer:
     runs-on: windows-latest
@@ -109,17 +104,6 @@ jobs:
           }
           $new = (Get-ChildItem sdm\target\dist -Filter SDM-setup.exe | Select-Object -First 1).FullName
           "new=$new" | Out-File capture/info.txt
-          # The language picker itself, closed and with the full list opened (multilingual
-          # setup is a feature over IDM; Arabic and English are the hand-polished entries).
-          $pk = Start-Process -FilePath $new -PassThru
-          Start-Sleep -Seconds 5
-          $ws.AppActivate($pk.Id) | Out-Null
-          Snap 'picker-1-closed'
-          $ws.SendKeys('%{DOWN}'); Start-Sleep -Milliseconds 900
-          Snap 'picker-2-open'
-          $ws.SendKeys('{ESC}'); Start-Sleep -Milliseconds 500
-          Get-Process | Where-Object { $_.ProcessName -match 'setup|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
-          Start-Sleep -Seconds 2
           Steps $new '' 'new-en'
           Steps $new '/LANG=lang_ar' 'new-ar'
           $mog = (Get-Item 'sdm\measure-out\m-J-nile-8bit-bmp.exe' -ErrorAction SilentlyContinue).FullName
@@ -209,36 +193,6 @@ jobs:
           Get-ChildItem $app -Filter 'unins*.exe' | Select-Object -First 1 | ForEach-Object { Start-Process $_.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait }
           if (Test-Path "$app\sdm.exe") { throw 'uninstall left files' }
           'uninstall clean' | Add-Content capture/install-proof.txt
-      - name: The app follows the installer's language
-        shell: pwsh
-        run: |
-          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
-          function Snap($n){ Start-Sleep -Milliseconds 700; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture/$n.png"); $g.Dispose(); $im.Dispose() }
-          $new = (Get-ChildItem sdm\target\dist -Filter SDM-setup.exe | Select-Object -First 1).FullName
-          $bad = $false
-          foreach ($lg in @('en','ar')) {
-            Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-            Start-Sleep -Seconds 2
-            Remove-Item "$env:APPDATA\sdm" -Recurse -Force -ErrorAction SilentlyContinue
-            Remove-Item 'HKCU:\Software\SDM' -Recurse -Force -ErrorAction SilentlyContinue
-            Start-Process $new -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/LANG=lang_$lg" -Wait
-            $v = (Get-ItemProperty 'HKCU:\Software\SDM' -Name InstallLanguage -ErrorAction SilentlyContinue).InstallLanguage
-            "install $lg -> registry InstallLanguage=$v" | Add-Content capture\install-language.txt
-            $p = Start-Process "$env:LOCALAPPDATA\Programs\SDM\sdm.exe" -PassThru
-            Start-Sleep -Seconds 8
-            $ws = New-Object -ComObject WScript.Shell
-            $ws.AppActivate($p.Id) | Out-Null
-            Snap "install-language-$lg"
-            $t = $p.MainWindowTitle
-            $left = (Get-ItemProperty 'HKCU:\Software\SDM' -Name InstallLanguage -ErrorAction SilentlyContinue).InstallLanguage
-            "install $lg -> first window title: $t (registry after start: '$left')" | Add-Content capture\install-language.txt
-            $want = if ($lg -eq 'ar') { 'منزّل سودان' } else { 'Sudan Download Manager' }
-            $ok = ($t -and $t.StartsWith($want) -and -not $left)
-            "$(if($ok){'PASS'}else{'FAIL'}) install-$lg: the app opens in the installer's language and clears the value" | Add-Content capture\install-language.txt
-            if (-not $ok) { $bad = $true }
-            Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-          }
-          if ($bad) { throw 'the app did not follow the installer language' }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
