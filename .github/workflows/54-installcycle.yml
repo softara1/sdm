@@ -11,18 +11,37 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/cache@v4
         with:
-          name: installer-rs
-          path: v3
-          run-id: 47585535358
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/download-artifact@v4
-        with:
-          name: installer-rs
-          path: v2
-          run-id: 47573315346
-          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sdm/target
+          key: rs-${{ runner.os }}-${{ hashFiles('sdm/Cargo.lock') }}
+          restore-keys: rs-${{ runner.os }}-
+      - name: Tools
+        shell: pwsh
+        run: |
+          choco install nasm innosetup ffmpeg -y --no-progress
+          "C:\Program Files\NASM" | Out-File -Append $env:GITHUB_PATH
+          rustup update stable
+      - name: Old version = the published 1.0.1 installer
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force v2 | Out-Null
+          Invoke-WebRequest https://github.com/softara1/sdm/releases/download/v1.0.1/SDM-1.0.1-setup.exe -OutFile v2\SDM-setup.exe
+          (Get-Item v2\SDM-setup.exe).Length
+      - name: New version = this build's installer
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo build --release -p mdm-app -p mdm-nmhost -p mdm-cli -p mdm-mcp --no-default-features 2>&1 | Select-Object -Last 8
+          if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
+          .\tools\installer\build.ps1 -NoBuild
+          New-Item -ItemType Directory -Force ..\v3 | Out-Null
+          $f = Get-ChildItem target\dist -Filter *setup*.exe | Select-Object -First 1
+          Copy-Item $f.FullName ..\v3\SDM-setup.exe
       - name: Cycle
         shell: pwsh
         run: |

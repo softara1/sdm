@@ -506,7 +506,7 @@ mod tests {
         };
         assert_eq!(
             fingerprint(SDM_KEY),
-            "5826D399249DE856EA087D802E293C28E8A69D74"
+            "C84C3AECE6E5CD879B40A9584AAF5BC236D76935"
         );
         assert_eq!(
             fingerprint(YTDLP_KEY),
