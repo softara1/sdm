@@ -1,0 +1,26 @@
+name: closex
+# Post-release proof, run by hand only: the RELEASED SDM 1.0.1 (its public installer) under the
+# X button, for the owner's question of 2026-12-09: default X quits; the browser's host starts
+# SDM again for the next download; with "Keep running when closing the window" on, X hides SDM
+# in the notification area and capture still lands while hidden. Screenshots throughout.
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: The released 1.0.1 under the X button
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          New-Item -ItemType Directory -Force ..\capture\closex | Out-Null
+          Invoke-WebRequest https://github.com/softara1/sdm/releases/download/v1.0.1/SDM-1.0.1-setup.exe -OutFile ..\capture\SDM-1.0.1-setup.exe
+          Get-Process | Where-Object { $_.ProcessName -match '^(sdm|sdmmanager)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          .\tools\lab\close-x-live.ps1 -Setup ..\capture\SDM-1.0.1-setup.exe -Shots ..\capture\closex
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: closex
+          path: capture/closex
