@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - '.github/workflows/76-cargotest.yml'
+  workflow_dispatch:
 jobs:
   test:
     runs-on: windows-latest
