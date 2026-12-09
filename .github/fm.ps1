@@ -99,7 +99,8 @@ function RClick($x,$y){ [M3]::SetCursorPos($x,$y) | Out-Null; Start-Sleep -Milli
 function Add1($url,$n){
   Set-Clipboard -Value $url; Tb 66 105 | Out-Null; Start-Sleep -Seconds 3
   $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 4
-  $ok = [bool](Press-Ui 'Download File Info' 'Start Download' | Select-Object -Last 1)
+  $sd = if ($lang -eq 'ar') { 'بدء التنزيل' } else { 'Start Download' }
+  $ok = [bool](Press-Ui 'Download File Info' $sd | Select-Object -Last 1)
   if (-not $ok) { $ws.SendKeys('{ENTER}') }
   Start-Sleep -Seconds 4; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
 }
