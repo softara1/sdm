@@ -450,7 +450,7 @@ impl OptionsDialog {
         if portable {
             s.launch_on_startup = false;
         }
-        let checks: [(f32, &mut bool, &str); 7] = [
+        let checks: [(f32, &mut bool, &str); 6] = [
             (
                 94.0,
                 &mut s.launch_on_startup,

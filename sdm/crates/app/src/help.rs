@@ -542,11 +542,33 @@ impl Updates {
                         download = Some(rel.clone());
                     }
                 }
-                // Update now when this copy's file is in the signed release (and it hasn't just
-                // failed); else Download opens the release's page.
-                let asset = download.as_ref().and_then(|rel| {
+                // Update now when this copy's file is in the signed release. A Windows copy
+                // whose own kind isn't there (a zip install, when no zips shipped) updates from
+                // the setup program the same way: downloaded inside the window with its bar,
+                // checked, and run — the page never opens in a browser for that. A failed try
+                // keeps the button: clicking it is the retry (the owner's choice, 2026-12-09).
+                let asset_apply = download.as_ref().and_then(|rel| {
                     crate::update::asset_for(install, &rel.version, &rel.assets)
-                        .filter(|_| !matches!(self.status, Some(UpdateStatus::Failed(_))))
+                        .map(|a| (a, install))
+                        .or_else(|| {
+                            if matches!(
+                                install,
+                                mdm_tools::update::Install::Installer
+                                    | mdm_tools::update::Install::PortableZip
+                                    | mdm_tools::update::Install::PlainZip
+                            ) {
+                                // The setup program puts its own managed copy in (a portable
+                                // install becomes a managed one).
+                                crate::update::asset_for(
+                                    mdm_tools::update::Install::Installer,
+                                    &rel.version,
+                                    &rel.assets,
+                                )
+                                .map(|a| (a, mdm_tools::update::Install::Installer))
+                            } else {
+                                None
+                            }
+                        })
                 });
                 // Another package manager's copy: no Update now nor Download, the notes only.
                 let managed = install == mdm_tools::update::Install::System;
@@ -564,7 +586,7 @@ impl Updates {
                 let first = if matches!(result, Some(Err(_))) {
                     Some("Retry")
                 } else if download.is_some() && !managed {
-                    Some(if asset.is_some() {
+                    Some(if asset_apply.is_some() {
                         "Update now"
                     } else {
                         "Download"
@@ -667,7 +689,7 @@ impl Updates {
                     }
                 }
                 if let Some(rel) = download.as_ref().filter(|_| !managed) {
-                    if let Some(asset) = asset {
+                    if let Some((asset, apply)) = asset_apply.clone() {
                         let idle = self.job.is_none();
                         let kind = if idle {
                             ButtonKind::Default
@@ -684,7 +706,7 @@ impl Updates {
                             self.job = Some(crate::update::Job::start(
                                 rt,
                                 ui.ctx(),
-                                install,
+                                apply,
                                 rel.assets.clone(),
                                 asset,
                             ));

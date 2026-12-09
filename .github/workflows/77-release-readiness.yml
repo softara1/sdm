@@ -42,6 +42,7 @@ jobs:
         run: |
           $env:PATH += ";C:\Program Files\NASM"
           cargo build --release -p mdm-app -p mdm-nmhost -p mdm-cli -p mdm-mcp --no-default-features 2>&1 | Select-Object -Last 8
+          if ($LASTEXITCODE -ne 0) { throw "cargo build failed ($LASTEXITCODE): the installer would package a stale cached sdm.exe" }
           .\tools\installer\build.ps1 -NoBuild
           Get-ChildItem target\dist | Select-Object Name,Length
       - name: Install this build silently
@@ -82,6 +83,7 @@ jobs:
         run: |
           $env:PATH += ";C:\Program Files\NASM"
           cargo build --release -p mdm-app --features test-update -p mdm-labserver 2>&1 | Select-Object -Last 8
+          if ($LASTEXITCODE -ne 0) { throw "cargo build failed ($LASTEXITCODE)" }
       - name: Update now, end to end (fake releases, throwaway keys)
         shell: pwsh
         working-directory: sdm
