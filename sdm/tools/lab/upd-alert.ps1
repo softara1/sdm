@@ -30,6 +30,13 @@ if ($NewExe) {
   Log "this build kept aside at $NewExe"
 }
 
+# ---- Diagnostics: the app's fetch to the local feed must say why it failed, when it does.
+foreach ($v in 'HTTP_PROXY','HTTPS_PROXY','ALL_PROXY','NO_PROXY','http_proxy','https_proxy','all_proxy','no_proxy') {
+  $val = [Environment]::GetEnvironmentVariable($v)
+  if ($val) { Log "env $v=$val" }
+}
+try { Log "winhttp proxy: $(((netsh winhttp show proxy) | Select-Object -Skip 3) -join ' | ')" } catch { }
+
 # ---- The fake "latest release" feed: 1.0.1, as the real release will look.
 # An IP literal: no name to resolve, so the app's own DNS path can't keep it from the feed
 # (the hosts-file name never produced a single request).
@@ -178,7 +185,7 @@ function Wait-UpdatesWin($proc, [int]$secs) {
 
 function App-Log([string]$dataDir) {
   $applog = Join-Path $dataDir "logs\sdm.log"
-  if (Test-Path $applog) { Log "app log tail:"; Get-Content $applog -Tail 25 | ForEach-Object { Write-Host "  $_" } }
+  if (Test-Path $applog) { Log "app log tail:"; Get-Content $applog -Tail 40 | ForEach-Object { Write-Host "  $_" } }
 }
 
 # ---- 1. The real 1.0.0: does its automatic check raise the updates window for 1.0.1?

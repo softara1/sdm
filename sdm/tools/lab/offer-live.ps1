@@ -406,6 +406,13 @@ if (-not $chromeWin) {
   $def = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice" -ErrorAction SilentlyContinue).ProgId
   Log "default https handler: $def"
   Try-Launch "by hand: the shell's URL handler (rundll32)" { Start-Process "rundll32" "url.dll,FileProtocolHandler chrome://extensions" -ErrorAction SilentlyContinue } | Out-Null
+  # The control: an ordinary https page on the same command line. Chrome has dropped chrome://
+  # command-line URLs since Chrome 84 (mozilla/web-ext#1979); if this one opens, the machine is
+  # innocent and the scheme is the culprit.
+  Reset-Chrome
+  Start-Process "chrome" "https://example.com" -ErrorAction SilentlyContinue
+  $w = Wait-BrowserWin @("chrome") "Example" 25
+  Verdict ($null -ne $w) ("control: chrome https://example.com opens (window title: {0})" -f $(if ($w) { ($w -split '\|',4)[2] } else { 'none' }))
   # A clean official Chrome (Chrome for Testing), its own profile, its own first run done.
   $clean = $null
   try {

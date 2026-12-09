@@ -234,10 +234,27 @@ pub fn check(rt: &tokio::runtime::Handle, ctx: &egui::Context) -> Slot {
     let (out, ctx) = (slot.clone(), ctx.clone());
     rt.spawn(async move {
         let res = latest().await;
+        // A failed check must be traceable: the window shows the short reason, the log keeps
+        // the whole chain (reqwest's message alone hides the cause, as the 1.0.1 lab run showed).
+        if let Err(why) = &res {
+            tracing::warn!("update check failed: {why}");
+        }
         *out.lock().unwrap() = Some(res);
         ctx.request_repaint();
     });
     slot
+}
+
+/// `err`'s message with each cause after it, so a logged failure says why, not just what.
+fn with_causes(err: &(dyn std::error::Error + 'static)) -> String {
+    let mut out = err.to_string();
+    let mut cause = err.source();
+    while let Some(e) = cause {
+        out.push_str(" <- ");
+        out.push_str(&e.to_string());
+        cause = e.source();
+    }
+    out
 }
 
 async fn latest() -> Result<Found, String> {
@@ -247,17 +264,17 @@ async fn latest() -> Result<Found, String> {
     let net = crate::settings::own_net();
     // The chosen DNS and network adapter, as downloads have them (#36, #35).
     let client = mdm_engine::net::client_builder(&net.dns, &net.route, &feed)
-        .map_err(|e| e.to_string())?
+        .map_err(|e| with_causes(&e))?
         .user_agent(concat!("SDM/", env!("CARGO_PKG_VERSION")))
         .timeout(Duration::from_secs(20))
         .build()
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| with_causes(&e))?;
     let resp = client
         .get(feed)
         .header("Accept", "application/vnd.github+json")
         .send()
         .await
-        .map_err(|e| e.to_string())?;
+        .map_err(|e| with_causes(&e))?;
     // No release published yet: nothing newer than this.
     if resp.status() == reqwest::StatusCode::NOT_FOUND {
         return Ok(Found::Latest);
