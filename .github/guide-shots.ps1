@@ -202,6 +202,7 @@ if ($at) {
       $ws.SendKeys("{ENTER}")
       Start-Sleep 3
       L 'folder path pasted into the picker combo and confirmed'
+    } else { L 'WARN: no usable combo in the picker' }
   } else { L 'WARN: no folder-picker window found after Load unpacked' }
 } else { L 'WARN: no "Load unpacked" control in the UIA tree' }
 $ext = try { (Invoke-RestMethod 'http://127.0.0.1:9222/json/list' -TimeoutSec 3 | Where-Object { $_.url -like 'chrome-extension://*' } | Select-Object -First 1).url } catch { $null }
