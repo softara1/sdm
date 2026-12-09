@@ -1314,7 +1314,9 @@ async function offer(item, url, name) {
     url: first,
     finalUrl: url,
     referrer: item.referrer,
-    filename: name,
+    // A name read off the address (a token path like /v1/download/<token>) is only a guess: the
+    // app asks the server (Content-Disposition, redirects) instead, as a browser does.
+    filename: item.filename && !item.addressNamed ? name : "",
     size: item.totalBytes > 0 ? item.totalBytes : item.fileSize,
     mime: item.mime,
     post: postOf(first),
@@ -1355,7 +1357,7 @@ async function link(url, referrer, incognito, name) {
   const type = extensionOf(name || url.split(/[?#]/)[0]).toUpperCase();
   if (r && r.opened === false && OPENED[type]) return { taken: false };
   const filename = name || addressName(url);
-  const item = { url, referrer, incognito, ...(filename ? { filename } : {}) };
+  const item = { url, referrer, incognito, ...(filename ? { filename } : {}), ...(name ? {} : { addressNamed: true }) };
   const c = await candidate(item, url).catch(() => null);
   if (!c || c.left) {
     leftAlone(c, item, url);

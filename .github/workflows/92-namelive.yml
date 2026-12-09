@@ -1,0 +1,45 @@
+name: namelive
+# Download File Info Save As name for a redirected, tokenized address (ilovepdf), run by hand.
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sdm/target
+          key: rs-${{ runner.os }}-${{ hashFiles('sdm/Cargo.lock') }}
+          restore-keys: rs-${{ runner.os }}-
+      - name: Tools
+        shell: pwsh
+        run: |
+          choco install nasm innosetup ffmpeg -y --no-progress
+          "C:\Program Files\NASM" | Out-File -Append $env:GITHUB_PATH
+          rustup update stable; rustc --version
+      - name: Build programs and the installer
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo build --release -p mdm-app -p mdm-nmhost -p mdm-cli -p mdm-mcp -p mdm-labserver --no-default-features 2>&1 | Select-Object -Last 8
+          if ($LASTEXITCODE -ne 0) { throw "cargo build failed ($LASTEXITCODE): the installer would package a stale cached sdm.exe" }
+          .\tools\installer\build.ps1 -NoBuild
+          Get-ChildItem target\dist | Select-Object Name,Length
+      - name: Save As name, before and after
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          New-Item -ItemType Directory -Force ..\capture\name | Out-Null
+          Get-Process | Where-Object { $_.ProcessName -match '^(sdm|sdmmanager)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          .\tools\lab\name-live.ps1 -Setup .\target\dist\SDM-setup.exe -Shots ..\capture\name -Lab (Resolve-Path .\target\release\labserver.exe).Path
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: namelive
+          path: capture/name
