@@ -76,7 +76,7 @@ function Run($label,$extra=@()){
   $ud = Join-Path $env:RUNNER_TEMP "gud-$label"; Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
   # chrome:// pages as a startup URL fall back to the New Tab page, and a second invocation
   # doesn't hand one over either (Chrome 158): drive the address bar, as a user types it.
-  Start-Process $chrome -ArgumentList (@("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--remote-debugging-port=9222","--remote-allow-origins=*","--window-position=10,10","--window-size=1000,700") + $extra)
+  Start-Process $chrome -ArgumentList (@("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--remote-debugging-port=9222","--remote-allow-origins=*","--force-renderer-accessibility","--window-position=10,10","--window-size=1000,700") + $extra)
   Start-Sleep 10
   $ok = Open-ExtensionsTab
   L ("extensions tab via devtools for " + $label + ": " + $ok)
@@ -96,7 +96,7 @@ Run '01-extensions-page'
 $ud = Join-Path $env:RUNNER_TEMP 'gud-02-devmode'
 Remove-Item $ud -Recurse -Force -ErrorAction SilentlyContinue
 Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep 2
-Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--remote-debugging-port=9222","--remote-allow-origins=*","--window-position=10,10","--window-size=1000,700")
+Start-Process $chrome -ArgumentList @("--user-data-dir=$ud","--no-first-run","--no-default-browser-check","--remote-debugging-port=9222","--remote-allow-origins=*","--force-renderer-accessibility","--window-position=10,10","--window-size=1000,700")
 Start-Sleep 10
 $ok = Open-ExtensionsTab
 L ("extensions tab via devtools for 02: " + $ok)

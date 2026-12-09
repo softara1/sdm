@@ -182,6 +182,18 @@ while ((Get-Date) -lt $until -and -not $done) {
   } catch { }
 }
 Verdict $done "1.0.1 downloaded sample.bin before the upgrade"
+
+# The completed download's "Download complete" dialog pops over everything and swallows the
+# Update now click (the click lands on the dialog: zero feed requests followed). Close it as a
+# user would before going on.
+$cd = [AW]::FindTitled("Download complete")
+for ($i = 0; $i -lt 20 -and $cd -eq [IntPtr]::Zero; $i++) { Start-Sleep -Milliseconds 500; Serve-Once 200; $cd = [AW]::FindTitled("Download complete") }
+if ($cd -ne [IntPtr]::Zero) {
+  $cc = Control-Center $cd "Close"
+  if ($cc) { Click $cc[0] $cc[1]; Log "closed the Download complete dialog" }
+  else { [AW]::SetForegroundWindow($cd) | Out-Null; (New-Object -ComObject WScript.Shell).SendKeys("{ESC}"); Log "ESC'd the Download complete dialog" }
+  Start-Sleep 1
+}
 Start-Sleep -Seconds 2; Serve-Once 300
 & $CapOwn -ProcessId $p.Id -Out (Join-Path $Shots "20-101-list-before-upgrade.png") -ErrorAction SilentlyContinue
 
