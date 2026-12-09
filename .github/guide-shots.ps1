@@ -7,8 +7,25 @@ function L($m){ $m | Tee-Object "$Out\log.txt" -Append }
 Add-Type @"
 using System; using System.Runtime.InteropServices;
 public static class GW {
+  public delegate bool P(IntPtr h, IntPtr l);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(P f, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, System.Text.StringBuilder s, int n);
+  public static string ListWindows(uint pid) {
+    var r = "";
+    EnumWindows((h, l) => {
+      uint q; GetWindowThreadProcessId(h, out q);
+      if (q == pid && IsWindowVisible(h)) {
+        var sb = new System.Text.StringBuilder(256); GetWindowText(h, sb, 256);
+        r += h.ToInt64() + "|" + sb + "\n";
+      }
+      return true;
+    }, IntPtr.Zero);
+    return r;
+  }
 }
 "@
 Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes
@@ -135,23 +152,24 @@ if ($at) {
   L ("clicking Load unpacked at $($at[0]),$($at[1])")
   Click $at[0] $at[1]
   Start-Sleep 4
-  # The folder picker is a plain Windows dialog: drive it by UIA - set the Folder edit's
-  # value (no keystrokes to leak) and invoke its Select Folder button.
-  $dlg = $null
-  foreach ($proc in (Get-Process chrome -ErrorAction SilentlyContinue)) {
-    $h = $proc.MainWindowHandle
-    if ($h -and $h -ne $hw) { $dlg = $h; break }
-  }
-  if (-not $dlg) {
-    # The dialog can be a child-level window: take any visible window titled like it.
-    Add-Type -AssemblyName System.Windows.Forms | Out-Null
-    Start-Sleep 2
-    foreach ($proc in (Get-Process chrome -ErrorAction SilentlyContinue)) {
-      $h = $proc.MainWindowHandle
-      if ($h -and $h -ne $hw) { $dlg = $h; break }
+  # The folder picker is a plain Windows dialog owned by the SAME chrome process: list its
+  # windows and take the one that is not the main window.
+  $dlg = [IntPtr]::Zero
+  $cpid = (Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -eq $hw } | Select-Object -First 1).Id
+  if (-not $cpid) { $cpid = (Get-Process chrome -ErrorAction SilentlyContinue | Select-Object -First 1).Id }
+  for ($i = 0; $i -lt 12 -and $dlg -eq [IntPtr]::Zero; $i++) {
+    $wins = [GW]::ListWindows($cpid)
+    L ("chrome windows: " + ($wins -replace '\n', ' ; '))
+    foreach ($line in ($wins -split '\n')) {
+      $parts = $line -split '\|', 2
+      if ($parts.Count -eq 2 -and $parts[0]) {
+        $h = [IntPtr][int64]$parts[0]
+        if ($h -ne $hw -and $parts[1] -notmatch 'New Tab|Extensions') { $dlg = $h; break }
+      }
     }
+    if ($dlg -eq [IntPtr]::Zero) { Start-Sleep 1 }
   }
-  if ($dlg) {
+  if ($dlg -ne [IntPtr]::Zero) {
     $root = [System.Windows.Automation.AutomationElement]::FromHandle($dlg)
     $edits = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
       (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)))
@@ -176,7 +194,7 @@ if ($at) {
     if (-not $invoked) {
       # Fall back to keystrokes in the dialog (a plain edit takes them fine).
       $ws = New-Object -ComObject WScript.Shell
-      $ws.AppActivate((Get-Process -Id (Get-Process chrome | Where-Object { $_.MainWindowHandle -eq $dlg }).Id).Id) | Out-Null
+      $ws.AppActivate($cpid) | Out-Null
       Start-Sleep -Milliseconds 600
       if (-not $set) { $ws.SendKeys("$W\sdm-chromium"); Start-Sleep -Milliseconds 400 }
       $ws.SendKeys("{ENTER}")
