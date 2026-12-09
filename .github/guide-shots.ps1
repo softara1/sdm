@@ -39,6 +39,23 @@ function Control-Center([IntPtr]$hwnd, [string]$name) {
 }
 function Chrome-Hwnd(){ Get-Process chrome -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | Select-Object -First 1 -ExpandProperty MainWindowHandle }
 
+# Every match of a name: the extensions page's label and its toggle share "Developer mode";
+# the label is left of the toggle, so pick the RIGHTMOST (or the one with a toggle-ish type).
+function Control-Rightmost([IntPtr]$hwnd, [string]$name) {
+  $root = [System.Windows.Automation.AutomationElement]::FromHandle($hwnd)
+  $all = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+    [System.Windows.Automation.Condition]::TrueCondition)
+  $best = $null
+  foreach ($el in $all) {
+    if ($el.Current.Name -eq $name) {
+      $r = $el.Current.BoundingRectangle
+      if (-not $best -or $r.X -gt $best[0]) { $best = @($r.X, [int]($r.X + $r.Width / 2), [int]($r.Y + $r.Height / 2), $el.Current.ControlType.ProgrammaticName) }
+    }
+  }
+  if ($best) { return @($best[1], $best[2], $best[3]) }
+  return $null
+}
+
 # Deterministic navigation via the DevTools endpoint: keyboard chords ("^l", "^v")
 # leak their letter into the omnibox on this image (a search for "lchrome://...",
 # then for "v"), and chrome:// startup URLs fall back to New Tab. Drive the tab by
@@ -103,9 +120,9 @@ L ("extensions tab via devtools for 02: " + $ok)
 $hw = Chrome-Hwnd
 if ($hw) { (New-Object -ComObject WScript.Shell).AppActivate((Get-Process chrome | Where-Object { $_.MainWindowHandle -eq $hw }).Id) | Out-Null }
 Start-Sleep 2
-$at = if ($hw) { Control-Center $hw "Developer mode" } else { $null }
+$at = if ($hw) { Control-Rightmost $hw "Developer mode" } else { $null }
 if ($at) {
-  L ("clicking Developer mode at $($at[0]),$($at[1])")
+  L ("clicking Developer mode at $($at[0]),$($at[1]) ($($at[2]))")
   Click $at[0] $at[1]
   Start-Sleep 2
 } else { L 'WARN: no "Developer mode" control in the UIA tree' }
