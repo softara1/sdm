@@ -93,9 +93,9 @@ function Seed([string]$dir, [hashtable]$extra) {
     ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $dir "downloads.json")
 }
 function Start-Sdm([string]$data) {
+  $env:SDM_DATA_DIR = $data
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName = $script:Exe
-  $psi.EnvironmentVariables["SDM_DATA_DIR"] = $data
   $psi.UseShellExecute = $false
   [System.Diagnostics.Process]::Start($psi)
 }
@@ -110,9 +110,12 @@ function Wait-Win($proc, [int]$secs) {
   throw "no main window for $($proc.Id)"
 }
 # A download handed exactly as the browser hands it: u32 LE length + JSON on the host's stdin.
+# The host serves only our own extension's caller (browsers pass its identity as arguments;
+# Firefox: the manifest's path, then the add-on ID), so the call passes the same.
 function Host-Handoff([string]$json) {
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName = "$env:LOCALAPPDATA\Programs\SDM\sdm-nmhost.exe"
+  $psi.Arguments = '"C:\lab\firefox.json" "integration@sdm.softara"'
   $psi.RedirectStandardInput = $true
   $psi.RedirectStandardOutput = $true
   $psi.RedirectStandardError = $true
@@ -131,6 +134,7 @@ function Host-Handoff([string]$json) {
   $got = 0
   while ($got -lt $n) { $got += $h.StandardOutput.BaseStream.Read($out, $got, $n - $got) }
   $h.WaitForExit(20000) | Out-Null
+  if ($n -eq 0) { return "<empty; stderr: $($h.StandardError.ReadToEnd())>" }
   [Text.Encoding]::UTF8.GetString($out)
 }
 
@@ -195,7 +199,6 @@ Verdict ($reply2 -match '"ok"\s*:\s*true') "B3: the host accepted a download whi
 Snap "06-hidden-capture-dialog"
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $script:Exe; $psi.Arguments = "/exit"
-$psi.EnvironmentVariables["SDM_DATA_DIR"] = $data
 $psi.UseShellExecute = $false
 [System.Diagnostics.Process]::Start($psi) | Out-Null
 $p2.WaitForExit(15000) | Out-Null
