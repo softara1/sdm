@@ -1,6 +1,7 @@
 //! The browser extension's offer: at each start, until a browser's extension has reached the
-//! app (the native host notes it: mdm_ipc::extension::seen), a window lists the browsers
-//! installed and opens the extension's page in the one picked (addons.mozilla.org for Firefox
+//! app (the native host notes it: mdm_ipc::extension::seen), a window lists Chrome, Brave,
+//! Edge, Firefox and Opera (and any other browser found) and opens the extension's page in the
+//! one picked (addons.mozilla.org for Firefox
 //! and its family, the Chrome Web Store for Chrome, Edge, Brave, Opera and Vivaldi), with the
 //! tutorial that adds it by hand as the fallback. Chrome may ask by itself too: registering the
 //! host also names the store's extension to it (crates/nmhost). "Don't ask again" stops the
@@ -34,7 +35,7 @@ pub fn worth_asking(settings: &crate::settings::Settings) -> bool {
 }
 
 pub struct Extension {
-    /// The browsers installed: name and program. Empty: one row for the system's browser.
+    /// The rows: ALWAYS's five (a program only for one found), then any other browser found.
     browsers: Vec<(String, Option<PathBuf>)>,
     /// A browser's extension has reached the app since the window opened.
     connected: bool,
@@ -69,26 +70,48 @@ fn is_gecko(row: &str) -> bool {
     mdm_ipc::browsers::named(row).is_some_and(|b| b.family == mdm_ipc::browsers::Family::Gecko)
 }
 
+/// The browsers the window always lists, installed or not, in this order (Chrome first, its
+/// button the accent one): the five the owner picked. One not found keeps its row and button:
+/// the store page opens in the system's browser, or the tutorial that adds it by hand.
+const ALWAYS: &[&str] = &[
+    "Google Chrome",
+    "Brave",
+    "Microsoft Edge",
+    "Mozilla Firefox",
+    "Opera",
+];
+
 impl Extension {
     pub fn new() -> Self {
         #[cfg(windows)]
         let found = crate::win32::browsers();
         #[cfg(unix)]
         let found = crate::unix::browsers();
-        let mut browsers: Vec<_> = found.into_iter().map(|(n, p)| (n, Some(p))).collect();
-        // The table's order (Chrome first, its button the accent one), others after.
-        browsers.sort_by_key(|(n, _)| {
+        let found: Vec<_> = found.into_iter().map(|(n, p)| (n, Some(p))).collect();
+        // ALWAYS's five first (a found one's program kept), then any other browser found, in
+        // the table's order.
+        let mut browsers: Vec<(String, Option<PathBuf>)> = Vec::new();
+        for name in ALWAYS {
+            let program = found
+                .iter()
+                .find(|(n, _)| n == name)
+                .and_then(|(_, p)| p.clone());
+            browsers.push((name.to_string(), program));
+        }
+        let mut rest: Vec<_> = found
+            .into_iter()
+            .filter(|(n, _)| !ALWAYS.contains(&n.as_str()))
+            .collect();
+        rest.sort_by_key(|(n, _)| {
             mdm_ipc::browsers::BROWSERS
                 .iter()
                 .position(|b| b.name == n.as_str())
                 .unwrap_or(usize::MAX)
         });
+        browsers.extend(rest);
         // Safari comes with the app (macOS only): a row of its own, after the others.
         if safari_here() {
             browsers.push((SAFARI.to_owned(), None));
-        }
-        if browsers.is_empty() {
-            browsers.push((String::new(), None));
         }
         Extension {
             browsers,

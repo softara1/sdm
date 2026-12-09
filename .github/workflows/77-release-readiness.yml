@@ -63,7 +63,20 @@ jobs:
         working-directory: sdm
         run: |
           New-Item -ItemType Directory -Force ..\capture\close | Out-Null
-          .\tools\lab\close-live.ps1 -Exe $env:SDM_EXE -Shots ..\capture\close
+          $stop = Join-Path (Resolve-Path ..\capture) 'close.stop'
+          $cap = Start-Process pwsh -ArgumentList '-NoProfile','-File','.\tools\lab\capture-frames.ps1','-Out','..\capture\close\frames','-StopFile',$stop -PassThru
+          $labError = $null
+          try {
+            .\tools\lab\close-live.ps1 -Exe $env:SDM_EXE -Shots ..\capture\close
+          } catch { $labError = $_ }
+          New-Item -ItemType File -Force $stop | Out-Null
+          $cap.WaitForExit(30000) | Out-Null
+          if (-not $cap.HasExited) { $cap.Kill() }
+          if (Test-Path '..\capture\close\frames\f-000001.png') {
+            ffmpeg -y -framerate 2 -i '..\capture\close\frames\f-%06d.png' -c:v libx264 -pix_fmt yuv420p -movflags +faststart ..\capture\close\live.mp4 2>&1 | Select-Object -Last 3
+            Remove-Item -Recurse -Force '..\capture\close\frames'
+          }
+          if ($labError) { throw $labError }
       - name: The offer's browser buttons, clicked for real
         shell: pwsh
         working-directory: sdm
@@ -76,7 +89,7 @@ jobs:
         shell: pwsh
         working-directory: sdm
         run: |
-          cargo test --release -p mdm-app --test close_without_tray -- --ignored 2>&1 | Select-Object -Last 12
+          cargo test --release -p mdm-app --test close_without_tray -- --ignored 2>&1 | Select-Object -Last 30
       - name: Build the Update now test variant
         shell: pwsh
         working-directory: sdm
@@ -89,14 +102,27 @@ jobs:
         working-directory: sdm
         run: |
           .\tools\lab\update\upd-win.ps1 -Exe target\release\sdm.exe -Server target\release\labserver.exe -Only good,bad-hash,other-key -Shots -ShotDir ..\capture\update
-      - name: The real 1.0.0 raises the update window for 1.0.1
+      - name: The real 1.0.0 raises the update window for 1.0.2
         shell: pwsh
         working-directory: sdm
         run: |
           New-Item -ItemType Directory -Force ..\capture\alert | Out-Null
           Invoke-WebRequest https://github.com/softara1/sdm/releases/download/v1.0.0/SDM-setup.exe -OutFile ..\capture\SDM-1.0.0-setup.exe
           Get-Process | Where-Object { $_.ProcessName -match '^(sdm|sdmmanager)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
-          .\tools\lab\upd-alert.ps1 -Setup ..\capture\SDM-1.0.0-setup.exe -Shots ..\capture\alert -NewExe $env:SDM_EXE
+          $stop = Join-Path (Resolve-Path ..\capture) 'alert.stop'
+          $cap = Start-Process pwsh -ArgumentList '-NoProfile','-File','.\tools\lab\capture-frames.ps1','-Out','..\capture\alert\frames','-StopFile',$stop -PassThru
+          $labError = $null
+          try {
+            .\tools\lab\upd-alert.ps1 -Setup ..\capture\SDM-1.0.0-setup.exe -Shots ..\capture\alert -NewExe $env:SDM_EXE
+          } catch { $labError = $_ }
+          New-Item -ItemType File -Force $stop | Out-Null
+          $cap.WaitForExit(30000) | Out-Null
+          if (-not $cap.HasExited) { $cap.Kill() }
+          if (Test-Path '..\capture\alert\frames\f-000001.png') {
+            ffmpeg -y -framerate 2 -i '..\capture\alert\frames\f-%06d.png' -c:v libx264 -pix_fmt yuv420p -movflags +faststart ..\capture\alert\live.mp4 2>&1 | Select-Object -Last 3
+            Remove-Item -Recurse -Force '..\capture\alert\frames'
+          }
+          if ($labError) { throw $labError }
       - name: The tested installer, kept for the release
         uses: actions/upload-artifact@v4
         if: success()

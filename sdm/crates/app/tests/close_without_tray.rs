@@ -1,8 +1,9 @@
 //! The close button follows Options' keep-running choice and the icon the shell really shows:
-//! off (the default) quits; on hides; on with no visible icon minimizes to the taskbar instead
-//! (downloads continue, and the window stays reachable); with no tray at all it quits, as ever.
-//! A 1.0.0 list (close_to_tray on by default there) quits too: the old field is not carried
-//! over. The real app, off the screens, with data folders of its own; a tray object whose
+//! off quits; on (the default, as IDM's × does) hides; on with no visible icon minimizes to the
+//! taskbar instead (downloads continue, and the window stays reachable); with no tray at all it
+//! quits, as ever. A 1.0.0/1.0.1 list (close_to_tray / keep_running_on_close there) hides too:
+//! neither old field is carried over, so every list gets the IDM default once. The real app,
+//! off the screens, with data folders of its own; a tray object whose
 //! visibility SDM_TEST_TRAY_VISIBLE decides, or no tray object. Windows only (WM_CLOSE), so it
 //! runs on request:
 //! `cargo test -p mdm-app --test close_without_tray -- --ignored`.
@@ -176,7 +177,7 @@ fn closing_follows_the_option_and_the_tray_icon() {
     assert!(log(&data1).contains("close: quitting"), "{}", log(&data1));
 
     // A 1.0.0 list: its close_to_tray (on by default there) is not carried over, so its ×
-    // quits too.
+    // hides, the IDM default every list gets once.
     let data_old = dir.path().join("old-list");
     std::fs::create_dir_all(&data_old).unwrap();
     std::fs::write(
@@ -193,13 +194,20 @@ fn closing_follows_the_option_and_the_tray_icon() {
     let mut app = Process(env(&mut Command::new(APP), &data_old, true).spawn().unwrap());
     wait_for(&mut app, &data_old, "tray icon shown", wait);
     assert!(close_main(app.id()), "no main window to close");
-    let status = wait_exit(&mut app, Duration::from_secs(20));
-    assert!(status.success(), "{status}");
-    assert!(
-        log(&data_old).contains("close: quitting"),
-        "{}",
-        log(&data_old)
+    wait_for(
+        &mut app,
+        &data_old,
+        "close: hidden to the notification area",
+        Duration::from_secs(10),
     );
+    assert!(
+        app.try_wait().unwrap().is_none(),
+        "the app quit instead of hiding"
+    );
+    let _ = env(&mut Command::new(APP), &data_old, true)
+        .arg("/exit")
+        .status();
+    let _ = wait_exit(&mut app, Duration::from_secs(20));
 
     // The option on and the icon there: closing hides it, and /exit still quits.
     let data2 = data(dir.path(), "on", true);

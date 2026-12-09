@@ -40,7 +40,20 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force ..\capture\closex | Out-Null
           Get-Process | Where-Object { $_.ProcessName -match '^(sdm|sdmmanager)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
-          .\tools\lab\close-x-live.ps1 -Setup .\target\dist\SDM-setup.exe -Shots ..\capture\closex
+          $stop = Join-Path (Resolve-Path ..\capture) 'closex.stop'
+          $cap = Start-Process pwsh -ArgumentList '-NoProfile','-File','.\tools\lab\capture-frames.ps1','-Out','..\capture\closex\frames','-StopFile',$stop -PassThru
+          $labError = $null
+          try {
+            .\tools\lab\close-x-live.ps1 -Setup .\target\dist\SDM-setup.exe -Shots ..\capture\closex
+          } catch { $labError = $_ }
+          New-Item -ItemType File -Force $stop | Out-Null
+          $cap.WaitForExit(30000) | Out-Null
+          if (-not $cap.HasExited) { $cap.Kill() }
+          if (Test-Path '..\capture\closex\frames\f-000001.png') {
+            ffmpeg -y -framerate 2 -i '..\capture\closex\frames\f-%06d.png' -c:v libx264 -pix_fmt yuv420p -movflags +faststart ..\capture\closex\live.mp4 2>&1 | Select-Object -Last 3
+            Remove-Item -Recurse -Force '..\capture\closex\frames'
+          }
+          if ($labError) { throw $labError }
       - uses: actions/upload-artifact@v4
         if: always()
         with:
