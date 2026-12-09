@@ -139,15 +139,12 @@ pub struct Settings {
     /// to the clipboard. On by default: without the browser extension, copying a link is the
     /// quickest way in.
     pub clipboard_autostart: bool,
-    /// General: Minimize hides the main window, and a download's progress window, to the
-    /// notification area, as closing the main window does (#63). On by default (the
-    /// maintainer's choice), for existing lists too. Only where a tray shows SDM's icon.
-    pub minimize_to_tray: bool,
     /// General: closing the main window keeps SDM running, hidden in the notification area (else
-    /// closing quits). OFF by default: the × closes SDM for good, as any window's does, and only a
-    /// user who asks otherwise keeps it running (1.0.0's `close_to_tray` defaulted on and is not
-    /// carried over: its × looked like a minimize). Only where a tray shows SDM's icon.
-    pub keep_running_on_close: bool,
+    /// closing quits). ON by default, as IDM's × hides (the owner's choice, 2026-12-09): 1.0.0's
+    /// `close_to_tray` and 1.0.1's `keep_running_on_close` (off by default there) are not carried
+    /// over, so every list gets the IDM default once; a user who wants × to quit turns it off
+    /// again. Only where a tray shows SDM's icon.
+    pub hide_to_tray_on_close: bool,
     pub mv2_extensions: bool,
     pub advanced_integration: bool,
     /// General: "Capture downloads from the following browsers" (name, on).
@@ -384,8 +381,7 @@ impl Default for Settings {
             extension_asked: false,
             extension_never_ask: false,
             clipboard_autostart: true,
-            minimize_to_tray: true,
-            keep_running_on_close: false,
+            hide_to_tray_on_close: true,
             mv2_extensions: true,
             advanced_integration: true,
             browsers: BROWSERS.iter().map(|b| (b.to_string(), true)).collect(),
@@ -1322,19 +1318,22 @@ pub(crate) mod sealed {
         }
 
         #[test]
-        fn the_close_button_quits_unless_told_otherwise() {
+        fn the_close_button_hides_unless_told_otherwise() {
             let s: crate::settings::Settings =
                 serde_json::from_value(serde_json::json!({})).unwrap();
-            assert!(!s.keep_running_on_close, "a fresh list closes for good");
-            // 1.0.0's close_to_tray (default on) is not carried over: its × looked like a
-            // minimize, so the × closes unless the user asks otherwise again.
+            assert!(s.hide_to_tray_on_close, "a fresh list hides, as IDM's × does");
+            // Neither 1.0.0's close_to_tray nor 1.0.1's keep_running_on_close (off by default
+            // there) is carried over: every list gets the IDM default once, and a user who
+            // wants × to quit turns it off again.
+            let s: crate::settings::Settings = serde_json::from_value(
+                serde_json::json!({ "close_to_tray": false, "keep_running_on_close": false }),
+            )
+            .unwrap();
+            assert!(s.hide_to_tray_on_close);
             let s: crate::settings::Settings =
-                serde_json::from_value(serde_json::json!({ "close_to_tray": true })).unwrap();
-            assert!(!s.keep_running_on_close);
-            let s: crate::settings::Settings =
-                serde_json::from_value(serde_json::json!({ "keep_running_on_close": true }))
+                serde_json::from_value(serde_json::json!({ "hide_to_tray_on_close": false }))
                     .unwrap();
-            assert!(s.keep_running_on_close);
+            assert!(!s.hide_to_tray_on_close);
         }
     }
 }

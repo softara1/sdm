@@ -454,6 +454,7 @@ impl ReportWindow {
                 winui::TEXT(),
                 14.0,
                 true,
+                false,
             ),
             None => {
                 winui::text(

@@ -214,48 +214,56 @@ foreach ($try in 0,1,2) {
 }
 if (-not $closed) { Snap "FAIL-offer-open"; throw "the offer didn't close" }
 
-# ---- 3. The main window's X quits for good.
+# ---- 3. The main window's X hides to the notification area (the default, IDM's way).
 $main = Wait-Win $p.Id "Sudan Download Manager"
 $r = $main[1]
 Snap "06-before-X"
-$dead = $false
-foreach ($i in 1..3) {
-  Click ($r.R - 14) ($r.T + 12)
-  if ($p.WaitForExit(8000)) { $dead = $true; break }
-}
-if (-not $dead) { Snap "FAIL-still-running"; throw "X click: SDM is still running (it should have quit)" }
-Log "X click: process exited (code $($p.ExitCode))"
-if ($p.ExitCode -ne 0) { throw "X click: exit code $($p.ExitCode)" }
+Click ($r.R - 14) ($r.T + 12)
+Start-Sleep -Seconds 2
+if ($p.HasExited) { Snap "FAIL-X-quit"; throw "X click: SDM quit (by default it should hide to the notification area)" }
+if (-not (No-Win $p.Id "Sudan Download Manager" 5)) { Snap "FAIL-still-visible"; throw "X click: the window is still visible (it should be hidden)" }
 Snap "06-after-X"
-Log "PASS 3: X quits"
+Log "PASS 3: X hides to the notification area and SDM keeps running (default)"
+# A second launch brings the hidden window back to the front.
+Launch $data | Out-Null
+$main = Wait-Win $p.Id "Sudan Download Manager" 15
+Snap "06-back-from-tray"
+Log "PASS 3b: a second launch brings the hidden window back"
 
-# ---- 4b. Alt+F4 quits.
-$p = Launch $data
-$main = Wait-Win $p.Id "Sudan Download Manager"
+# ---- 4b. Alt+F4 is the same close: it hides too.
 [LW]::SetForegroundWindow($main[0]) | Out-Null
 $ws.AppActivate($p.Id) | Out-Null
 Start-Sleep -Milliseconds 500
 Snap "07-before-altf4"
 $ws.SendKeys("%{F4}")
-Wait-Exit $p 15 "Alt+F4"
-Snap "07-after-altf4"
-Log "PASS 4b: Alt+F4 quits"
-
-# ---- 5. The opt-in still hides: "Keep running when closing the window" on.
-Remove-Item -Recurse -Force $data
-Seed $data @{ keep_running_on_close = $true; extension_asked = $true }
-$p = Launch $data
-$main = Wait-Win $p.Id "Sudan Download Manager"
-$r = $main[1]
-Click ($r.R - 14) ($r.T + 12)
 Start-Sleep -Seconds 2
-if ($p.HasExited) { throw "with the opt-in on, X quit SDM (it should keep running, hidden)" }
-Log "PASS 5: with the opt-in on, X hides and SDM keeps running"
+if ($p.HasExited) { Snap "FAIL-altf4-quit"; throw "Alt+F4: SDM quit (by default it should hide to the notification area)" }
+if (-not (No-Win $p.Id "Sudan Download Manager" 5)) { Snap "FAIL-altf4-visible"; throw "Alt+F4: the window is still visible (it should be hidden)" }
+Snap "07-after-altf4"
+Log "PASS 4b: Alt+F4 hides too"
+# Leave: /exit quits from the tray.
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $Exe; $psi.Arguments = "/exit"
 $psi.EnvironmentVariables["SDM_DATA_DIR"] = $data
 $psi.UseShellExecute = $false
 [System.Diagnostics.Process]::Start($psi) | Out-Null
 Wait-Exit $p 15 "/exit"
+
+# ---- 5. The opt-out still quits: "Keep running when closing the window" off.
+Remove-Item -Recurse -Force $data
+Seed $data @{ hide_to_tray_on_close = $false; extension_asked = $true }
+$p = Launch $data
+$main = Wait-Win $p.Id "Sudan Download Manager"
+$r = $main[1]
+Snap "08-before-X-optout"
+$dead = $false
+foreach ($i in 1..3) {
+  Click ($r.R - 14) ($r.T + 12)
+  if ($p.WaitForExit(8000)) { $dead = $true; break }
+}
+if (-not $dead) { Snap "FAIL-still-running"; throw "with the opt-out, X click: SDM is still running (it should have quit)" }
+if ($p.ExitCode -ne 0) { throw "with the opt-out, X click: exit code $($p.ExitCode)" }
+Snap "08-after-X-optout"
+Log "PASS 5: with the opt-out, X quits for good"
 
 Log "ALL CLOSE-LIVE CHECKS PASSED"

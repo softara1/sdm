@@ -1,11 +1,11 @@
-# The owner's X-button question (2026-12-09), answered on the RELEASED 1.0.1 installer:
-#   A. Default: X quits SDM for good. Proof: process exits, window gone. Then the browser's
-#      own native host is handed a download exactly as the browser hands it (u32 LE length +
-#      JSON on stdin): SDM starts again and takes it, so capture is not lost after a quit.
-#   B. With Options > General > "Keep running when closing the window" ON: X hides the window,
-#      SDM keeps running. Proof: process alive, no visible main window, and a host handoff
-#      lands while hidden.
-# No product code touched: this drives the released installer only.
+# The X button, IDM's way (the owner's choice, 2026-12-09), proven on the built installer:
+#   A. Default: X hides SDM to the notification area and it keeps running. Proof: process
+#      alive, no visible window, and a host handoff (u32 LE length + JSON on stdin, exactly as
+#      the browser hands it) lands while hidden.
+#   B. With Options > General > "Keep running when closing the window" OFF: X quits for good;
+#      the next browser download starts SDM again (the host starts it if needed), so capture is
+#      not lost after a quit.
+# No product code touched: this drives the built installer only.
 #
 #   close-x-live.ps1 -Setup <SDM-1.0.1-setup.exe> -Shots <folder>
 param(
@@ -149,59 +149,58 @@ Log "installed at $script:Exe ($((Get-Item $script:Exe).VersionInfo.ProductVersi
 $data = Join-Path $Work "data"
 $dl = '{"url":"http://127.0.0.1:9/x-button-proof.bin","filename":"x-button-proof.bin","explicit":true}'
 
-# ---- A. Default: X quits.
+# ---- A. Default (IDM's way): X hides to the notification area, capture lands while hidden.
 Seed $data @{ extension_asked = $true }
 $p = Start-Sdm $data
 $main = Wait-Win $p 30
 $r = $main[1]
 Snap "01-default-main-window"
-$dead = $false
-foreach ($i in 1..3) {
-  Click ($r.R - 14) ($r.T + 12)
-  if ($p.WaitForExit(8000)) { $dead = $true; break }
-}
-Verdict $dead "A1: with the default settings, X quits SDM (process exited, code $($p.ExitCode))"
-Snap "02-default-after-X"
-$gone = -not (Get-Process sdm -ErrorAction SilentlyContinue)
-Verdict $gone "A2: no sdm.exe left running after X"
-
-# ---- A3. The browser's host hands a download with SDM down: it starts SDM and takes it.
-$reply = Host-Handoff $dl
-Log "host reply with SDM down: $reply"
-Start-Sleep -Seconds 6
-$back = Get-Process sdm -ErrorAction SilentlyContinue
-Verdict ($reply -match '"ok"\s*:\s*true') "A3: the browser's host accepted the download (ok:true)"
-Verdict ($null -ne $back) "A3b: SDM started again for the handoff (capture survives a quit)"
-if ($back) {
-  Start-Sleep -Seconds 4
-  Snap "03-after-quit-capture-restarts-sdm"
-}
-Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-Start-Sleep -Seconds 2
-
-# ---- B. Opt-in on: X hides, SDM keeps running, capture lands while hidden.
-Remove-Item -Recurse -Force $data
-Seed $data @{ keep_running_on_close = $true; extension_asked = $true }
-$p2 = Start-Sdm $data
-$main2 = Wait-Win $p2 30
-$r2 = $main2[1]
-Snap "04-optin-main-window"
-Click ($r2.R - 14) ($r2.T + 12)
+Click ($r.R - 14) ($r.T + 12)
 Start-Sleep -Seconds 3
-Verdict (-not $p2.HasExited) "B1: with 'Keep running when closing the window' on, X keeps SDM running"
-$stillVisible = [XW]::AnyVisible($p2.Id)
-Verdict (-not $stillVisible) "B2: the window is hidden (nothing visible of the process)"
-Snap "05-optin-after-X-hidden"
-$reply2 = Host-Handoff $dl
-Log "host reply while hidden: $reply2"
+Verdict (-not $p.HasExited) "A1: with the default settings, X keeps SDM running (IDM's way)"
+$stillVisible = [XW]::AnyVisible($p.Id)
+Verdict (-not $stillVisible) "A2: the window is hidden (nothing visible of the process)"
+Snap "02-default-after-X-hidden"
+$reply = Host-Handoff $dl
+Log "host reply while hidden: $reply"
 Start-Sleep -Seconds 5
-Verdict ($reply2 -match '"ok"\s*:\s*true') "B3: the host accepted a download while SDM is hidden in the tray"
-Snap "06-hidden-capture-dialog"
+Verdict ($reply -match '"ok"\s*:\s*true') "A3: the host accepted a download while SDM is hidden in the tray"
+Snap "03-hidden-capture-dialog"
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = $script:Exe; $psi.Arguments = "/exit"
 $psi.UseShellExecute = $false
 [System.Diagnostics.Process]::Start($psi) | Out-Null
-$p2.WaitForExit(15000) | Out-Null
+$p.WaitForExit(15000) | Out-Null
+Start-Sleep -Seconds 2
+
+# ---- B. Opt-out ("Keep running when closing the window" off): X quits; the next browser
+# download starts SDM again, so capture is not lost after a quit.
+Remove-Item -Recurse -Force $data
+Seed $data @{ hide_to_tray_on_close = $false; extension_asked = $true }
+$p2 = Start-Sdm $data
+$main2 = Wait-Win $p2 30
+$r2 = $main2[1]
+Snap "04-optout-main-window"
+$dead = $false
+foreach ($i in 1..3) {
+  Click ($r2.R - 14) ($r2.T + 12)
+  if ($p2.WaitForExit(8000)) { $dead = $true; break }
+}
+Verdict $dead "B1: with the opt-out, X quits SDM (process exited, code $($p2.ExitCode))"
+Snap "05-optout-after-X"
+$gone = -not (Get-Process sdm -ErrorAction SilentlyContinue)
+Verdict $gone "B2: no sdm.exe left running after X"
+$reply2 = Host-Handoff $dl
+Log "host reply with SDM down: $reply2"
+Start-Sleep -Seconds 6
+$back = Get-Process sdm -ErrorAction SilentlyContinue
+Verdict ($reply2 -match '"ok"\s*:\s*true') "B3: the browser's host accepted the download (ok:true)"
+Verdict ($null -ne $back) "B3b: SDM started again for the handoff (capture survives a quit)"
+if ($back) {
+  Start-Sleep -Seconds 4
+  Snap "06-after-quit-capture-restarts-sdm"
+}
+Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 
 if ($script:bad.Count -gt 0) {
   Log "FAILED VERDICTS: $($script:bad -join ' | ')"

@@ -100,12 +100,12 @@ fn env_no_tray<'a>(cmd: &'a mut Command, data: &Path) -> &'a mut Command {
 
 /// A data folder whose first start asks nothing and checks nothing, with the keep-running
 /// choice set.
-fn data(dir: &Path, name: &str, keep_running_on_close: bool) -> PathBuf {
+fn data(dir: &Path, name: &str, hide_to_tray_on_close: bool) -> PathBuf {
     let data = dir.join(name);
     std::fs::create_dir_all(&data).unwrap();
     let settings = serde_json::json!({
         "update_check": false, "helpers_asked": true, "language_asked": true,
-        "extension_never_ask": true, "keep_running_on_close": keep_running_on_close,
+        "extension_never_ask": true, "hide_to_tray_on_close": hide_to_tray_on_close,
         "language": "en",
         "torrent_dht": false, "torrent_lsd": false, "torrent_upnp": false,
         "torrent_incoming": false,

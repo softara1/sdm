@@ -478,18 +478,12 @@ impl OptionsDialog {
                 &mut s.confirm_delete,
                 crate::i18n::mark("Confirm before deleting downloads"),
             ),
-            // SDM's (#63): Minimize hides the main window and progress windows in the tray too.
-            // The browsers' group starts a row lower again, its list a row shorter (it scrolls).
+            // SDM's: the × hides the window in the notification area, or quits (on by default,
+            // IDM's way; Minimize only ever goes to the taskbar). The browsers' group starts a
+            // row lower for it, its list a row shorter (it scrolls).
             (
                 191.0,
-                &mut s.minimize_to_tray,
-                // i18n: checkbox: the Minimize button hides SDM's windows to the notification area (system tray) instead of the taskbar
-                crate::i18n::mark("Minimize to the notification area"),
-            ),
-            // SDM's: the × hides the window in the notification area, or quits.
-            (
-                210.0,
-                &mut s.keep_running_on_close,
+                &mut s.hide_to_tray_on_close,
                 // i18n: checkbox: closing keeps SDM running, in the notification area when available or else the taskbar, instead of quitting
                 crate::i18n::mark("Keep running when closing the window"),
             ),
@@ -514,7 +508,7 @@ impl OptionsDialog {
                         "Started with the computer, it starts minimized: no notification area shows its icon here",
                     )
                 });
-            } else if i == 6 && check.hovered() {
+            } else if i == 5 && check.hovered() {
                 // i18n: tooltip of the close-setting: checked keeps SDM running when the window closes, in the notification area when available or else the taskbar; downloads continue; unchecked closing quits
                 check.on_hover_text(crate::i18n::t(
                     "Checked, closing the window keeps SDM running: it hides in the notification area when available, or minimizes to the taskbar otherwise, and downloads continue; unchecked, closing quits SDM",

@@ -2524,7 +2524,6 @@
 #. text in the Options window
 #. checkbox: the Minimize button hides SDM's windows to the notification area (system tray) instead of the taskbar
 #, machine
-	Minimize to the notification area	Белдерү өлкәсенә кечерәйтү
 #. text in rssdlg.rs; text in the Add torrent window
 #. RSS feeds window: the unit after the minutes box
 #. Torrent settings: the unit after the minutes box

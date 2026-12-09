@@ -49,23 +49,23 @@ if (-not $RealFeed) {
 New-Item -ItemType Directory -Force $feed | Out-Null
 $base = "http://127.0.0.1:$Port"
 $latest = @{
-  tag_name = "v1.0.1"
-  published_at = "2026-12-08T12:00:00Z"
-  html_url = "https://github.com/softara1/sdm/releases/tag/v1.0.1"
-  body = "SDM 1.0.1: the X button closes the window for good, the Edge Add-ons page, faster flaky downloads."
+  tag_name = "v1.0.2"
+  published_at = "2026-12-09T12:00:00Z"
+  html_url = "https://github.com/softara1/sdm/releases/tag/v1.0.2"
+  body = "## العربية`n- زر الإغلاق X بيخفي البرنامج جنب الساعة ويفضل شغال.`n- سجل «ما الجديد» بيظهر بلغة واجهتك.`n## English`n- The X button hides SDM to the notification area; it keeps running.`n- The what's-new notes come in your interface's language."
   assets = @(
-    @{ name = "SDM-1.0.1-setup.exe"; browser_download_url = "$base/files/SDM-1.0.1-setup.exe" },
+    @{ name = "SDM-1.0.2-setup.exe"; browser_download_url = "$base/files/SDM-1.0.2-setup.exe" },
     @{ name = "SHA256SUMS.txt"; browser_download_url = "$base/files/SHA256SUMS.txt" },
     @{ name = "SHA256SUMS.txt.sig"; browser_download_url = "$base/files/SHA256SUMS.txt.sig" }
   )
 }
 $latest | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $feed "latest.json")
-# Phase 3 runs this build, which IS 1.0.1: a 1.0.1 feed is not newer for it, so its own check
-# needs a next version of its own (1.0.2) or the window rightly stays down.
+# Phase 3 runs this build, which IS 1.0.2: a 1.0.2 feed is not newer for it, so its own check
+# needs a next version of its own (1.0.3) or the window rightly stays down.
 $next = @{}
 $latest.GetEnumerator() | ForEach-Object { $next[$_.Key] = $_.Value }
-$next.tag_name = "v1.0.2"
-$next.body = "SDM 1.0.2: a lab release, so the newest build's own check has a newer to find."
+$next.tag_name = "v1.0.3"
+$next.body = "## العربية`n- نسخة مختبر 1.0.3: التحديث الذاتي يراها أحدث.`n## English`n- A 1.0.3 lab release, so the newest build's own check has a newer to find."
 $next | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $feed "latest-next.json")
 }
 
@@ -112,7 +112,7 @@ if (-not $RealFeed) {
   $wc = New-Object System.Net.WebClient
   $task = $wc.DownloadStringTaskAsync("$base/latest.json")
   while (-not $task.IsCompleted) { Serve-Once 300 }
-  if ($task.Result -notmatch 'v1.0.1') { throw "the feed didn't answer its own check" }
+  if ($task.Result -notmatch 'v1.0.2') { throw "the feed didn't answer its own check" }
   Log "feed answers at $base/latest.json"
 }
 
@@ -126,10 +126,10 @@ Log "installed at $Exe"
 
 # ---- Data folders whose first start asks nothing (language, helpers, the offer off), with
 # the update check left ON (its default).
-function Seed([string]$dir, [string]$offerKey) {
+function Seed([string]$dir, [string]$offerKey, [string]$lang = "en") {
   New-Item -ItemType Directory -Force $dir | Out-Null
   $s = @{
-    language = "en"; language_asked = $true; helpers_asked = $true
+    language = $lang; language_asked = $true; helpers_asked = $true
     drop_target = $false
     torrent_dht = $false; torrent_lsd = $false; torrent_upnp = $false; torrent_incoming = $false
   }
@@ -201,11 +201,11 @@ function Start-Sdm([string]$exePath, [string]$dataDir, [string]$feedName = "late
   [System.Diagnostics.Process]::Start($psi)
 }
 
-function Wait-UpdatesWin($proc, [int]$secs) {
+function Wait-UpdatesWin($proc, [int]$secs, [string]$title = "Check for updates") {
   $until = (Get-Date).AddSeconds($secs)
   while ((Get-Date) -lt $until) {
     Serve-Once 400
-    if ([AW]::Has($proc.Id, "Check for updates")) { return $true }
+    if ([AW]::Has($proc.Id, $title)) { return $true }
   }
   return $false
 }
@@ -221,11 +221,11 @@ Seed $data "extension_never_ask"
 $p = Start-Sdm $Exe $data
 Log "1.0.0 started ($($p.Id)); 30s for its automatic check"
 $auto = Wait-UpdatesWin $p 30
-Verdict $auto "1.0.0 raises the updates window on its own when 1.0.1 exists"
+Verdict $auto "1.0.0 raises the updates window on its own when 1.0.2 exists"
 if ($auto) {
   Start-Sleep -Seconds 2
   Serve-Once 300
-  & $CapOwn -ProcessId $p.Id -Out (Join-Path $Shots "10-update-alert-100-sees-101.png")
+  & $CapOwn -ProcessId $p.Id -Out (Join-Path $Shots "10-update-alert-100-sees-102.png")
 } else {
   & $CapOwn -ProcessId $p.Id -Out (Join-Path $Shots "11-no-auto-window-in-100.png") -ErrorAction SilentlyContinue
   # ---- 2. The manual path: Help -> Check for updates. Its window says why, when a check fails.
@@ -262,13 +262,32 @@ if ($NewExe -and -not $RealFeed) {
   Start-Sleep -Seconds 2
   Serve-Once 300
   if ($auto2) {
-    & $CapOwn -ProcessId $p2.Id -Out (Join-Path $Shots "14-update-alert-new-sees-102.png")
+    & $CapOwn -ProcessId $p2.Id -Out (Join-Path $Shots "14-update-alert-new-sees-103.png")
   } else {
     & $CapOwn -ProcessId $p2.Id -Out (Join-Path $Shots "14-no-auto-window-new.png") -ErrorAction SilentlyContinue
     App-Log $data2
   }
   Verdict ($script:gets -gt $getsBefore) "this build asked the feed"
   Stop-Process -Id $p2.Id -Force -ErrorAction SilentlyContinue
+
+  # ---- 4. The same build in Arabic: the window's own words are Arabic, and its notes are the
+  # Arabic section only, laid out right to left (the owner's rule, 2026-12-09).
+  $data3 = Join-Path $Work "data3"
+  Seed $data3 "extension_asked" "ar"
+  $getsBefore = $script:gets
+  $p3 = Start-Sdm $NewExe $data3 "latest-next.json"
+  Log "this build in Arabic started ($($p3.Id)); 30s for its automatic check"
+  $auto3 = Wait-UpdatesWin $p3 30 "التحقق من وجود تحديثات"
+  Verdict $auto3 "the Arabic build raises the updates window on its own"
+  Start-Sleep -Seconds 2
+  Serve-Once 300
+  if ($auto3) {
+    & $CapOwn -ProcessId $p3.Id -Out (Join-Path $Shots "15-update-alert-new-arabic-rtl.png")
+  } else {
+    & $CapOwn -ProcessId $p3.Id -Out (Join-Path $Shots "15-no-auto-window-arabic.png") -ErrorAction SilentlyContinue
+    App-Log $data3
+  }
+  Stop-Process -Id $p3.Id -Force -ErrorAction SilentlyContinue
 }
 
 if ($null -ne $listener) { $listener.Stop() }

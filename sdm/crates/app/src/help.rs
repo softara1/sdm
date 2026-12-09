@@ -525,15 +525,19 @@ impl Updates {
                         // English, as the paragraph is laid out; made where it is on screen.
                         // Read-only text: the read-only field's look (it drew a square box of its own).
                         winui::field_frame(&p, winui::rect(notes), winui::FieldLook::ReadOnly);
-                        // Release notes run longer than the box: it scrolls (issue #5).
+                        // The notes in the interface's language, right-aligned when it is a
+                        // right-to-left one. Longer than the box: it scrolls (issue #5).
+                        let (section, section_rtl) =
+                            notes_for_lang(&rel.notes, crate::i18n::code());
                         winui::scroll_text(
                             ui,
                             egui::Id::unique("update-notes"),
                             notes,
-                            &plain_notes(&rel.notes),
+                            &plain_notes(&section),
                             ink,
                             13.0,
                             true,
+                            section_rtl,
                         );
                         download = Some(rel.clone());
                     }
@@ -727,6 +731,66 @@ impl Updates {
                 }
             },
         )
+    }
+}
+
+/// The release's notes in the interface's language. A release body may hold one section per
+/// language, each starting with a `## ` heading naming the language in its own words or in
+/// English ("## العربية", "## English"); any other heading or text belongs to the section it
+/// follows, and anything before the first language heading is no one's. The `lang`'s section,
+/// else English's, else the whole body (older releases had no sections). The bool: the chosen
+/// section's language is written right to left (the box then lays it out that way).
+fn notes_for_lang(md: &str, lang: &str) -> (String, bool) {
+    // (code, its own name, its English name) per offered language, matched once per heading.
+    let names: Vec<(&'static str, &'static str, &'static str)> = crate::i18n::languages()
+        .into_iter()
+        .map(|(_, code, native)| {
+            (
+                code,
+                native,
+                crate::i18n::info(code).map_or("", |i| i.english),
+            )
+        })
+        .collect();
+    let heading_lang = |line: &str| -> Option<&'static str> {
+        let h = line.trim().strip_prefix("## ")?.trim();
+        names
+            .iter()
+            .find(|(_, native, english)| h == *native || h.eq_ignore_ascii_case(english))
+            .map(|(code, _, _)| *code)
+    };
+    let mut sections: Vec<(&'static str, String)> = Vec::new();
+    let mut cur: Option<&'static str> = None;
+    let mut text = String::new();
+    for line in md.lines() {
+        if let Some(code) = heading_lang(line) {
+            if let Some(c) = cur.replace(code) {
+                sections.push((c, std::mem::take(&mut text)));
+            }
+        } else if cur.is_some() {
+            text.push_str(line);
+            text.push('\n');
+        }
+    }
+    if let Some(c) = cur {
+        sections.push((c, text));
+    }
+    if sections.is_empty() {
+        return (md.to_owned(), crate::i18n::rtl());
+    }
+    let pick = sections
+        .iter()
+        .find(|(c, _)| *c == lang)
+        .or_else(|| sections.iter().find(|(c, _)| *c == "en"));
+    match pick {
+        Some((c, t)) => {
+            let rtl = crate::i18n::i18n()
+                .from_code(c)
+                .map(|l| crate::i18n::i18n().rtl(l))
+                .unwrap_or(false);
+            (t.trim().to_owned(), rtl)
+        }
+        None => (md.to_owned(), crate::i18n::rtl()),
     }
 }
 
@@ -1385,6 +1449,27 @@ mod tests {
             plain_notes("Fixes for\nthe Mac.\n\n### Fixed\n\n- **Menus** did\n  nothing.\n- Paste"),
             "Fixes for the Mac.\n\nFixed\n\n• Menus did nothing.\n• Paste"
         );
+    }
+
+    #[test]
+    fn notes_come_in_the_interface_language() {
+        let md = "## العربية\n- نقطة\n### تثبيت\n- ك\n## English\n- point\n### Install\n- x";
+        let (ar, ar_rtl) = notes_for_lang(md, "ar");
+        assert!(ar_rtl, "Arabic is right-to-left");
+        assert!(ar.contains("نقطة") && ar.contains("### تثبيت"), "the Arabic section");
+        assert!(!ar.contains("point"), "no English in it");
+        let (en, en_rtl) = notes_for_lang(md, "en");
+        assert!(!en_rtl);
+        assert!(en.contains("point") && !en.contains("نقطة"));
+        // A language with no section falls back to English; with no sections at all the whole
+        // body shows, as older releases read.
+        let (fr, _) = notes_for_lang(md, "fr");
+        assert!(fr.contains("point"));
+        let (whole, _) = notes_for_lang("## What's new\n- faster", "ar");
+        assert_eq!(whole, "## What's new\n- faster");
+        // Headings that name no language stay inside their section.
+        let (en2, _) = notes_for_lang("## English\n## Install now\n- x", "en");
+        assert!(en2.contains("## Install now"));
     }
 
     #[test]

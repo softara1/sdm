@@ -771,7 +771,9 @@ pub fn progress_bar(p: &Painter, rc: Rect, fraction: Option<f32>, time: f64) {
 /// the caller): the wheel or a trackpad over it, its scroll bar when the text is longer than the
 /// box, and with `keys` the window's Up, Down, Page Up, Page Down, Home and End. Where it is
 /// scrolled to is kept under `id`. The text is data (a crash report, release notes): its line
-/// breaks are kept and it reads left to right in every language ([`data_paragraph`]).
+/// breaks are kept and it reads left to right in every language ([`data_paragraph`]) unless
+/// `rtl_data` says it is text in a right-to-left language of the interface (release notes in
+/// the interface's own language): then it is laid out the interface's way, from the leading edge.
 #[allow(clippy::too_many_arguments)]
 pub fn scroll_text(
     ui: &mut Ui,
@@ -781,6 +783,7 @@ pub fn scroll_text(
     color: Color32,
     line_h: f32,
     keys: bool,
+    rtl_data: bool,
 ) {
     use crate::scrollbar;
     const PAD: f32 = 6.0;
@@ -789,7 +792,7 @@ pub fn scroll_text(
     // Laid out first where nothing shows: the bar takes room only when the text needs it.
     let measure = p.with_clip_rect(Rect::NOTHING);
     let lines =
-        |right: f32| data_paragraph(&measure, area.left() + PAD, 0.0, s, color, right, line_h);
+        |right: f32| data_paragraph(&measure, area.left() + PAD, 0.0, s, color, right, line_h, rtl_data);
     let mut total = lines(area.right() - PAD) as f32;
     let bar = total > visible;
     let text_right = if bar {
@@ -842,6 +845,7 @@ pub fn scroll_text(
         color,
         text_right,
         line_h,
+        rtl_data,
     );
     if bar {
         let track = rect(Rect::from_min_max(
@@ -896,9 +900,11 @@ pub fn paragraph(
 
 /// Data shown as it is (a crash report, release notes), from English `x` to `right`, first
 /// baseline at `baseline`, `line_h` apart; returns the lines drawn. Its line breaks are its own
-/// in every language (a line longer than the room wraps, as in [`paragraph`]), and it reads left
-/// to right from the left edge of its room, inside a right-to-left window too: data keeps its
-/// direction there (the RTL notes above).
+/// in every language (a line longer than the room wraps, as in [`paragraph`]), and with
+/// `rtl_data` off it reads left to right from the left edge of its room, inside a right-to-left
+/// window too: data keeps its direction there (the RTL notes above). With `rtl_data` on (release
+/// notes written in the interface's right-to-left language) it is laid out the interface's way
+/// and starts at the room's leading edge.
 pub fn data_paragraph(
     p: &Painter,
     x: f32,
@@ -907,8 +913,22 @@ pub fn data_paragraph(
     color: Color32,
     right: f32,
     line_h: f32,
+    rtl_data: bool,
 ) -> usize {
     let lines = wrap_lines(p, s, (right - x).max(1.0));
+    if rtl_data {
+        let room = rect(Rect::from_min_max(pos2(x, 0.0), pos2(right, 0.0)));
+        for (i, l) in lines.iter().enumerate() {
+            let g = galley(p, tahoma(), l, color);
+            let left = if rtl() {
+                room.right() - g.size().x
+            } else {
+                room.left()
+            };
+            paint_galley(p, left, baseline + line_h * i as f32, g, color);
+        }
+        return lines.len();
+    }
     let left = data_left(x, right);
     for (i, l) in lines.iter().enumerate() {
         let mut job = egui::text::LayoutJob::simple(l.clone(), tahoma(), color, f32::INFINITY);
@@ -6516,7 +6536,7 @@ mod tests {
             );
             // Drawn: as many lines (a translation's paragraph is flowed again, data never).
             assert_eq!(
-                data_paragraph(p, 24.0, 100.0, report, TEXT(), 400.0, 14.0),
+                data_paragraph(p, 24.0, 100.0, report, TEXT(), 400.0, 14.0, false),
                 5
             );
         });

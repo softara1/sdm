@@ -3101,15 +3101,15 @@ impl App {
             };
             self.run(cmd, None, ctx);
         }
-        // With Options' "Keep running when closing the window" on, closing hides the window in
-        // the tray; downloads and queues go on. With no icon the shell shows (Windows, macOS: a
-        // tray that exists but says it has none) the window goes to the taskbar or the Dock
-        // instead: still reachable, downloads still going. Everywhere else closing closes, as
-        // any window's does: the option off (the default), no tray at all, or Linux with no
-        // tray host (#59: a hidden window couldn't come back, and one that merely minimized
-        // could never be closed).
+        // With Options' "Keep running when closing the window" on (the default, as IDM's ×
+        // hides), closing hides the window in the tray; downloads and queues go on. With no
+        // icon the shell shows (Windows, macOS: a tray that exists but says it has none) the
+        // window goes to the taskbar or the Dock instead: still reachable, downloads still
+        // going. Everywhere else closing closes, as any window's does: the option off, no tray
+        // at all, or Linux with no tray host (#59: a hidden window couldn't come back, and one
+        // that merely minimized could never be closed).
         if !self.exiting && ctx.input(|i| i.viewport().close_requested()) {
-            let keep = self.tray.is_some() && self.settings.keep_running_on_close;
+            let keep = self.tray.is_some() && self.settings.hide_to_tray_on_close;
             if keep && self.tray_shown_now() {
                 tracing::info!("close: hidden to the notification area");
                 ctx.send_viewport_cmd(egui::ViewportCommand::CancelClose);
@@ -3123,39 +3123,8 @@ impl App {
                 self.exiting = true;
             }
         }
-        // Options → General → "Minimize to the notification area" (#63): Minimize hides the
-        // window there too, where a tray shows the icon. Wayland can't hide a window: there it
-        // stays minimized, in the dock, as it was.
-        #[cfg(target_os = "linux")]
-        let can_hide = !crate::unix::on_wayland();
-        #[cfg(not(target_os = "linux"))]
-        let can_hide = true;
-        let wanted = self.tray.is_some()
-            && self.settings.minimize_to_tray
-            && can_hide
-            && !self.exiting
-            && self.tray_shown();
-        // Windows: the minimize command itself is caught (win32), so the window goes straight to
-        // the tray, never minimized (an idle app runs no frame while minimized: it wouldn't see).
-        #[cfg(windows)]
-        let minimize = crate::win32::main_minimize_to_tray(ctx, wanted);
-        // Elsewhere: on the change to minimized (brought back, the window may still read
-        // minimized for a frame or two). It is seen at the next frame the app runs; macOS doesn't
-        // report it at all while running (egui#3494), so there Minimize stays in the Dock.
-        #[cfg(not(windows))]
-        let minimize = {
-            let minimized = ctx.input(|i| i.viewport().minimized == Some(true));
-            let was = egui::Id::unique("main-was-minimized");
-            let was_minimized = ctx.data(|d| d.get_temp::<bool>(was)).unwrap_or(false);
-            ctx.data_mut(|d| d.insert_temp(was, minimized));
-            wanted && minimized && !was_minimized
-        };
-        if minimize && !self.hidden {
-            tracing::info!("minimized to the notification area");
-            ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
-            self.hidden = true;
-            self.start_trimming();
-        }
+        // Minimize minimizes to the taskbar, as any window's does (the owner's choice,
+        // 2026-12-09: hiding to the notification area is the ×'s job alone, IDM's way).
         // Hidden, the window gets no paint messages: keep the clock (queues, scheduler,
         // download limits) running.
         if self.hidden {
@@ -8590,7 +8559,6 @@ impl App {
                 p.host = Some(self.torrent_host.clone());
             }
             p.tray = tray;
-            p.minimize_to_tray = self.settings.minimize_to_tray;
             // Hidden: not shown (its window is gone) until the tray or the list brings it back.
             if p.hidden && tray {
                 continue;

@@ -16,7 +16,7 @@ import json, sys
 p, h, m, s = sys.argv[1], *map(int, sys.argv[2:5])
 d = json.load(open(p))
 st = d.setdefault("settings", {})
-st.update(minimize_to_tray=False, language="en", language_asked=True, extension_never_ask=True,
+st.update(language="en", language_asked=True, extension_never_ask=True,
           always_dark=False, dark_mode_support=False)
 for q in d.get("queues", []):
     if not q.get("sync"):

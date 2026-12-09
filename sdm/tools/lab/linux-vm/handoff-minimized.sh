@@ -14,7 +14,7 @@ import json, sys
 p = sys.argv[1]
 d = json.load(open(p))
 s = d.setdefault("settings", {})
-s.update(minimize_to_tray=False, torrent_dht=False, torrent_upnp=False, torrent_lsd=False, torrent_incoming=False,
+s.update(torrent_dht=False, torrent_upnp=False, torrent_lsd=False, torrent_incoming=False,
          language="en", language_asked=True, extension_never_ask=True)
 json.dump(d, open(p, "w"))
 PY

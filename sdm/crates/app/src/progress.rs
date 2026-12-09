@@ -157,8 +157,6 @@ pub struct Progress {
     pub hidden: bool,
     /// A tray shows SDM's icon, so the window can be hidden there (set by the app each frame).
     pub tray: bool,
-    /// Options → General → "Minimize to the notification area": Minimize hides it there too.
-    pub minimize_to_tray: bool,
     /// Options on completion, used when "Show download complete dialog" is off.
     hang_up: bool,
     exit: bool,
@@ -214,7 +212,6 @@ impl Progress {
             host: None,
             hidden: false,
             tray: false,
-            minimize_to_tray: false,
             hang_up: false,
             exit: false,
             turn_off_on: false,
@@ -266,17 +263,11 @@ impl Progress {
         if let Some(p) = crate::dialogs::place(ctx, key, [548.0, 412.0]) {
             builder = builder.with_position(p);
         }
-        // Minimize hides it in the notification area when asked (and a tray can bring it back).
-        let minimize_hides = self.tray && self.minimize_to_tray;
         // The window, once its frame is applied (Windows: its caption parts go to its hit test).
         let hwnd = ctx.data(|d| d.get_temp::<isize>(key.with("hwnd")));
         let action = ctx.show_viewport_immediate(vid, builder, |ui, _| {
             // Painted in the pass that closes it too (see dialogs::close_requested).
             let close = crate::dialogs::close_requested(ui);
-            if !close && minimize_hides && ui.ctx().input(|i| i.viewport().minimized == Some(true))
-            {
-                return Action::Hide;
-            }
             let action = egui::CentralPanel::no_frame()
                 .frame(egui::Frame::new().fill(winui::BG()))
                 .show(ui, |ui| {
@@ -302,7 +293,6 @@ impl Progress {
                     match caption {
                         Some(CaptionButton::Close) => Action::Close,
                         Some(CaptionButton::ToTray) => Action::Hide,
-                        Some(CaptionButton::Minimize) if minimize_hides => Action::Hide,
                         Some(CaptionButton::Minimize) => {
                             ui.ctx()
                                 .send_viewport_cmd(egui::ViewportCommand::Minimized(true));

@@ -1,9 +1,11 @@
 name: release-readiness
-# rev: v1-x-close-popup-once-update-alert
-# The owner's pre-release checks for v1.0.1, all on a real Windows desktop, all with
-# screenshots: the main window's X (and Alt+F4, and Tasks -> Exit) quits for good; the
-# browser-extension offer shows once after the install and only from Help -> Browser
-# extension after that; the real 1.0.0 raises the update window for a 1.0.1 feed; and the
+# rev: v102-x-hides-notes-langs
+# The owner's pre-release checks, all on a real Windows desktop, all with screenshots: the
+# main window's X (and Alt+F4) hides SDM to the notification area by default, IDM's way (and
+# quits for good with the option off, and Tasks -> Exit always quits); Minimize only goes to
+# the taskbar; the browser-extension offer shows once after the install and only from Help ->
+# Browser extension after that; the real 1.0.0 raises the update window for a 1.0.2 feed; the
+# update window's notes come in the interface's language, right-to-left for Arabic; and the
 # Update now machinery passes its end-to-end scenarios. Nothing here publishes anything.
 on:
   push:
@@ -55,7 +57,7 @@ jobs:
           if (-not $exe) { if (Test-Path $log) { Get-Content $log -Tail 30 }; throw 'the install failed' }
           "SDM_EXE=$exe" | Out-File -Append $env:GITHUB_ENV
           Get-Item $exe | Select-Object FullName,Length
-      - name: X, Alt+F4, menu Exit quit; the offer shows once
+      - name: X hides by default, quits when off; menu Exit quits; the offer shows once
         shell: pwsh
         working-directory: sdm
         run: |

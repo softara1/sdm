@@ -71,7 +71,7 @@ fn hand_overs_while(away: &str) {
     // the notification area), for `/show minimized`.
     let settings = serde_json::json!({
         "update_check": false, "helpers_asked": true, "language_asked": true,
-        "extension_never_ask": true, "minimize_to_tray": false,
+        "extension_never_ask": true,
         "torrent_dht": false, "torrent_lsd": false, "torrent_upnp": false,
         "torrent_incoming": false,
     });
