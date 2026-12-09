@@ -17,18 +17,25 @@ if (Test-Path $Work) { Remove-Item -Recurse -Force $Work }
 New-Item -ItemType Directory -Force $Work | Out-Null
 $CapOwn = Join-Path $PSScriptRoot "cap-own.ps1"
 
+
 function Log([string]$m) { Write-Host ("[{0,6:N1}s] {1}" -f ((Get-Date) - $script:t0).TotalSeconds, $m) }
 $script:t0 = Get-Date
 
+# The just-installed build of this branch is kept aside whole: 1.0.0's silent install below
+# lands on the same per-user path, and phase 3 must run this build, not 1.0.0 again.
+if ($NewExe) {
+  $keep = Join-Path $Work "new-build"
+  Copy-Item (Split-Path $NewExe -Parent) $keep -Recurse -Force
+  $NewExe = Join-Path $keep (Split-Path $NewExe -Leaf)
+  Log "this build kept aside at $NewExe"
+}
+
 # ---- The fake "latest release" feed: 1.0.1, as the real release will look.
-# A hosts-file name, not an IP literal: 1.0.0's own DNS path resolves names through
-# getaddrinfo, and a name keeps the feed reachable whatever the DNS setting is.
+# An IP literal: no name to resolve, so the app's own DNS path can't keep it from the feed
+# (the hosts-file name never produced a single request).
 $feed = Join-Path $Work "feed"
 New-Item -ItemType Directory -Force $feed | Out-Null
-$feedHost = "sdm-feed.test"
-$hosts = "$env:WINDIR\System32\drivers\etc\hosts"
-Add-Content -Encoding ascii $hosts "`n127.0.0.1 $feedHost"
-$base = "http://${feedHost}:$Port"
+$base = "http://127.0.0.1:$Port"
 $latest = @{
   tag_name = "v1.0.1"
   published_at = "2026-12-08T12:00:00Z"
@@ -201,8 +208,8 @@ if ($auto) {
   $ws.SendKeys("{ENTER}")
   $manual = Wait-UpdatesWin $p 20
   Verdict $manual "1.0.0's Help -> Check for updates opens the updates window"
-  Start-Sleep -Seconds 5
-  Serve-Once 500
+  # The check has 20s of its own: the window is shot when it must have answered.
+  Serve-Once 25000
   & $CapOwn -ProcessId $p.Id -Out (Join-Path $Shots "13-100-manual-check-result.png") -ErrorAction SilentlyContinue
   App-Log $data
 }

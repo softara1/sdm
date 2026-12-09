@@ -275,9 +275,10 @@ foreach ($ip in @("C:\Program Files\Google\Chrome\Application\initial_preference
     Log "initial preferences: $((Get-Content $ip -Raw) -replace '\s+', ' ')"
   }
 }
-New-Item -ItemType File -Force (Join-Path $chromeUserData "First Run") | Out-Null
 Start-Process "msedge" "--no-first-run --no-default-browser-check about:blank" -ErrorAction SilentlyContinue
-Start-Process "chrome" "--no-first-run --no-default-browser-check --disable-background-mode about:blank" -ErrorAction SilentlyContinue
+# Chrome's prime is a REAL first run: no flags, no forged sentinel. Only a Chrome that has
+# truly run once takes the page a later start is given.
+Start-Process "chrome" "about:blank" -ErrorAction SilentlyContinue
 Start-Sleep -Seconds 10
 # Closed gently so their state is written, then whatever lingers in the background is stopped:
 # a half-alive primed browser takes the page the app later opens and shows a New Tab instead.
@@ -378,22 +379,101 @@ Verdict ($caddr -match '^chrome://extensions') "Chrome's address bar shows chrom
 $chromeCmd = (Get-CimInstance Win32_Process -Filter "Name='chrome.exe'" -ErrorAction SilentlyContinue | Where-Object { $_.CommandLine -match 'chrome://extensions' } | Select-Object -First 1).CommandLine
 Verdict ($null -ne $chromeCmd) "Chrome was started with chrome://extensions (its own command line carries it)"
 if (-not $chromeWin) {
-  # Is it SDM's launch or this image's Chrome? The same launch, by hand, on the same profile.
-  Log "experiment: chrome chrome://extensions by hand, same profile"
-  Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-  Start-Sleep -Seconds 3
-  $pref2 = Join-Path $chromeUserData "Default\Preferences"
-  if (Test-Path $pref2) {
-    try {
-      $j2 = Get-Content $pref2 -Raw | ConvertFrom-Json
-      $j2.profile.exit_type = "Normal"
-      ($j2 | ConvertTo-Json -Depth 100 -Compress) | Set-Content -Encoding utf8 $pref2
-    } catch { }
+  # Every free way of opening that page, then a clean official Chrome, before anything is
+  # called impossible. Each variant starts from a stopped Chrome with a clean-exit profile.
+  function Reset-Chrome() {
+    Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 3
+    $pf = Join-Path $chromeUserData "Default\Preferences"
+    if (Test-Path $pf) {
+      try {
+        $jj = Get-Content $pf -Raw | ConvertFrom-Json
+        $jj.profile.exit_type = "Normal"
+        ($jj | ConvertTo-Json -Depth 100 -Compress) | Set-Content -Encoding utf8 $pf
+      } catch { }
+    }
   }
-  Start-Process "chrome" "chrome://extensions" -ErrorAction SilentlyContinue
-  $manual = Wait-BrowserWin @("chrome") "Extensions" 45
-  Verdict ($null -ne $manual) "experiment: by hand, chrome chrome://extensions opens the Extensions page (window title: $(if ($manual) { ($manual -split '\|',4)[2] } else { 'none' }))"
-  UIA-ActivateTab @("chrome") "." | Out-Null
+  function Try-Launch([string]$how, [scriptblock]$launch) {
+    Reset-Chrome
+    & $launch
+    $w = Wait-BrowserWin @("chrome") "Extensions" 25
+    Verdict ($null -ne $w) ("experiment: {0} (window title: {1})" -f $how, $(if ($w) { ($w -split '\|',4)[2] } else { 'none' }))
+    return $w
+  }
+  Try-Launch "by hand: chrome chrome://extensions" { Start-Process "chrome" "chrome://extensions" -ErrorAction SilentlyContinue } | Out-Null
+  Try-Launch "by hand: chrome --new-window chrome://extensions" { Start-Process "chrome" "--new-window","chrome://extensions" -ErrorAction SilentlyContinue } | Out-Null
+  Try-Launch "by hand: cmd start chrome chrome://extensions" { & cmd /c 'start "" chrome chrome://extensions' } | Out-Null
+  $def = (Get-ItemProperty "HKCU:\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice" -ErrorAction SilentlyContinue).ProgId
+  Log "default https handler: $def"
+  Try-Launch "by hand: the shell's URL handler (rundll32)" { Start-Process "rundll32" "url.dll,FileProtocolHandler chrome://extensions" -ErrorAction SilentlyContinue } | Out-Null
+  # A clean official Chrome (Chrome for Testing), its own profile, its own first run done.
+  $clean = $null
+  try {
+    $cftJson = Invoke-RestMethod "https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json" -TimeoutSec 30
+    $cftUrl = ($cftJson.channels.Stable.downloads.chrome | Where-Object { $_.platform -eq "win64" }).url
+    Log "Chrome for Testing: $cftUrl"
+    $zip = Join-Path $Work "cft.zip"
+    & curl.exe -sL $cftUrl -o $zip
+    $cftDir = Join-Path $Work "cft"
+    New-Item -ItemType Directory -Force $cftDir | Out-Null
+    & tar.exe -xf $zip --strip-components=1 -C $cftDir
+    $cftExe = Join-Path $cftDir "chrome.exe"
+    $cftData = Join-Path $Work "cft-profile"
+    Log "clean Chrome: $((Get-Item $cftExe).VersionInfo.ProductVersion) at $cftExe"
+    & $cftExe --user-data-dir=$cftData "about:blank" | Out-Null
+    Start-Sleep -Seconds 10
+    Close-WinsGently @("chrome")
+    $w3 = (Get-Date).AddSeconds(20)
+    while ((Get-Date) -lt $w3 -and (Get-Process chrome -ErrorAction SilentlyContinue)) { Start-Sleep -Seconds 1 }
+    Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Start-Sleep -Seconds 2
+    $clean = Try-Launch "clean Chrome for Testing opens chrome://extensions" { Start-Process $cftExe "--user-data-dir=$cftData","chrome://extensions" -ErrorAction SilentlyContinue }
+  } catch { Log "Chrome for Testing couldn't be tried: $_" }
+  if ($clean) {
+    # The button itself, against the clean Chrome: Windows' "Google Chrome" now names it, and
+    # a fresh SDM (its offer lists the browsers when it is made) clicks again.
+    try {
+      $sme = "HKLM:\SOFTWARE\Clients\StartMenuInternet\Google Chrome\shell\open\command"
+      $oldCmd = (Get-ItemProperty $sme).'(default)'
+      Log "Google Chrome's open command was: $oldCmd"
+      Set-ItemProperty $sme -Name "(default)" -Value "`"$cftExe`" --single-argument %1"
+      $psiX = New-Object System.Diagnostics.ProcessStartInfo
+      $psiX.FileName = $Exe; $psiX.Arguments = "/exit"
+      $psiX.EnvironmentVariables["SDM_DATA_DIR"] = $data
+      $psiX.UseShellExecute = $false
+      [System.Diagnostics.Process]::Start($psiX) | Out-Null
+      Start-Sleep -Seconds 3
+      Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+      Get-Process chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+      Start-Sleep -Seconds 2
+      $data3 = Join-Path $Work "data3"
+      New-Item -ItemType Directory -Force $data3 | Out-Null
+      @{
+        next_id = 1; items = @(); version = 2
+        settings = @{
+          language = "en"; language_asked = $true; helpers_asked = $true
+          update_check = $false; drop_target = $false
+          torrent_dht = $false; torrent_lsd = $false; torrent_upnp = $false; torrent_incoming = $false
+        }
+      } | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $data3 "downloads.json")
+      $psi3 = New-Object System.Diagnostics.ProcessStartInfo
+      $psi3.FileName = $Exe
+      $psi3.EnvironmentVariables["SDM_DATA_DIR"] = $data3
+      $psi3.UseShellExecute = $false
+      $p = [System.Diagnostics.Process]::Start($psi3)
+      Log "SDM restarted ($($p.Id)) with the clean Chrome as Google Chrome"
+      $offer3 = Wait-Win $p.Id "Add SDM to your browser"
+      $r3 = $offer3[1]
+      [LW]::SetForegroundWindow($offer3[0]) | Out-Null
+      Click ($r3.L + 426) ($r3.T + 146)
+      Log "clicked Chrome's Show me how, against the clean Chrome"
+      $w4 = Wait-BrowserWin @("chrome") "Extensions" 45
+      Verdict ($null -ne $w4) "the button opens chrome://extensions in a clean Chrome (window title: $(if ($w4) { ($w4 -split '\|',4)[2] } else { 'none' }))"
+      $caddr4 = UIA-Address @("chrome") 20
+      Log "clean Chrome address bar: $caddr4"
+      Verdict ($caddr4 -match '^chrome://extensions') "clean Chrome's address bar shows chrome://extensions ($caddr4)"
+    } catch { Log "the clean-Chrome re-click couldn't run: $_" }
+  }
 }
 $folderWin = Wait-BrowserWin @("explorer") "chromium" 30
 Verdict ($null -ne $folderWin) "Explorer opens the extension's chromium folder"
