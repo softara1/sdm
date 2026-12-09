@@ -152,8 +152,8 @@ if ($at) {
   L ("clicking Load unpacked at $($at[0]),$($at[1])")
   Click $at[0] $at[1]
   Start-Sleep 4
-  # The folder picker is a plain Windows dialog ("Select the extension directory.") but not
-  # necessarily owned by the SAME chrome process: list every chrome process's windows.
+  # The folder picker ("Select the extension directory.") is a plain Windows dialog, not
+  # necessarily owned by the same chrome process: search every chrome process's windows.
   $dlg = [IntPtr]::Zero
   for ($i = 0; $i -lt 12 -and $dlg -eq [IntPtr]::Zero; $i++) {
     foreach ($proc in (Get-Process chrome -ErrorAction SilentlyContinue)) {
@@ -174,33 +174,30 @@ if ($at) {
     $edits = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
       (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)))
     L ("folder-picker edits: " + $edits.Count)
-    $set = $false
-    foreach ($e in $edits) {
-      try {
-        $vp = $e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
-        $vp.SetValue("$W\sdm-chromium")
-        L ("set folder path on edit '" + $e.Current.Name + "'")
-        $set = $true
-      } catch { L ("edit refused the value: " + $_.Exception.Message) }
-    }
-    $btns = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
-      (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))
-    $invoked = $false
-    foreach ($b in $btns) {
-      if ($b.Current.Name -match 'Select Folder|Select folder') {
-        try { $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); $invoked = $true; L 'invoked Select Folder' } catch { L ("invoke failed: " + $_.Exception.Message) }
+    foreach ($e in $edits) { try { L ("edit: '" + $e.Current.Name + "' " + $e.Current.BoundingRectangle) } catch {} }
+    # The folder field: the "Folder:"-named edit, else the bottom-most wide one.
+    $target = $null
+    foreach ($e in $edits) { if ($e.Current.Name -match '^Folder') { $target = $e; break } }
+    if (-not $target) {
+      foreach ($e in $edits) {
+        $r = $e.Current.BoundingRectangle
+        if ($r.Width -gt 150 -and (-not $target -or $r.Y -gt $target.Current.BoundingRectangle.Y)) { $target = $e }
       }
     }
-    if (-not $invoked) {
-      # Fall back to keystrokes in the dialog (a plain edit takes them fine).
+    if ($target) {
+      $r = $target.Current.BoundingRectangle
+      Click ([int]($r.X + [Math]::Min(60, $r.Width / 2))) ([int]($r.Y + $r.Height / 2))
+      Start-Sleep -Milliseconds 400
       $ws = New-Object -ComObject WScript.Shell
-      $ws.AppActivate($cpid) | Out-Null
-      Start-Sleep -Milliseconds 600
-      if (-not $set) { $ws.SendKeys("$W\sdm-chromium"); Start-Sleep -Milliseconds 400 }
+      Set-Clipboard "$W\sdm-chromium"
+      $ws.SendKeys("^a")
+      Start-Sleep -Milliseconds 200
+      $ws.SendKeys("^v")
+      Start-Sleep -Milliseconds 400
       $ws.SendKeys("{ENTER}")
-      L 'fell back to SendKeys + ENTER in the dialog'
-    }
-    Start-Sleep 6
+      Start-Sleep 3
+      L 'folder path pasted into the picker and confirmed'
+    } else { L 'WARN: no usable edit in the picker' }
   } else { L 'WARN: no folder-picker window found after Load unpacked' }
 } else { L 'WARN: no "Load unpacked" control in the UIA tree' }
 $ext = try { (Invoke-RestMethod 'http://127.0.0.1:9222/json/list' -TimeoutSec 3 | Where-Object { $_.url -like 'chrome-extension://*' } | Select-Object -First 1).url } catch { $null }
