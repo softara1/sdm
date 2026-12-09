@@ -74,6 +74,7 @@ function ApplyLang {
     if ($t -match '"language_asked"') { $j = $t | ConvertFrom-Json
       $j.settings | Add-Member -NotePropertyName language -NotePropertyValue $lang -Force
       $j.settings | Add-Member -NotePropertyName language_asked -NotePropertyValue $true -Force
+      $j.settings | Add-Member -NotePropertyName show_complete -NotePropertyValue $false -Force
       $j | ConvertTo-Json -Depth 50 | Set-Content $f.FullName -Encoding UTF8 } } }
 function ResetApp { KillApp; Remove-Item $data -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $data | Out-Null; ApplyLang }
 
