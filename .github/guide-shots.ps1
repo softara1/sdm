@@ -135,15 +135,55 @@ if ($at) {
   L ("clicking Load unpacked at $($at[0]),$($at[1])")
   Click $at[0] $at[1]
   Start-Sleep 4
-  # The folder picker: type the extracted folder's path into its field and confirm. Typed
-  # (not pasted): this is a plain dialog edit, not Chrome's omnibox.
-  $ws = New-Object -ComObject WScript.Shell
-  $ws.AppActivate("Select the extension directory") | Out-Null
-  Start-Sleep -Milliseconds 800
-  $ws.SendKeys("$W\sdm-chromium")
-  Start-Sleep -Milliseconds 500
-  $ws.SendKeys("{ENTER}")
-  Start-Sleep 6
+  # The folder picker is a plain Windows dialog: drive it by UIA - set the Folder edit's
+  # value (no keystrokes to leak) and invoke its Select Folder button.
+  $dlg = $null
+  foreach ($proc in (Get-Process chrome -ErrorAction SilentlyContinue)) {
+    $h = $proc.MainWindowHandle
+    if ($h -and $h -ne $hw) { $dlg = $h; break }
+  }
+  if (-not $dlg) {
+    # The dialog can be a child-level window: take any visible window titled like it.
+    Add-Type -AssemblyName System.Windows.Forms | Out-Null
+    Start-Sleep 2
+    foreach ($proc in (Get-Process chrome -ErrorAction SilentlyContinue)) {
+      $h = $proc.MainWindowHandle
+      if ($h -and $h -ne $hw) { $dlg = $h; break }
+    }
+  }
+  if ($dlg) {
+    $root = [System.Windows.Automation.AutomationElement]::FromHandle($dlg)
+    $edits = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+      (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)))
+    L ("folder-picker edits: " + $edits.Count)
+    $set = $false
+    foreach ($e in $edits) {
+      try {
+        $vp = $e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern)
+        $vp.SetValue("$W\sdm-chromium")
+        L ("set folder path on edit '" + $e.Current.Name + "'")
+        $set = $true
+      } catch { L ("edit refused the value: " + $_.Exception.Message) }
+    }
+    $btns = $root.FindAll([System.Windows.Automation.TreeScope]::Descendants,
+      (New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)))
+    $invoked = $false
+    foreach ($b in $btns) {
+      if ($b.Current.Name -match 'Select Folder|Select folder') {
+        try { $b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); $invoked = $true; L 'invoked Select Folder' } catch { L ("invoke failed: " + $_.Exception.Message) }
+      }
+    }
+    if (-not $invoked) {
+      # Fall back to keystrokes in the dialog (a plain edit takes them fine).
+      $ws = New-Object -ComObject WScript.Shell
+      $ws.AppActivate((Get-Process -Id (Get-Process chrome | Where-Object { $_.MainWindowHandle -eq $dlg }).Id).Id) | Out-Null
+      Start-Sleep -Milliseconds 600
+      if (-not $set) { $ws.SendKeys("$W\sdm-chromium"); Start-Sleep -Milliseconds 400 }
+      $ws.SendKeys("{ENTER}")
+      L 'fell back to SendKeys + ENTER in the dialog'
+    }
+    Start-Sleep 6
+  } else { L 'WARN: no folder-picker window found after Load unpacked' }
 } else { L 'WARN: no "Load unpacked" control in the UIA tree' }
 $ext = try { (Invoke-RestMethod 'http://127.0.0.1:9222/json/list' -TimeoutSec 3 | Where-Object { $_.url -like 'chrome-extension://*' } | Select-Object -First 1).url } catch { $null }
 L ("extension target after Load unpacked: " + ($ext ? $ext : 'NONE'))
