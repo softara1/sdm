@@ -9,7 +9,11 @@ param(
   [Parameter(Mandatory)][string]$Shots,
   [string]$Work = "$env:TEMP\sdm-upd-alert",
   [string]$NewExe = "",
-  [int]$Port = 8310
+  [int]$Port = 8310,
+  # -RealFeed: no lab feed, no SDM_UPDATE_FEED: 1.0.0 asks api.github.com itself, the check an
+  # installed copy does at home. Phase 3 (this build) is skipped: no release newer than the
+  # live latest exists to find.
+  [switch]$RealFeed
 )
 $ErrorActionPreference = "Stop"
 New-Item -ItemType Directory -Force $Shots | Out-Null
@@ -39,8 +43,9 @@ try { Log "winhttp proxy: $(((netsh winhttp show proxy) | Select-Object -Skip 3)
 
 # ---- The fake "latest release" feed: 1.0.1, as the real release will look.
 # An IP literal: no name to resolve, so the app's own DNS path can't keep it from the feed
-# (the hosts-file name never produced a single request).
+# (the hosts-file name never produced a single request). -RealFeed skips all of it.
 $feed = Join-Path $Work "feed"
+if (-not $RealFeed) {
 New-Item -ItemType Directory -Force $feed | Out-Null
 $base = "http://127.0.0.1:$Port"
 $latest = @{
@@ -62,17 +67,22 @@ $latest.GetEnumerator() | ForEach-Object { $next[$_.Key] = $_.Value }
 $next.tag_name = "v1.0.2"
 $next.body = "SDM 1.0.2: a lab release, so the newest build's own check has a newer to find."
 $next | ConvertTo-Json -Depth 5 | Set-Content -Encoding utf8 (Join-Path $feed "latest-next.json")
+}
 
 # ---- Serve it locally, answered inline between window polls (no jobs, no threads).
 # The prefix takes any Host header: the feed's name is ours.
-$listener = New-Object System.Net.HttpListener
-$listener.Prefixes.Add("http://+:$Port/")
-$listener.Start()
+$listener = $null
+if (-not $RealFeed) {
+  $listener = New-Object System.Net.HttpListener
+  $listener.Prefixes.Add("http://+:$Port/")
+  $listener.Start()
+}
 # One pending GetContextAsync, kept across calls: every pending task stays registered with the
 # listener, and an abandoned one would still swallow the next arriving request, which then is
 # never answered (that is why the app's check read "operation timed out" with zero requests).
 $script:pendingGet = $null
 function Serve-Once([int]$ms) {
+  if ($null -eq $listener) { Start-Sleep -Milliseconds $ms; return }
   $until = (Get-Date).AddMilliseconds($ms)
   while ((Get-Date) -lt $until) {
     if (-not $listener.IsListening) { return }
@@ -97,12 +107,14 @@ function Serve-Once([int]$ms) {
   }
 }
 
-# ---- The feed must answer: fetch it through the listener before SDM is in the room.
-$wc = New-Object System.Net.WebClient
-$task = $wc.DownloadStringTaskAsync("$base/latest.json")
-while (-not $task.IsCompleted) { Serve-Once 300 }
-if ($task.Result -notmatch 'v1.0.1') { throw "the feed didn't answer its own check" }
-Log "feed answers at $base/latest.json"
+if (-not $RealFeed) {
+  # ---- The feed must answer: fetch it through the listener before SDM is in the room.
+  $wc = New-Object System.Net.WebClient
+  $task = $wc.DownloadStringTaskAsync("$base/latest.json")
+  while (-not $task.IsCompleted) { Serve-Once 300 }
+  if ($task.Result -notmatch 'v1.0.1') { throw "the feed didn't answer its own check" }
+  Log "feed answers at $base/latest.json"
+}
 
 # ---- Install 1.0.0 silently (PrivilegesRequired=lowest: per-user, under %LOCALAPPDATA%).
 Log "installing SDM 1.0.0 from $Setup"
@@ -184,7 +196,7 @@ function Start-Sdm([string]$exePath, [string]$dataDir, [string]$feedName = "late
   $psi = New-Object System.Diagnostics.ProcessStartInfo
   $psi.FileName = $exePath
   $psi.EnvironmentVariables["SDM_DATA_DIR"] = $dataDir
-  $psi.EnvironmentVariables["SDM_UPDATE_FEED"] = "$base/$feedName"
+  if (-not $RealFeed) { $psi.EnvironmentVariables["SDM_UPDATE_FEED"] = "$base/$feedName" }
   $psi.UseShellExecute = $false
   [System.Diagnostics.Process]::Start($psi)
 }
@@ -235,11 +247,11 @@ if ($auto) {
   & $CapOwn -ProcessId $p.Id -Out (Join-Path $Shots "13-100-manual-check-result.png") -ErrorAction SilentlyContinue
   App-Log $data
 }
-Verdict ($script:gets -gt 0) "1.0.0 asked the feed ($($script:gets) request(s))"
+if (-not $RealFeed) { Verdict ($script:gets -gt 0) "1.0.0 asked the feed ($($script:gets) request(s))" }
 Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
 
 # ---- 3. This build (1.0.1): its automatic check must raise the window on its own.
-if ($NewExe) {
+if ($NewExe -and -not $RealFeed) {
   $data2 = Join-Path $Work "data2"
   Seed $data2 "extension_asked"
   $getsBefore = $script:gets
@@ -259,7 +271,7 @@ if ($NewExe) {
   Stop-Process -Id $p2.Id -Force -ErrorAction SilentlyContinue
 }
 
-$listener.Stop()
+if ($null -ne $listener) { $listener.Stop() }
 if ($script:bad.Count -gt 0) {
   Log "FAILED VERDICTS: $($script:bad -join ' | ')"
   exit 1

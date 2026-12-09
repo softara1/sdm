@@ -1,0 +1,26 @@
+name: realfeed
+# Post-release proof, run by hand only: the REAL SDM 1.0.0 (its public installer) with NO lab
+# feed and NO SDM_UPDATE_FEED must raise the "Check for updates" window by itself a few seconds
+# after start, naming the live latest release on api.github.com. This is exactly what an
+# installed copy at home does. Dispatch it after a release goes live.
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: The real 1.0.0 against the live release feed
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          New-Item -ItemType Directory -Force ..\capture\alert | Out-Null
+          Invoke-WebRequest https://github.com/softara1/sdm/releases/download/v1.0.0/SDM-setup.exe -OutFile ..\capture\SDM-1.0.0-setup.exe
+          Get-Process | Where-Object { $_.ProcessName -match '^(sdm|sdmmanager)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          .\tools\lab\upd-alert.ps1 -Setup ..\capture\SDM-1.0.0-setup.exe -Shots ..\capture\alert -RealFeed
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: realfeed
+          path: capture/alert
