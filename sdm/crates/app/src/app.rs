@@ -609,6 +609,8 @@ pub struct App {
     /// yet) and when.
     clip_seen: Option<Option<String>>,
     clip_checked: Option<Instant>,
+    /// Windows: the clipboard's change counter at the last read; no new read while it is the same.
+    clip_seq: Option<u32>,
     /// The clipboard read under way, off the window thread (#418).
     clip_reading: Option<ClipRead>,
     confirm_delete: Option<dialogs::ConfirmDelete>,
@@ -1144,6 +1146,7 @@ impl App {
             limit_notice: None,
             clip_seen: None,
             clip_checked: None,
+            clip_seq: None,
             clip_reading: None,
             tray: None,
             tray_limiter: None,
@@ -3188,10 +3191,24 @@ impl App {
                     return;
                 }
                 self.clip_checked = Some(Instant::now());
+                // Windows: nothing new on the clipboard, nothing to read (a read a second, for
+                // as long as SDM runs, was the only thing that ever touched it).
+                #[cfg(windows)]
+                {
+                    let seq = crate::win32::clipboard_sequence();
+                    if seq != 0 && self.clip_seen.is_some() && self.clip_seq == Some(seq) {
+                        return;
+                    }
+                    self.clip_seq = Some(seq);
+                }
                 self.clip_reading = Some(ClipRead::start(crate::clipboard_text));
                 return;
             }
         };
+        // A read that found no text is looked at again, whatever the counter says.
+        if text.is_none() {
+            self.clip_seq = None;
+        }
         let text = text.map(|t| t.trim().to_owned());
         // The first look only notes what is there: turning it on doesn't grab an old link.
         let Some(before) = self.clip_seen.replace(text.clone()) else {

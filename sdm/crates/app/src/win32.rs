@@ -60,6 +60,13 @@ static MAIN_WINDOW: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIs
 /// (Direct3D with no usable adapter, renderer.rs) leaves its own window behind under the same
 /// title until the event loop next runs, and a dialog owned by that window goes down with it
 /// (#337).
+/// The clipboard's change counter: it moves whenever anything is put on the clipboard, so SDM
+/// reads the text only when it moved (0: the system gave none, read every time).
+pub fn clipboard_sequence() -> u32 {
+    // SAFETY: takes no arguments and no pointers.
+    unsafe { windows_sys::Win32::System::DataExchange::GetClipboardSequenceNumber() }
+}
+
 pub fn set_main_window(cc: &eframe::CreationContext<'_>) {
     use raw_window_handle::{HasWindowHandle, RawWindowHandle};
     if let Ok(RawWindowHandle::Win32(h)) = cc.window_handle().map(|h| h.as_raw()) {

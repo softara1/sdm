@@ -114,9 +114,15 @@ pub fn offscreen() -> bool {
 /// address came from it, and was fetched).
 pub fn clipboard_text() -> Option<String> {
     read_clipboard(offscreen(), || {
+        let _one_at_a_time = CLIPBOARD.lock().unwrap_or_else(|e| e.into_inner());
         arboard::Clipboard::new().ok()?.get_text().ok()
     })
 }
+
+/// Reads and writes of the clipboard go one at a time: a crash report showed a heap corruption
+/// in the read thread, and two threads opening the system clipboard together is the one thing
+/// the reads and `set_clipboard` could do to each other.
+static CLIPBOARD: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 fn read_clipboard(off: bool, read: impl FnOnce() -> Option<String>) -> Option<String> {
     if off { None } else { read() }
@@ -134,9 +140,12 @@ pub fn copy_text(ctx: &egui::Context, text: String) {
 /// and true).
 pub fn set_clipboard(text: &str) -> bool {
     match write_clipboard(offscreen(), text.to_owned()) {
-        Some(text) => arboard::Clipboard::new()
-            .and_then(|mut c| c.set_text(text))
-            .is_ok(),
+        Some(text) => {
+            let _one_at_a_time = CLIPBOARD.lock().unwrap_or_else(|e| e.into_inner());
+            arboard::Clipboard::new()
+                .and_then(|mut c| c.set_text(text))
+                .is_ok()
+        }
         None => true,
     }
 }

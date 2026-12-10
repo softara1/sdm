@@ -1,0 +1,19 @@
+name: schema
+# Makes docs/automation-api.schema.json from the code (SDM_WRITE_SCHEMA=1) and keeps it as an artifact.
+on:
+  workflow_dispatch:
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the schema
+        working-directory: sdm
+        run: |
+          mkdir -p docs
+          SDM_WRITE_SCHEMA=1 cargo test -p mdm-ipc schema 2>&1 | tail -15
+          ls -la docs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: schema
+          path: sdm/docs/automation-api.schema.json

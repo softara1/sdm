@@ -1,0 +1,44 @@
+name: Bug report
+description: Something in SDM (Sudan Download Manager) does not work as it should
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. The fields about your system are filled in by SDM (Help, Report a problem); check them and write what happened below.
+  - type: input
+    id: version
+    attributes:
+      label: SDM version
+      description: Help, About SDM.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: System
+      description: Windows 11, Windows 10, macOS (Apple Silicon), macOS (Intel), Linux or Other.
+    validations:
+      required: true
+  - type: input
+    id: os-version
+    attributes:
+      label: System version
+  - type: input
+    id: language
+    attributes:
+      label: Interface language
+      description: The language code SDM shows in, for example ar or en.
+  - type: input
+    id: install
+    attributes:
+      label: Installed with
+      description: The installer (setup.exe), The portable zip, The plain zip, The .dmg, The AppImage, The .deb, The .rpm, The .tar.gz, Another package manager or Built from source.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. A screenshot helps.
+    validations:
+      required: true

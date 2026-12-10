@@ -43,6 +43,14 @@ jobs:
           $env:PATH += ";C:\Program Files\NASM"
           cargo test --workspace --exclude mdm-app --no-default-features --no-fail-fast 2>&1 | Tee-Object ..\capture\cargotest.log | Select-Object -Last 5
           Select-String -Path ..\capture\cargotest.log -Pattern '^test result:|FAILED|failed|panicked|^error' | ForEach-Object { $_.Line } | Out-File ..\capture\summary.txt
+      - name: cargo test the app (mdm-app)
+        shell: pwsh
+        working-directory: sdm
+        continue-on-error: true
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo test -p mdm-app --no-default-features --no-fail-fast 2>&1 | Tee-Object ..\capture\app.log | Select-Object -Last 5
+          Select-String -Path ..\capture\app.log -Pattern '^test result:|FAILED|failed|panicked|^error' | ForEach-Object { $_.Line } | Out-File ..\capture\app-summary.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
