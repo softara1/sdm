@@ -93,6 +93,17 @@ Full 'gm-00-first'; Dismiss; Full 'gm-00b-after-dismiss'
 $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2
 & $Cli api on 2>&1 | Out-File "$Out\$Pre-api-on.txt"; Start-Sleep -Seconds 2
 Full "gm-01-empty"
+# clipboard watch: a link copied while SDM runs is picked up (read only when the clipboard changed)
+[IO.File]::WriteAllBytes("$srv\clipwatch.bin", (New-Object byte[] 4096))
+Start-Sleep -Seconds 3
+Set-Clipboard -Value 'http://127.0.0.1:8130/files/clipwatch.bin'
+Start-Sleep -Seconds 7; Full "gm-01b-clipwatch"
+$rootUi=[System.Windows.Automation.AutomationElement]::RootElement
+$caught = $false
+foreach ($e in $rootUi.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)) { if ($e.Current.ProcessId -eq $script:p.Id -and $e.Current.Name -match 'Download File Info|معلومات ملف التنزيل|clipwatch') { $caught = $true } }
+$st0 = StatusJson; if ($st0 -and @($st0.downloads).Count -ge 1) { $caught = $true }
+Res 'Clipboard watch picks up a copied link' $caught ''
+$ws.SendKeys('{ESC}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ESC}'); Start-Sleep -Seconds 1
 function AddDl($url,$n){
   Set-Clipboard -Value $url; Tb 66 105 | Out-Null; Start-Sleep -Seconds 3; Full "gm-$n-dialog"
   $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 4; Full "gm-$n-dialog2"
