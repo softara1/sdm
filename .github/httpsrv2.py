@@ -38,7 +38,7 @@ class H(http.server.BaseHTTPRequestHandler):
                     if not chunk: break
                     try: self.wfile.write(chunk)
                     except Exception: return
-                    left -= len(chunk); time.sleep(1.0)
+                    left -= len(chunk); time.sleep(1.0 if parts[1] == 'AAA' else 0.02)
             return
         self.send_response(404); self.send_header('Content-Length', '0'); self.end_headers()
 class T(socketserver.ThreadingMixIn, http.server.HTTPServer): daemon_threads = True
