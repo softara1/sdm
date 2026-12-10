@@ -2,6 +2,9 @@ name: schema
 # Makes docs/automation-api.schema.json from the code (SDM_WRITE_SCHEMA=1) and keeps it as an artifact.
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/94-schema.yml'
 jobs:
   make:
     runs-on: ubuntu-latest
