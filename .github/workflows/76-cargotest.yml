@@ -51,6 +51,14 @@ jobs:
           $env:PATH += ";C:\Program Files\NASM"
           cargo test -p mdm-app --no-default-features --no-fail-fast 2>&1 | Tee-Object ..\capture\app.log | Select-Object -Last 5
           Select-String -Path ..\capture\app.log -Pattern '^test result:|FAILED|failed|panicked|^error' | ForEach-Object { $_.Line } | Out-File ..\capture\app-summary.txt
+      - name: where crashy and its debug info are
+        shell: pwsh
+        working-directory: sdm
+        continue-on-error: true
+        run: |
+          cargo --version | Out-File ..\capture\crashy-where.txt
+          Get-ChildItem -Recurse target -Include crashy*.exe,crashy*.pdb -ErrorAction SilentlyContinue | Select-Object FullName,Length | Out-File -Append ..\capture\crashy-where.txt
+          Get-ChildItem target -Directory | Select-Object Name | Out-File -Append ..\capture\crashy-where.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:

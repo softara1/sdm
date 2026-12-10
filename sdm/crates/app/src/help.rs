@@ -1542,6 +1542,11 @@ mod tests {
 
     #[test]
     fn help_pages_are_the_websites_in_the_interface_language() {
+        // Until the website has its help pages (HELP_PAGES_LIVE), every help link is its home page.
+        if !HELP_PAGES_LIVE {
+            assert_eq!(page_url("README.md", "en"), format!("{SITE}/"));
+            return;
+        }
         let at = |doc, lang| page_url(doc, lang);
         assert_eq!(
             at("README.md", "en"),
@@ -1673,6 +1678,11 @@ mod tests {
     fn every_linked_help_page_and_section_is_in_the_guide() {
         let docs = linked_docs();
         assert!(docs.len() >= 8, "{docs:?}");
+        // The guide's pages are made into the website by tools/website; without docs/ here there is
+        // nothing to compare the links with.
+        if !root().join("docs").is_dir() {
+            return;
+        }
         for doc in &docs {
             let (file, anchor) = doc.split_once('#').unwrap_or((doc, ""));
             let Ok(text) = std::fs::read_to_string(root().join("docs").join(file)) else {
