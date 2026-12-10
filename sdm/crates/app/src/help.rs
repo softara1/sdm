@@ -1680,7 +1680,7 @@ mod tests {
         assert!(docs.len() >= 8, "{docs:?}");
         // The guide's pages are made into the website by tools/website; without docs/ here there is
         // nothing to compare the links with.
-        if !root().join("docs").is_dir() {
+        if !root().join("docs").join("README.md").is_file() {
             return;
         }
         for doc in &docs {
