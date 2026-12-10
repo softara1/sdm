@@ -4,6 +4,7 @@ Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; pu
 New-Item -ItemType Directory -Force $Out | Out-Null
 $ws = New-Object -ComObject WScript.Shell
 $script:log = @(); $script:res = @()
+function I($v){ if ([double]::IsInfinity($v) -or [double]::IsNaN($v)) { 0 } else { [int]$v } }
 function Log($m) { $script:log += $m; "$m" }
 function Res($n,$ok,$d){ $script:res += [pscustomobject]@{test=$n;result=$(if($ok){'PASS'}else{'FAIL'});detail="$d"}; Log "$(if($ok){'PASS'}else{'FAIL'}) $n $d" }
 function Snap($n){ $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out\$n.png"); $g.Dispose(); $im.Dispose() }
@@ -14,13 +15,13 @@ function Browsers { $o=@(); Get-CimInstance Win32_Process -ErrorAction SilentlyC
 function KillBrowsers { Get-Process firefox,chrome,msedge,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue }
 function Windows($tag) {
   $root=[System.Windows.Automation.AutomationElement]::RootElement; $o=@()
-  foreach ($e in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)) { if ($e.Current.ProcessId -eq $script:p.Id) { $r=$e.Current.BoundingRectangle; $o += "'$($e.Current.Name)' [$([int]$r.X),$([int]$r.Y) $([int]$r.Width)x$([int]$r.Height)]" } }
+  foreach ($e in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)) { if ($e.Current.ProcessId -eq $script:p.Id) { $r=$e.Current.BoundingRectangle; $o += "'$($e.Current.Name)' [$(I $r.X),$(I $r.Y) $(I $r.Width)x$(I $r.Height)]" } }
   Log "windows $tag : $($o -join ' | ')"; $o
 }
 function DumpUi($tag) {
   $root=[System.Windows.Automation.AutomationElement]::RootElement; $n=0
   foreach ($w in $root.FindAll('Children',[System.Windows.Automation.Condition]::TrueCondition)) { if ($w.Current.ProcessId -eq $script:p.Id) {
-    foreach ($e in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)) { if ($n++ -lt 150) { $r=$e.Current.BoundingRectangle; $v=''; try { $v=$e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value } catch {}; Log ("ui[$tag] $($e.Current.ControlType.ProgrammaticName) '$($e.Current.Name)' val='$v' [$([int]$r.X),$([int]$r.Y) $([int]$r.Width)x$([int]$r.Height)]") } } } }
+    foreach ($e in $w.FindAll('Descendants',[System.Windows.Automation.Condition]::TrueCondition)) { if ($n++ -lt 150) { $r=$e.Current.BoundingRectangle; $v=''; try { $v=$e.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current.Value } catch {}; Log ("ui[$tag] $($e.Current.ControlType.ProgrammaticName) '$($e.Current.Name)' val='$v' [$(I $r.X),$(I $r.Y) $(I $r.Width)x$(I $r.Height)]") } } } }
 }
 function FindName($name) { $root=[System.Windows.Automation.AutomationElement]::RootElement; $root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$name))) }
 function PressName($name) { $b = FindName $name; if (-not $b) { return $false }; $r=$b.Current.BoundingRectangle; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); $true }
@@ -35,7 +36,7 @@ Log ("sha256 installer: " + (Get-FileHash "$env:RUNNER_TEMP\SDM-1.0.1-setup.exe"
 $Exe = "$app\sdm.exe"; $Cli = "$app\sdm-cli.exe"
 # ---- server ----
 $srv = 'C:\rf'; Remove-Item $srv -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory -Force $srv | Out-Null
-$rng = New-Object System.Random 7; $b = New-Object byte[] 1MB; $fs=[IO.File]::OpenWrite("$srv\big.bin"); 1..24 | % { $rng.NextBytes($b); $fs.Write($b,0,$b.Length) }; $fs.Close()
+$rng = New-Object System.Random 7; $b = New-Object byte[] 1MB; $fs=[IO.File]::OpenWrite("$srv\big.bin"); 1..40 | % { $rng.NextBytes($b); $fs.Write($b,0,$b.Length) }; $fs.Close()
 $hashSrc = (Get-FileHash "$srv\big.bin").Hash
 $py = Start-Process python -ArgumentList "$PSScriptRoot\httpsrv2.py",$srv -PassThru -WindowStyle Hidden
 Start-Sleep -Seconds 3
