@@ -1496,7 +1496,7 @@ mod tests {
 
     #[test]
     fn the_report_fills_fields_the_bug_form_has() {
-        let form = include_str!("../../../.github/ISSUE_TEMPLATE/bug.yml").replace("\r\n", "\n");
+        let form = include_str!("../../../../.github/ISSUE_TEMPLATE/bug.yml").replace("\r\n", "\n");
         let has = |line: String| form.contains(&format!("{line}\n"));
         let fields = report_fields();
         for (id, _) in &fields {

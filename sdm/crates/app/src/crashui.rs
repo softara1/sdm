@@ -707,7 +707,7 @@ mod tests {
     #[test]
     fn the_report_fills_fields_the_crash_form_has() {
         // A Windows checkout may give the form CRLF line ends.
-        let form = include_str!("../../../.github/ISSUE_TEMPLATE/crash.yml").replace("\r\n", "\n");
+        let form = include_str!("../../../../.github/ISSUE_TEMPLATE/crash.yml").replace("\r\n", "\n");
         let f = super::fields(&Default::default(), super::Kind::Freeze, "freeze in x", "");
         for (id, _) in f.iter().chain([("report", String::new())].iter()) {
             let line = format!("id: {id}\n");
