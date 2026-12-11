@@ -19,7 +19,7 @@ KillApp
 $lang = if ($Pre -like '*ar') { 'ar' } else { 'en' }
 # ---- local test server with one file per type ----
 Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class M3 { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e); }'
-function Full($n){ Hide-NoEdge; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out/$Pre-$n.png"); $g.Dispose(); $im.Dispose() }
+function Full($n){ Hide-Term; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("$Out/$Pre-$n.png"); $g.Dispose(); $im.Dispose() }
 function Hide-NoEdge { }
 function Click($x,$y){ [M3]::SetCursorPos($x,$y) | Out-Null; Start-Sleep -Milliseconds 300; [M3]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [M3]::mouse_event(4,0,0,0,[UIntPtr]::Zero) }
 # Edge first-run page must not cover the shots
@@ -27,10 +27,11 @@ New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Force | Out-Null
 New-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Name HideFirstRunExperience -Value 1 -PropertyType DWord -Force | Out-Null
 $openLog = Join-Path $env:RUNNER_TEMP "open-$Pre.log"; Remove-Item $openLog -ErrorAction SilentlyContinue
 $env:SDM_OPEN_LOG = $openLog
-# legal files next to the exe, as the installer puts them
+# legal files next to the exe, as the installer puts them (a repo build has them two dirs up;
+# an installed exe already has them, so a missing source is fine)
 $exeDir = Split-Path $Exe
-Copy-Item (Join-Path $exeDir '..\..\ATTRIBUTION.md') (Join-Path $exeDir 'ATTRIBUTION.txt') -Force
-Copy-Item (Join-Path $exeDir '..\..\LICENSE') (Join-Path $exeDir 'LICENSE.txt') -Force
+Copy-Item (Join-Path $exeDir '..\..\ATTRIBUTION.md') (Join-Path $exeDir 'ATTRIBUTION.txt') -Force -ErrorAction SilentlyContinue
+Copy-Item (Join-Path $exeDir '..\..\LICENSE') (Join-Path $exeDir 'LICENSE.txt') -Force -ErrorAction SilentlyContinue
 Add-Type -TypeDefinition @'
 using System; using System.Text; using System.Runtime.InteropServices;
 public class Btn {
@@ -134,7 +135,7 @@ if ($items.Count -ge 1) {
   $f = Get-ChildItem "$env:USERPROFILE\Downloads" -Recurse -Filter big.bin -ErrorAction SilentlyContinue | select -First 1
   Res 'File saved with the right size and hash' ($f -and (Get-FileHash $f.FullName).Hash -eq (Get-FileHash "$srv\big.bin").Hash) "$($f.FullName)"
   & $Cli remove $id 2>&1 | Out-File "$Out\$Pre-remove.txt"; Start-Sleep -Seconds 3; Full "gm-07-removed"
-  Res 'Remove keeps the file' ([bool](Test-Path $f.FullName)) ''
+  Res 'Remove keeps the file' ($null -ne $f -and (Test-Path $f.FullName)) ''
 }
 # three at once, queue behaviour
 foreach ($n in 'big','second','third') { $null = AddDl "http://127.0.0.1:8130/slow/$n.bin?kbps=40" "10-$n" }
