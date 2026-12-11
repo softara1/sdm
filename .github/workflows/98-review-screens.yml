@@ -1,0 +1,37 @@
+name: review-screenshots
+on:
+  push:
+    branches: [qa-fixes]
+    paths:
+      - .github/workflows/98-review-screens.yml
+      - .github/review-screens.ps1
+      - .github/review-browser-pair.mjs
+permissions:
+  contents: read
+  actions: read
+jobs:
+  review:
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [wizard, dialogs, progress, pairing]
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: candidate-dist
+          repository: ${{ github.repository }}
+          run-id: 48780947924
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: candidate
+      - name: Check exact installer and capture review evidence
+        shell: pwsh
+        run: .\.github\review-screens.ps1 -Setup candidate\SDM-1.0.2-setup.exe -Mode '${{ matrix.mode }}' -Shots capture
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-screenshots-${{ matrix.mode }}
+          path: capture/*.png
+          if-no-files-found: warn
