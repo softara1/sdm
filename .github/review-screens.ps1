@@ -109,7 +109,7 @@ $page | Set-Content "$root\page.py"
 $serve=Start-Process python -WindowStyle Hidden -ArgumentList ('"{0}" "{1}"' -f (Join-Path $PSScriptRoot 'httpsrv.py'),$src) -PassThru
 $web=Start-Process python -WindowStyle Hidden -ArgumentList ('"{0}" "{1}"' -f "$root\page.py",$src) -PassThru
 $lang=if ($Mode -eq 'pairing') {'en'} else {'ar'}
-$seed=@{ next_id=1; items=@(); version=2; settings=@{ language=$lang; language_asked=$true; helpers_asked=$true; extension_asked=$true; update_check=$false; drop_target=$false; torrent_dht=$false; torrent_lsd=$false; torrent_upnp=$false; torrent_incoming=$false; show_complete=$true; max_connections=2; automation_api=$true; remote_on=($Mode -eq 'pairing'); remote_port=18464; remote_listen='127.0.0.1' } }
+$seed=@{ next_id=1; items=@(); version=2; settings=@{ language=$lang; language_asked=$true; helpers_asked=$true; extension_asked=$true; update_check=$false; drop_target=$false; torrent_dht=$false; torrent_lsd=$false; torrent_upnp=$false; torrent_incoming=$false; show_complete=($Mode -eq 'progress'); max_connections=2; automation_api=$true; remote_on=($Mode -eq 'pairing'); remote_port=18464; remote_listen='127.0.0.1' } }
 $seed | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $env:SDM_DATA_DIR 'downloads.json')
 $app=Start-Process $exe -PassThru
 function App([string[]]$a) { Start-Process $exe -ArgumentList $a | Out-Null; Start-Sleep -Milliseconds 1300 }
@@ -137,11 +137,18 @@ try {
    $pair=$null; $m=$null
    try { & node "$PSScriptRoot\review-browser-pair.mjs" --url 'https://127.0.0.1:18464/' --download 'http://127.0.0.1:8132/pair-proof.bin' --browser $chrome --out $Shots --extension "$env:LOCALAPPDATA\Programs\SDM\extension\chromium"; Need ($LASTEXITCODE -eq 0) 'Browser extension paired and forwarded the local download' } finally { Remove-Item Env:SDM_REVIEW_PAIR_CODE -ErrorAction SilentlyContinue }
    Need (Wait-For { $s=Catalog; if ($s){ @($s.downloads | Where-Object url -eq 'http://127.0.0.1:8132/pair-proof.bin').Count -eq 1 } } 30) 'Installed app lists exactly one browser-forwarded test download'
+   Need (Test-Path (Join-Path $env:SDM_DATA_DIR 'remote\devices.json')) 'Installed app wrote its paired device record'
    Show 'browser-paired-device-list' 'options:remote'
    return
  }
  if ($Mode -eq 'dialogs') {
    Show 'about-ar' 'about'
+   Show 'check-update-local-fixture-ar' 'updates'
+   foreach ($entry in @(@('batch-ar','batch'),@('link-grabber-sample-ar','grabber'),@('rss-feeds-ar','rss'),@('rss-rules-ar','rss:rules'),@('category-properties-ar','category:music'),@('speed-limiter-ar','speedlimit'),@('shortcuts-ar','shortcuts'),@('video-page-ar','video-page'),@('gallery-ar','gallery'),@('tell-friend-ar','tell-friend'))) { Show $entry[0] $entry[1] }
+   App @('/d','http://127.0.0.1:8130/files/pair-proof.bin','/p',('"'+$dest+'"'),'/n')
+   Need (Wait-For { (Item 'pair-proof.bin').status -eq 'Complete' } 20) 'Downloaded a synthetic fixture for item dialogs'
+   Keys '{ESC}'; Keys '{ESC}'
+   foreach ($entry in @(@('file-properties-ar','properties'),@('item-context-ar','context'),@('checksum-ar','checksum'),@('move-rename-ar','move-rename'),@('delete-confirmation-ar','delete'))) { Show $entry[0] $entry[1] }
    App @('/show','about')
    $support=Named 'ادعم منزّل سودان'
    if (!$support) { $support=Named 'Support SDM' }
@@ -151,12 +158,6 @@ try {
    } else { Write-Host 'Support action unverified: translated control not found through UI Automation' }
    Get-Process msedge,msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
    Activate $app; Keys '{ESC}'
-   Show 'check-update-local-fixture-ar' 'updates'
-   foreach ($entry in @(@('batch-ar','batch'),@('link-grabber-sample-ar','grabber'),@('rss-feeds-ar','rss'),@('rss-rules-ar','rss:rules'),@('category-properties-ar','category:music'),@('speed-limiter-ar','speedlimit'),@('shortcuts-ar','shortcuts'),@('video-page-ar','video-page'),@('gallery-ar','gallery'),@('tell-friend-ar','tell-friend'))) { Show $entry[0] $entry[1] }
-   App @('/d','http://127.0.0.1:8130/files/pair-proof.bin','/p',('"'+$dest+'"'),'/n')
-   Need (Wait-For { (Item 'pair-proof.bin').status -eq 'Complete' } 20) 'Downloaded a synthetic fixture for item dialogs'
-   Keys '{ESC}'; Keys '{ESC}'
-   foreach ($entry in @(@('file-properties-ar','properties'),@('item-context-ar','context'),@('checksum-ar','checksum'),@('move-rename-ar','move-rename'),@('delete-confirmation-ar','delete'))) { Show $entry[0] $entry[1] }
    return
  }
  function Start-Test($n) { App @('/d',"http://127.0.0.1:8130/slow/$n.bin",'/p',('"'+$dest+'"'),'/n') }

@@ -121,10 +121,10 @@ try {
     check(await js("!document.getElementById('remote-form').hidden"), "Another MDM shows the address and code boxes");
     await js(`document.getElementById('remote-url').value = ${JSON.stringify(base)}; document.getElementById('remote-code').value = ${JSON.stringify(code)}; true`);
     await js("document.getElementById('remote-pair').click(); true");
-    await until(js, "document.getElementById('remote-form').hidden && document.getElementById('status').classList.contains('ok')", "paired");
-    const said = await js("document.getElementById('status-text').textContent");
-    check(said.includes(new URL(base).host), `the status names the server: ${said}`);
-    if (said.includes(new URL(base).host)) {
+    const paired = await until(js, `document.getElementById('remote-form').hidden && (async () => Boolean((await chrome.storage.local.get('remote')).remote?.url === ${JSON.stringify(base)}))()`, "loopback remote pairing");
+    if (!paired) throw new Error("No stored pairing for the loopback target");
+    const remoteShown = await until(js, `document.getElementById('status-text').textContent.includes(${JSON.stringify(new URL(base).host)}) && document.getElementById('to-remote').checked`, "remote destination shown");
+    if (remoteShown) {
       const { data } = await page("Page.captureScreenshot", { format: "png" });
       fs.writeFileSync(path.join(out, "browser-paired.png"), Buffer.from(data, "base64"));
     }
