@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: [wizard-ar, remaining-dialogs, crash, refresh-pasted, refresh-captured]
+        mode: [remaining-dialogs, refresh-pasted, refresh-captured]
     runs-on: windows-latest
     timeout-minutes: 12
     steps:

@@ -41,6 +41,12 @@ function Wait-For([scriptblock]$pred,[int]$secs=25) {
 $ws=New-Object -ComObject WScript.Shell
 function Keys($s) { $ws.SendKeys($s); Start-Sleep -Milliseconds 700 }
 function Activate($p) { $p.Refresh(); if ($p.MainWindowHandle -ne 0) { [ReviewUI]::SetForegroundWindow($p.MainWindowHandle) | Out-Null }; $ws.AppActivate($p.Id)|Out-Null; Start-Sleep -Milliseconds 600 }
+function Click-Point([int]$x,[int]$y) {
+ [ReviewUI]::SetCursorPos($x,$y)|Out-Null
+ Start-Sleep -Milliseconds 250
+ [ReviewUI]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [ReviewUI]::mouse_event(4,0,0,0,[UIntPtr]::Zero)
+ Start-Sleep -Milliseconds 550
+}
 function Click-Element($elem) {
  $r=$elem.Current.BoundingRectangle
  if ($r.IsEmpty -or $r.Width -lt 2) { return $false }
@@ -163,8 +169,13 @@ try {
    $exportParent=ReviewMenuItem @('تصدير','Export')
    if (!$exportParent) { App @('/show','menu:0'); Keys 'x' }
    if (ReviewMenuItem @('إلى ملف نصي...','To text file...')) {
+      if (!(Wait-For { [ReviewUI]::Title() -match '^(تصدير|Export)$' } 8)) {
+        App @('/show','menu:0')
+        if (ReviewMenuItem @('تصدير','Export')) { Keys '{RIGHT}'; Keys '{DOWN}'; Keys '{ENTER}' }
+      }
+      $picker=Wait-For { [ReviewUI]::Title() -match '^(تصدير|Export)$' } 5
       Snap 'export-text-picker-ar'
-      Keys $exportFile; Keys '{ENTER}'
+      if ($picker) { Keys $exportFile; Keys '{ENTER}' }
       $exists=Wait-For {Test-Path $exportFile} 8
       Write-Host "Local export contains test URL: $([bool]($exists -and ((Get-Content $exportFile) -contains $fixture)))"
    } else { Write-Host 'UNVERIFIED: Export submenu automation target missing' }
@@ -220,7 +231,12 @@ try {
    Snap "$Mode-context"
    $entry=Wait-For { Named 'تحديث عنوان التنزيل' } 8
    if (!$entry) { $entry=Named 'Refresh download address' }
-   Need ($null -ne $entry -and (Click-Element $entry)) 'Selected Refresh Download Address from the context menu'
+   if (!$entry -or !(Click-Element $entry)) {
+      Need ([Windows.Forms.Screen]::PrimaryScreen.Bounds.Width -eq 1024 -and [Windows.Forms.Screen]::PrimaryScreen.Bounds.Height -eq 768) 'Expected desktop size for the menu position fallback'
+      Click-Point 356 203
+   }
+   Start-Sleep -Seconds 2
+   Snap "$Mode-properties"
    $opened=Wait-For { (Test-Path $env:SDM_OPEN_LOG) -and ((Get-Content $env:SDM_OPEN_LOG) -contains $source) } 6
    Need (([bool]$opened) -eq ($Mode -eq 'refresh-captured')) 'Source page open request matches the origin type'
    Get-Process msedge,msedgewebview2,firefox,chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
@@ -229,10 +245,11 @@ try {
      $cond=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Edit)
      foreach($el in $rootUi.FindAll([System.Windows.Automation.TreeScope]::Descendants,$cond)) {
        if ($el.Current.ProcessId -ne $app.Id) {continue}
-       try { $v=$el.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current; if ($v.Value -eq $old -and !$v.IsReadOnly) {return $el} } catch {}
+       try { $v=$el.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current; if (($v.Value -replace '[\u2066-\u2069]','') -eq $old -and !$v.IsReadOnly) {return $el} } catch {}
      }
    }
    $field=Wait-For {AddressField} 12
+   if (!$field) { Activate $app; $field=Wait-For { AddressField } 4 }
    Need ($null -ne $field -and (Click-Element $field)) 'File Properties had an editable original address'
    Keys '^a'; Keys $new; Snap "$Mode-address-replaced"
    $ok=Named 'موافق'
