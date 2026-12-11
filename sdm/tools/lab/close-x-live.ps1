@@ -369,3 +369,4 @@ if ($script:bad.Count -gt 0) {
   exit 1
 }
 Log "DONE"
+exit 0

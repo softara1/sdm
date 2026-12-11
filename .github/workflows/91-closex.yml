@@ -49,7 +49,8 @@ jobs:
             .\tools\lab\close-x-live.ps1 -Setup .\target\dist\SDM-setup.exe -Shots ..\capture\closex
           } catch { $labError = $_ }
           # A failing verdict exits the script with 1 without throwing: that is a red run too.
-          if (-not $labError -and $LASTEXITCODE -ne 0) { $labError = "close-x-live.ps1 exited $LASTEXITCODE" }
+          # ($LASTEXITCODE stays $null when the script ran no native command: not a failure.)
+          if (-not $labError -and $null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) { $labError = "close-x-live.ps1 exited $LASTEXITCODE" }
           New-Item -ItemType File -Force $stop | Out-Null
           $cap.WaitForExit(30000) | Out-Null
           if (-not $cap.HasExited) { $cap.Kill() }
