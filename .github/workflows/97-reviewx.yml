@@ -1,0 +1,53 @@
+name: reviewx
+# Clean review materials for the owner, on the CANDIDATE installer (the exact build under
+# review, from the latest green candidate run on this branch — nothing is uploaded anywhere
+# else): the window, X hiding it with no taskbar button, the hidden-icons panel with SDM's
+# icon, its menu, the restored window, and a GIF of the sequence. No console output in any
+# shot. Fires on its own file's push (it is the run's only trigger there) or by hand.
+on:
+  push:
+    branches: [qa-fixes]
+    paths: [.github/workflows/97-reviewx.yml]
+  workflow_dispatch:
+
+jobs:
+  review:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        shell: pwsh
+        run: choco install ffmpeg -y --no-progress
+      - name: Latest green candidate build on this branch
+        shell: pwsh
+        run: |
+          $runs = Invoke-RestMethod -Headers @{ Authorization = "Bearer ${{ secrets.GITHUB_TOKEN }}"; Accept = 'application/vnd.github+json' } 'https://api.github.com/repos/${{ github.repository }}/actions/workflows/49-candidate.yml/runs?branch=qa-fixes&status=success&per_page=1'
+          if (-not $runs.workflow_runs) { throw 'no green candidate run on qa-fixes to review' }
+          "CANDIDATE_RUN=$($runs.workflow_runs[0].id)" | Out-File -Append $env:GITHUB_ENV
+          "reviewing candidate run $($runs.workflow_runs[0].id) built at $($runs.workflow_runs[0].created_at)"
+      - name: The exact installer under review
+        uses: actions/download-artifact@v4
+        with:
+          name: candidate-dist
+          repository: ${{ github.repository }}
+          run-id: ${{ env.CANDIDATE_RUN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: candidate
+      - name: Review materials on that exact installer
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          New-Item -ItemType Directory -Force ..\capture\reviewx | Out-Null
+          Get-Process | Where-Object { $_.ProcessName -match '^(sdm|sdmmanager)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          $labError = $null
+          try {
+            .\tools\lab\close-x-review.ps1 -Setup (Get-ChildItem ..\candidate\*-setup.exe).FullName -Shots (Resolve-Path ..\capture\reviewx)
+          } catch { $labError = $_ }
+          if (-not $labError -and $null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) { $labError = "close-x-review.ps1 exited $LASTEXITCODE" }
+          if ($labError) { throw $labError }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reviewx
+          path: capture/reviewx
