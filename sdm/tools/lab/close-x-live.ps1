@@ -93,7 +93,10 @@ function Icon-Query {
 function Log-Icon([string]$when) {
   $q = Icon-Query
   $s = $q[0]
-  $where = if ($s -eq 0) { "shown in the notification area" } elseif ($s -eq 1) { "in the overflow" } else { "NOT PRESENT (hr=$s)" }
+  # Windows 11 answers S_OK with the chevron's rect even for an icon kept in the overflow, so
+  # the code can't tell where it sits from this alone; the restore log lines say which place
+  # the icon was actually found in.
+  $where = if ($s -eq 0) { "the shell has it (S_OK)" } elseif ($s -eq 1) { "the shell has it in the overflow (S_FALSE)" } else { "NOT PRESENT (hr=$s)" }
   Log "icon ${when}: $where"
   return $s
 }
@@ -156,28 +159,25 @@ function Click-FirstMenuItem {
   return $false
 }
 
-# Restore from the notification-area icon itself: a left click on the icon opens its menu
-# (menu_on_left_click); if the click opened the overflow pane instead (the icon is under the
-# arrow), click the icon inside the pane. Then the menu's first item, "Open SDM", by a click.
+# Restore from the notification-area icon itself: find the icon by its tooltip through UI
+# Automation (Control View skips the hidden main window, so a name match is the tray icon).
+# Not found: the icon is under the arrow, so click the shell rect (the chevron then) to open
+# the pane and look again. A left click on the icon opens its menu (menu_on_left_click);
+# then the menu's first item, "Open SDM", is clicked directly.
 function Restore-FromIcon {
-  $q = Icon-Query
-  if ($q[0] -lt 0) { Log "no icon to click (hr=$($q[0]))"; return $false }
-  Click-Rect $q[1]
-  Start-Sleep -Seconds 2
-  if ([XW]::OverflowOpen()) {
-    Log "the click opened the overflow pane: the icon is under the arrow; clicking it inside the pane"
-    $q2 = Icon-Query
-    Click-Rect $q2[1]
+  $icon = Find-SdmTrayIcon
+  if (-not $icon) {
+    $q = Icon-Query
+    if ($q[0] -lt 0) { Log "no icon to click (hr=$($q[0]))"; return $false }
+    Click-Rect $q[1]
     Start-Sleep -Seconds 2
-    if (-not (Menu-Open)) {
-      $icon = Find-SdmTrayIcon
-      if ($icon) {
-        $b = $icon.Current.BoundingRectangle
-        Click ([int]($b.X + $b.Width / 2)) ([int]($b.Y + $b.Height / 2))
-        Start-Sleep -Seconds 2
-      } else { Log "SDM's icon not found in the overflow pane"; return $false }
-    }
-  } elseif (Menu-Open) { Log "the click opened SDM's menu directly (icon reachable at its shell rect)" }
+    $icon = Find-SdmTrayIcon
+    if (-not $icon) { Log "SDM's icon not found in the visible area nor the overflow pane"; return $false }
+    Log "the icon was under the arrow; found in the overflow pane"
+  } else { Log "the icon is clickable in the visible notification area" }
+  $b = $icon.Current.BoundingRectangle
+  Click ([int]($b.X + $b.Width / 2)) ([int]($b.Y + $b.Height / 2))
+  Start-Sleep -Seconds 2
   Click-FirstMenuItem
 }
 
