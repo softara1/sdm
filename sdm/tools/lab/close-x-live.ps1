@@ -1,11 +1,12 @@
 # The X button, IDM's way (the owner's choice, 2026-12-09), proven on the built installer:
-#   A. Default: X hides SDM to the notification area and it keeps running. Proof: process
-#      alive, no visible window, and a host handoff (u32 LE length + JSON on stdin, exactly as
-#      the browser hands it) lands while hidden.
-#   B. The icon kept in the OVERFLOW (the owner's machine, 2026-12-11): the shell answers
-#      S_FALSE for it, which tray-icon's rect() read as "no icon", so X minimized to the
-#      taskbar instead of hiding. Forced here (IsPromoted=0, explorer restarted): X must hide,
-#      not minimize, and a second launch must bring the window back.
+#   A. Default: X hides SDM to the notification area and it keeps running; the window comes
+#      back from the icon's own menu (Open SDM); and a host handoff (u32 LE length + JSON on
+#      stdin, exactly as the browser hands it) lands while hidden.
+#   B. The icon kept in the OVERFLOW (the owner's machine's case, 2026-12-11): the shell
+#      answers S_FALSE for it, which tray-icon's rect() read as "no icon", so X minimized to
+#      the taskbar instead of hiding. Forced here (IsPromoted=0, explorer restarted): X must
+#      hide, not minimize, and the window must come back from the icon's own menu through the
+#      overflow pane.
 #   C. With Options > General > "Keep running when closing the window" OFF: X quits for good;
 #      the next browser download starts SDM again (the host starts it if needed), so capture is
 #      not lost after a quit.
@@ -38,6 +39,7 @@ public static class XW {
   [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);
   [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern IntPtr FindWindowW(string cls, string title);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
   [DllImport("shell32.dll")] public static extern int Shell_NotifyIconGetRect(ref NIIF id, out RECT r);
@@ -67,12 +69,15 @@ public static class XW {
     }, IntPtr.Zero);
     return found;
   }
-  public static int IconState(Guid g) {
+  public static int IconRect(Guid g, out RECT r) {
     NIIF id = new NIIF();
     id.cbSize = Marshal.SizeOf(typeof(NIIF));
     id.hWnd = IntPtr.Zero; id.uID = 0; id.guidItem = g;
-    RECT r;
     return Shell_NotifyIconGetRect(ref id, out r);
+  }
+  public static bool OverflowOpen() {
+    IntPtr h = FindWindowW("NotifyIconOverflowWindow", null);
+    return h != IntPtr.Zero && IsWindowVisible(h);
   }
 }
 "@
@@ -80,9 +85,14 @@ Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 
 # tray.rs TRAY_ICON_GUID: the shell answers for the icon by it (0 shown, 1 overflow, <0 none).
 $TrayGuid = [Guid]"3c9f1a7b-5d2e-48b4-9f61-7a2c3d4e5f60"
-function Icon-State { [XW]::IconState($TrayGuid) }
+function Icon-Query {
+  $r = New-Object XW+RECT
+  $hr = [XW]::IconRect($TrayGuid, [ref]$r)
+  return @($hr, $r)
+}
 function Log-Icon([string]$when) {
-  $s = Icon-State
+  $q = Icon-Query
+  $s = $q[0]
   $where = if ($s -eq 0) { "shown in the notification area" } elseif ($s -eq 1) { "in the overflow" } else { "NOT PRESENT (hr=$s)" }
   Log "icon ${when}: $where"
   return $s
@@ -104,6 +114,48 @@ function Click([int]$x, [int]$y) {
   [XW]::mouse_event(4, 0, 0, 0, [UIntPtr]::Zero)
   Start-Sleep -Milliseconds 500
 }
+function Click-Rect($r) { Click ([int](($r.L + $r.R) / 2)) ([int](($r.T + $r.B) / 2)) }
+
+# The overflow pane open: a hidden icon's rect is the chevron's, so clicking it opens the
+# pane; UI Automation's "Show hidden icons" is the fallback.
+function Open-OverflowPane {
+  if ([XW]::OverflowOpen()) { return $true }
+  $q = Icon-Query
+  Click-Rect $q[1]
+  Start-Sleep -Seconds 2
+  if ([XW]::OverflowOpen()) { return $true }
+  try {
+    Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+    $root = [System.Windows.Automation.AutomationElement]::RootElement
+    $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, "Show hidden icons")
+    $el = $root.FindFirst([System.Windows.Automation.TreeScope]::Subtree, $cond)
+    if ($el) {
+      $b = $el.Current.BoundingRectangle
+      Click ([int]($b.X + $b.Width / 2)) ([int]($b.Y + $b.Height / 2))
+      Start-Sleep -Seconds 2
+    }
+  } catch { Log "UIA fallback failed: $_" }
+  return [XW]::OverflowOpen()
+}
+
+# Restore from the notification-area icon itself: a left click on the icon opens its menu
+# (menu_on_left_click), then Down+Enter picks its first item, "Open SDM".
+function Restore-FromIcon {
+  $q = Icon-Query
+  if ($q[0] -lt 0) { Log "no icon to click (hr=$($q[0]))"; return $false }
+  if ($q[0] -eq 1) {
+    Log "icon is in the overflow: opening the pane first"
+    if (-not (Open-OverflowPane)) { Log "the overflow pane didn't open"; return $false }
+    $q = Icon-Query
+    if ($q[0] -lt 0) { Log "icon lost after opening the pane"; return $false }
+  }
+  Click-Rect $q[1]
+  Start-Sleep -Seconds 2
+  [System.Windows.Forms.SendKeys]::SendWait("{DOWN}{ENTER}")
+  Start-Sleep -Seconds 2
+  return $true
+}
+
 function Seed([string]$dir, [hashtable]$extra) {
   New-Item -ItemType Directory -Force $dir | Out-Null
   $s = @{
@@ -132,6 +184,7 @@ function Wait-Win($proc, [int]$secs) {
   }
   throw "no main window for $($proc.Id)"
 }
+function Try-WaitWin($proc, [int]$secs) { try { return Wait-Win $proc $secs } catch { return $null } }
 # The icon into the overflow, as on the owner's machine: IsPromoted=0, then the shell
 # restarted so the icon is added again with it. The app's own one-minute promotion run
 # (tray_born) must be over first, or it sets IsPromoted back.
@@ -200,7 +253,8 @@ Log "installed at $script:Exe ($((Get-Item $script:Exe).VersionInfo.ProductVersi
 $data = Join-Path $Work "data"
 $dl = '{"url":"http://127.0.0.1:9/x-button-proof.bin","filename":"x-button-proof.bin","explicit":true}'
 
-# ---- A. Default (IDM's way): X hides to the notification area, capture lands while hidden.
+# ---- A. Default (IDM's way): X hides to the notification area; the icon's own menu brings
+# the window back; capture lands while hidden.
 Seed $data @{ extension_asked = $true }
 $p = Start-Sdm $data
 $main = Wait-Win $p 30
@@ -214,15 +268,23 @@ $stillVisible = [XW]::AnyVisible($p.Id)
 Verdict (-not $stillVisible) "A2: the window is hidden (nothing visible of the process)"
 Log-Icon "after X"
 Snap "02-default-after-X-hidden"
+$ok = Restore-FromIcon
+$back = Try-WaitWin $p 25
+Verdict ($ok -and $null -ne $back) "A3: the window is back from the tray icon's own menu (Open SDM)"
+Snap "03-restored-from-icon"
+Click ($r.R - 14) ($r.T + 12)
+Start-Sleep -Seconds 3
+$stillVisible = [XW]::AnyVisible($p.Id)
+Verdict (-not $stillVisible) "A4: hidden again for the handoff check"
 $reply = Host-Handoff $dl
 Log "host reply while hidden: $reply"
 Start-Sleep -Seconds 5
-Verdict ($reply -match '"ok"\s*:\s*true') "A3: the host accepted a download while SDM is hidden in the tray"
-Snap "03-hidden-capture-dialog"
+Verdict ($reply -match '"ok"\s*:\s*true') "A5: the host accepted a download while SDM is hidden in the tray"
+Snap "04-hidden-capture-dialog"
 Quit-Sdm $p
 
-# ---- B. The icon in the OVERFLOW (the owner's machine): X must hide, not minimize to the
-# taskbar, and a second launch (as double-clicking the shortcut) must bring the window back.
+# ---- B. The icon in the OVERFLOW (the owner's machine's case): X must hide, not minimize to
+# the taskbar, and the window must come back from the icon's own menu through the pane.
 Remove-Item -Recurse -Force $data
 Seed $data @{ extension_asked = $true }
 $p = Start-Sdm $data
@@ -232,7 +294,7 @@ Log "waiting out the app's own one-minute promotion run before demoting the icon
 Start-Sleep -Seconds 65
 Force-Overflow
 $until = (Get-Date).AddSeconds(25)
-while ((Icon-State) -lt 0 -and (Get-Date) -lt $until) { Start-Sleep -Seconds 1 }
+while ((Icon-Query)[0] -lt 0 -and (Get-Date) -lt $until) { Start-Sleep -Seconds 1 }
 $s = Log-Icon "after demotion"
 Verdict ($s -ge 0) "B0: the icon is still in the notification area (shown or overflow)"
 Click ($r.R - 14) ($r.T + 12)
@@ -241,11 +303,11 @@ Verdict (-not $p.HasExited) "B1: with the icon in the overflow, X keeps SDM runn
 $stillVisible = [XW]::AnyVisible($p.Id)
 Verdict (-not $stillVisible) "B2: with the icon in the overflow, X hides the window (no minimize-to-taskbar)"
 Log-Icon "after X"
-Snap "04-overflow-after-X-hidden"
-Start-Sdm $data | Out-Null
-$back = Wait-Win $p 30
-Verdict ($null -ne $back) "B3: a second launch brings the window back from the notification area"
-Snap "05-overflow-restored"
+Snap "05-overflow-after-X-hidden"
+$ok = Restore-FromIcon
+$back = Try-WaitWin $p 25
+Verdict ($ok -and $null -ne $back) "B3: from the overflow, the window is back from the tray icon's own menu (Open SDM)"
+Snap "06-overflow-restored-from-icon"
 Quit-Sdm $p
 
 # ---- C. Opt-out ("Keep running when closing the window" off): X quits; the next browser
@@ -255,14 +317,14 @@ Seed $data @{ hide_to_tray_on_close = $false; extension_asked = $true }
 $p2 = Start-Sdm $data
 $main2 = Wait-Win $p2 30
 $r2 = $main2[1]
-Snap "06-optout-main-window"
+Snap "07-optout-main-window"
 $dead = $false
 foreach ($i in 1..3) {
   Click ($r2.R - 14) ($r2.T + 12)
   if ($p2.WaitForExit(8000)) { $dead = $true; break }
 }
 Verdict $dead "C1: with the opt-out, X quits SDM (process exited, code $($p2.ExitCode))"
-Snap "07-optout-after-X"
+Snap "08-optout-after-X"
 $gone = -not (Get-Process sdm -ErrorAction SilentlyContinue)
 Verdict $gone "C2: no sdm.exe left running after X"
 $reply2 = Host-Handoff $dl
@@ -273,7 +335,7 @@ Verdict ($reply2 -match '"ok"\s*:\s*true') "C3: the browser's host accepted the 
 Verdict ($null -ne $back) "C3b: SDM started again for the handoff (capture survives a quit)"
 if ($back) {
   Start-Sleep -Seconds 4
-  Snap "08-after-quit-capture-restarts-sdm"
+  Snap "09-after-quit-capture-restarts-sdm"
 }
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 
