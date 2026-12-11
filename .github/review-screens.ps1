@@ -60,19 +60,24 @@ New-Item -ItemType Directory -Force $env:SDM_DATA_DIR | Out-Null
 $exe="$env:LOCALAPPDATA\Programs\SDM\sdm.exe"
 $cli="$env:LOCALAPPDATA\Programs\SDM\sdm-cli.exe"
 Hide-Term
-if ($Mode -eq 'wizard') {
- $ui=Start-Process $Setup -ArgumentList '/LANG=lang_en','/CURRENTUSER','/NORESTART','/TASKS=browser' -PassThru
- $w=Wait-For { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -match 'Setup.*(SDM|Sudan Download Manager)|(SDM|Sudan Download Manager).*Setup' } | Select-Object -First 1 } 45
+if ($Mode -in @('wizard','wizard-ar')) {
+ $arWizard=$Mode -eq 'wizard-ar'
+ $wizLang=if ($arWizard) {'/LANG=lang_ar'} else {'/LANG=lang_en'}
+ $ui=Start-Process $Setup -ArgumentList $wizLang,'/CURRENTUSER','/NORESTART','/TASKS=browser' -PassThru
+ $w=Wait-For { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -match 'Setup.*(SDM|Sudan Download Manager)|(SDM|Sudan Download Manager).*Setup|تثبيت.*سودان|إعداد.*سودان' } | Select-Object -First 1 } 45
  if (!$w) { Snap 'wizard-unresolved'; $ui.Refresh(); Write-Host "Setup process exited: $($ui.HasExited), foreground: $([ReviewUI]::Title())" }
  Need ($null -ne $w) 'Installer window opened'
  Activate $w
  for ($i=1;$i -le 8;$i++) {
    Snap ('wizard-{0:00}' -f $i)
    $finish=Named 'Finish'
+   if (!$finish) { $finish=Named 'إنهاء' }
    if ($finish) { Need (Test-Path $exe) 'Wizard reached Finish and installed the application'; Keys '{ENTER}'; break }
    $next=Named 'Next >'
    if (!$next) { $next=Named 'Install' }
-   if (!$next -or !(Click-Element $next)) { Keys '{ENTER}' }; Start-Sleep -Seconds 2
+   if (!$next) { $next=Named 'التالي' }
+   if (!$next) { $next=Named 'تثبيت' }
+   if ($next) { Click-Element $next|Out-Null } elseif ($i -lt 4) { Keys '{ENTER}' }; Start-Sleep -Seconds 3
  }
  if (-not (Test-Path $exe)) { throw 'Wizard did not install application' }
  $ui.WaitForExit(20000)|Out-Null
@@ -111,6 +116,10 @@ $web=Start-Process python -WindowStyle Hidden -ArgumentList ('"{0}" "{1}"' -f "$
 $lang=if ($Mode -eq 'pairing') {'en'} else {'ar'}
 $seed=@{ next_id=1; items=@(); version=2; settings=@{ language=$lang; language_asked=$true; helpers_asked=$true; extension_asked=$true; update_check=$false; drop_target=$false; torrent_dht=$false; torrent_lsd=$false; torrent_upnp=$false; torrent_incoming=$false; show_complete=($Mode -eq 'progress'); max_connections=2; automation_api=$true; remote_on=($Mode -eq 'pairing'); remote_port=18464; remote_listen='127.0.0.1' } }
 $seed | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $env:SDM_DATA_DIR 'downloads.json')
+if ($Mode -eq 'crash') {
+  New-NetFirewallRule -DisplayName 'SDM review crash: block outbound' -Direction Outbound -Action Block -Program $exe | Out-Null
+  $env:SDM_CRASH_TEST='1'
+}
 $app=Start-Process $exe -PassThru
 function App([string[]]$a) { Start-Process $exe -ArgumentList $a | Out-Null; Start-Sleep -Milliseconds 1300 }
 function Catalog { try { $d=(& $cli status | Out-String | ConvertFrom-Json); return $d } catch { return $null } }
@@ -122,6 +131,123 @@ try {
  Activate $app
  Need (Wait-For { $null -ne (Catalog) } 20) 'Automation API ready on the isolated instance'
  Run-SdmCli @('api','on')
+ if ($Mode -eq 'crash') {
+   Start-Sleep -Seconds 4
+   App @('/show','crash-test:spin')
+   $report=Wait-For { Get-Process sdm -ErrorAction SilentlyContinue | Where-Object MainWindowTitle -Match 'تقرير تعطل|SDM crash report' | Select-Object -First 1 } 30
+   Need ($null -ne $report) 'Synthetic responsiveness test opened the crash report window'
+   Activate $report
+   Snap 'synthetic-crash-window-internal'
+   return
+ }
+ if ($Mode -eq 'remaining-dialogs') {
+   function ReviewMenuItem([string[]]$names) {
+     foreach($name in $names) {
+       $rootUi=[System.Windows.Automation.AutomationElement]::RootElement
+       $cond=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::NameProperty,$name)
+       foreach($el in $rootUi.FindAll([System.Windows.Automation.TreeScope]::Descendants,$cond)) {
+         if ($el.Current.ProcessId -eq $app.Id -and -not $el.Current.IsOffscreen -and (Click-Element $el)) { Start-Sleep -Milliseconds 700; return $true }
+       }
+     }
+     return $false
+   }
+   Show 'playlist-synthetic-ar' 'video-playlist:7'
+   App @('/show','menu:0')
+   if (ReviewMenuItem @('إضافة رابط مغناطيسي...','Add magnet link...')) { Snap 'add-magnet-ar'; Keys '{ESC}' } else { Write-Host 'UNVERIFIED: Magnet menu automation target missing' }
+   $fixture='http://127.0.0.1:8130/files/pair-proof.bin'
+   App @('/d',$fixture,'/p',('"'+$dest+'"'),'/n')
+   Need (Wait-For { (Item 'pair-proof.bin').status -eq 'Complete' } 25) 'Local file fixture ready for transfer dialogs'
+   Keys '{ESC}'; Keys '{ESC}'
+   $exportFile=Join-Path $root 'review-export.txt'
+   App @('/show','menu:0')
+   $exportParent=ReviewMenuItem @('تصدير','Export')
+   if (!$exportParent) { App @('/show','menu:0'); Keys 'x' }
+   if (ReviewMenuItem @('إلى ملف نصي...','To text file...')) {
+      Snap 'export-text-picker-ar'
+      Keys $exportFile; Keys '{ENTER}'
+      $exists=Wait-For {Test-Path $exportFile} 8
+      Write-Host "Local export contains test URL: $([bool]($exists -and ((Get-Content $exportFile) -contains $fixture)))"
+   } else { Write-Host 'UNVERIFIED: Export submenu automation target missing' }
+   Keys '{ESC}'; Keys '{ESC}'
+   $importFile=Join-Path $root 'review-import.txt'
+   'http://127.0.0.1:8130/files/second.bin' | Set-Content $importFile
+   App @('/show','menu:0')
+   $importParent=ReviewMenuItem @('استيراد','Import')
+   if (!$importParent) { App @('/show','menu:0'); Keys 'i' }
+   if (ReviewMenuItem @('من ملف نصي...','From text file...')) {
+      Snap 'import-text-picker-ar'
+      Keys $importFile; Keys '{ENTER}'; Start-Sleep -Seconds 3
+      Snap 'import-text-preview-ar'
+      Keys '{ESC}'
+   } else { Write-Host 'UNVERIFIED: Import submenu automation target missing' }
+   return
+ }
+ if ($Mode -in @('refresh-pasted','refresh-captured')) {
+   $old='http://127.0.0.1:8130/tok/AAA/big.bin'
+   $new='http://127.0.0.1:8130/tok/BBB/big.bin'
+   $source='http://127.0.0.1:8130/page.html'
+   New-Item -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Force | Out-Null
+   New-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Edge' -Name HideFirstRunExperience -Value 1 -PropertyType DWord -Force | Out-Null
+   # The fixtures run on loopback; replace this job's generic server with the expiring-link server.
+   Stop-Process -Id $serve.Id -Force
+   $serve=Start-Process python -WindowStyle Hidden -ArgumentList ('"{0}" "{1}"' -f (Join-Path $PSScriptRoot 'httpsrv2.py'),$src) -PassThru
+   Start-Sleep -Seconds 2
+   if ($Mode -eq 'refresh-captured') {
+     $ep=Get-Content (Join-Path $env:SDM_DATA_DIR 'ipc.json') -Raw | ConvertFrom-Json
+     $c=[Net.Sockets.TcpClient]::new('127.0.0.1',[int]$ep.port)
+     try {
+       $msg=@{ token=$ep.token; url=$old; referer=$source; dir=$dest; silent=$true; user_agent='SDM isolated review fixture' } | ConvertTo-Json -Compress
+       $b=[Text.Encoding]::UTF8.GetBytes($msg+"`n"); $c.GetStream().Write($b,0,$b.Length); $c.GetStream().Flush()
+     } finally { $c.Dispose(); $ep=$null; $msg=$null; $b=$null }
+   } else {
+     App @('/show','addurl')
+     Keys $old; Keys '{ENTER}'
+     $start=Wait-For { Named 'بدء التنزيل' } 10
+     if (!$start) { $start=Named 'Start Download' }
+     if ($start) { Click-Element $start | Out-Null } else { Keys '{ENTER}' }
+   }
+   Need (Wait-For { (Item 'big.bin').downloaded -ge 128KB } 25) 'Partial payload saved from original address'
+   $id=(Item 'big.bin').id
+   Run-SdmCli @('pause',[string]$id)
+   Need (Wait-For { (Item 'big.bin').status -eq 'Stopped' } 12) 'Original download paused'
+   Set-Content "$src\expired.txt" 'AAA'
+   Run-SdmCli @('start',[string]$id)
+   Need (Wait-For { (Item 'big.bin').status -eq 'Error' -and (Item 'big.bin').error -match '403' } 20) 'Original address rejected with HTTP 403'
+   $partial=(Item 'big.bin').downloaded
+   Need ($partial -gt 0) 'Partial byte count survived original link expiry'
+   Activate $app; Keys '{ESC}'; Keys '{ESC}'
+   App @('/show','context')
+   Snap "$Mode-context"
+   $entry=Wait-For { Named 'تحديث عنوان التنزيل' } 8
+   if (!$entry) { $entry=Named 'Refresh download address' }
+   Need ($null -ne $entry -and (Click-Element $entry)) 'Selected Refresh Download Address from the context menu'
+   $opened=Wait-For { (Test-Path $env:SDM_OPEN_LOG) -and ((Get-Content $env:SDM_OPEN_LOG) -contains $source) } 6
+   Need (([bool]$opened) -eq ($Mode -eq 'refresh-captured')) 'Source page open request matches the origin type'
+   Get-Process msedge,msedgewebview2,firefox,chrome -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+   function AddressField {
+     $rootUi=[System.Windows.Automation.AutomationElement]::RootElement
+     $cond=[System.Windows.Automation.PropertyCondition]::new([System.Windows.Automation.AutomationElement]::ControlTypeProperty,[System.Windows.Automation.ControlType]::Edit)
+     foreach($el in $rootUi.FindAll([System.Windows.Automation.TreeScope]::Descendants,$cond)) {
+       if ($el.Current.ProcessId -ne $app.Id) {continue}
+       try { $v=$el.GetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern).Current; if ($v.Value -eq $old -and !$v.IsReadOnly) {return $el} } catch {}
+     }
+   }
+   $field=Wait-For {AddressField} 12
+   Need ($null -ne $field -and (Click-Element $field)) 'File Properties had an editable original address'
+   Keys '^a'; Keys $new; Snap "$Mode-address-replaced"
+   $ok=Named 'موافق'
+   if (!$ok) { $ok=Named 'OK' }
+   if (!$ok -or !(Click-Element $ok)) { Keys '{ENTER}' }
+   Need (Wait-For { (Item 'big.bin').url -eq $new } 10) 'Manual new URL saved for the same download'
+   Run-SdmCli @('start',[string]$id)
+   Need (Wait-For { (Item 'big.bin').downloaded -gt $partial } 22) 'Download passed the saved byte count on replacement address'
+   $range=Wait-For { (Test-Path "$src\access.log") -and (Select-String -Quiet -Path "$src\access.log" -Pattern 'GET /tok/BBB/big.bin range=bytes=[1-9][0-9]*-') } 12
+   Need $range 'Replacement request used a nonzero HTTP Range'
+   Need (Wait-For { (Item 'big.bin').status -eq 'Complete' } 62) 'Replacement download completed'
+   Snap "$Mode-completed"
+   Need ((Get-FileHash (Item 'big.bin').path).Hash -eq (Get-FileHash "$src\big.bin").Hash) 'Finished file SHA256 matches test payload'
+   return
+ }
  if ($Mode -eq 'pairing') {
    $links=Invoke-RestMethod 'https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json'
    $url=($links.channels.Stable.downloads.chrome | Where-Object platform -eq 'win64').url
