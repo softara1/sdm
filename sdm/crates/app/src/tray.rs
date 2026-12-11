@@ -43,6 +43,12 @@ pub fn available() -> bool {
 /// The longest download name in the tray menu, in characters (the rest ends in "…").
 const MENU_NAME_MAX: usize = 48;
 
+/// SDM's notification-area icon is registered under this GUID ("3c9f1a7b-5d2e-48b4-9f61-7a2c3d4e5f60").
+/// A GUID keeps the icon's shell settings (where it sits, shown or in the overflow) across runs
+/// and updates, and lets win32.rs ask the shell about it by GUID alone, without the hidden
+/// window's per-run id.
+pub(crate) const TRAY_ICON_GUID: u128 = 0x3c9f1a7b5d2e48b49f617a2c3d4e5f60;
+
 pub struct Tray {
     limiter_on: CheckMenuItem,
     limiter_off: CheckMenuItem,
@@ -105,6 +111,13 @@ impl Tray {
         if let Some(v) = std::env::var_os("SDM_TEST_TRAY_VISIBLE") {
             return v == "1";
         }
+        // Windows: the crate's `rect()` takes only S_OK, but the shell answers S_FALSE for an
+        // icon kept in the overflow (still reachable through the arrow) — read as "no icon",
+        // closing the window then minimized to the taskbar instead of hiding (the × bug).
+        // Asking by GUID takes both answers as the icon being there.
+        #[cfg(target_os = "windows")]
+        let shown = crate::win32::tray_icon_present();
+        #[cfg(target_os = "macos")]
         let shown = self.tray.rect().is_some();
         self.visible_checked
             .set(Some((shown, std::time::Instant::now())));
@@ -175,6 +188,7 @@ impl Tray {
             .with_menu_on_left_click(true)
             .with_tooltip(crate::main_title())
             .with_icon(icon)
+            .with_guid(TRAY_ICON_GUID)
             .build()
             .ok()?;
 

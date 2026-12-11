@@ -2,12 +2,16 @@
 #   A. Default: X hides SDM to the notification area and it keeps running. Proof: process
 #      alive, no visible window, and a host handoff (u32 LE length + JSON on stdin, exactly as
 #      the browser hands it) lands while hidden.
-#   B. With Options > General > "Keep running when closing the window" OFF: X quits for good;
+#   B. The icon kept in the OVERFLOW (the owner's machine, 2026-12-11): the shell answers
+#      S_FALSE for it, which tray-icon's rect() read as "no icon", so X minimized to the
+#      taskbar instead of hiding. Forced here (IsPromoted=0, explorer restarted): X must hide,
+#      not minimize, and a second launch must bring the window back.
+#   C. With Options > General > "Keep running when closing the window" OFF: X quits for good;
 #      the next browser download starts SDM again (the host starts it if needed), so capture is
 #      not lost after a quit.
 # No product code touched: this drives the built installer only.
 #
-#   close-x-live.ps1 -Setup <SDM-1.0.1-setup.exe> -Shots <folder>
+#   close-x-live.ps1 -Setup <SDM-setup.exe> -Shots <folder>
 param(
   [Parameter(Mandatory)][string]$Setup,
   [Parameter(Mandatory)][string]$Shots,
@@ -36,7 +40,9 @@ public static class XW {
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y);
   [DllImport("user32.dll")] public static extern void mouse_event(uint f, uint dx, uint dy, uint d, UIntPtr e);
+  [DllImport("shell32.dll")] public static extern int Shell_NotifyIconGetRect(ref NIIF id, out RECT r);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+  [StructLayout(LayoutKind.Sequential)] public struct NIIF { public int cbSize; public IntPtr hWnd; public uint uID; public Guid guidItem; }
   public static IntPtr Find(uint pid, string prefix, out RECT rect) {
     IntPtr found = IntPtr.Zero; RECT fr = new RECT();
     EnumWindows((h, l) => {
@@ -61,9 +67,26 @@ public static class XW {
     }, IntPtr.Zero);
     return found;
   }
+  public static int IconState(Guid g) {
+    NIIF id = new NIIF();
+    id.cbSize = Marshal.SizeOf(typeof(NIIF));
+    id.hWnd = IntPtr.Zero; id.uID = 0; id.guidItem = g;
+    RECT r;
+    return Shell_NotifyIconGetRect(ref id, out r);
+  }
 }
 "@
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+
+# tray.rs TRAY_ICON_GUID: the shell answers for the icon by it (0 shown, 1 overflow, <0 none).
+$TrayGuid = [Guid]"3c9f1a7b-5d2e-48b4-9f61-7a2c3d4e5f60"
+function Icon-State { [XW]::IconState($TrayGuid) }
+function Log-Icon([string]$when) {
+  $s = Icon-State
+  $where = if ($s -eq 0) { "shown in the notification area" } elseif ($s -eq 1) { "in the overflow" } else { "NOT PRESENT (hr=$s)" }
+  Log "icon ${when}: $where"
+  return $s
+}
 
 function Snap([string]$name) {
   Start-Sleep -Milliseconds 600
@@ -109,6 +132,34 @@ function Wait-Win($proc, [int]$secs) {
   }
   throw "no main window for $($proc.Id)"
 }
+# The icon into the overflow, as on the owner's machine: IsPromoted=0, then the shell
+# restarted so the icon is added again with it. The app's own one-minute promotion run
+# (tray_born) must be over first, or it sets IsPromoted back.
+function Force-Overflow {
+  $exePath = $script:Exe.ToLowerInvariant()
+  $base = 'HKCU:\Control Panel\NotifyIconSettings'
+  if (Test-Path $base) {
+    Get-ChildItem $base | ForEach-Object {
+      $p = Get-ItemProperty $_.PSPath
+      if ($p.ExecutablePath -and $p.ExecutablePath.ToLowerInvariant() -eq $exePath) {
+        Set-ItemProperty $_.PSPath -Name IsPromoted -Value 0
+        Log "IsPromoted=0 set on $($_.PSChildName)"
+      }
+    }
+  }
+  Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 3
+  if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
+  Start-Sleep -Seconds 5
+}
+function Quit-Sdm($proc) {
+  $psi = New-Object System.Diagnostics.ProcessStartInfo
+  $psi.FileName = $script:Exe; $psi.Arguments = "/exit"
+  $psi.UseShellExecute = $false
+  [System.Diagnostics.Process]::Start($psi) | Out-Null
+  $proc.WaitForExit(15000) | Out-Null
+  Start-Sleep -Seconds 2
+}
 # A download handed exactly as the browser hands it: u32 LE length + JSON on the host's stdin.
 # The host serves only our own extension's caller (browsers pass its identity as arguments;
 # Firefox: the manifest's path, then the add-on ID), so the call passes the same.
@@ -138,12 +189,12 @@ function Host-Handoff([string]$json) {
   [Text.Encoding]::UTF8.GetString($out)
 }
 
-# ---- Install the RELEASED 1.0.1 silently.
-Log "installing the released SDM 1.0.1 from $Setup"
+# ---- Install THIS BUILD silently.
+Log "installing this build from $Setup"
 Start-Process $Setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/LOG=$Work\install.log" -Wait
 $script:Exe = @("$env:LOCALAPPDATA\Programs\SDM\sdm.exe", "C:\Program Files\SDM\sdm.exe") |
   Where-Object { Test-Path $_ } | Select-Object -First 1
-if (-not $script:Exe) { Get-Content "$Work\install.log" -Tail 20; throw "1.0.1 didn't install" }
+if (-not $script:Exe) { Get-Content "$Work\install.log" -Tail 20; throw "the build didn't install" }
 Log "installed at $script:Exe ($((Get-Item $script:Exe).VersionInfo.ProductVersion))"
 
 $data = Join-Path $Work "data"
@@ -154,51 +205,75 @@ Seed $data @{ extension_asked = $true }
 $p = Start-Sdm $data
 $main = Wait-Win $p 30
 $r = $main[1]
+Log-Icon "after start"
 Snap "01-default-main-window"
 Click ($r.R - 14) ($r.T + 12)
 Start-Sleep -Seconds 3
 Verdict (-not $p.HasExited) "A1: with the default settings, X keeps SDM running (IDM's way)"
 $stillVisible = [XW]::AnyVisible($p.Id)
 Verdict (-not $stillVisible) "A2: the window is hidden (nothing visible of the process)"
+Log-Icon "after X"
 Snap "02-default-after-X-hidden"
 $reply = Host-Handoff $dl
 Log "host reply while hidden: $reply"
 Start-Sleep -Seconds 5
 Verdict ($reply -match '"ok"\s*:\s*true') "A3: the host accepted a download while SDM is hidden in the tray"
 Snap "03-hidden-capture-dialog"
-$psi = New-Object System.Diagnostics.ProcessStartInfo
-$psi.FileName = $script:Exe; $psi.Arguments = "/exit"
-$psi.UseShellExecute = $false
-[System.Diagnostics.Process]::Start($psi) | Out-Null
-$p.WaitForExit(15000) | Out-Null
-Start-Sleep -Seconds 2
+Quit-Sdm $p
 
-# ---- B. Opt-out ("Keep running when closing the window" off): X quits; the next browser
+# ---- B. The icon in the OVERFLOW (the owner's machine): X must hide, not minimize to the
+# taskbar, and a second launch (as double-clicking the shortcut) must bring the window back.
+Remove-Item -Recurse -Force $data
+Seed $data @{ extension_asked = $true }
+$p = Start-Sdm $data
+$main = Wait-Win $p 30
+$r = $main[1]
+Log "waiting out the app's own one-minute promotion run before demoting the icon"
+Start-Sleep -Seconds 65
+Force-Overflow
+$until = (Get-Date).AddSeconds(25)
+while ((Icon-State) -lt 0 -and (Get-Date) -lt $until) { Start-Sleep -Seconds 1 }
+$s = Log-Icon "after demotion"
+Verdict ($s -ge 0) "B0: the icon is still in the notification area (shown or overflow)"
+Click ($r.R - 14) ($r.T + 12)
+Start-Sleep -Seconds 3
+Verdict (-not $p.HasExited) "B1: with the icon in the overflow, X keeps SDM running"
+$stillVisible = [XW]::AnyVisible($p.Id)
+Verdict (-not $stillVisible) "B2: with the icon in the overflow, X hides the window (no minimize-to-taskbar)"
+Log-Icon "after X"
+Snap "04-overflow-after-X-hidden"
+Start-Sdm $data | Out-Null
+$back = Wait-Win $p 30
+Verdict ($null -ne $back) "B3: a second launch brings the window back from the notification area"
+Snap "05-overflow-restored"
+Quit-Sdm $p
+
+# ---- C. Opt-out ("Keep running when closing the window" off): X quits; the next browser
 # download starts SDM again, so capture is not lost after a quit.
 Remove-Item -Recurse -Force $data
 Seed $data @{ hide_to_tray_on_close = $false; extension_asked = $true }
 $p2 = Start-Sdm $data
 $main2 = Wait-Win $p2 30
 $r2 = $main2[1]
-Snap "04-optout-main-window"
+Snap "06-optout-main-window"
 $dead = $false
 foreach ($i in 1..3) {
   Click ($r2.R - 14) ($r2.T + 12)
   if ($p2.WaitForExit(8000)) { $dead = $true; break }
 }
-Verdict $dead "B1: with the opt-out, X quits SDM (process exited, code $($p2.ExitCode))"
-Snap "05-optout-after-X"
+Verdict $dead "C1: with the opt-out, X quits SDM (process exited, code $($p2.ExitCode))"
+Snap "07-optout-after-X"
 $gone = -not (Get-Process sdm -ErrorAction SilentlyContinue)
-Verdict $gone "B2: no sdm.exe left running after X"
+Verdict $gone "C2: no sdm.exe left running after X"
 $reply2 = Host-Handoff $dl
 Log "host reply with SDM down: $reply2"
 Start-Sleep -Seconds 6
 $back = Get-Process sdm -ErrorAction SilentlyContinue
-Verdict ($reply2 -match '"ok"\s*:\s*true') "B3: the browser's host accepted the download (ok:true)"
-Verdict ($null -ne $back) "B3b: SDM started again for the handoff (capture survives a quit)"
+Verdict ($reply2 -match '"ok"\s*:\s*true') "C3: the browser's host accepted the download (ok:true)"
+Verdict ($null -ne $back) "C3b: SDM started again for the handoff (capture survives a quit)"
 if ($back) {
   Start-Sleep -Seconds 4
-  Snap "06-after-quit-capture-restarts-sdm"
+  Snap "08-after-quit-capture-restarts-sdm"
 }
 Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 

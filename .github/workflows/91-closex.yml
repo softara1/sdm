@@ -1,8 +1,10 @@
 name: closex
 # The X button, IDM's way (the owner's choice, 2026-12-09), proven on THIS BUILD's installer,
-# run by hand: default X hides SDM to the notification area and capture still lands while
-# hidden; with "Keep running when closing the window" off, X quits for good and the browser's
-# host starts SDM again for the next download. Screenshots throughout.
+# run by hand: default X hides SDM to the notification area — also with the icon kept in the
+# overflow, the owner's machine's case (2026-12-11: the shell's S_FALSE for it read as "no
+# icon" and X minimized to the taskbar instead) — and capture still lands while hidden; with
+# "Keep running when closing the window" off, X quits for good and the browser's host starts
+# SDM again for the next download. Screenshots throughout.
 on:
   workflow_dispatch:
 jobs:

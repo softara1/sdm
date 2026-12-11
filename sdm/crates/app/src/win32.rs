@@ -4738,3 +4738,24 @@ pub fn promote_tray_icon() -> bool {
     }
     done
 }
+
+/// Whether the shell has SDM's notification-area icon: S_OK shows it, S_FALSE keeps it in the
+/// overflow (still reachable: the arrow opens it), anything else (E_FAIL) means no icon.
+/// tray-icon's `rect()` takes only S_OK, so an icon in the overflow read as "no icon" and
+/// closing the window minimized to the taskbar instead of hiding there (the × bug). The icon
+/// is registered under [`crate::tray::TRAY_ICON_GUID`], so the GUID alone identifies it here.
+pub fn tray_icon_present() -> bool {
+    use windows_sys::Win32::UI::Shell::{NOTIFYICONIDENTIFIER, Shell_NotifyIconGetRect};
+    let nid = NOTIFYICONIDENTIFIER {
+        cbSize: size_of::<NOTIFYICONIDENTIFIER>() as u32,
+        hWnd: std::ptr::null_mut(),
+        uID: 0,
+        guidItem: windows_sys::core::GUID::from_u128(crate::tray::TRAY_ICON_GUID),
+    };
+    let mut rect: RECT = unsafe { zeroed() };
+    // SAFETY: both structs outlive the call; the shell only fills `rect`.
+    let hr = unsafe { Shell_NotifyIconGetRect(&nid, &mut rect) };
+    // S_OK (0): in the visible area. S_FALSE (1): in the overflow. Either way there is an icon
+    // to click, so hiding the window can be undone.
+    hr == 0 || hr == 1
+}
