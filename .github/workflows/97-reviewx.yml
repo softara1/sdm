@@ -7,7 +7,7 @@ name: reviewx
 on:
   push:
     branches: [qa-fixes]
-    paths: [.github/workflows/97-reviewx.yml]
+    paths: [.github/workflows/97-reviewx.yml, sdm/tools/lab/close-x-review.ps1]
   workflow_dispatch:
 
 jobs:
@@ -51,3 +51,47 @@ jobs:
         with:
           name: reviewx
           path: capture/reviewx
+
+  # The window and dialog tour (the guimatrix script, English and Arabic) on the INSTALLED
+  # candidate, so the review shots cover this exact build's other windows and popups.
+  tour:
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, ar]
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Latest green candidate build on this branch
+        shell: pwsh
+        run: |
+          $runs = Invoke-RestMethod -Headers @{ Authorization = "Bearer ${{ secrets.GITHUB_TOKEN }}"; Accept = 'application/vnd.github+json' } 'https://api.github.com/repos/${{ github.repository }}/actions/workflows/49-candidate.yml/runs?branch=qa-fixes&status=success&per_page=1'
+          if (-not $runs.workflow_runs) { throw 'no green candidate run on qa-fixes to review' }
+          "CANDIDATE_RUN=$($runs.workflow_runs[0].id)" | Out-File -Append $env:GITHUB_ENV
+      - name: The exact installer under review
+        uses: actions/download-artifact@v4
+        with:
+          name: candidate-dist
+          repository: ${{ github.repository }}
+          run-id: ${{ env.CANDIDATE_RUN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: candidate
+      - name: Install the candidate
+        shell: pwsh
+        run: |
+          $setup = (Get-ChildItem candidate\*-setup.exe).FullName
+          Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          Get-ChildItem "$env:LOCALAPPDATA\Programs\SDM" | Select-Object Name
+      - name: Window and dialog tour on the installed build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture\tour-${{ matrix.lang }} | Out-Null
+          $exe = "$env:LOCALAPPDATA\Programs\SDM\sdm.exe"
+          $cli = "$env:LOCALAPPDATA\Programs\SDM\sdm-cli.exe"
+          .\.github\guimatrix.ps1 -Exe $exe -Cli $cli -Pre "rv-${{ matrix.lang }}" -Out capture\tour-${{ matrix.lang }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reviewx-tour-${{ matrix.lang }}
+          path: capture/tour-${{ matrix.lang }}
