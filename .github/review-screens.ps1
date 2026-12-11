@@ -62,7 +62,8 @@ $cli="$env:LOCALAPPDATA\Programs\SDM\sdm-cli.exe"
 Hide-Term
 if ($Mode -eq 'wizard') {
  $ui=Start-Process $Setup -ArgumentList '/LANG=lang_en','/CURRENTUSER','/NORESTART','/TASKS=browser' -PassThru
- $w=Wait-For { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -match 'Setup.*SDM|SDM.*Setup|Sudan Download Manager.*Setup' } | Select-Object -First 1 } 45
+ $w=Wait-For { Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -match 'Setup.*(SDM|Sudan Download Manager)|(SDM|Sudan Download Manager).*Setup' } | Select-Object -First 1 } 45
+ if (!$w) { Snap 'wizard-unresolved'; $ui.Refresh(); Write-Host "Setup process exited: $($ui.HasExited), foreground: $([ReviewUI]::Title())" }
  Need ($null -ne $w) 'Installer window opened'
  Activate $w
  for ($i=1;$i -le 8;$i++) {
@@ -114,12 +115,13 @@ $app=Start-Process $exe -PassThru
 function App([string[]]$a) { Start-Process $exe -ArgumentList $a | Out-Null; Start-Sleep -Milliseconds 1300 }
 function Catalog { try { $d=(& $cli status | Out-String | ConvertFrom-Json); return $d } catch { return $null } }
 function Item($file) { $s=Catalog; if($s){return @($s.downloads) | Where-Object file -eq $file | Select-Object -First 1} }
-function CLI([string[]]$a) { $out=& $cli @a; if ($LASTEXITCODE -ne 0) {throw "CLI action failed: $($a[0])"} }
+function Run-SdmCli([string[]]$a) { $out=& $cli @a; if ($LASTEXITCODE -ne 0) {throw "CLI action failed: $($a[0])"} }
 function Show($n,$spec) { App @('/show',$spec); Start-Sleep -Seconds 2; Snap $n; Keys '{ESC}' }
 try {
  Need (Wait-For { $app.Refresh(); $app.MainWindowHandle -ne 0 } 35) 'Installed application opened'
  Activate $app
- CLI @('api','on')
+ Need (Wait-For { $null -ne (Catalog) } 20) 'Automation API ready on the isolated instance'
+ Run-SdmCli @('api','on')
  if ($Mode -eq 'pairing') {
    $links=Invoke-RestMethod 'https://googlechromelabs.github.io/chrome-for-testing/last-known-good-versions-with-downloads.json'
    $url=($links.channels.Stable.downloads.chrome | Where-Object platform -eq 'win64').url
@@ -161,11 +163,11 @@ try {
  Start-Test 'big'
  Need (Wait-For { $i=Item 'big.bin'; $i.status -eq 'Downloading' -and $i.downloaded -gt 0 } 20) 'Arabic progress: bytes arriving'
  Snap 'arabic-progress-active'
- $i=Item 'big.bin'; CLI @('pause',[string]$i.id)
+ $i=Item 'big.bin'; Run-SdmCli @('pause',[string]$i.id)
  Need (Wait-For { (Item 'big.bin').status -eq 'Stopped' } 20) 'Arabic progress: actual pause'
  $partial=(Item 'big.bin').downloaded
  App @('/show','progress'); Snap 'arabic-progress-paused'
- CLI @('start',[string]$i.id)
+ Run-SdmCli @('start',[string]$i.id)
  Need (Wait-For { (Item 'big.bin').downloaded -gt $partial } 20) 'Arabic progress: resumed past the saved byte count'
  App @('/show','progress'); Snap 'arabic-progress-resumed'
  Need (Wait-For { (Item 'big.bin').status -eq 'Complete' } 110) 'Arabic progress: completed'
@@ -177,7 +179,7 @@ try {
  Write-Host "Duplicate foreground confirmed by title: $duplicateShown"
  Keys '{ESC}'
  Need (@((Catalog).downloads | Where-Object file -eq 'big.bin').Count -eq 1) 'Duplicate was dismissed without creating a second row'
- $previous=Item 'big.bin'; CLI @('remove',[string]$previous.id)
+ $previous=Item 'big.bin'; Run-SdmCli @('remove',[string]$previous.id)
  Remove-Item -LiteralPath "$dest\big.bin" -ErrorAction SilentlyContinue
  foreach ($n in 'big','second','third') { Start-Test $n }
  Need (Wait-For { $s=Catalog; if ($s){ @($s.downloads | Where-Object { $_.status -eq 'Downloading' -and $_.downloaded -gt 0 -and $_.file -match '^(big|second|third)\.bin$' }).Count -eq 3 } } 22) 'All three distinct downloads received bytes concurrently'
