@@ -116,44 +116,69 @@ function Click([int]$x, [int]$y) {
 }
 function Click-Rect($r) { Click ([int](($r.L + $r.R) / 2)) ([int](($r.T + $r.B) / 2)) }
 
-# The overflow pane open: a hidden icon's rect is the chevron's, so clicking it opens the
-# pane; UI Automation's "Show hidden icons" is the fallback.
-function Open-OverflowPane {
-  if ([XW]::OverflowOpen()) { return $true }
-  $q = Icon-Query
-  Click-Rect $q[1]
-  Start-Sleep -Seconds 2
-  if ([XW]::OverflowOpen()) { return $true }
-  try {
-    Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
-    $root = [System.Windows.Automation.AutomationElement]::RootElement
-    $cond = New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty, "Show hidden icons")
-    $el = $root.FindFirst([System.Windows.Automation.TreeScope]::Subtree, $cond)
-    if ($el) {
-      $b = $el.Current.BoundingRectangle
-      Click ([int]($b.X + $b.Width / 2)) ([int]($b.Y + $b.Height / 2))
+# The tray menu's window (class #32768), open and visible.
+function Menu-Open {
+  $h = [XW]::FindWindowW("#32768", $null)
+  return ($h -ne [IntPtr]::Zero -and [XW]::IsWindowVisible($h))
+}
+
+# SDM's icon inside the overflow pane, by its tooltip, via UI Automation.
+function Find-SdmTrayIcon {
+  Add-Type -AssemblyName UIAutomationClient,UIAutomationTypes
+  $walker = [System.Windows.Automation.TreeWalker]::ControlViewWalker
+  $stack = New-Object System.Collections.Generic.Stack[System.Windows.Automation.AutomationElement]
+  $stack.Push([System.Windows.Automation.AutomationElement]::RootElement)
+  while ($stack.Count -gt 0) {
+    $el = $stack.Pop()
+    try { if ($el.Current.Name -and $el.Current.Name.StartsWith("Sudan Download Manager")) { return $el } } catch {}
+    $child = $walker.GetFirstChild($el)
+    while ($child) { $stack.Push($child); $child = $walker.GetNextSibling($child) }
+  }
+  return $null
+}
+
+# The tray menu's first item ("Open SDM"), clicked directly: synthetic clicks don't hand the
+# menu keyboard focus, so SendKeys is unreliable (it typed into the terminal in one run).
+function Click-FirstMenuItem {
+  $until = (Get-Date).AddSeconds(8)
+  while ((Get-Date) -lt $until) {
+    $h = [XW]::FindWindowW("#32768", $null)
+    if ($h -ne [IntPtr]::Zero -and [XW]::IsWindowVisible($h)) {
+      $r = New-Object XW+RECT
+      [XW]::GetWindowRect($h, [ref]$r) | Out-Null
+      Click ([int]($r.L + 40)) ([int]($r.T + 14))
       Start-Sleep -Seconds 2
+      return $true
     }
-  } catch { Log "UIA fallback failed: $_" }
-  return [XW]::OverflowOpen()
+    Start-Sleep -Milliseconds 500
+  }
+  Log "the tray menu didn't open"
+  return $false
 }
 
 # Restore from the notification-area icon itself: a left click on the icon opens its menu
-# (menu_on_left_click), then Down+Enter picks its first item, "Open SDM".
+# (menu_on_left_click); if the click opened the overflow pane instead (the icon is under the
+# arrow), click the icon inside the pane. Then the menu's first item, "Open SDM", by a click.
 function Restore-FromIcon {
   $q = Icon-Query
   if ($q[0] -lt 0) { Log "no icon to click (hr=$($q[0]))"; return $false }
-  if ($q[0] -eq 1) {
-    Log "icon is in the overflow: opening the pane first"
-    if (-not (Open-OverflowPane)) { Log "the overflow pane didn't open"; return $false }
-    $q = Icon-Query
-    if ($q[0] -lt 0) { Log "icon lost after opening the pane"; return $false }
-  }
   Click-Rect $q[1]
   Start-Sleep -Seconds 2
-  [System.Windows.Forms.SendKeys]::SendWait("{DOWN}{ENTER}")
-  Start-Sleep -Seconds 2
-  return $true
+  if ([XW]::OverflowOpen()) {
+    Log "the click opened the overflow pane: the icon is under the arrow; clicking it inside the pane"
+    $q2 = Icon-Query
+    Click-Rect $q2[1]
+    Start-Sleep -Seconds 2
+    if (-not (Menu-Open)) {
+      $icon = Find-SdmTrayIcon
+      if ($icon) {
+        $b = $icon.Current.BoundingRectangle
+        Click ([int]($b.X + $b.Width / 2)) ([int]($b.Y + $b.Height / 2))
+        Start-Sleep -Seconds 2
+      } else { Log "SDM's icon not found in the overflow pane"; return $false }
+    }
+  } elseif (Menu-Open) { Log "the click opened SDM's menu directly (icon reachable at its shell rect)" }
+  Click-FirstMenuItem
 }
 
 function Seed([string]$dir, [hashtable]$extra) {
