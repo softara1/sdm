@@ -1,0 +1,313 @@
+name: installer-rs
+# rev: v7-x-close-and-popup-once
+# Builds SDM's installer (tools/installer/mdm.iss, from MDM 0.5.2) and screenshots its pages
+# for the record.
+on:
+  push:
+    paths:
+      - '.github/workflows/31-installer-rs.yml'
+jobs:
+  installer:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sdm/target
+          key: rs-${{ runner.os }}-${{ hashFiles('sdm/Cargo.lock') }}
+          restore-keys: rs-${{ runner.os }}-
+      - name: Tools
+        shell: pwsh
+        run: |
+          choco install nasm innosetup -y --no-progress
+          "C:\Program Files\NASM" | Out-File -Append $env:GITHUB_PATH
+          rustup update stable; rustc --version
+      - name: Build programs
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo build --release -p mdm-app -p mdm-nmhost -p mdm-cli -p mdm-mcp --no-default-features 2>&1 | Select-Object -Last 15
+          Get-ChildItem target\release\*.exe | Select-Object Name,Length
+      - name: Build the installer
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          .\tools\installer\build.ps1 -NoBuild
+          Get-ChildItem target\dist | Select-Object Name,Length
+          Get-Content target\dist\SHA256SUMS.txt -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force ..\capture | Out-Null
+          Copy-Item target\dist\SDM-setup.exe ..\capture\SDM-setup.exe
+          Copy-Item target\dist\SHA256SUMS.txt ..\capture\SHA256SUMS.txt -ErrorAction SilentlyContinue
+      - name: Installer size measurements
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          $src = Get-Content tools\installer\mdm.iss -Raw
+          New-Item -ItemType Directory -Force ..\capture | Out-Null
+          $res = @()
+          function Art($d) { $src -replace '#define ArtDir "art"', "#define ArtDir `"$d`"" }
+          $variants = @{
+            'A-no-wizard-art' = ($src -replace '(?m)^WizardImageFile=.*\r?\n','' -replace '(?m)^WizardSmallImageFile=.*\r?\n','')
+            'B-current-24bit-bmp' = $src
+            'C-8bit-bmp' = (Art 'art8')
+            'D-png' = ((Art 'artpng') -replace '\.bmp','.png')
+            'F-mogran-24bit-bmp' = (Art 'art-mogran')
+            'G-mogran-8bit-bmp' = (Art 'art8mog')
+            'H-no-credit-line' = ($src -replace '(?s)procedure InitializeWizard\(\);.*?\r?\nend;\r?\n','' -replace '(?s)\{ The credit line.*?\r?\nend;\r?\n\r?\n','')
+            'I-nile-24bit-bmp' = (Art 'art-nile')
+            'J-nile-8bit-bmp' = (Art 'art8nile')
+            'E-one-size-only-8bit' = ((Art 'art8') -replace '\{#ArtDir\}\\wizard-100.bmp,\{#ArtDir\}\\wizard-150.bmp,\{#ArtDir\}\\wizard-200.bmp','{#ArtDir}\wizard-100.bmp' -replace '\{#ArtDir\}\\small-100.bmp,\{#ArtDir\}\\small-150.bmp,\{#ArtDir\}\\small-200.bmp','{#ArtDir}\small-100.bmp')
+          }
+          foreach ($k in $variants.Keys | Sort-Object) {
+            $f = "tools\installer\measure-$k.iss"
+            $variants[$k] | Set-Content $f -Encoding UTF8
+            & $iscc /Qp "/DAppVersion=1.0.0" "/Omeasure-out" "/Fm-$k" $f 2>&1 | Select-Object -Last 3
+            $o = Get-Item "measure-out\m-$k.exe" -ErrorAction SilentlyContinue
+            $res += "$k : $($o.Length)"
+          }
+          $res | Tee-Object ..\capture\size-report.txt
+          Get-ChildItem target\release\*.exe | ForEach-Object { "$($_.Name) $($_.Length)" } | Tee-Object -Append ..\capture\size-report.txt
+      - name: Screenshots of both installers
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          New-Item -ItemType Directory -Force capture | Out-Null
+          function Snap($n){ Start-Sleep -Milliseconds 700; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture/$n.png"); $g.Dispose(); $im.Dispose() }
+          $ws = New-Object -ComObject WScript.Shell
+          function Steps($exe, $args2, $prefix) {
+            $p = if ($args2) { Start-Process -FilePath $exe -ArgumentList $args2 -PassThru } else { Start-Process -FilePath $exe -PassThru }
+            Start-Sleep -Seconds 5
+            $ws.AppActivate($p.Id) | Out-Null
+            foreach ($i in 1..14) {
+              Snap "$prefix-$i"
+              $ws.SendKeys('{ENTER}'); Start-Sleep -Milliseconds 150
+              Snap "$prefix-$i-fast"; Start-Sleep -Milliseconds 800
+            }
+            Get-Process | Where-Object { $_.ProcessName -match 'setup|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+          }
+          function ExitShot($exe, $args2, $prefix) {
+            $p = if ($args2) { Start-Process -FilePath $exe -ArgumentList $args2 -PassThru } else { Start-Process -FilePath $exe -PassThru }
+            Start-Sleep -Seconds 5
+            $ws.AppActivate($p.Id) | Out-Null
+            $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
+            $ws.SendKeys('%{F4}'); Start-Sleep -Milliseconds 800
+            Snap "$prefix-exit"
+            Get-Process | Where-Object { $_.ProcessName -match 'setup|unins' } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+          }
+          $new = (Get-ChildItem sdm\target\dist -Filter SDM-setup.exe | Select-Object -First 1).FullName
+          "new=$new" | Out-File capture/info.txt
+          Steps $new '' 'new-en'
+          Steps $new '/LANG=lang_ar' 'new-ar'
+          $mog = (Get-Item 'sdm\measure-out\m-J-nile-8bit-bmp.exe' -ErrorAction SilentlyContinue).FullName
+          if ($mog) { Steps $mog '' 'mog-en'; Steps $mog '/LANG=lang_ar' 'mog-ar' }
+          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class Mouse { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e); }'
+          foreach ($lg in @('/LANG=lang_en', '/LANG=lang_ar')) {
+            $tag = if ($lg -like '*ar') { 'ar' } else { 'en' }
+            Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            Get-Process | Where-Object { $_.ProcessName -match '^(sdmmanager|mdm)' } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+            $p = Start-Process -FilePath $new -ArgumentList $lg -PassThru
+            Start-Sleep -Seconds 5; $ws.AppActivate($p.Id) | Out-Null
+            $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2; $ws.SendKeys('{ENTER}'); Start-Sleep -Seconds 2
+            $ws.AppActivate($p.Id) | Out-Null; Start-Sleep -Seconds 1
+            Snap "credit-$tag-before"
+            $before = @(Get-Process msedge,chrome,firefox -ErrorAction SilentlyContinue).Count
+            Add-Type -TypeDefinition 'using System;using System.Runtime.InteropServices;public class W32F { [DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern IntPtr FindWindow(string c,string w); [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h,out RECT r); } public struct RECT { public int Left; public int Top; public int Right; public int Bottom; }' -ReferencedAssemblies System.Drawing
+            $h = [W32F]::FindWindow('TWizardForm',$null)
+            $r = New-Object RECT
+            if ($h -ne [IntPtr]::Zero) { [W32F]::GetWindowRect($h,[ref]$r) | Out-Null } else { $r.Left=200; $r.Right=820; $r.Bottom=600 }
+            $y = $r.Bottom - 30
+            $xs = if ($tag -eq 'ar') { ($r.Right-40),($r.Right-60),($r.Right-80) } else { ($r.Left+40),($r.Left+60),($r.Left+80) }
+            foreach ($x in $xs) { [Mouse]::SetCursorPos($x,$y) | Out-Null; Start-Sleep -Milliseconds 300; [Mouse]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [Mouse]::mouse_event(4,0,0,0,[UIntPtr]::Zero); Start-Sleep -Milliseconds 800 }
+            Start-Sleep -Seconds 6
+            Snap "credit-$tag-after"
+            $after = @(Get-Process msedge,chrome,firefox -ErrorAction SilentlyContinue).Count
+            $titles = (Get-Process msedge,chrome,firefox,iexplore -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowTitle -ne '' } | ForEach-Object { $_.MainWindowTitle }) -join ' | '
+            "credit link $tag : browser processes before=$before after=$after titles=[$titles]" | Tee-Object -Append capture/credit-link.txt
+            Get-Process | Where-Object { $_.ProcessName -match 'setup|SDM|msedge' } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+          }
+          ExitShot $new '/LANG=lang_ar' 'new-ar'
+          ExitShot $new '' 'new-en'
+      - name: Silent install proof
+        shell: pwsh
+        run: |
+          $new = (Get-ChildItem sdm\target\dist -Filter SDM-setup.exe | Select-Object -First 1).FullName
+          Start-Process -FilePath $new -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          $app = "$env:LOCALAPPDATA\Programs\SDM"
+          Get-ChildItem -Recurse $app | Select-Object FullName,Length | Out-File capture/installed-files.txt
+          if (-not (Test-Path "$app\sdm.exe")) { throw 'sdm.exe missing' }
+          (Get-Item "$app\sdm.exe").VersionInfo | Format-List * | Out-File capture/versioninfo.txt
+          Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -match 'Sudan|SDM|منزّل' } | Format-List DisplayName,DisplayIcon,Publisher,URLInfoAbout,InstallLocation | Out-File capture/uninstall-entry.txt
+          'installed ok' | Out-File capture/install-proof.txt
+          # Version info of EVERY shipped binary, setup exe included
+          $files = @(Get-Item $new) + @(Get-ChildItem $app -Recurse -File | Where-Object { $_.Extension -in '.exe','.dll' })
+          $files | ForEach-Object { $v = $_.VersionInfo; "{0}`n  Company={1}`n  Description={2}`n  Product={3}`n  FileVersion={4}`n  ProductVersion={5}`n  Copyright={6}`n  OriginalName={7}`n  InternalName={8}" -f $_.FullName,$v.CompanyName,$v.FileDescription,$v.ProductName,$v.FileVersion,$v.ProductVersion,$v.LegalCopyright,$v.OriginalFilename,$v.InternalName } | Out-File -Encoding utf8 capture/allfiles-versioninfo.txt
+          Get-ChildItem -Recurse $app -Include *.json,*.txt,*.xml,*.js,*.html | Select-String -Pattern ('Nef'+'zaoui|Mis'+'ter|MDM') -List | ForEach-Object { $_.Path } | Out-File capture/leftover-text-files.txt
+          Add-Type -AssemblyName System.Drawing
+          '' | Out-File "$env:TEMP\t.torrent"
+          $lnkAll = Get-ChildItem "$env:APPDATA\Microsoft\Windows\Start Menu\Programs" -Filter *.lnk -Recurse
+          $lnkAll | ForEach-Object { $_.FullName } | Out-File capture/shortcuts.txt
+          $lnk = $lnkAll | Select-Object -First 5
+          $items = @(@('setup.exe',$new),@('sdm.exe',"$app\sdm.exe"),@('uninstaller',(Get-ChildItem $app -Filter 'unins*.exe' | Select-Object -First 1).FullName),@('torrent file',"$env:TEMP\t.torrent")) + @($lnk | ForEach-Object { ,@('start-menu '+$_.Name,$_.FullName) })
+          $bmp = New-Object System.Drawing.Bitmap(($items.Count*180),200); $g=[System.Drawing.Graphics]::FromImage($bmp); $g.Clear([System.Drawing.Color]::White); $g.InterpolationMode='NearestNeighbor'
+          $f = New-Object System.Drawing.Font('Segoe UI',9); $x=10
+          foreach ($it in $items) { try { $ic=[System.Drawing.Icon]::ExtractAssociatedIcon($it[1]); $g.DrawImage($ic.ToBitmap(),$x,10,128,128) } catch {}; $g.DrawString($it[0],$f,[System.Drawing.Brushes]::Black,$x,150); $x+=180 }
+          $bmp.Save('capture/icons-audit.png')
+          # Leftover MDM strings inside every shipped binary (ASCII and UTF-16)
+          $pats = ('mister'+'downloadmanager'),('Nef'+'zaoui'),('Mis'+'ter Download'),('a'+'nefzaoui')
+          $out = foreach ($f in (Get-ChildItem $app -Recurse -File | Where-Object { $_.Extension -in '.exe','.dll','.json','.js','.html','.xpi' })) {
+            $b = [IO.File]::ReadAllBytes($f.FullName); $a = [Text.Encoding]::GetEncoding(28591).GetString($b); $u = [Text.Encoding]::Unicode.GetString($b)
+            foreach ($q in $pats) { $n = ([regex]::Matches($a,[regex]::Escape($q),'IgnoreCase')).Count + ([regex]::Matches($u,[regex]::Escape($q),'IgnoreCase')).Count; if ($n) { "{0} : {1} x{2}" -f $f.FullName.Replace($app,''),$q,$n } }
+          }
+          if ($out) { $out | Out-File capture/binary-leftovers.txt } else { 'none' | Out-File capture/binary-leftovers.txt }
+          Get-ChildItem 'HKCU:\Software\Mozilla\NativeMessagingHosts','HKCU:\Software\Google\Chrome\NativeMessagingHosts','HKCU:\Software\Microsoft\Edge\NativeMessagingHosts' -ErrorAction SilentlyContinue | ForEach-Object { $_.Name } | Out-File capture/nativehost-registry.txt
+          # Extension by hand: Edge with the shipped unpacked folder
+          Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          $edge = (Get-Command msedge -ErrorAction SilentlyContinue).Source; if (-not $edge) { $edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe" }
+          Start-Process $edge -ArgumentList "--user-data-dir=$env:TEMP\edgeprof","--no-first-run","--disable-features=DisableLoadExtensionCommandLineSwitch","--load-extension=$app\extension\chromium","edge://extensions"
+          Start-Sleep -Seconds 12
+          $wsx = New-Object -ComObject WScript.Shell
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save('capture\extension-edge-unpacked.png'); $g.Dispose(); $im.Dispose()
+          Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          # Windows Properties > Details of the installed sdm.exe (version-info visual proof)
+          $ws2 = New-Object -ComObject WScript.Shell
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          function SnapP($n){ Start-Sleep -Milliseconds 600; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture\props-$n.png"); $g.Dispose(); $im.Dispose() }
+          $fld = (New-Object -ComObject Shell.Application).NameSpace($app)
+          $fld.ParseName('sdm.exe').InvokeVerb('properties')
+          Start-Sleep -Seconds 5
+          $ws2.AppActivate('sdm.exe') | Out-Null
+          SnapP '0-general'
+          foreach ($t in 1..5) { $ws2.SendKeys('^{TAB}'); Start-Sleep -Milliseconds 900; SnapP "$t" }
+          $ws2.SendKeys('%{F4}'); Start-Sleep -Seconds 1
+          Get-ChildItem $app -Filter 'unins*.exe' | Select-Object -First 1 | ForEach-Object { Start-Process $_.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait }
+          if (Test-Path "$app\sdm.exe") { throw 'uninstall left files' }
+          'uninstall clean' | Add-Content capture/install-proof.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: installer-rs
+          path: capture/
+          retention-days: 7
+  # Upgrade-in-place proof (the owner's question): the previous release's installer goes in,
+  # a download is seeded in its list, the app is left RUNNING, and this build's installer goes
+  # over it. Everything the user keeps must survive: the list, the settings, the associations,
+  # the shortcuts, the extension. Any miss fails the job.
+  upgrade-proof:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    needs: installer
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installer-rs
+          path: new
+      - name: Previous installer (v1.0.0 release)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force old | Out-Null
+          Invoke-WebRequest 'https://github.com/softara1/sdm/releases/download/v1.0.0/SDM-setup.exe' -OutFile old\SDM-setup.exe
+          Get-FileHash old\SDM-setup.exe | Format-List
+      - name: Upgrade proof
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture | Out-Null
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing,UIAutomationClient,UIAutomationTypes
+          Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; public class U0 { [DllImport("user32.dll")] public static extern bool SetCursorPos(int x,int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f,uint dx,uint dy,uint d,UIntPtr e); [DllImport("user32.dll")] public static extern bool MoveWindow(System.IntPtr h,int x,int y,int w,int ht,bool r); }'
+          function Click($x,$y){ [U0]::SetCursorPos($x,$y) | Out-Null; Start-Sleep -Milliseconds 300; [U0]::mouse_event(2,0,0,0,[UIntPtr]::Zero); [U0]::mouse_event(4,0,0,0,[UIntPtr]::Zero) }
+          function Snap($n){ Start-Sleep -Milliseconds 700; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture\upgrade-$n.png"); $g.Dispose(); $im.Dispose() }
+          $ok = @()
+          function Res($n,$good,$d){ $script:ok += "$(if($good){'PASS'}else{'FAIL'}) $n $d"; if(-not $good){ $script:bad = $true } }
+          $script:bad = $false
+          $app = Join-Path $env:LOCALAPPDATA 'Programs\SDM'
+          $data = Join-Path $env:APPDATA 'sdm'
+
+          '== install the OLD build (v1.0.0) ==' | Add-Content capture\upgrade-proof.txt
+          Start-Process (Resolve-Path old\SDM-setup.exe) -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          Res 'old installer ran' (Test-Path "$app\sdm.exe") ''
+          $h1 = (Get-FileHash "$app\sdm.exe").Hash
+          "old exe sha256: $h1" | Add-Content capture\upgrade-proof.txt
+
+          '== seed: one download in the list, then leave SDM running ==' | Add-Content capture\upgrade-proof.txt
+          $p = Start-Process "$app\sdm.exe" -PassThru; Start-Sleep -Seconds 10
+          # a first-start dialog, if any, is dismissed
+          $root = [System.Windows.Automation.AutomationElement]::RootElement
+          foreach($n in @('Not now')){ $c=$root.FindAll('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,$n))); foreach($e in $c){ $r=$e.Current.BoundingRectangle; if($r.Width -gt 30){ Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)); Start-Sleep -Seconds 2 } } }
+          [U0]::MoveWindow($p.MainWindowHandle,34,26,930,502,$true) | Out-Null; Start-Sleep -Milliseconds 800
+          Set-Clipboard -Value 'http://127.0.0.1:9/seed-old.bin'
+          Click 66 105; Start-Sleep -Seconds 3
+          (New-Object -ComObject WScript.Shell).SendKeys('{ENTER}'); Start-Sleep -Seconds 5
+          $b = $root.FindFirst('Descendants',(New-Object System.Windows.Automation.PropertyCondition([System.Windows.Automation.AutomationElement]::NameProperty,'Start Download')))
+          if($b){ try { $pat=$b.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern); $pat.Invoke() } catch { $r=$b.Current.BoundingRectangle; Click ([int]($r.X+$r.Width/2)) ([int]($r.Y+$r.Height/2)) } }
+          Start-Sleep -Seconds 5
+          Snap '01-seeded'
+          $dj = Join-Path $data 'downloads.json'
+          Res 'seed download recorded' ((Test-Path $dj) -and ((Get-Content $dj -Raw) -match 'seed-old')) (Get-ChildItem $data -ErrorAction SilentlyContinue | Out-String)
+          $seed = if (Test-Path $dj) { (Get-FileHash $dj).Hash } else { '' }
+          "downloads.json after seed: $seed" | Add-Content capture\upgrade-proof.txt
+
+          'settings-marker' | Set-Content (Join-Path $data 'marker.txt'); $before = @(Get-ChildItem $data -File | Where-Object { $_.Name -notmatch 'lock|ipc|bak|direct3d' } | ForEach-Object { $_.Name })
+          "data files before: $($before -join ', ')" | Add-Content capture\upgrade-proof.txt
+          '== install the NEW build over it, SDM still running ==' | Add-Content capture\upgrade-proof.txt
+          $runningBefore = -not $p.HasExited
+          "sdm running at upgrade time: $runningBefore" | Add-Content capture\upgrade-proof.txt
+          Start-Process (Resolve-Path new\SDM-setup.exe) -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LOG=capture\inst-new.log' -Wait; "sdm still running after install: $([bool](Get-Process sdm -ErrorAction SilentlyContinue))" | Add-Content capture\upgrade-proof.txt
+          Res 'new installer ran over the old install' (Test-Path "$app\sdm.exe") ''
+          $h2 = (Get-FileHash "$app\sdm.exe").Hash
+          "new exe sha256: $h2" | Add-Content capture\upgrade-proof.txt
+          Res 'the exe was replaced by the new build' ($h1 -ne $h2) ''
+          Res 'user data survived (download list kept)' ((Test-Path $dj) -and ((Get-Content $dj -Raw) -match 'seed-old')) ''
+          $after = @(Get-ChildItem $data -File | ForEach-Object { $_.Name }); $lost = @($before | Where-Object { $after -notcontains $_ }); Res 'every data/settings file kept (none lost)' ($lost.Count -eq 0) ($lost -join ',')
+          Res 'marker file untouched' ((Get-Content (Join-Path $data 'marker.txt') -ErrorAction SilentlyContinue) -eq 'settings-marker') ''
+          Res 'installed exe version is the new build' ((Get-Item "$app\sdm.exe").VersionInfo.ProductVersion -eq '1.0.1') ''
+          Res 'torrent association kept' ((Test-Path 'HKCU:\SOFTWARE\Classes\SDM.torrent') -or (Test-Path 'HKLM:\SOFTWARE\Classes\SDM.torrent')) ''
+          $mag = (Get-ItemProperty 'HKCU:\SOFTWARE\Classes\magnet' -ErrorAction SilentlyContinue).'URL Protocol'; if($null -eq $mag){ $mag = (Get-ItemProperty 'HKLM:\SOFTWARE\Classes\magnet' -ErrorAction SilentlyContinue).'URL Protocol' }
+          Res 'magnet association kept' ($null -ne $mag) ''
+          $lnk = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Sudan Download Manager.lnk'
+          Res 'start menu shortcut kept' (Test-Path $lnk) $lnk
+          Res 'browser extension files kept' ((Test-Path "$app\extension\chromium\manifest.json") -and (Test-Path "$app\extension\sdm-firefox.xpi")) ''
+
+          '== the upgraded app runs ==' | Add-Content capture\upgrade-proof.txt
+          Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue; Start-Sleep -Seconds 2
+          $p2 = Start-Process "$app\sdm.exe" -PassThru; Start-Sleep -Seconds 10
+          Res 'upgraded SDM starts' (-not $p2.HasExited) ''
+          Snap '02-after-upgrade'
+          Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+
+          $ok | Add-Content capture\upgrade-proof.txt
+          if ($script:bad) { throw 'upgrade proof failed' }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: upgrade-proof
+          path: capture/
+          retention-days: 7
+
+# build 10 softara
+# build 11
+# sdm
+# sdm2
+# r
+# icon C
+# ar name
+# icons audit
+# r2
+# r3
+# r4
+# upgrade-proof: URL Protocol is an empty string, -not eats it
+# upgrade-proof: log the over-install
+# upgrade-proof repeat 2: is the over-install result stable
+# upgrade-proof: data-file preservation checks
+# retest v1.0.1 (Edge ID)
+# final v1.0.1 protocol (engine fix + cap)
+# installer: wait for exe unlock

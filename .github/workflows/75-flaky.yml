@@ -1,0 +1,65 @@
+name: flaky
+# rev: 1
+# Flaky-link investigation: builds SDM from source, downloads the bench server's /flaky
+# (200 MiB, throttled, random stalls and drops) 3 times with SDM_TRACE on, uploads the
+# per-connection trace and the server's request log. Private artifact "flaky"; nothing published.
+on:
+  push:
+    paths:
+      - '.github/workflows/75-flaky.yml'
+      - '.github/bench-server.py'
+      - 'sdm/crates/engine/**'
+jobs:
+  flaky:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sdm/target
+          key: rs-${{ runner.os }}-${{ hashFiles('sdm/Cargo.lock') }}
+          restore-keys: rs-${{ runner.os }}-
+      - name: Tools
+        shell: pwsh
+        run: |
+          choco install nasm -y --no-progress
+          "C:\Program Files\NASM" | Out-File -Append $env:GITHUB_PATH
+          rustup update stable; rustc --version
+      - name: Build
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo build --release -p mdm-app -p mdm-cli --no-default-features 2>&1 | Select-Object -Last 15
+          Get-ChildItem target\release\*.exe | Select-Object Name,Length
+      - name: Flaky runs
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture,C:\fl\srv | Out-Null
+          $py = Start-Process python -ArgumentList "$env:GITHUB_WORKSPACE\.github\bench-server.py",'8140' -WorkingDirectory C:\fl\srv -PassThru -WindowStyle Hidden
+          Start-Sleep -Seconds 3
+          $env:SDM_TRACE = '1'
+          $env:SDM_DATA_DIR = 'C:\fl\data'; New-Item -ItemType Directory -Force $env:SDM_DATA_DIR | Out-Null
+          $cli = "$env:GITHUB_WORKSPACE\sdm\target\release\sdm-cli.exe"
+          foreach ($r in 0..3) {
+            Remove-Item C:\fl\srv\req.log -Force -ErrorAction SilentlyContinue
+            $d = "C:\fl\dl$r"; New-Item -ItemType Directory -Force $d | Out-Null
+            $t0 = Get-Date
+            $p = Start-Process $cli -ArgumentList 'get','http://127.0.0.1:8140/flaky','-o',$d -PassThru -WindowStyle Hidden -RedirectStandardOutput "capture\out-$r.txt" -RedirectStandardError "capture\trace-$r.txt"
+            if (-not $p.WaitForExit(600000)) { $p.Kill(); "run $r timed out" }
+            $sec = [math]::Round(((Get-Date) - $t0).TotalSeconds, 1)
+            "run $r : $sec s (run 0 is a warm-up)" | Tee-Object -Append capture\times.txt
+            Copy-Item C:\fl\srv\req.log "capture\req-$r.log" -ErrorAction SilentlyContinue
+            Get-ChildItem $d -Recurse | Select-Object Name,Length | Out-String | Add-Content capture\times.txt
+            Get-Process -ErrorAction SilentlyContinue | Where-Object { $_.ProcessName -match '^(sdm|sdm-cli)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          }
+          Stop-Process $py -Force
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: flaky
+          path: capture

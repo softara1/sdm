@@ -1,0 +1,24 @@
+name: refreshaddr
+# Refresh Download Address in the PUBLISHED 1.0.1 installer (no build): pasted URL and browser-captured
+# (with a source page), stopped by an expired link, then a manual replacement.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/95-refreshaddr.yml'
+      - '.github/refreshaddr.ps1'
+      - '.github/httpsrv2.py'
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test
+        shell: pwsh
+        run: .\.github\refreshaddr.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: refreshaddr
+          path: capture

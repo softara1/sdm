@@ -1,0 +1,51 @@
+name: candidate
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sdm/target
+          key: rs-${{ runner.os }}-${{ hashFiles('sdm/Cargo.lock') }}
+          restore-keys: rs-${{ runner.os }}-
+      - name: Tools
+        shell: pwsh
+        run: |
+          choco install nasm innosetup -y --no-progress
+          "C:\Program Files\NASM" | Out-File -Append $env:GITHUB_PATH
+          rustup update stable; rustc --version
+      - name: Build programs
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo build --release -p mdm-app -p mdm-nmhost -p mdm-cli -p mdm-mcp --no-default-features 2>&1 | Select-Object -Last 15
+          if ($LASTEXITCODE -ne 0) { throw "cargo build failed: $LASTEXITCODE" }
+          Get-ChildItem target\release\*.exe | Select-Object Name,Length
+      - name: Build the installer
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          .\tools\installer\build.ps1 -NoBuild
+          if ($LASTEXITCODE -ne 0) { throw "installer build failed: $LASTEXITCODE" }
+          Get-ChildItem target\dist | Select-Object Name,Length
+      - name: Name the candidate as a release's
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          $v = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
+          New-Item -ItemType Directory -Force ..\candidate | Out-Null
+          Copy-Item target\dist\SDM-setup.exe "..\candidate\SDM-$v-setup.exe"
+          Get-FileHash "..\candidate\SDM-$v-setup.exe" -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower()) SDM-$v-setup.exe" } | Set-Content "..\candidate\SHA256SUMS.txt" -Encoding ascii
+          Get-Content "..\candidate\SHA256SUMS.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-dist
+          path: candidate

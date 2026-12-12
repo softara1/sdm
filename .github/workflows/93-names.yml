@@ -1,0 +1,37 @@
+name: names
+# The file name Download File Info offers: local matrix + real free sites. By hand.
+on:
+  workflow_dispatch:
+jobs:
+  names:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sdm/target
+          key: rs-test-${{ runner.os }}-${{ hashFiles('sdm/Cargo.lock') }}
+          restore-keys: rs-test-${{ runner.os }}-
+      - name: Tools
+        shell: pwsh
+        run: |
+          choco install nasm -y --no-progress
+          "C:\Program Files\NASM" | Out-File -Append $env:GITHUB_PATH
+          rustup update stable
+      - name: Name matrix
+        shell: pwsh
+        working-directory: sdm
+        continue-on-error: true
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          New-Item -ItemType Directory -Force ..\capture | Out-Null
+          cargo test -p mdm-engine --no-default-features --test names -- --include-ignored --nocapture --test-threads=1 2>&1 | Tee-Object ..\capture\names.log | Select-Object -Last 90
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: names
+          path: capture

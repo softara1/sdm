@@ -1,0 +1,25 @@
+name: bench
+# rev: 1
+# Download-manager benchmark per BENCH_SPEC.md: SDM vs curl vs aria2 vs Edge vs IDM trial on a
+# loopback server (/big 1 GiB, /small 100 KiB, /flaky 200 MiB throttled with stalls and drops).
+# Results and logs upload as the private artifact "bench"; nothing is published.
+on:
+  push:
+    paths:
+      - '.github/workflows/71-bench.yml'
+      - '.github/bench.ps1'
+      - '.github/bench-server.py'
+jobs:
+  bench:
+    runs-on: windows-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Benchmark
+        shell: pwsh
+        run: .\.github\bench.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: bench
+          path: capture

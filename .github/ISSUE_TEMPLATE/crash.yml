@@ -1,0 +1,46 @@
+name: Crash report
+description: SDM closed unexpectedly or stopped responding (sent from SDM's crash window)
+title: "[Crash] "
+labels: ["crash"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        SDM filled in the fields below from its crash window. Nothing else was sent. Check the report before you submit it.
+  - type: input
+    id: version
+    attributes:
+      label: SDM version
+  - type: input
+    id: os
+    attributes:
+      label: System
+  - type: input
+    id: os-version
+    attributes:
+      label: System version
+  - type: input
+    id: install
+    attributes:
+      label: Installed with
+  - type: input
+    id: kind
+    attributes:
+      label: What happened to SDM
+      description: It crashed, it panicked, or its window froze.
+  - type: input
+    id: signature
+    attributes:
+      label: Signature
+      description: Where it happened, as SDM found it.
+  - type: textarea
+    id: what
+    attributes:
+      label: What were you doing
+      description: Optional.
+  - type: textarea
+    id: report
+    attributes:
+      label: The report
+      description: Paste the report from the crash window if it is not already here.
+      render: text

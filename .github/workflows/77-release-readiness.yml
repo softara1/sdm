@@ -1,0 +1,139 @@
+name: release-readiness
+# rev: v102-x-hides-notes-langs
+# The owner's pre-release checks, all on a real Windows desktop, all with screenshots: the
+# main window's X (and Alt+F4) hides SDM to the notification area by default, IDM's way (and
+# quits for good with the option off, and Tasks -> Exit always quits); Minimize only goes to
+# the taskbar; the browser-extension offer shows once after the install and only from Help ->
+# Browser extension after that; the real 1.0.0 raises the update window for a 1.0.2 feed; the
+# update window's notes come in the interface's language, right-to-left for Arabic; and the
+# Update now machinery passes its end-to-end scenarios. Nothing here publishes anything.
+on:
+  push:
+    paths:
+      - '.github/workflows/77-release-readiness.yml'
+      - 'sdm/tools/lab/close-live.ps1'
+      - 'sdm/tools/lab/upd-alert.ps1'
+      - 'sdm/tools/lab/offer-live.ps1'
+      - 'sdm/crates/app/tests/close_without_tray.rs'
+jobs:
+  checks:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sdm/target
+          key: rs-${{ runner.os }}-${{ hashFiles('sdm/Cargo.lock') }}
+          restore-keys: rs-${{ runner.os }}-
+      - name: Tools
+        shell: pwsh
+        run: |
+          choco install nasm innosetup ffmpeg -y --no-progress
+          "C:\Program Files\NASM" | Out-File -Append $env:GITHUB_PATH
+          rustup update stable; rustc --version
+          python --version
+      - name: Build programs and the installer
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo build --release -p mdm-app -p mdm-nmhost -p mdm-cli -p mdm-mcp --no-default-features 2>&1 | Select-Object -Last 8
+          if ($LASTEXITCODE -ne 0) { throw "cargo build failed ($LASTEXITCODE): the installer would package a stale cached sdm.exe" }
+          .\tools\installer\build.ps1 -NoBuild
+          Get-ChildItem target\dist | Select-Object Name,Length
+      - name: Install this build silently
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          New-Item -ItemType Directory -Force ..\capture | Out-Null
+          $log = Join-Path (Resolve-Path ..\capture) 'install.log'
+          $proc = Start-Process .\target\dist\SDM-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',"/LOG=$log" -Wait -PassThru
+          "setup exit code: $($proc.ExitCode)"
+          # PrivilegesRequired=lowest: a silent install is per-user, under %LOCALAPPDATA%.
+          $exe = @("$env:LOCALAPPDATA\Programs\SDM\sdm.exe", 'C:\Program Files\SDM\sdm.exe') | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $exe) { if (Test-Path $log) { Get-Content $log -Tail 30 }; throw 'the install failed' }
+          "SDM_EXE=$exe" | Out-File -Append $env:GITHUB_ENV
+          Get-Item $exe | Select-Object FullName,Length
+      - name: X hides by default, quits when off; menu Exit quits; the offer shows once
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          New-Item -ItemType Directory -Force ..\capture\close | Out-Null
+          $stop = Join-Path (Resolve-Path ..\capture) 'close.stop'
+          $cap = Start-Process pwsh -ArgumentList '-NoProfile','-File','.\tools\lab\capture-frames.ps1','-Out','..\capture\close\frames','-StopFile',$stop -PassThru
+          $labError = $null
+          try {
+            .\tools\lab\close-live.ps1 -Exe $env:SDM_EXE -Shots ..\capture\close
+          } catch { $labError = $_ }
+          New-Item -ItemType File -Force $stop | Out-Null
+          $cap.WaitForExit(30000) | Out-Null
+          if (-not $cap.HasExited) { $cap.Kill() }
+          if (Test-Path '..\capture\close\frames\f-000001.png') {
+            ffmpeg -y -framerate 2 -i '..\capture\close\frames\f-%06d.png' -c:v libx264 -pix_fmt yuv420p -movflags +faststart ..\capture\close\live.mp4 2>&1 | Select-Object -Last 3
+            Remove-Item -Recurse -Force '..\capture\close\frames'
+          }
+          if ($labError) { throw $labError }
+      - name: The offer's browser buttons, clicked for real
+        shell: pwsh
+        working-directory: sdm
+        # Its verdicts stand on their own; the update-alert proof behind it still runs.
+        continue-on-error: true
+        run: |
+          New-Item -ItemType Directory -Force ..\capture\offer | Out-Null
+          .\tools\lab\offer-live.ps1 -Exe $env:SDM_EXE -Shots ..\capture\offer
+      - name: The close choice's integration test (off-screen copies)
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          cargo test --release -p mdm-app --test close_without_tray -- --ignored 2>&1 | Select-Object -Last 30
+      - name: Build the Update now test variant
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo build --release -p mdm-app --features test-update -p mdm-labserver 2>&1 | Select-Object -Last 8
+          if ($LASTEXITCODE -ne 0) { throw "cargo build failed ($LASTEXITCODE)" }
+      - name: Update now, end to end (fake releases, throwaway keys)
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          .\tools\lab\update\upd-win.ps1 -Exe target\release\sdm.exe -Server target\release\labserver.exe -Only good,bad-hash,other-key -Shots -ShotDir ..\capture\update
+      - name: The real 1.0.0 raises the update window for 1.0.2
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          New-Item -ItemType Directory -Force ..\capture\alert | Out-Null
+          Invoke-WebRequest https://github.com/softara1/sdm/releases/download/v1.0.0/SDM-setup.exe -OutFile ..\capture\SDM-1.0.0-setup.exe
+          Get-Process | Where-Object { $_.ProcessName -match '^(sdm|sdmmanager)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          $stop = Join-Path (Resolve-Path ..\capture) 'alert.stop'
+          $cap = Start-Process pwsh -ArgumentList '-NoProfile','-File','.\tools\lab\capture-frames.ps1','-Out','..\capture\alert\frames','-StopFile',$stop -PassThru
+          $labError = $null
+          try {
+            .\tools\lab\upd-alert.ps1 -Setup ..\capture\SDM-1.0.0-setup.exe -Shots ..\capture\alert -NewExe $env:SDM_EXE
+          } catch { $labError = $_ }
+          New-Item -ItemType File -Force $stop | Out-Null
+          $cap.WaitForExit(30000) | Out-Null
+          if (-not $cap.HasExited) { $cap.Kill() }
+          if (Test-Path '..\capture\alert\frames\f-000001.png') {
+            ffmpeg -y -framerate 2 -i '..\capture\alert\frames\f-%06d.png' -c:v libx264 -pix_fmt yuv420p -movflags +faststart ..\capture\alert\live.mp4 2>&1 | Select-Object -Last 3
+            Remove-Item -Recurse -Force '..\capture\alert\frames'
+          }
+          if ($labError) { throw $labError }
+      - name: The tested installer, kept for the release
+        uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: installer
+          path: sdm/target/dist/SDM-setup.exe
+          retention-days: 7
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: readiness
+          path: capture/
+          retention-days: 7

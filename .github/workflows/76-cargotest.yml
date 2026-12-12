@@ -1,0 +1,70 @@
+name: cargotest
+# rev: 3-x-close-key-popup
+# Full cargo test suite of the SDM workspace on the Windows runner (log + summary artifact).
+on:
+  push:
+    paths:
+      - '.github/workflows/76-cargotest.yml'
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            sdm/target
+          key: rs-test-${{ runner.os }}-${{ hashFiles('sdm/Cargo.lock') }}
+          restore-keys: rs-test-${{ runner.os }}-
+      - name: Tools
+        shell: pwsh
+        run: |
+          choco install nasm -y --no-progress
+          "C:\Program Files\NASM" | Out-File -Append $env:GITHUB_PATH
+          rustup update stable; rustc --version
+      - name: cargo test engine (the code this change touches)
+        shell: pwsh
+        working-directory: sdm
+        continue-on-error: true
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          New-Item -ItemType Directory -Force ..\capture | Out-Null
+          cargo test -p mdm-engine --no-default-features --no-fail-fast 2>&1 | Tee-Object ..\capture\engine.log | Select-Object -Last 5
+          Select-String -Path ..\capture\engine.log -Pattern '^test result:|FAILED|failed|panicked|^error' | ForEach-Object { $_.Line } | Out-File ..\capture\engine-summary.txt
+      - name: cargo test workspace
+        shell: pwsh
+        working-directory: sdm
+        continue-on-error: true
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo test --workspace --exclude mdm-app --no-default-features --no-fail-fast 2>&1 | Tee-Object ..\capture\cargotest.log | Select-Object -Last 5
+          Select-String -Path ..\capture\cargotest.log -Pattern '^test result:|FAILED|failed|panicked|^error' | ForEach-Object { $_.Line } | Out-File ..\capture\summary.txt
+      - name: cargo test the app (mdm-app)
+        shell: pwsh
+        working-directory: sdm
+        continue-on-error: true
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          cargo test -p mdm-app --no-default-features --no-fail-fast 2>&1 | Tee-Object ..\capture\app.log | Select-Object -Last 5
+          Select-String -Path ..\capture\app.log -Pattern '^test result:|FAILED|failed|panicked|^error' | ForEach-Object { $_.Line } | Out-File ..\capture\app-summary.txt
+      - name: where crashy and its debug info are
+        shell: pwsh
+        working-directory: sdm
+        continue-on-error: true
+        run: |
+          cargo --version | Out-File ..\capture\crashy-where.txt
+          Get-ChildItem -Recurse target -Include crashy*.exe,crashy*.pdb -ErrorAction SilentlyContinue | Select-Object FullName,Length | Out-File -Append ..\capture\crashy-where.txt
+          Get-ChildItem target -Directory | Select-Object Name | Out-File -Append ..\capture\crashy-where.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cargotest
+          path: capture
+# run 3
+# run 4 (mdm-app excluded: its tests include .github/ISSUE_TEMPLATE forms that are not in this repo)
+# run 5
+# run 6 (fixtures -text)

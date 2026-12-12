@@ -1,0 +1,99 @@
+name: reviewx
+# Clean review materials for the owner, on the CANDIDATE installer (the exact build under
+# review, pinned by run ID and SHA256 — nothing is uploaded anywhere
+# else): the window, X hiding it with no taskbar button, the hidden-icons panel with SDM's
+# icon, its menu, the restored window, and a GIF of the sequence. No console output in any
+# shot. Fires on its own file's push (it is the run's only trigger there) or by hand.
+on:
+  push:
+    branches: [qa-fixes]
+    paths: [.github/workflows/97-reviewx.yml, sdm/tools/lab/close-x-review.ps1]
+  workflow_dispatch:
+
+env:
+  CANDIDATE_RUN: "48780947924"
+  CANDIDATE_SHA256: "97433cf9dd29796b476fecc82773f2a46243e90f9d429caa1ee80f24cb38295d"
+
+jobs:
+  review:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools
+        shell: pwsh
+        run: choco install ffmpeg -y --no-progress
+      - name: The exact installer under review
+        uses: actions/download-artifact@v4
+        with:
+          name: candidate-dist
+          repository: ${{ github.repository }}
+          run-id: ${{ env.CANDIDATE_RUN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: candidate
+      - name: Verify the installer checksum
+        shell: pwsh
+        run: |
+          $setup = (Get-Item candidate\SDM-1.0.2-setup.exe).FullName
+          $hash = (Get-FileHash -Algorithm SHA256 $setup).Hash
+          if ($hash -ne $env:CANDIDATE_SHA256) { throw "Unexpected candidate checksum: $hash" }
+          Write-Host "Verified candidate SHA256: $hash"
+      - name: Review materials on that exact installer
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          New-Item -ItemType Directory -Force ..\capture\reviewx | Out-Null
+          Get-Process | Where-Object { $_.ProcessName -match '^(sdm|sdmmanager)$' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          $labError = $null
+          try {
+            .\tools\lab\close-x-review.ps1 -Setup (Get-ChildItem ..\candidate\*-setup.exe).FullName -Shots (Resolve-Path ..\capture\reviewx)
+          } catch { $labError = $_ }
+          if (-not $labError -and $null -ne $LASTEXITCODE -and $LASTEXITCODE -ne 0) { $labError = "close-x-review.ps1 exited $LASTEXITCODE" }
+          if ($labError) { throw $labError }
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reviewx
+          path: capture/reviewx
+
+  # The window and dialog tour (the guimatrix script, English and Arabic) on the INSTALLED
+  # candidate, so the review shots cover this exact build's other windows and popups.
+  tour:
+    strategy:
+      fail-fast: false
+      matrix:
+        lang: [en, ar]
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: The exact installer under review
+        uses: actions/download-artifact@v4
+        with:
+          name: candidate-dist
+          repository: ${{ github.repository }}
+          run-id: ${{ env.CANDIDATE_RUN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: candidate
+      - name: Install the candidate
+        shell: pwsh
+        run: |
+          $setup = (Get-Item candidate\SDM-1.0.2-setup.exe).FullName
+          $hash = (Get-FileHash -Algorithm SHA256 $setup).Hash
+          if ($hash -ne $env:CANDIDATE_SHA256) { throw "Unexpected candidate checksum: $hash" }
+          Write-Host "Verified candidate SHA256: $hash"
+          $install = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Candidate installer exited $($install.ExitCode)" }
+          Get-ChildItem "$env:LOCALAPPDATA\Programs\SDM" | Select-Object Name
+      - name: Window and dialog tour on the installed build
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force capture\tour-${{ matrix.lang }} | Out-Null
+          $exe = "$env:LOCALAPPDATA\Programs\SDM\sdm.exe"
+          $cli = "$env:LOCALAPPDATA\Programs\SDM\sdm-cli.exe"
+          .\.github\guimatrix.ps1 -Exe $exe -Cli $cli -Pre "rv-${{ matrix.lang }}" -Out capture\tour-${{ matrix.lang }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reviewx-tour-${{ matrix.lang }}
+          path: capture/tour-${{ matrix.lang }}
