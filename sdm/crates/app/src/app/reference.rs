@@ -8,6 +8,9 @@ const TOOL: f32 = 49.0;
 const FOOT: f32 = 31.0;
 const CARD: f32 = 121.0;
 const GAP: f32 = 10.0;
+// In logical points: a saved 1024px window at 150% zoom is only about 683pt wide.
+const SIDEBAR_MIN: f32 = 156.0;
+const SIDEBAR_COMPACT_ROW: f32 = 156.0;
 pub(crate) const PAPER: C = C::from_rgb(249, 250, 254);
 pub(crate) const LINE: C = C::from_rgb(216, 224, 244);
 pub(crate) const INK: C = C::from_rgb(16, 27, 54);
@@ -97,7 +100,7 @@ pub(super) fn hero_height(full: Rect) -> f32 {
     if wide(full) { 111.0 } else { HERO }
 }
 fn side(full: Rect) -> f32 {
-    (full.width() * 0.176).clamp(128.0, 220.0)
+    (full.width() * 0.176).clamp(SIDEBAR_MIN, 220.0)
 }
 fn content_top(full: Rect) -> f32 {
     full.top() + hero_height(full) + chrome::MENU_H
@@ -139,18 +142,58 @@ fn table_physical(full: Rect) -> Rect {
     Rect::from_min_max(pos2(left, y), pos2(right, bottom))
 }
 // Reserve separate visual lanes for the status icon, translated label, and count.
-fn filter_lanes(row: Rect, mirrored: bool) -> (Pos2, Rect, Pos2) {
-    let icon_x = if mirrored { row.right() - 18.0 } else { row.left() + 18.0 };
-    let count_x = if mirrored { row.left() + 19.0 } else { row.right() - 19.0 };
-    let (left, right) = if mirrored {
-        (count_x + 19.0, icon_x - 14.0)
+fn filter_lanes(row: Rect, mirrored: bool, has_icon: bool) -> (Pos2, Rect, Pos2) {
+    let compact = row.width() < SIDEBAR_COMPACT_ROW;
+    let icon_inset = if compact { 13.0 } else { 18.0 };
+    let count_inset = if compact { 15.0 } else { 19.0 };
+    let icon_x = if mirrored {
+        row.right() - icon_inset
     } else {
-        (icon_x + 14.0, count_x - 19.0)
+        row.left() + icon_inset
+    };
+    let count_x = if mirrored {
+        row.left() + count_inset
+    } else {
+        row.right() - count_inset
+    };
+    let text_inset = if compact {
+        if has_icon { icon_inset + 12.0 } else { 9.0 }
+    } else {
+        icon_inset + 14.0
+    };
+    let count_gap = if compact { 15.0 } else { 19.0 };
+    let (left, right) = if mirrored {
+        (count_x + count_gap, row.right() - text_inset)
+    } else {
+        (row.left() + text_inset, count_x - count_gap)
     };
     (
         pos2(icon_x, row.center().y),
         region(left, row.top(), right - left, row.height()),
         pos2(count_x, row.center().y),
+    )
+}
+
+fn quick_label_lane(row: Rect, mirrored: bool) -> (f32, Rect) {
+    let compact = row.width() < SIDEBAR_COMPACT_ROW;
+    let inset = match (compact, mirrored) {
+        (true, _) => 17.0,
+        (false, true) => 27.0,
+        (false, false) => 22.0,
+    };
+    let (x, left_gutter, right_gutter) = if mirrored {
+        (row.right() - inset, 7.0, inset + if compact { 12.0 } else { 18.0 })
+    } else {
+        (row.left() + inset, inset + if compact { 12.0 } else { 21.0 }, 7.0)
+    };
+    (
+        x,
+        region(
+            row.left() + left_gutter,
+            row.top(),
+            row.width() - left_gutter - right_gutter,
+            row.height(),
+        ),
     )
 }
 
@@ -211,6 +254,8 @@ fn button(
     };
     let quick = matches!(id, "schedule" | "sidebar-options" | "about");
     let ar_quick = quick && code() == "ar";
+    let compact_quick = quick && rc.width() < SIDEBAR_COMPACT_ROW;
+    let (quick_icon_x, quick_cap) = quick_label_lane(rc, ar_quick);
     ui.painter()
         .rect_filled(rc, if id == "add" { 22 } else { 10 }, face);
     if resp.has_focus() {
@@ -232,10 +277,8 @@ fn button(
     let text_ink = if enabled { ink } else { blend(ink, face, 0.36) };
     let cap = if let Some((symbol, color)) = icon.filter(|_| rc.width() > 68.0) {
         let c = pos2(
-            if ar_quick {
-                rc.right() - 27.0
-            } else if quick {
-                rc.left() + 22.0
+            if quick {
+                quick_icon_x
             } else {
                 rc.right() - 19.0
             },
@@ -252,17 +295,15 @@ fn button(
                 blend(color, face, 0.45)
             },
         );
-        if ar_quick {
-            region(rc.left() + 7.0, rc.top(), rc.width() - 52.0, rc.height())
-        } else if quick {
-            region(rc.left() + 43.0, rc.top(), rc.width() - 50.0, rc.height())
+        if quick {
+            quick_cap
         } else {
             region(rc.left() + 5.0, rc.top(), rc.width() - 37.0, rc.height())
         }
     } else {
         rc.shrink2(vec2(6.0, 0.0))
     };
-    if ar_quick {
+    if ar_quick || compact_quick {
         label(ui, cap, s, 15.0, true, text_ink, false);
     } else if quick {
         let p = ui.painter_at(cap);
@@ -285,7 +326,11 @@ fn button(
             true,
         );
     }
-    resp
+    if compact_quick {
+        resp.on_hover_text(s)
+    } else {
+        resp
+    }
 }
 #[derive(Clone, Copy)]
 pub(crate) enum Glyph {
@@ -1211,7 +1256,7 @@ impl App {
             let rc = region(x + 5.0, y + 6.0 + i as f32 * step, w - 10.0, step - 3.0);
             let on = self.reference.filter == f && self.view == View::All;
             let fill = if on { PALE } else { C::TRANSPARENT };
-            let (c, cap, count) = filter_lanes(rc, rtl());
+            let (c, cap, count) = filter_lanes(rc, rtl(), f != Filter::All);
             let resp = ui.interact(
                 rc,
                 ui.make_persistent_id(("reference-filter", id)),
@@ -1267,6 +1312,11 @@ impl App {
                 if on { C::WHITE } else { INK },
                 true,
             );
+            let resp = if rc.width() < SIDEBAR_COMPACT_ROW {
+                resp.on_hover_text(s)
+            } else {
+                resp
+            };
             if resp.clicked() {
                 self.view = View::All;
                 self.reference.filter = f;
@@ -1730,18 +1780,40 @@ mod tests {
     use super::*;
     #[test]
     fn filter_label_clears_icons_and_badges_at_minimum_width() {
-        let row = region(17.0, 25.0, 118.0, 26.0);
-        for mirrored in [false, true] {
-            let (icon, text, count) = filter_lanes(row, mirrored);
-            assert!(text.width() > 35.0);
-            if mirrored {
-                assert!(count.x + 13.0 < text.left());
-                assert!(text.right() < icon.x - 8.0);
-            } else {
-                assert!(icon.x + 8.0 < text.left());
-                assert!(text.right() < count.x - 13.0);
+        for width in [SIDEBAR_MIN - 10.0, 186.0] {
+            let row = region(17.0, 25.0, width, 26.0);
+            for mirrored in [false, true] {
+                let (icon, text, count) = filter_lanes(row, mirrored, true);
+                let (_, all, _) = filter_lanes(row, mirrored, false);
+                assert!(text.width() >= 89.0);
+                assert!(all.contains_rect(text));
+                if mirrored {
+                    assert!(count.x + 13.0 < text.left());
+                    assert!(text.right() < icon.x - 8.0);
+                } else {
+                    assert!(icon.x + 8.0 < text.left());
+                    assert!(text.right() < count.x - 13.0);
+                }
             }
         }
+    }
+    #[test]
+    fn compact_sidebar_leaves_room_for_quick_link_text_and_keeps_wide_lanes() {
+        let compact_window = region(0.0, 0.0, 1024.0 / 1.5, 650.0 / 1.5);
+        assert_eq!(side(compact_window), SIDEBAR_MIN);
+        assert!(table_physical(compact_window).width() > 490.0);
+        let row = region(17.0, 25.0, SIDEBAR_MIN - 14.0, 28.0);
+        for mirrored in [false, true] {
+            let (icon, text) = quick_label_lane(row, mirrored);
+            assert_eq!(text.width(), 106.0);
+            let gap = if mirrored { icon - text.right() } else { text.left() - icon };
+            assert_eq!(gap, 12.0);
+        }
+        let wide_window = region(0.0, 0.0, 1536.0 / 1.5, 975.0 / 1.5);
+        assert_eq!(side(wide_window), wide_window.width() * 0.176);
+        let row = region(17.0, 25.0, side(wide_window) - 14.0, 28.0);
+        assert_eq!(quick_label_lane(row, false).1.left(), row.left() + 43.0);
+        assert_eq!(quick_label_lane(row, true).1.right(), row.right() - 45.0);
     }
     #[test]
     fn rate_formats_idle_without_negative_zero_or_decimals() {

@@ -59,8 +59,16 @@ function Open-ReviewApp {
   return $proc
 }
 function Capture-Dialog([string]$Lang,[string]$Spec) {
-  $null = Open-ReviewApp
-  Call-App @('/show',$Spec)
+  $proc = Open-ReviewApp
+  if ($Spec -eq 'move-rename') {
+    # A picker needs a selected row; the staged profile contains exactly one completed file.
+    $ws.AppActivate($proc.Id) | Out-Null
+    $ws.SendKeys('^a')
+    Start-Sleep -Milliseconds 350
+    $ws.SendKeys('^m')
+  } else {
+    Call-App @('/show',$Spec)
+  }
   Start-Sleep -Milliseconds 1400
   Shot "popup-$Lang-$($Spec -replace ':','-')"
   Stop-App

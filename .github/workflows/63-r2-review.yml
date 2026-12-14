@@ -18,14 +18,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 3
+          fetch-depth: 4
           persist-credentials: false
       - name: Verify exact base tree
         shell: pwsh
         run: |
-          $t = (git rev-parse 'HEAD~2^{tree}').Trim()
+          $t = (git rev-parse 'HEAD~3^{tree}').Trim()
           if ($t -cne '9989d5473e86873746cd9afb2927d23a938287bf') { throw "base tree mismatch: $t" }
-          $changed = @(git diff --name-only HEAD~2 HEAD -- . ':!.github')
+          $changed = @(git diff --name-only HEAD~3 HEAD -- . ':!.github')
           if ($changed.Count -ne 1 -or $changed[0] -cne 'sdm/crates/app/src/app/reference.rs') { throw "Unexpected source files changed: $changed" }
           'base tree and limited UI correction verified: ' + $t
       - name: Tools (nasm, pinned Inno 6.7.3, pinned Rust 1.100.1)
@@ -191,6 +191,11 @@ jobs:
         shell: pwsh
         run: |
           .\.github\r2\live-review.ps1 -Capture capture
+      - name: Compact sidebar matrix and direct HTTPS check (Windows Server)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          .\.github\r2\compact-review.ps1 -Capture capture
       - name: Upgrade proof from public 1.0.1
         shell: pwsh
         run: |
