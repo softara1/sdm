@@ -1,0 +1,229 @@
+name: r2-review
+# Private review build: exact base commit (reference UI opt-in) + opt-in ReferenceSetupSkin
+# Installer skin staged only during packaging. Temporary review artifacts, no cache or release.
+on:
+  push:
+    branches: [ui/reference-prototype]
+    paths:
+      - '.github/workflows/63-r2-review.yml'
+      - '.github/r2/**'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Verify exact base tree
+        shell: pwsh
+        run: |
+          $t = (git rev-parse 'HEAD~1^{tree}').Trim()
+          if ($t -cne '9989d5473e86873746cd9afb2927d23a938287bf') { throw "base tree mismatch: $t" }
+          $d = git diff --name-only HEAD~1 HEAD -- . ':!.github'
+          if ($d) { throw "payload source differs from approved base: $d" }
+          'base tree verified: ' + $t
+      - name: Tools (nasm, pinned Inno 6.7.3, pinned Rust 1.100.1)
+        shell: pwsh
+        run: |
+          choco install nasm -y --no-progress
+          "C:\Program Files\NASM" | Out-File -Append $env:GITHUB_PATH
+          $installer = Join-Path $env:RUNNER_TEMP 'innosetup-6.7.3.exe'
+          Invoke-WebRequest -Uri 'https://github.com/jrsoftware/issrc/releases/download/is-6_7_3/innosetup-6.7.3.exe' -OutFile $installer
+          if ((Get-FileHash -LiteralPath $installer -Algorithm SHA256).Hash.ToLowerInvariant() -cne '9c73c3bae7ed48d44112a0f48e66742c00090bdb5bef71d9d3c056c66e97b732') { throw 'Inno installer SHA256 mismatch' }
+          $innoDir = Join-Path $env:RUNNER_TEMP 'sdm-inno-6.7.3'
+          $install = Start-Process $installer -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/DIR="' + $innoDir + '"') -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "Inno installation failed: $($install.ExitCode)" }
+          $iscc = Join-Path $innoDir 'ISCC.exe'
+          $compiler = Get-Item -LiteralPath $iscc
+          "Verified setup SHA256; installed compiler file version: $($compiler.VersionInfo.FileVersion), product version: $($compiler.VersionInfo.ProductVersion)"
+          "ISCC=$iscc" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          rustup toolchain install 1.100.1 --profile minimal --no-self-update
+          rustup default 1.100.1
+          $v = rustc --version
+          if ($v -notmatch '1\.100\.1') { throw "Wrong Rust: $v" }
+          $v
+      - name: Build programs (exact base, reference UI opt-in)
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          $env:PATH += ";C:\Program Files\NASM"
+          $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
+          $env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$cargoHome=cargo" + [char]0x1f + "--remap-path-prefix=$pwd=mdm"
+          $env:SDM_BUILD_PRIVATE_REFERENCE_UI = '1'
+          cargo build --release --locked -p mdm-app -p mdm-nmhost -p mdm-cli -p mdm-mcp --no-default-features 2>&1 | Select-Object -Last 20
+          if ($LASTEXITCODE -ne 0) { throw "cargo build failed: $LASTEXITCODE" }
+          Get-ChildItem target\release\*.exe | Select-Object Name,Length
+          foreach ($e in 'sdm.exe','sdm-cli.exe','sdm-mcp.exe','sdm-nmhost.exe') {
+            if (-not (Test-Path "target\release\$e")) { throw "missing payload exe: $e" }
+          }
+          New-Item -ItemType Directory -Force ..\capture | Out-Null
+          Get-FileHash target\release\sdm.exe,target\release\sdm-cli.exe,target\release\sdm-mcp.exe,target\release\sdm-nmhost.exe -Algorithm SHA256 |
+            ForEach-Object { "$($_.Hash.ToLower())  $(Split-Path $_.Path -Leaf)" } | Set-Content ..\capture\payload-hashes.txt -Encoding ascii
+          Get-Content ..\capture\payload-hashes.txt
+      - name: Stage R2 skin and build installer
+        shell: pwsh
+        working-directory: sdm
+        run: |
+          $expectedIss = '8328e96a93e0fddd0ef0b6c197120da3329e0c0d0a52d584bdc0669d6fc9bc63'
+          $bytes = [IO.File]::ReadAllBytes("$pwd\..\.github\r2\mdm.iss")
+          if ($bytes.Length -ge 3 -and $bytes[0] -eq 0xEF -and $bytes[1] -eq 0xBB -and $bytes[2] -eq 0xBF) { $bytes = $bytes[3..($bytes.Length-1)] }
+          $norm = [Text.Encoding]::UTF8.GetString($bytes) -replace "`r`n", "`n"
+          $actualIss = [BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($norm))).Replace('-','').ToLower()
+          if ($actualIss -cne $expectedIss) { throw "R2 recipe hash mismatch: $actualIss" }
+          $artPins = @{
+            'frame-high.png' = '535f04904d55ac6d7167587426028a0886f521f3fae1c5f3761cc69bd6639568'
+            'frame-low.png' = 'bd92a30bb838f2272ef8a5fc727a8afd2fda09310dad8fae7808a33c4b0da0e2'
+            'small-high.png' = 'd3f518d05d3859db83bd13795310c0035fcbd0601c3cdb7fabd58136a605f76d'
+            'small-low.png' = 'f9d15f85bf8ffb13738b6f3253d256f97f74ba8dc14595edb0e3c0dfd13337d5'
+            'wizard-high.png' = '2fec3c129b85b086a6a049d84bdeae048a192025b6f91b2ef88e9f7999c91256'
+            'wizard-low.png' = 'aa52373aed7a59aa0cda77d78f2cce1ba63782ae7173507cb7cec6f983248c5b'
+          }
+          foreach ($art in $artPins.Keys) {
+            $actual = (Get-FileHash -LiteralPath "..\.github\r2\art-reference\$art" -Algorithm SHA256).Hash.ToLowerInvariant()
+            if ($actual -cne $artPins[$art]) { throw "R2 artwork hash mismatch: $art" }
+          }
+          Copy-Item ..\.github\r2\mdm.iss tools\installer\mdm.iss -Force
+          Copy-Item ..\.github\r2\art-reference tools\installer\art-reference -Recurse -Force
+          & .\tools\extension\pack.ps1 | Out-Host
+          foreach ($input in 'target\extension\chromium\manifest.json','target\extension\sdm-firefox.xpi') {
+            if (-not (Test-Path -LiteralPath $input -PathType Leaf)) { throw "Missing extension input: $input" }
+          }
+          $iscc = $env:ISCC
+          $v = (Select-String -Path Cargo.toml -Pattern '^version = "([^"]+)"' | Select-Object -First 1).Matches.Groups[1].Value
+          "version=$v" | Set-Content ..\capture\version.txt
+          & $iscc /Qp "/DAppVersion=$v" /DReferenceSetupSkin "/FSDM-$v-r2-setup" tools\installer\mdm.iss 2>&1 | Select-Object -Last 5
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed: $LASTEXITCODE" }
+          $setup = Get-Item "target\dist\SDM-$v-r2-setup.exe"
+          Copy-Item $setup.FullName ..\capture\
+          Get-FileHash $setup.FullName -Algorithm SHA256 | ForEach-Object { "$($_.Hash.ToLower())  $($setup.Name)" } | Set-Content ..\capture\SHA256SUMS.txt -Encoding ascii
+          Get-Content ..\capture\SHA256SUMS.txt
+      - name: Wizard walk screenshots EN (fresh)
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          function Snap($n){ Start-Sleep -Milliseconds 700; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture\$n.png"); $g.Dispose(); $im.Dispose() }
+          $ws = New-Object -ComObject WScript.Shell
+          $script:setup = (Get-ChildItem capture -Filter 'SDM-*-r2-setup.exe' | Select-Object -First 1).FullName
+          "setup=$script:setup" | Set-Content capture\info.txt
+          function Walk($lang, $tag) {
+            $argList = @(); if ($lang) { $argList += "/LANG=$lang" }
+            $p = Start-Process -FilePath $script:setup -ArgumentList $argList -PassThru
+            Start-Sleep -Seconds 6
+            $ws.AppActivate($p.Id) | Out-Null
+            foreach ($i in 1..12) {
+              if ($p.HasExited) { break }
+              Snap "wiz-$tag-$i"
+              $ws.AppActivate($p.Id) | Out-Null
+              $ws.SendKeys('{ENTER}')
+              Start-Sleep -Milliseconds 900
+            }
+            Start-Sleep -Seconds 3
+            Snap "wiz-$tag-end"
+            Get-Process | Where-Object { $_.ProcessName -match 'setup|unins|^sdm' } | Stop-Process -Force -ErrorAction SilentlyContinue
+            Start-Sleep -Seconds 2
+          }
+          Walk 'lang_en' 'en'
+      - name: Fresh install proof
+        shell: pwsh
+        run: |
+          $app = "$env:LOCALAPPDATA\Programs\SDM"
+          if (-not (Test-Path "$app\sdm.exe")) { throw 'sdm.exe missing after wizard install' }
+          Get-ChildItem -Recurse $app | Select-Object FullName,Length | Out-File capture\installed-files.txt
+          (Get-Item "$app\sdm.exe").VersionInfo | Format-List * | Out-File capture\versioninfo.txt
+          Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -match 'Sudan|SDM|منزّل' } | Format-List DisplayName,DisplayVersion,DisplayIcon,Publisher,InstallLocation | Out-File capture\uninstall-entry.txt
+          'wizard install ok' | Out-File capture\install-proof.txt
+      - name: Uninstall proof
+        shell: pwsh
+        run: |
+          $app = "$env:LOCALAPPDATA\Programs\SDM"
+          $unins = Get-ChildItem $app -Filter 'unins*.exe' | Select-Object -First 1
+          if (-not $unins) { throw 'uninstaller missing' }
+          $p = Start-Process $unins.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          "uninstall exit=$($p.ExitCode)" | Out-File capture\uninstall-proof.txt
+          Start-Sleep -Seconds 3
+          if (Test-Path "$app\sdm.exe") { throw 'sdm.exe still present after uninstall' }
+          'removed ok' | Add-Content capture\uninstall-proof.txt
+      - name: Wizard walk screenshots AR (fresh)
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          function Snap($n){ Start-Sleep -Milliseconds 700; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture\$n.png"); $g.Dispose(); $im.Dispose() }
+          $ws = New-Object -ComObject WScript.Shell
+          $script:setup = (Get-ChildItem capture -Filter 'SDM-*-r2-setup.exe' | Select-Object -First 1).FullName
+          $argList = @('/LANG=lang_ar')
+          $p = Start-Process -FilePath $script:setup -ArgumentList $argList -PassThru
+          Start-Sleep -Seconds 6
+          $ws.AppActivate($p.Id) | Out-Null
+          foreach ($i in 1..12) {
+            if ($p.HasExited) { break }
+            Snap "wiz-ar-$i"
+            $ws.AppActivate($p.Id) | Out-Null
+            $ws.SendKeys('{ENTER}')
+            Start-Sleep -Milliseconds 900
+          }
+          Start-Sleep -Seconds 3
+          Snap "wiz-ar-end"
+          Get-Process | Where-Object { $_.ProcessName -match 'setup|unins|^sdm' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
+          $app = "$env:LOCALAPPDATA\Programs\SDM"
+          if (-not (Test-Path "$app\sdm.exe")) { throw 'sdm.exe missing after AR wizard install' }
+          'ar wizard install ok' | Out-File capture\ar-install-proof.txt
+      - name: App window screenshot after AR install
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+          function Snap($n){ Start-Sleep -Milliseconds 700; $b=[System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $im=New-Object System.Drawing.Bitmap($b.Width,$b.Height); $g=[System.Drawing.Graphics]::FromImage($im); $g.CopyFromScreen(0,0,0,0,$im.Size); $im.Save("capture\$n.png"); $g.Dispose(); $im.Dispose() }
+          $app = "$env:LOCALAPPDATA\Programs\SDM\sdm.exe"
+          $p = Start-Process -FilePath $app -PassThru
+          Start-Sleep -Seconds 10
+          Snap 'app-launched'
+          Get-Process | Where-Object { $_.ProcessName -match '^sdm' } | Stop-Process -Force -ErrorAction SilentlyContinue
+      - name: Upgrade proof from public 1.0.1
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri 'https://github.com/softara1/sdm/releases/download/v1.0.1/SDM-1.0.1-setup.exe' -OutFile capture\SDM-1.0.1-setup.exe
+          $h = (Get-FileHash capture\SDM-1.0.1-setup.exe -Algorithm SHA256).Hash.ToLower()
+          if ($h -cne '245805d7824834c5013335d7a3cc50e5ec4d4b193192067db94582bddcc073d4') { throw "public 1.0.1 hash mismatch: $h" }
+          $app = "$env:LOCALAPPDATA\Programs\SDM"
+          Get-Process | Where-Object { $_.ProcessName -match '^sdm' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          $unins = Get-ChildItem $app -Filter 'unins*.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
+          if ($unins) { Start-Process $unins.FullName -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait | Out-Null; Start-Sleep -Seconds 3 }
+          $p = Start-Process capture\SDM-1.0.1-setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          "1.0.1 install exit=$($p.ExitCode)" | Set-Content capture\upgrade-proof.txt
+          if (-not (Test-Path "$app\sdm.exe")) { throw '1.0.1 install failed' }
+          (Get-Item "$app\sdm.exe").VersionInfo.FileVersion | Add-Content capture\upgrade-proof.txt
+          # synthetic profile touch: launch once, close
+          $q = Start-Process "$app\sdm.exe" -PassThru; Start-Sleep -Seconds 6
+          Get-Process | Where-Object { $_.ProcessName -match '^sdm' } | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 2
+          $setup = (Get-ChildItem capture -Filter 'SDM-*-r2-setup.exe' | Select-Object -First 1).FullName
+          $p2 = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
+          "r2 upgrade exit=$($p2.ExitCode)" | Add-Content capture\upgrade-proof.txt
+          if (-not (Test-Path "$app\sdm.exe")) { throw 'sdm.exe missing after upgrade' }
+          "installed file version after upgrade: $((Get-Item "$app\sdm.exe").VersionInfo.FileVersion)" | Add-Content capture\upgrade-proof.txt
+          Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -match 'Sudan|SDM|منزّل' } | Format-List DisplayName,DisplayVersion | Add-Content capture\upgrade-proof.txt
+      - name: Export approved temporary review bundle
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: r2-temporary-review
+          path: |
+            capture/SDM-*-r2-setup.exe
+            capture/SHA256SUMS.txt
+            capture/payload-hashes.txt
+            capture/version.txt
+            capture/*proof.txt
+            capture/installed-files.txt
+            capture/uninstall-entry.txt
+            capture/*.png
+            capture/*.gif
+            capture/*.mp4
+          retention-days: 1
+          if-no-files-found: warn
+          compression-level: 0
