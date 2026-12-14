@@ -18,16 +18,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Verify exact base tree
         shell: pwsh
         run: |
-          $t = (git rev-parse 'HEAD~1^{tree}').Trim()
+          $t = (git rev-parse 'HEAD~2^{tree}').Trim()
           if ($t -cne '9989d5473e86873746cd9afb2927d23a938287bf') { throw "base tree mismatch: $t" }
-          $d = git diff --name-only HEAD~1 HEAD -- . ':!.github'
-          if ($d) { throw "payload source differs from approved base: $d" }
-          'base tree verified: ' + $t
+          $changed = @(git diff --name-only HEAD~2 HEAD -- . ':!.github')
+          if ($changed.Count -ne 1 -or $changed[0] -cne 'sdm/crates/app/src/app/reference.rs') { throw "Unexpected source files changed: $changed" }
+          'base tree and limited UI correction verified: ' + $t
       - name: Tools (nasm, pinned Inno 6.7.3, pinned Rust 1.100.1)
         shell: pwsh
         run: |
@@ -56,6 +56,8 @@ jobs:
           $cargoHome = if ($env:CARGO_HOME) { $env:CARGO_HOME } else { Join-Path $env:USERPROFILE '.cargo' }
           $env:CARGO_ENCODED_RUSTFLAGS = "--remap-path-prefix=$cargoHome=cargo" + [char]0x1f + "--remap-path-prefix=$pwd=mdm"
           $env:SDM_BUILD_PRIVATE_REFERENCE_UI = '1'
+          cargo test --release --locked -p mdm-app --no-default-features app::reference::tests -- --nocapture
+          if ($LASTEXITCODE -ne 0) { throw 'Reference UI tests failed' }
           cargo build --release --locked -p mdm-app -p mdm-nmhost -p mdm-cli -p mdm-mcp --no-default-features 2>&1 | Select-Object -Last 20
           if ($LASTEXITCODE -ne 0) { throw "cargo build failed: $LASTEXITCODE" }
           Get-ChildItem target\release\*.exe | Select-Object Name,Length
@@ -184,6 +186,11 @@ jobs:
           Start-Sleep -Seconds 10
           Snap 'app-launched'
           Get-Process | Where-Object { $_.ProcessName -match '^sdm' } | Stop-Process -Force -ErrorAction SilentlyContinue
+      - name: Live HTTP download recording and bilingual popup sweep
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          .\.github\r2\live-review.ps1 -Capture capture
       - name: Upgrade proof from public 1.0.1
         shell: pwsh
         run: |
@@ -198,14 +205,48 @@ jobs:
           "1.0.1 install exit=$($p.ExitCode)" | Set-Content capture\upgrade-proof.txt
           if (-not (Test-Path "$app\sdm.exe")) { throw '1.0.1 install failed' }
           (Get-Item "$app\sdm.exe").VersionInfo.FileVersion | Add-Content capture\upgrade-proof.txt
-          # synthetic profile touch: launch once, close
-          $q = Start-Process "$app\sdm.exe" -PassThru; Start-Sleep -Seconds 6
-          Get-Process | Where-Object { $_.ProcessName -match '^sdm' } | Stop-Process -Force -ErrorAction SilentlyContinue
-          Start-Sleep -Seconds 2
+          if ($p.ExitCode -ne 0 -or (Get-Item "$app\sdm.exe").VersionInfo.FileVersion -notmatch '^1\.0\.1') { throw 'Baseline installer did not produce 1.0.1' }
+          $env:SDM_DATA_DIR = Join-Path $env:RUNNER_TEMP 'sdm-upgrade-seeded-profile'
+          New-Item -ItemType Directory -Force $env:SDM_DATA_DIR | Out-Null
+          $db = Join-Path $env:SDM_DATA_DIR 'downloads.json'
+          $seed = @{
+            version=2; next_id=52
+            items=@(@{ id=51; url='http://127.0.0.1:8130/upgrade-only.bin'; file_name='upgrade-only.bin'; dest=(Join-Path $env:SDM_DATA_DIR 'upgrade-only.bin'); size=8192; downloaded=0; status='Queued'; category='General'; description='SDM upgrade sentinel' })
+            queues=@(@{ name='R2 preservation sentinel'; files_at_once=2; items=@(51); sync=$false })
+            settings=@{ language='ar'; language_asked=$true; helpers_asked=$true; extension_asked=$true; max_connections=3; show_complete=$false; update_check=$false; automation_api=$true; remote_on=$false }
+          }
+          $seed | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $db
+          function Confirm-ParsedProfile([string]$Label) {
+            $q = Start-Process "$app\sdm.exe" -PassThru
+            try {
+              $expiry = (Get-Date).AddSeconds(30); $hit = $false
+              do {
+                Start-Sleep -Seconds 1
+                try {
+                  $raw = & "$app\sdm-cli.exe" status 2>&1 | Out-String
+                  if ($LASTEXITCODE -eq 0) {
+                    $status = ConvertFrom-Json $raw
+                    $hit = @($status.downloads | Where-Object { $_.id -eq 51 -and $_.file -eq 'upgrade-only.bin' -and $_.status -eq 'Queued' }).Count -eq 1
+                  }
+                } catch {}
+              } until ($hit -or (Get-Date) -gt $expiry)
+              if (!$hit) { throw "$Label did not load the seeded queued download" }
+              $d = Get-Content -LiteralPath $db -Raw | ConvertFrom-Json
+              if ($d.settings.language -ne 'ar' -or $d.settings.max_connections -ne 3 -or $d.settings.show_complete -ne $false) { throw "$Label settings not retained" }
+              $qSentinel = @($d.queues | Where-Object name -eq 'R2 preservation sentinel')
+              if ($qSentinel.Count -ne 1 -or $qSentinel[0].files_at_once -ne 2 -or $qSentinel[0].items.Count -ne 1 -or $qSentinel[0].items[0] -ne 51) { throw "$Label queue definition or membership not retained" }
+              "PASS: $Label loaded the queued item and left synthetic queue membership and settings intact" | Add-Content capture\upgrade-proof.txt
+            } finally {
+              Get-Process sdm -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+              Start-Sleep -Seconds 2
+            }
+          }
+          Confirm-ParsedProfile '1.0.1 before upgrade'
           $setup = (Get-ChildItem capture -Filter 'SDM-*-r2-setup.exe' | Select-Object -First 1).FullName
           $p2 = Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait -PassThru
           "r2 upgrade exit=$($p2.ExitCode)" | Add-Content capture\upgrade-proof.txt
-          if (-not (Test-Path "$app\sdm.exe")) { throw 'sdm.exe missing after upgrade' }
+          if ($p2.ExitCode -ne 0 -or -not (Test-Path "$app\sdm.exe")) { throw 'R2 upgrade failed' }
+          Confirm-ParsedProfile '1.0.2 after upgrade'
           "installed file version after upgrade: $((Get-Item "$app\sdm.exe").VersionInfo.FileVersion)" | Add-Content capture\upgrade-proof.txt
           Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*' | Where-Object { $_.DisplayName -match 'Sudan|SDM|منزّل' } | Format-List DisplayName,DisplayVersion | Add-Content capture\upgrade-proof.txt
       - name: Export approved temporary review bundle
@@ -224,6 +265,7 @@ jobs:
             capture/*.png
             capture/*.gif
             capture/*.mp4
+            capture/live-frames/*.jpg
           retention-days: 1
           if-no-files-found: warn
           compression-level: 0

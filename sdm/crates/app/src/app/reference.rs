@@ -1,7 +1,7 @@
 //! Opt-in private main-window prototype; all transfer commands stay in App.
 use super::{App, Cmd, Popup, Status, View, chrome, model, winui};
 use crate::i18n::{code, integer, ltr, rtl, t};
-use egui::{Color32 as C, Id, Rect, Response, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
+use egui::{Color32 as C, Id, Pos2, Rect, Response, Sense, Stroke, StrokeKind, Ui, pos2, vec2};
 
 const HERO: f32 = 97.0;
 const TOOL: f32 = 49.0;
@@ -138,6 +138,22 @@ fn table_physical(full: Rect) -> Rect {
         };
     Rect::from_min_max(pos2(left, y), pos2(right, bottom))
 }
+// Reserve separate visual lanes for the status icon, translated label, and count.
+fn filter_lanes(row: Rect, mirrored: bool) -> (Pos2, Rect, Pos2) {
+    let icon_x = if mirrored { row.right() - 18.0 } else { row.left() + 18.0 };
+    let count_x = if mirrored { row.left() + 19.0 } else { row.right() - 19.0 };
+    let (left, right) = if mirrored {
+        (count_x + 19.0, icon_x - 14.0)
+    } else {
+        (icon_x + 14.0, count_x - 19.0)
+    };
+    (
+        pos2(icon_x, row.center().y),
+        region(left, row.top(), right - left, row.height()),
+        pos2(count_x, row.center().y),
+    )
+}
+
 pub(crate) fn font(size: f32, bold: bool) -> egui::FontId {
     let mut f = if bold {
         winui::tahoma_bold()
@@ -1195,13 +1211,7 @@ impl App {
             let rc = region(x + 5.0, y + 6.0 + i as f32 * step, w - 10.0, step - 3.0);
             let on = self.reference.filter == f && self.view == View::All;
             let fill = if on { PALE } else { C::TRANSPARENT };
-            let ar = code() == "ar";
-            let cap = region(
-                rc.left() + if ar { 41.0 } else { 30.0 },
-                rc.top(),
-                rc.width() - if ar { 84.0 } else { 69.0 },
-                rc.height(),
-            );
+            let (c, cap, count) = filter_lanes(rc, rtl());
             let resp = ui.interact(
                 rc,
                 ui.make_persistent_id(("reference-filter", id)),
@@ -1237,33 +1247,20 @@ impl App {
                     C::from_rgb(215, 222, 243),
                 ),
             };
-            let c = pos2(
-                if ar {
-                    rc.right() - 27.0
-                } else {
-                    rc.left() + 27.0
-                },
-                rc.center().y,
-            );
             if f == Filter::Complete {
-                ui.painter().circle_filled(c, 9.0, tone);
-                glyph(ui.painter(), c, 13.0, symbol, C::WHITE);
+                ui.painter().circle_filled(c, 8.0, tone);
+                glyph(ui.painter(), c, 12.0, symbol, C::WHITE);
             } else if f != Filter::All {
-                glyph(ui.painter(), c, 18.0, symbol, tone);
+                glyph(ui.painter(), c, 16.0, symbol, tone);
             }
-            let cx = if ar {
-                rc.left() + 23.0
-            } else {
-                rc.right() - 23.0
-            };
             ui.painter().circle_filled(
-                pos2(cx, rc.center().y),
+                count,
                 if wide(full) { 13.0 } else { 11.0 },
                 if on { BLUE } else { badge },
             );
             label(
                 ui,
-                region(cx - 9.0, rc.top(), 18.0, rc.height()),
+                region(count.x - 9.0, rc.top(), 18.0, rc.height()),
                 &integer(counts[i]),
                 10.0,
                 true,
@@ -1311,7 +1308,7 @@ impl App {
                 ("schedule", word("Scheduler", "الجدولة"), Cmd::Scheduler),
                 (
                     "sidebar-options",
-                    word("Options", "إعدادات البرنامج"),
+                    word("Options", "الإعدادات"),
                     Cmd::Options,
                 ),
                 ("about", word("About SDM", "حول SDM"), Cmd::About),
@@ -1354,20 +1351,22 @@ impl App {
                 width * 0.455,
             );
             sudan_flag(ui.painter(), flag);
-            label(
-                ui,
-                region(
-                    card.left() + 6.0,
-                    card.top() + if wide(full) { 58.0 } else { 48.0 },
-                    card.width() - 12.0,
-                    27.0,
-                ),
-                word("Sudan Download Manager", "منزّل سودان"),
-                19.0,
-                true,
-                NAVY,
-                true,
-            );
+            let title = word("Sudan Download Manager", "منزّل سودان");
+            let title_top = card.top() + if wide(full) { 58.0 } else { 48.0 };
+            let title_left = card.left() + 5.0;
+            let title_width = card.width() - 10.0;
+            let title_rect = region(title_left, title_top, title_width, 27.0);
+            let title_painter = ui.painter_at(title_rect);
+            if title == "Sudan Download Manager"
+                && winui::text_width_font(&title_painter, font(12.0, true), title) > title_width
+            {
+                for (index, line) in ["Sudan Download", "Manager"].into_iter().enumerate() {
+                    label(ui, region(title_left, title_top + index as f32 * 13.0, title_width, 13.0),
+                        line, 12.0, true, NAVY, true);
+                }
+            } else {
+                label(ui, title_rect, title, if code() == "ar" { 19.0 } else { 14.0 }, true, NAVY, true);
+            }
             label(
                 ui,
                 region(
@@ -1615,7 +1614,7 @@ impl App {
             label(
                 ui,
                 info.translate(vec2(0.0, if wide(full) { 34.0 } else { 27.0 })),
-                word("A better download experience", "أداء أعلى ... تجربة أفضل"),
+                word("A better download experience", "تجربة تنزيل أفضل"),
                 12.0,
                 true,
                 NAVY,
@@ -1692,6 +1691,9 @@ impl App {
 }
 
 pub(crate) fn compact_rate(bps: f64) -> String {
+    if !bps.is_finite() || bps <= 0.0 {
+        return format!("{} KB/s", integer(0));
+    }
     let (value, unit) = if bps >= 1_048_576.0 {
         (bps / 1_048_576.0, "MB/s")
     } else {
@@ -1726,6 +1728,28 @@ pub(crate) fn progress_fraction(downloaded: u64, size: Option<u64>, complete: bo
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn filter_label_clears_icons_and_badges_at_minimum_width() {
+        let row = region(17.0, 25.0, 118.0, 26.0);
+        for mirrored in [false, true] {
+            let (icon, text, count) = filter_lanes(row, mirrored);
+            assert!(text.width() > 35.0);
+            if mirrored {
+                assert!(count.x + 13.0 < text.left());
+                assert!(text.right() < icon.x - 8.0);
+            } else {
+                assert!(icon.x + 8.0 < text.left());
+                assert!(text.right() < count.x - 13.0);
+            }
+        }
+    }
+    #[test]
+    fn rate_formats_idle_without_negative_zero_or_decimals() {
+        let expected = format!("{} KB/s", integer(0));
+        for input in [0.0, -0.0, -1.0, f64::NAN, f64::INFINITY] {
+            assert_eq!(compact_rate(input), expected);
+        }
+    }
     #[test]
     fn progress_handles_no_total_and_clamps() {
         assert_eq!(progress_fraction(25, Some(100), false), Some(0.25));
